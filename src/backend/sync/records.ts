@@ -3,11 +3,15 @@
  * schema.ts for what the columns mean on a server and on a desktop.
  */
 
-import { and, asc, eq, gt, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, isNotNull, sql } from "drizzle-orm";
 import { syncConflicts, syncRecords } from "../database/db/schema.js";
+import {
+  decryptSystemSecret,
+  encryptSystemSecret,
+} from "../crypto/system-secret-crypto.js";
 import { createCurrentRepositoryContext } from "../database/repositories/factory.js";
 
-type SyncRecord = typeof syncRecords.$inferSelect;
+export type SyncRecord = typeof syncRecords.$inferSelect;
 type SyncConflict = typeof syncConflicts.$inferSelect;
 
 export function recordKey(entityType: string, syncId: string): string {
@@ -69,7 +73,8 @@ interface RecordValues {
 function recordColumns(values: RecordValues) {
   return {
     revision: values.revision,
-    hash: values.hash,
+    // What it said last stays known, for a copy that waits in the trash.
+    ...(values.deleted ? {} : { hash: values.hash }),
     deleted: values.deleted,
     error: values.error ?? null,
     errorHash: values.errorHash ?? null,
@@ -175,6 +180,48 @@ export async function listRecordErrors(userId: string): Promise<SyncRecord[]> {
   return rows.filter((row) => !!row.error);
 }
 
+/** Records of a desktop that could not be stored as sent. See client/kept.ts. */
+export async function listKept(
+  userId: string,
+  entityType?: string,
+  syncId?: string,
+): Promise<Array<{ entityType: string; syncId: string; kept: string }>> {
+  const rows = await db()
+    .select({
+      entityType: syncRecords.entityType,
+      syncId: syncRecords.syncId,
+      kept: syncRecords.kept,
+    })
+    .from(syncRecords)
+    .where(
+      and(
+        eq(syncRecords.userId, userId),
+        isNotNull(syncRecords.kept),
+        entityType ? eq(syncRecords.entityType, entityType) : undefined,
+        syncId ? eq(syncRecords.syncId, syncId) : undefined,
+      ),
+    );
+  return rows.flatMap((row) => (row.kept ? [{ ...row, kept: row.kept }] : []));
+}
+
+export async function setKept(
+  userId: string,
+  entityType: string,
+  syncId: string,
+  kept: string | null,
+): Promise<void> {
+  const existing = await getRecord(userId, entityType, syncId);
+  if (existing) {
+    if (existing.kept === kept) return;
+    await db()
+      .update(syncRecords)
+      .set({ kept })
+      .where(eq(syncRecords.id, existing.id));
+  } else if (kept !== null) {
+    await db().insert(syncRecords).values({ userId, entityType, syncId, kept });
+  }
+}
+
 /** The largest seq the column holds: a 32-bit integer on Postgres and MySQL. */
 const MAX_SEQ = 2_147_483_647;
 
@@ -205,23 +252,75 @@ export async function deleteRecordsForUser(userId: string): Promise<void> {
   await db().delete(syncConflicts).where(eq(syncConflicts.userId, userId));
 }
 
-let nextSeq: number | null = null;
+interface SeqCounter {
+  next: number;
+  /** The last seq the table held when this server started. */
+  kept: number;
+  /** The first seq this server gave out itself. */
+  first: number;
+}
+
+let counter: Promise<SeqCounter> | null = null;
+
+const SEQ_EPOCH = Date.UTC(2026, 0, 1);
+
+async function startCounter(): Promise<SeqCounter> {
+  const [row] = await db()
+    .select({ max: sql<number>`max(${syncRecords.seq})` })
+    .from(syncRecords);
+  const max = Number(row?.max ?? 0);
+  const kept = Number.isFinite(max) ? max : 0;
+  const seconds = Math.floor((Date.now() - SEQ_EPOCH) / 1000);
+  // Half the range stays free for a clock that is far ahead.
+  const first = Math.max(kept + 1, Math.min(seconds, MAX_SEQ >> 1));
+  return { next: first, kept, first };
+}
+
+function seqCounter(): Promise<SeqCounter> {
+  counter ??= startCounter().catch((error) => {
+    counter = null;
+    throw error;
+  });
+  return counter;
+}
 
 /**
  * The next position in the change feed. One counter for every user, so a
- * seq is never reused; a single process owns it, seeded from the table.
+ * seq is never reused; a single process owns it. It starts after the last one
+ * in the table and after the seconds since 2026, so a server restored from a
+ * backup does not give out numbers its desktops have seen before. A changed
+ * row has its seq as its revision for the same reason.
  */
 export async function allocateSeq(): Promise<number> {
-  if (nextSeq === null) {
-    const [row] = await db()
-      .select({ max: sql<number>`max(${syncRecords.seq})` })
-      .from(syncRecords);
-    const max = Number(row?.max ?? 0);
-    nextSeq = (Number.isFinite(max) ? max : 0) + 1;
-  }
-  return nextSeq++;
+  return (await seqCounter()).next++;
 }
 
+/**
+ * Where a server restored from a backup left off, when `cursor` is past that:
+ * what the desktop read after it is only on the desktop now. Null when this
+ * server has everything the desktop read.
+ */
+export async function restoredTo(cursor: number): Promise<number | null> {
+  const { kept, first } = await seqCounter();
+  // The numbers in between were given out before the restore.
+  return cursor > kept && cursor < first ? kept : null;
+}
+
+/** Test seam. */
+export function resetSeq(): void {
+  counter = null;
+}
+
+/** A conflict's row has the passwords and keys of what it holds in the clear. */
+async function openConflict(conflict: SyncConflict): Promise<SyncConflict> {
+  const localRow = await decryptSystemSecret(conflict.localRow).catch(() => "");
+  return { ...conflict, localRow };
+}
+
+/**
+ * Keeps a version of a row that lost to the server's. One row can have
+ * several, since the user may edit it again before settling the first.
+ */
 export async function saveConflict(
   userId: string,
   entityType: string,
@@ -229,8 +328,10 @@ export async function saveConflict(
   localRow: Record<string, unknown>,
   serverRevision: number,
 ): Promise<void> {
-  await db()
-    .delete(syncConflicts)
+  const plain = JSON.stringify(localRow);
+  const others = await db()
+    .select()
+    .from(syncConflicts)
     .where(
       and(
         eq(syncConflicts.userId, userId),
@@ -238,23 +339,27 @@ export async function saveConflict(
         eq(syncConflicts.syncId, syncId),
       ),
     );
+  for (const other of others) {
+    if ((await openConflict(other)).localRow === plain) return;
+  }
   await db()
     .insert(syncConflicts)
     .values({
       userId,
       entityType,
       syncId,
-      localRow: JSON.stringify(localRow),
+      localRow: await encryptSystemSecret(plain),
       serverRevision,
     });
 }
 
 export async function listConflicts(userId: string): Promise<SyncConflict[]> {
-  return db()
+  const rows = await db()
     .select()
     .from(syncConflicts)
     .where(eq(syncConflicts.userId, userId))
-    .orderBy(asc(syncConflicts.createdAt));
+    .orderBy(asc(syncConflicts.createdAt), asc(syncConflicts.id));
+  return Promise.all(rows.map(openConflict));
 }
 
 export async function getConflict(
@@ -266,7 +371,7 @@ export async function getConflict(
     .from(syncConflicts)
     .where(and(eq(syncConflicts.userId, userId), eq(syncConflicts.id, id)))
     .limit(1);
-  return row ?? null;
+  return row ? openConflict(row) : null;
 }
 
 export async function deleteConflict(

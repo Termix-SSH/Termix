@@ -79,7 +79,7 @@ beforeEach(() => {
     CREATE TABLE sync_records (
       id INTEGER PRIMARY KEY, user_id TEXT, entity_type TEXT, sync_id TEXT,
       revision INTEGER, seq INTEGER, hash TEXT, deleted INTEGER,
-      error TEXT, error_hash TEXT, created_at TEXT, updated_at TEXT
+      error TEXT, error_hash TEXT, kept TEXT, created_at TEXT, updated_at TEXT
     );
   `);
   for (let id = 1; id <= ROWS; id++) {

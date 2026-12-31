@@ -215,7 +215,7 @@ export function createAccountsRouter(
               timeoutMs: 10_000,
             })
             .catch(() => {});
-          manager.stop(id);
+          await manager.stop(id);
         }
         await host.accounts.remove(id);
         res.json({ success: true });

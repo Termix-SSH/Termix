@@ -24,6 +24,7 @@ const state = vi.hoisted(() => ({
   missOnce: new Set<string>(),
   notified: 0,
   reconcileCalls: 0,
+  seq: 0,
   changedUsers: [] as string[],
 }));
 
@@ -60,9 +61,15 @@ vi.mock("../../../sync/store.js", () => ({
     if (state.missOnce.delete(id)) resolvers.onMiss();
     state.stored.set(id, state.storedAs.get(id) ?? row);
   },
+  // The row as sent: only a row stored in another way has another hash.
+  hashOf: async (_e: unknown, row: Record<string, unknown>) =>
+    `h-${row.syncId}`,
   loadWireRow: async (_e: unknown, _u: string, id: string) =>
     state.stored.has(id)
-      ? { hash: `h-${id}`, wire: state.stored.get(id) }
+      ? {
+          hash: state.storedAs.has(id) ? `other-${id}` : `h-${id}`,
+          wire: state.stored.get(id),
+        }
       : null,
 }));
 vi.mock("../../../sync/records.js", () => ({
@@ -72,7 +79,7 @@ vi.mock("../../../sync/records.js", () => ({
   putRecord: async (_u: string, t: string, id: string, r: Rec) => {
     state.records.set(`${t}:${id}`, r);
   },
-  allocateSeq: async () => 1,
+  allocateSeq: async () => ++state.seq,
 }));
 vi.mock("../../../sync/server/feed.js", () => ({
   reconcileUser: async () => {
@@ -117,6 +124,7 @@ beforeEach(() => {
   state.missOnce = new Set();
   state.notified = 0;
   state.reconcileCalls = 0;
+  state.seq = 10;
   state.changedUsers = [];
   resetSyncRegistry();
   registerEntity("core", {
@@ -150,14 +158,26 @@ describe("applyPush", () => {
       up("hosts", "a", 0, { name: "web" }),
     ]);
     expect(results).toEqual([
-      { syncId: "a", entityType: "hosts", status: "ok", revision: 1 },
+      { syncId: "a", entityType: "hosts", status: "ok", revision: 11 },
     ]);
     expect(state.records.get("hosts:a")).toMatchObject({
-      revision: 1,
+      revision: 11,
       hash: "h-a",
     });
     expect(state.notified).toBe(1);
     expect(state.changedUsers).toEqual(["u1"]);
+  });
+
+  it("gives a row it stored in another way a later revision, so the sender pulls it", async () => {
+    state.storedAs.set("a", { syncId: "a", name: "web", port: 22 });
+    const [result] = await applyPush("u1", [
+      up("hosts", "a", 0, { name: "web" }),
+    ]);
+    expect(result).toMatchObject({ status: "ok", revision: 11 });
+    expect(state.records.get("hosts:a")).toMatchObject({
+      revision: 12,
+      seq: 12,
+    });
   });
 
   it("hands back the server's row on a stale revision", async () => {
@@ -232,13 +252,13 @@ describe("applyPush", () => {
       { entityType: "hosts", syncId: "a", baseRevision: 2, op: "delete" },
       { entityType: "hosts", syncId: "a", baseRevision: 2, op: "delete" },
     ]);
-    expect(results[0]).toMatchObject({ status: "ok", revision: 3 });
+    expect(results[0]).toMatchObject({ status: "ok", revision: 11 });
     expect(results[1]).toMatchObject({
       status: "rejected",
       reason: "duplicate",
     });
     expect(state.records.get("hosts:a")).toMatchObject({
-      revision: 3,
+      revision: 11,
       deleted: true,
     });
     expect(state.stored.has("a")).toBe(false);
@@ -249,7 +269,7 @@ describe("applyPush", () => {
     const results = await applyPush("u1", [
       up("snippets", "child", 0, { v: 1 }),
     ]);
-    expect(results[0]).toMatchObject({ status: "ok", revision: 1 });
+    expect(results[0]).toMatchObject({ status: "ok", revision: 11 });
     expect(state.records.get("snippets:child")).toMatchObject({
       hash: "h-child",
     });
@@ -299,7 +319,7 @@ describe("applyPush with verified fields", () => {
       syncId: "h1",
       entityType: "hosts",
       status: "conflict",
-      revision: 4,
+      revision: 12,
       deleted: false,
       row: held,
     });
@@ -317,7 +337,7 @@ describe("applyPush with verified fields", () => {
     const [result] = await applyPush("u1", [
       up("hosts", "h1", 3, { name: "web", ...settings(3390) }),
     ]);
-    expect(result).toMatchObject({ status: "ok", revision: 4 });
+    expect(result).toMatchObject({ status: "ok", revision: 11 });
   });
 
   it("ignores settings of a plugin or field the server does not know", async () => {

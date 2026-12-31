@@ -46,22 +46,26 @@ import {
   regenerateSyncIds,
   writeWireRow,
   type Resolvers,
+  type WireRow,
 } from "./store.js";
 import {
   clearRecordErrors,
   deleteConflict,
   deleteRecordsForUser,
   getConflict,
+  getRecord,
   listChanges,
   listConflicts,
   listRecordErrors,
   listRecords,
   putRecord,
   recordKey,
+  restoredTo,
   saveConflict,
+  setKept,
   setRecordError,
 } from "./records.js";
-import { orderSelfReferences } from "./wire.js";
+import { losesOurs, orderSelfReferences } from "./wire.js";
 import { onLocalWrite } from "./server/write-listeners.js";
 import {
   answerTrash,
@@ -90,6 +94,7 @@ import {
   remoteJson,
 } from "./client/http.js";
 import { applyElectronProxyConfig } from "./client/electron-proxy.js";
+import { noteKept, relink, restoreKept } from "./client/kept.js";
 import { defaultDeviceName, desktopConnectionOrigin } from "./client/device.js";
 import { setAuthCookie, clearAuthCookie } from "../auth/session-cookie.js";
 import { getErrorMessage } from "../utils/error-message.js";
@@ -296,7 +301,39 @@ async function sendPackage(
   return true;
 }
 
-export function createSyncHost(): PluginSyncHost & { trash: SyncTrash } {
+/** An edit made just before the delete never reached the server. */
+async function keepRevived(
+  entity: RegisteredSyncEntity,
+  userId: string,
+  revived: WireRow,
+  wire: SyncRow,
+): Promise<void> {
+  const { syncId } = revived;
+  const rows = new Map([[syncId, revived]]);
+  await restoreKept(entity, userId, rows, syncId);
+  const ours = rows.get(syncId) ?? revived;
+  const record = await getRecord(userId, entity.type, syncId);
+  if (record?.hash === ours.hash) return;
+  if (losesOurs(entity, ours.wire, wire, false)) {
+    await saveConflict(userId, entity.type, syncId, ours.wire, 0);
+  }
+}
+
+/** What only the built in sync feature uses, next to the published host. */
+export interface SyncHostExtras {
+  trash: SyncTrash;
+  restoredTo: typeof restoredTo;
+  relink: typeof relink;
+  /** Whether the server's row takes away something this device's one says. */
+  losesOurs: (
+    type: string,
+    ours: SyncRow,
+    theirs: SyncRow,
+    merging: boolean,
+  ) => boolean;
+}
+
+export function createSyncHost(): PluginSyncHost & SyncHostExtras {
   const authManager = AuthManager.getInstance();
 
   return {
@@ -337,6 +374,11 @@ export function createSyncHost(): PluginSyncHost & { trash: SyncTrash } {
       prepare: prepareTrash,
     },
 
+    restoredTo,
+    relink,
+    losesOurs: (type, ours, theirs, merging) =>
+      losesOurs(entityOf(type), ours, theirs, merging),
+
     replica: {
       resolvers: (userId, onMissing) => createResolvers(userId, onMissing),
       loadRows: async (type, userId, resolvers) => {
@@ -345,21 +387,39 @@ export function createSyncHost(): PluginSyncHost & { trash: SyncTrash } {
           userId,
           resolvers as Resolvers,
         );
+        await restoreKept(entityOf(type), userId, result.rows);
         return { rows: result.rows, failed: result.failed };
       },
-      loadRow: (type, userId, syncId, resolvers) =>
-        loadWireRow(entityOf(type), userId, syncId, resolvers as Resolvers),
+      loadRow: async (type, userId, syncId, resolvers) => {
+        const entity = entityOf(type);
+        const row = await loadWireRow(
+          entity,
+          userId,
+          syncId,
+          resolvers as Resolvers,
+        );
+        const rows = new Map(row ? [[syncId, row]] : []);
+        await restoreKept(entity, userId, rows, syncId);
+        return rows.get(syncId) ?? null;
+      },
       writeRow: async (type, userId, wire, resolvers) => {
-        await writeWireRow(
-          entityOf(type),
+        const entity = entityOf(type);
+        const { replaced, revived } = await writeWireRow(
+          entity,
           userId,
           wire,
           resolvers as Resolvers,
         );
+        if (replaced && losesOurs(entity, replaced, wire, true)) {
+          await saveConflict(userId, type, String(wire.syncId), replaced, 0);
+        }
+        if (revived) await keepRevived(entity, userId, revived, wire);
+        await noteKept(entity, userId, wire);
       },
       deleteRow: async (type, userId, syncId) => {
         // The server already has it in its trash.
         await deleteStoredRow(entityOf(type), userId, syncId, "drop");
+        await setKept(userId, type, syncId, null);
       },
       orderSelfReferences: (type, rows) =>
         orderSelfReferences(entityOf(type), rows as SyncRow[]),

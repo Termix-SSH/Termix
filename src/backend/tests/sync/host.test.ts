@@ -69,8 +69,14 @@ vi.mock("../../sync/store.js", () => ({
   findStoredIds: mocks.findStoredIds,
 }));
 vi.mock("../../sync/wire.js", () => ({}));
+vi.mock("../../sync/client/kept.js", () => ({
+  noteKept: vi.fn(),
+  relink: vi.fn(),
+  restoreKept: vi.fn(),
+}));
 vi.mock("../../sync/records.js", () => ({
   listChanges: mocks.listChanges,
+  restoredTo: vi.fn(),
   recordKey: (type: string, id: string) => `${type}\u0000${id}`,
 }));
 vi.mock("../../sync/server/write-listeners.js", () => ({

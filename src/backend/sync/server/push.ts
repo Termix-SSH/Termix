@@ -8,7 +8,11 @@
  */
 
 import type { SyncRow } from "../../plugins/sdk/backend.js";
-import { getEntity, rowSyncs } from "../../plugins/sync-registry.js";
+import {
+  getEntity,
+  rowSyncs,
+  type RegisteredSyncEntity,
+} from "../../plugins/sync-registry.js";
 import { PermissionManager } from "../../rbac/permission-manager.js";
 import { syncLogger } from "../../logging/logger.js";
 import {
@@ -20,10 +24,18 @@ import { createCurrentHostResolutionRepository } from "../../database/repositori
 import {
   createResolvers,
   deleteStoredRow,
+  hashOf,
   loadWireRow,
   writeWireRow,
+  type Resolvers,
 } from "../store.js";
-import { allocateSeq, getRecord, putRecord, recordKey } from "../records.js";
+import {
+  allocateSeq,
+  getRecord,
+  putRecord,
+  recordKey,
+  type SyncRecord,
+} from "../records.js";
 import { orderSelfReferences, unheldFields } from "../wire.js";
 import { notifyListeners, reconcileUser } from "./feed.js";
 import { groupPushedFolders } from "../../trash/trash.js";
@@ -37,23 +49,6 @@ export interface PushOp {
   op: "upsert" | "delete";
   row?: SyncRow;
 }
-
-type PushResult =
-  | { syncId: string; entityType: string; status: "ok"; revision: number }
-  | {
-      syncId: string;
-      entityType: string;
-      status: "conflict";
-      revision: number;
-      deleted: boolean;
-      row: SyncRow | null;
-    }
-  | {
-      syncId: string;
-      entityType: string;
-      status: "rejected";
-      reason: string;
-    };
 
 export const MAX_PUSH_OPS = 500;
 
@@ -128,6 +123,192 @@ export function orderOps(ops: PushOp[]): PushOp[] {
   return [...orderedUpserts, ...deletes];
 }
 
+/** What one push works with. */
+interface PushRun {
+  userId: string;
+  /** Every live row on the wire, kept up to date as ops apply. */
+  wire: Map<string, SyncRow>;
+  resolvers: Resolvers;
+  /** Set when the row just written names something that is not here yet. */
+  missed: boolean;
+  /** Rows written before something they point at, for a second pass. */
+  retry: PushOp[];
+}
+
+type Outcome =
+  | { status: "ok"; revision: number }
+  | {
+      status: "conflict";
+      revision: number;
+      deleted: boolean;
+      row: SyncRow | null;
+    }
+  | { status: "rejected"; reason: string };
+
+type PushResult = Outcome & { syncId: string; entityType: string };
+
+const rejected = (reason: string): Outcome => ({ status: "rejected", reason });
+
+/** The server moved on since the sender last saw the row. */
+function movedOn(run: PushRun, op: PushOp, record: SyncRecord | null): Outcome {
+  const row = record?.deleted
+    ? null
+    : (run.wire.get(recordKey(op.entityType, op.syncId)) ?? null);
+  // A live record with no row failed to serialize; a conflict without a
+  // row would read as a delete on the desktop.
+  if (record && !record.deleted && !row) return rejected("unavailable");
+  return {
+    status: "conflict",
+    revision: record?.revision ?? 0,
+    deleted: !!record?.deleted,
+    row,
+  };
+}
+
+/** Why the user may not make this change, if so. */
+async function refusal(
+  entity: RegisteredSyncEntity,
+  userId: string,
+  op: PushOp,
+  exists: boolean,
+): Promise<string | null> {
+  const action =
+    op.op === "delete" ? "delete" : exists ? "update" : ("create" as const);
+  const permission = entity.permissions?.[action];
+  if (
+    permission &&
+    !(await PermissionManager.getInstance().hasPermission(userId, permission))
+  ) {
+    return "permission";
+  }
+  if (
+    op.entityType === "hosts" &&
+    (await hostPushLocked(userId, op.syncId, exists))
+  ) {
+    return "locked";
+  }
+  return null;
+}
+
+async function pushDelete(
+  run: PushRun,
+  entity: RegisteredSyncEntity,
+  op: PushOp,
+): Promise<Outcome> {
+  await deleteStoredRow(entity, run.userId, op.syncId);
+  const revision = await allocateSeq();
+  await putRecord(run.userId, op.entityType, op.syncId, {
+    revision,
+    seq: revision,
+    hash: null,
+    deleted: true,
+  });
+  run.wire.delete(recordKey(op.entityType, op.syncId));
+  return { status: "ok", revision };
+}
+
+async function pushUpsert(
+  run: PushRun,
+  entity: RegisteredSyncEntity,
+  op: PushOp,
+): Promise<Outcome> {
+  const { userId, resolvers } = run;
+  const row = { ...(op.row as SyncRow), syncId: op.syncId };
+  if (!(await rowSyncs(entity, row))) return rejected("not_synced");
+  run.missed = false;
+  await writeWireRow(entity, userId, row, resolvers);
+  const { missed } = run;
+  if (missed) run.retry.push(op);
+  const written = await loadWireRow(entity, userId, op.syncId, resolvers);
+  // The server may add to what was sent, such as the host defaults. A later
+  // revision than the answer says makes the sender pull the finished row.
+  const asSent = written?.hash === (await hashOf(entity, row));
+  const revision = await allocateSeq();
+  const stored = asSent ? revision : await allocateSeq();
+  await putRecord(userId, op.entityType, op.syncId, {
+    revision: stored,
+    seq: stored,
+    hash: written?.hash ?? null,
+    deleted: false,
+  });
+  if (!written) return { status: "ok", revision };
+  run.wire.set(recordKey(op.entityType, op.syncId), written.wire);
+  // Part of the push did not take. Send what the server has instead, so the
+  // user hears of it.
+  const unheld = missed ? [] : unheldFields(entity, row, written.wire);
+  if (unheld.length === 0) return { status: "ok", revision };
+  syncLogger.warn("A pushed sync change was not fully applied", {
+    operation: "sync_push",
+    userId,
+    entityType: op.entityType,
+    syncId: op.syncId,
+    fields: unheld,
+  });
+  return {
+    status: "conflict",
+    revision: stored,
+    deleted: false,
+    row: written.wire,
+  };
+}
+
+async function applyOp(run: PushRun, op: PushOp): Promise<Outcome> {
+  const entity = getEntity(op.entityType);
+  if (!entity) return rejected("unknown_type");
+  if (entity.readOnly) return rejected("read_only");
+
+  const record = await getRecord(run.userId, op.entityType, op.syncId);
+  const current = record?.revision ?? 0;
+  if (op.baseRevision !== current) return movedOn(run, op, record);
+
+  const exists = !!record && !record.deleted;
+  const refused = await refusal(entity, run.userId, op, exists);
+  if (refused) return rejected(refused);
+
+  try {
+    return op.op === "delete"
+      ? await pushDelete(run, entity, op)
+      : await pushUpsert(run, entity, op);
+  } catch (error) {
+    const reason = getErrorMessage(error);
+    syncLogger.warn("Rejected a pushed sync change", {
+      operation: "sync_push",
+      userId: run.userId,
+      entityType: op.entityType,
+      syncId: op.syncId,
+      error: reason,
+    });
+    return rejected(`invalid: ${reason}`.slice(0, 500));
+  }
+}
+
+/** Writes a row again now that what it points at is there. */
+async function applyAgain(run: PushRun, op: PushOp): Promise<void> {
+  const { userId, resolvers } = run;
+  const entity = getEntity(op.entityType);
+  if (!entity) return;
+  try {
+    await writeWireRow(
+      entity,
+      userId,
+      { ...(op.row as SyncRow), syncId: op.syncId },
+      resolvers,
+    );
+    const written = await loadWireRow(entity, userId, op.syncId, resolvers);
+    const record = await getRecord(userId, op.entityType, op.syncId);
+    if (!record || !written) return;
+    await putRecord(userId, op.entityType, op.syncId, {
+      revision: record.revision,
+      seq: record.seq,
+      hash: written.hash,
+      deleted: false,
+    });
+    run.wire.set(recordKey(op.entityType, op.syncId), written.wire);
+  } catch {
+    // The first write stands.
+  }
+}
+
 /** Call inside withUserLock. */
 export async function applyPush(
   userId: string,
@@ -135,205 +316,43 @@ export async function applyPush(
 ): Promise<PushResult[]> {
   const { wire } = await reconcileUser(userId, { force: true });
   const startedAt = new Date().toISOString();
-  const permissions = PermissionManager.getInstance();
-  let missed = false;
-  const resolvers = createResolvers(userId, () => {
-    missed = true;
-  });
-  const results = new Map<string, PushResult>();
+  const run: PushRun = {
+    userId,
+    wire,
+    resolvers: createResolvers(userId, () => {
+      run.missed = true;
+    }),
+    missed: false,
+    retry: [],
+  };
+  const results = new Map<PushOp, Outcome>();
   // Only the first op for a row is applied; repeats in the batch are duplicates.
-  const firstOp = new Map<string, PushOp>();
-  // Rows written before something they point at, for a second pass.
-  const retry: PushOp[] = [];
-
+  const seen = new Set<string>();
   for (const op of orderOps(ops)) {
     const key = recordKey(op.entityType, op.syncId);
-    const base = { syncId: op.syncId, entityType: op.entityType };
-    if (firstOp.has(key)) continue;
-    firstOp.set(key, op);
-    const entity = getEntity(op.entityType);
-    if (!entity) {
-      results.set(key, { ...base, status: "rejected", reason: "unknown_type" });
-      continue;
-    }
-    if (entity.readOnly) {
-      results.set(key, { ...base, status: "rejected", reason: "read_only" });
-      continue;
-    }
-
-    const record = await getRecord(userId, op.entityType, op.syncId);
-    const currentRevision = record?.revision ?? 0;
-    if (op.baseRevision !== currentRevision) {
-      const row = record?.deleted ? null : (wire.get(key) ?? null);
-      // A live record with no row failed to serialize; a conflict without a
-      // row would read as a delete on the desktop.
-      if (record && !record.deleted && !row) {
-        results.set(key, {
-          ...base,
-          status: "rejected",
-          reason: "unavailable",
-        });
-        continue;
-      }
-      results.set(key, {
-        ...base,
-        status: "conflict",
-        revision: currentRevision,
-        deleted: !!record?.deleted,
-        row,
-      });
-      continue;
-    }
-
-    const exists = !!record && !record.deleted;
-    const permission =
-      op.op === "delete"
-        ? entity.permissions?.delete
-        : exists
-          ? entity.permissions?.update
-          : entity.permissions?.create;
-    if (permission && !(await permissions.hasPermission(userId, permission))) {
-      results.set(key, { ...base, status: "rejected", reason: "permission" });
-      continue;
-    }
-    if (
-      op.entityType === "hosts" &&
-      (await hostPushLocked(userId, op.syncId, exists))
-    ) {
-      results.set(key, { ...base, status: "rejected", reason: "locked" });
-      continue;
-    }
-
-    try {
-      if (op.op === "delete") {
-        await deleteStoredRow(entity, userId, op.syncId);
-        await putRecord(userId, op.entityType, op.syncId, {
-          revision: currentRevision + 1,
-          seq: await allocateSeq(),
-          hash: null,
-          deleted: true,
-        });
-        wire.delete(key);
-        results.set(key, {
-          ...base,
-          status: "ok",
-          revision: currentRevision + 1,
-        });
-        continue;
-      }
-
-      const row = { ...(op.row as SyncRow), syncId: op.syncId };
-      if (!(await rowSyncs(entity, row))) {
-        results.set(key, { ...base, status: "rejected", reason: "not_synced" });
-        continue;
-      }
-      missed = false;
-      await writeWireRow(entity, userId, row, resolvers);
-      if (missed) retry.push(op);
-      const written = await loadWireRow(entity, userId, op.syncId, resolvers);
-      await putRecord(userId, op.entityType, op.syncId, {
-        revision: currentRevision + 1,
-        seq: await allocateSeq(),
-        hash: written?.hash ?? null,
-        deleted: false,
-      });
-      if (written) wire.set(key, written.wire);
-      // Part of the push did not take. Answering ok would leave the desktop
-      // sure it is in sync while the server holds something else, for good:
-      // its next pull skips this revision. Send what the server has instead.
-      const unheld =
-        written && !missed ? unheldFields(entity, row, written.wire) : [];
-      if (written && unheld.length > 0) {
-        syncLogger.warn("A pushed sync change was not fully applied", {
-          operation: "sync_push",
-          userId,
-          entityType: op.entityType,
-          syncId: op.syncId,
-          fields: unheld,
-        });
-        results.set(key, {
-          ...base,
-          status: "conflict",
-          revision: currentRevision + 1,
-          deleted: false,
-          row: written.wire,
-        });
-        continue;
-      }
-      results.set(key, {
-        ...base,
-        status: "ok",
-        revision: currentRevision + 1,
-      });
-    } catch (error) {
-      const reason = getErrorMessage(error);
-      syncLogger.warn("Rejected a pushed sync change", {
-        operation: "sync_push",
-        userId,
-        entityType: op.entityType,
-        syncId: op.syncId,
-        error: reason,
-      });
-      results.set(key, {
-        ...base,
-        status: "rejected",
-        reason: `invalid: ${reason}`.slice(0, 500),
-      });
-    }
+    if (seen.has(key)) continue;
+    seen.add(key);
+    results.set(op, await applyOp(run, op));
   }
+  for (const op of run.retry) await applyAgain(run, op);
 
-  for (const op of retry) {
-    const entity = getEntity(op.entityType)!;
-    try {
-      await writeWireRow(
-        entity,
-        userId,
-        { ...(op.row as SyncRow), syncId: op.syncId },
-        resolvers,
-      );
-      const written = await loadWireRow(entity, userId, op.syncId, resolvers);
-      const record = await getRecord(userId, op.entityType, op.syncId);
-      if (record && written) {
-        await putRecord(userId, op.entityType, op.syncId, {
-          revision: record.revision,
-          seq: record.seq,
-          hash: written.hash,
-          deleted: false,
-        });
-        wire.set(recordKey(op.entityType, op.syncId), written.wire);
-      }
-    } catch {
-      // The first write stands.
-    }
-  }
-
-  const folderGone = ops.some(
-    (op) =>
-      op.entityType === "sshFolders" &&
-      op.op === "delete" &&
-      results.get(recordKey(op.entityType, op.syncId))?.status === "ok",
-  );
-  if (folderGone) {
+  const applied = [...results].filter(([, { status }]) => status === "ok");
+  if (
+    applied.some(([op]) => op.entityType === "sshFolders" && op.op === "delete")
+  ) {
     await groupPushedFolders(userId, startedAt).catch(() => undefined);
   }
 
   // `wire` was updated in place for every applied op, and marking the write
   // moves the feed generation on, so no second full reconcile is needed. Tell
   // this user's other clients, and other users who may share a row.
-  if ([...results.values()].some((result) => result.status === "ok")) {
+  if (applied.length > 0) {
     notifyListeners(userId);
     await markWrittenBy(userId);
   }
-  return ops.map((op) => {
-    const key = recordKey(op.entityType, op.syncId);
-    const result = firstOp.get(key) === op ? results.get(key) : undefined;
-    return (
-      result ?? {
-        syncId: op.syncId,
-        entityType: op.entityType,
-        status: "rejected",
-        reason: "duplicate",
-      }
-    );
-  });
+  return ops.map((op) => ({
+    syncId: op.syncId,
+    entityType: op.entityType,
+    ...(results.get(op) ?? rejected("duplicate")),
+  }));
 }

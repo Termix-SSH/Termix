@@ -54,16 +54,17 @@ export class EngineManager {
       this.engineFor(link.userId);
   }
 
-  stop(userId: string): void {
+  /** Once this is done the account's engine writes nothing any more. */
+  async stop(userId: string): Promise<void> {
     const engine = this.engines.get(userId);
     if (!engine) return;
-    engine.reset();
-    engine.stop();
     this.engines.delete(userId);
+    engine.reset();
+    await engine.stop();
   }
 
-  stopAll(): void {
-    for (const userId of [...this.engines.keys()]) this.stop(userId);
+  async stopAll(): Promise<void> {
+    await Promise.all([...this.engines.keys()].map((id) => this.stop(id)));
   }
 
   has(userId: string): boolean {

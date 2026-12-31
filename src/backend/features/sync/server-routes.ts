@@ -13,7 +13,7 @@ import {
   readClientType,
   readDeviceId,
 } from "./protocol.js";
-import type { SyncTrash } from "../../trash/sync.js";
+import type { SyncHostExtras } from "../../sync/host.js";
 import type { DeviceStore } from "./devices.js";
 
 const SESSION_DAYS = 365;
@@ -49,7 +49,7 @@ export function createServerRouter(
   log: { error: (message: string, meta?: unknown) => void },
 ): express.Router {
   const router = express.Router();
-  const { trash } = host as PluginSyncHost & { trash: SyncTrash };
+  const { trash, restoredTo } = host as PluginSyncHost & SyncHostExtras;
   const authenticate = host.sessions.middleware() as express.RequestHandler;
 
   /**
@@ -259,9 +259,14 @@ export function createServerRouter(
    *         description: Comma-separated entity types, to backfill only those.
    *         schema:
    *           type: string
+   *       - in: query
+   *         name: read
+   *         description: The last cursor the client saved, when it reads from an earlier one.
+   *         schema:
+   *           type: integer
    *     responses:
    *       200:
-   *         description: A page of changes, the next cursor, whether more remain, and in unread the entity types with rows this server could not read.
+   *         description: A page of changes, the next cursor, whether more remain, in unread the entity types with rows this server could not read, and in restoredTo where the feed left off when the server was restored from a backup older than the cursor.
    *       400:
    *         description: The cursor or limit is not a non-negative integer.
    *       500:
@@ -274,7 +279,8 @@ export function createServerRouter(
       const userId = userOf(req);
       const cursor = queryInt(req.query.cursor, 0);
       const pageSize = queryInt(req.query.limit, MAX_PAGE);
-      if (cursor === null || pageSize === null) {
+      const read = queryInt(req.query.read, 0);
+      if (cursor === null || pageSize === null || read === null) {
         return res.status(400).json({ error: "Invalid cursor or limit" });
       }
       const limit = Math.min(MAX_PAGE, Math.max(1, pageSize));
@@ -290,6 +296,7 @@ export function createServerRouter(
           hasMore: page.hasMore,
           entityTypes: page.entityTypes,
           unread: (page as { unread?: string[] }).unread ?? [],
+          restoredTo: (await restoredTo?.(Math.max(cursor, read))) ?? null,
         });
       } catch (error) {
         log.error("Failed to read sync changes", error);

@@ -117,7 +117,7 @@ describe("reconcileUser", () => {
     expect([...result.wire.keys()]).toEqual(["host:a", "host:b", "host:c"]);
     expect(state.puts.map(([, id, r]) => [id, r.revision, r.deleted])).toEqual([
       ["a", 1, false],
-      ["b", 5, false],
+      ["b", 2, false],
     ]);
   });
 
@@ -128,11 +128,7 @@ describe("reconcileUser", () => {
     state.records.set("host:dead", record("host", "dead", null, 2, true));
     await reconcileUser("u1", { force: true });
     expect(state.puts).toEqual([
-      [
-        "host",
-        "gone",
-        { revision: 4, seq: expect.any(Number), hash: null, deleted: true },
-      ],
+      ["host", "gone", { revision: 3, seq: 3, hash: null, deleted: true }],
     ]);
   });
 

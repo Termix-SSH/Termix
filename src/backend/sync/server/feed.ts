@@ -130,13 +130,14 @@ export async function reconcileUser(
       wire.set(key, row.wire);
       const record = records.get(key);
       if (record && !record.deleted && record.hash === row.hash) continue;
+      const seq = await allocateSeq();
       changes.push({
         entityType: entity.type,
         syncId: row.syncId,
         current: record,
         values: {
-          revision: (record?.revision ?? 0) + 1,
-          seq: await allocateSeq(),
+          revision: seq,
+          seq,
           hash: row.hash,
           deleted: false,
         },
@@ -149,13 +150,14 @@ export async function reconcileUser(
         continue;
       }
       if (entity.covers && !entity.covers(record.syncId)) continue;
+      const seq = await allocateSeq();
       changes.push({
         entityType: entity.type,
         syncId: record.syncId,
         current: record,
         values: {
-          revision: record.revision + 1,
-          seq: await allocateSeq(),
+          revision: seq,
+          seq,
           hash: null,
           deleted: true,
         },

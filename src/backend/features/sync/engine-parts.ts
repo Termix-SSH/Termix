@@ -29,6 +29,15 @@ export interface ChangesPage {
   }>;
   /** Types with rows the server could not read. Not sent before 27.1. */
   unread?: string[];
+  /** Set by a server restored from a backup older than the cursor sent. */
+  restoredTo?: number | null;
+}
+
+/** Ends a pass whose link was taken away under it. */
+export class SyncStopped extends Error {
+  constructor() {
+    super("Sync was stopped");
+  }
 }
 
 /** Why something did not sync. The Sync page has a text for each. */

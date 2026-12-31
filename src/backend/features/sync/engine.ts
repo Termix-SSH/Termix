@@ -16,8 +16,10 @@ import type {
   SyncPushOp,
   SyncPushResult,
   SyncRecordInfo,
+  SyncRow,
 } from "../../plugins/sdk/backend.js";
-import type { SyncTrash, TrashAnswer } from "../../trash/sync.js";
+import type { SyncHostExtras } from "../../sync/host.js";
+import type { TrashAnswer } from "../../trash/sync.js";
 import {
   type RemoteChange,
   type ChangesPage,
@@ -31,6 +33,7 @@ import {
   type LinkAccess,
   type SyncFailure,
   type EngineLog,
+  SyncStopped,
   syncable,
   batches,
 } from "./engine-parts.js";
@@ -53,6 +56,8 @@ export class SyncEngine {
   /** Types with rows that did not make it here, read again in a while. */
   private readonly retryTypes = new Set<string>();
   private lastRetry = 0;
+  private stopped = false;
+  private current: Promise<void> | null = null;
   readonly state: EngineState = {
     running: false,
     pending: 0,
@@ -62,7 +67,7 @@ export class SyncEngine {
   };
 
   constructor(
-    private readonly host: PluginSyncHost,
+    private readonly host: PluginSyncHost & Partial<SyncHostExtras>,
     private readonly link: LinkAccess,
     private readonly log: EngineLog,
     private readonly applyProxy: (link: SyncLinkInfo | null) => Promise<void>,
@@ -89,16 +94,25 @@ export class SyncEngine {
     this.request(3000);
   }
 
-  stop(): void {
+  /** Stops for good, and waits for a pass that is under way to give up. */
+  async stop(): Promise<void> {
+    this.stopped = true;
     if (this.safety) clearInterval(this.safety);
     if (this.timer) clearTimeout(this.timer);
     this.safety = this.timer = null;
     this.closeEvents();
     for (const stop of this.stopFns.splice(0)) stop();
+    await this.current;
+  }
+
+  /** The link this pass works for is gone, so nothing more may be written. */
+  private checkStopped(): void {
+    if (this.stopped) throw new SyncStopped();
   }
 
   /** Runs a pass after `delayMs`, folding requests that arrive meanwhile. */
   request(delayMs = 0): void {
+    if (this.stopped) return;
     if (this.timer) {
       if (delayMs > 0) return;
       clearTimeout(this.timer);
@@ -137,14 +151,16 @@ export class SyncEngine {
   }
 
   private async run(): Promise<void> {
+    if (this.stopped) return;
     if (this.running) {
       this.again = true;
       return;
     }
     this.running = this.state.running = true;
     try {
-      await this.pass();
+      await (this.current = this.pass());
     } finally {
+      this.current = null;
       this.running = this.state.running = false;
       this.state.lastPassAt = new Date().toISOString();
       if (this.again) {
@@ -236,6 +252,8 @@ export class SyncEngine {
         this.lastFullCheck = Date.now();
       }
 
+      // Rows that came before something they point at.
+      await this.host.relink?.(link.userId);
       await this.trash((await this.getLink())!);
 
       this.backoffMs = 0;
@@ -251,7 +269,7 @@ export class SyncEngine {
       job?.done();
     } catch (error) {
       job?.fail();
-      await this.fail(error);
+      if (!this.stopped) await this.fail(error);
     }
   }
 
@@ -404,6 +422,7 @@ export class SyncEngine {
         );
         const op = byKey.get(key);
         if (!op) continue;
+        this.checkStopped();
         try {
           await this.settle(link, op, result, hashes.get(key) ?? null);
         } catch (error) {
@@ -416,9 +435,7 @@ export class SyncEngine {
 
   /** Things deleted for good here or there. Servers before 27.1 have no trash. */
   private async trash(link: SyncLinkInfo): Promise<void> {
-    const trash = await (
-      this.host as PluginSyncHost & { trash?: SyncTrash }
-    ).trash?.prepare(link.userId);
+    const trash = await this.host.trash?.prepare(link.userId);
     if (!trash) return;
     let answer: TrashAnswer | null = null;
     try {
@@ -487,16 +504,13 @@ export class SyncEngine {
 
     // Conflict: the server moved on since this device last saw the row. Its
     // version wins here, and a local edit it replaced is kept for the user.
-    if (op.op === "upsert" && op.row) {
-      await replica.conflicts.save(
-        userId,
-        op.entityType,
-        op.syncId,
-        op.row,
-        result.revision,
-      );
-    }
     const resolvers = replica.resolvers(userId);
+    await this.keepOurs(
+      userId,
+      op,
+      { row: result.row, revision: result.revision },
+      { resolvers },
+    );
     if (result.deleted) {
       await replica.deleteRow(op.entityType, userId, op.syncId);
       await replica.records.put(userId, op.entityType, op.syncId, {
@@ -533,14 +547,21 @@ export class SyncEngine {
     changes: RemoteChange[];
     cursor: number;
     unread: Set<string>;
+    /** Where a server restored from a backup left off. */
+    restoredTo: number | null;
+    /** False when the feed was longer than one pass reads. */
+    whole: boolean;
   }> {
     const all: RemoteChange[] = [];
     const unread = new Set<string>();
     let next = cursor;
+    let restoredTo: number | null = null;
+    let whole = false;
     for (let page = 0; page < MAX_PAGES; page++) {
       const query = new URLSearchParams({
         cursor: String(next),
         limit: "1000",
+        read: String(link.cursor),
       });
       if (types?.length) query.set("types", types.join(","));
       const result = await this.host.http.json<ChangesPage>(
@@ -556,13 +577,17 @@ export class SyncEngine {
         if (link.disabledTypes.includes(type)) continue;
         unread.add(type);
       }
-      if (!result.hasMore) break;
+      restoredTo = result.restoredTo ?? restoredTo;
+      if (!result.hasMore) {
+        whole = true;
+        break;
+      }
     }
     for (const type of unread) {
       this.typeFailed(type, "server_unread");
       this.retryTypes.add(type);
     }
-    return { changes: all, cursor: next, unread };
+    return { changes: all, cursor: next, unread, restoredTo, whole };
   }
 
   private learnTypes(page: ChangesPage): void {
@@ -575,7 +600,11 @@ export class SyncEngine {
   }
 
   private async pull(link: SyncLinkInfo): Promise<void> {
-    const { changes, cursor } = await this.fetchChanges(link, link.cursor);
+    const { changes, cursor, restoredTo } = await this.fetchChanges(
+      link,
+      link.cursor,
+    );
+    if (restoredTo !== null) return this.fullCheck(link);
     const known = new Set(link.knownTypes);
     await this.apply(
       link,
@@ -584,7 +613,7 @@ export class SyncEngine {
           known.has(change.entityType) &&
           !link.disabledTypes.includes(change.entityType),
       ),
-      false,
+      {},
     );
     await this.updateLink({ cursor });
   }
@@ -603,7 +632,7 @@ export class SyncEngine {
     this.lastRetry = Date.now();
     for (const type of types) this.retryTypes.delete(type);
     const { changes } = await this.fetchChanges(link, 0, types);
-    await this.apply(link, changes, true);
+    await this.apply(link, changes, { adopt: true });
   }
 
   private typeFailed(type: string, why: SyncFailure, error?: unknown): void {
@@ -640,8 +669,8 @@ export class SyncEngine {
   /**
    * Reads the whole feed from the start. A server restored from a backup or
    * reset starts its feed over without deletes for the rows it lost, so a
-   * saved cursor never sees them go. Synced rows the feed no longer has are
-   * dropped; ones edited here are sent again instead.
+   * saved cursor never sees them go. Synced rows the feed no longer has leave
+   * this device but wait as conflicts; ones edited here are sent again.
    */
   private async fullCheck(link: SyncLinkInfo): Promise<void> {
     const types = link.knownTypes.filter(
@@ -649,9 +678,11 @@ export class SyncEngine {
     );
     if (types.length === 0) return;
     this.retryTypes.clear();
-    const { changes, cursor, unread } = await this.fetchChanges(link, 0, types);
-    await this.apply(link, changes, false, true);
+    const { changes, cursor, unread, restoredTo, whole } =
+      await this.fetchChanges(link, 0, types);
+    await this.apply(link, changes, { full: true, restoredTo });
     await this.updateLink({ cursor });
+    if (!whole) return;
 
     const seen = new Set(
       changes.map((c) => this.host.replica.records.key(c.entityType, c.syncId)),
@@ -672,6 +703,7 @@ export class SyncEngine {
         continue;
       const entity = entities.get(record.entityType);
       if (!entity) continue;
+      this.checkStopped();
       const local = await replica
         .loadRow(record.entityType, userId, record.syncId, resolvers)
         .catch(() => null);
@@ -685,6 +717,15 @@ export class SyncEngine {
         continue;
       }
       try {
+        if (local && !entity.readOnly) {
+          await replica.conflicts.save(
+            userId,
+            record.entityType,
+            record.syncId,
+            local.wire,
+            0,
+          );
+        }
         await replica.deleteRow(record.entityType, userId, record.syncId);
       } catch (error) {
         await this.rowFailed(userId, record, error);
@@ -726,7 +767,7 @@ export class SyncEngine {
     if (fresh.length === 0) return;
 
     const { changes, cursor } = await this.fetchChanges(link, 0, fresh);
-    await this.apply(link, changes, true);
+    await this.apply(link, changes, { adopt: true });
     const current = (await this.getLink())!;
     await this.updateLink({
       knownTypes: [...new Set([...current.knownTypes, ...fresh])],
@@ -735,28 +776,30 @@ export class SyncEngine {
     });
   }
 
-  /**
-   * Writes pulled changes. `adopt` is for a first pull of a type: a local row
-   * with no record yet takes the server's version without a conflict.
-   */
+  /** Writes pulled changes. */
   private async apply(
     link: SyncLinkInfo,
     changes: RemoteChange[],
-    adopt: boolean,
-    /** The server's feed wins even with a lower revision, after a restore. */
-    full = false,
+    {
+      adopt = false,
+      full = false,
+      restoredTo = null,
+    }: {
+      /** A first pull of a type, whose local rows never synced. */
+      adopt?: boolean;
+      /** The server's feed wins even with a lower revision, after a restore. */
+      full?: boolean;
+      restoredTo?: number | null;
+    },
   ): Promise<void> {
     if (changes.length === 0) return;
     const userId = link.userId;
     const { replica, entities } = this.host;
     const records = await replica.records.list(userId);
-    let missed = false;
-    const resolvers = replica.resolvers(userId, () => {
-      missed = true;
-    });
-    const retry: RemoteChange[] = [];
+    const resolvers = replica.resolvers(userId);
 
     for (const change of await this.sortChanges(changes)) {
+      this.checkStopped();
       const entity = entities.get(change.entityType);
       if (!entity) continue;
       const key = replica.records.key(change.entityType, change.syncId);
@@ -778,14 +821,16 @@ export class SyncEngine {
 
       try {
         if (!entity.readOnly) {
-          await this.keepLocalEdit(
-            entity,
-            userId,
-            change,
-            record,
-            adopt,
+          await this.keepOurs(userId, change, change, {
             resolvers,
-          );
+            synced: record,
+            lostThere:
+              !!record &&
+              record.revision >
+                Math.min(change.revision, restoredTo ?? Infinity),
+            // A record at revision 0 only holds an error.
+            merging: adopt && !record?.revision,
+          });
         }
         if (change.deleted) {
           await replica.deleteRow(change.entityType, userId, change.syncId);
@@ -796,33 +841,15 @@ export class SyncEngine {
           });
           continue;
         }
-        missed = false;
         await replica.writeRow(
           change.entityType,
           userId,
           { ...(change.row ?? {}), syncId: change.syncId },
           resolvers,
         );
-        if (missed) retry.push(change);
         await this.recordApplied(entity, userId, change, resolvers);
       } catch (error) {
         await this.rowFailed(userId, change, error);
-      }
-    }
-
-    // Rows that pointed at something written later in the same pull.
-    for (const change of retry) {
-      const entity = entities.get(change.entityType)!;
-      try {
-        await replica.writeRow(
-          change.entityType,
-          userId,
-          { ...(change.row ?? {}), syncId: change.syncId },
-          resolvers,
-        );
-        await this.recordApplied(entity, userId, change, resolvers);
-      } catch {
-        // The first write stands.
       }
     }
   }
@@ -849,28 +876,41 @@ export class SyncEngine {
     });
   }
 
-  /** Saves a local edit the incoming change is about to replace. */
-  private async keepLocalEdit(
-    entity: SyncEntityInfo,
+  /** Saves this device's version of a row the server's is about to replace. */
+  private async keepOurs(
     userId: string,
-    change: RemoteChange,
-    record: SyncRecordInfo | undefined,
-    adopt: boolean,
-    resolvers: unknown,
+    { entityType, syncId }: { entityType: string; syncId: string },
+    theirs: { row: SyncRow | null; revision: number },
+    about: {
+      resolvers: unknown;
+      /** The record of the last sync, when an unchanged row needs no keeping. */
+      synced?: SyncRecordInfo;
+      /** The server went back to before the version this device last got. */
+      lostThere?: boolean;
+      /** Neither side has seen the other's row yet. */
+      merging?: boolean;
+    },
   ): Promise<void> {
-    // A record at revision 0 only holds an error, nothing was synced yet.
-    if (!record?.revision && adopt) return;
-    const local = await this.host.replica
-      .loadRow(entity.type, userId, change.syncId, resolvers)
+    const { replica } = this.host;
+    const ours = await replica
+      .loadRow(entityType, userId, syncId, about.resolvers)
       .catch(() => null);
-    if (!local) return;
-    if (record && !record.deleted && record.hash === local.hash) return;
-    await this.host.replica.conflicts.save(
+    if (!ours) return;
+    const { synced, lostThere, merging = false } = about;
+    const unchanged = synced && !synced.deleted && synced.hash === ours.hash;
+    if (unchanged && !lostThere) return;
+    if (theirs.row) {
+      const loses = this.host.losesOurs
+        ? this.host.losesOurs(entityType, ours.wire, theirs.row, merging)
+        : !merging;
+      if (!loses) return;
+    }
+    await replica.conflicts.save(
       userId,
-      change.entityType,
-      change.syncId,
-      local.wire,
-      change.revision,
+      entityType,
+      syncId,
+      ours.wire,
+      theirs.revision,
     );
   }
 

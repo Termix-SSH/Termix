@@ -99,6 +99,14 @@ export function resetHashKey(): void {
   hashKey = null;
 }
 
+/** The hash a wire row has once it is stored exactly as it is. */
+export async function hashOf(
+  entity: RegisteredSyncEntity,
+  wire: SyncRow,
+): Promise<string> {
+  return hashWire(entity, wire, await getHashKey());
+}
+
 export async function listStoredRows(
   entity: RegisteredSyncEntity,
   userId: string,
@@ -324,7 +332,7 @@ function rememberSyncIds(
   };
 }
 
-interface WireRow {
+export interface WireRow {
   syncId: string;
   wire: SyncRow;
   hash: string;
@@ -422,6 +430,10 @@ function columnsOf(entity: RegisteredSyncEntity): Set<string> {
 interface WriteResult {
   id: number | null;
   created: boolean;
+  /** What a row made here before said, when this write took it over. */
+  replaced?: SyncRow;
+  /** What a row this write brought back from the trash said. */
+  revived?: WireRow;
 }
 
 /**
@@ -442,10 +454,13 @@ export async function writeWireRow(
   }
   const table = tableOf(entity);
   let current = await findStoredRow(entity, userId, syncId);
+  let revived: WireRow | undefined;
   if (!current && !entity.singleton) {
     const { restoreForSync } = await import("../trash/trash.js");
     if (await restoreForSync(userId, entity.type, syncId)) {
       current = await findStoredRow(entity, userId, syncId);
+      revived =
+        (await loadWireRow(entity, userId, syncId, resolvers)) ?? undefined;
     }
   }
 
@@ -467,9 +482,13 @@ export async function writeWireRow(
   let where = locate(entity, userId, syncId);
   let target = current;
   let adopted = false;
-  if (!target) {
+  let replaced: SyncRow | undefined;
+  // A copy of someone else's row never takes over one of the user's own.
+  if (!target && !extra.sharedSource) {
     target = await findAdoptableRow(entity, userId, resolved);
     if (target) {
+      const own = await ensureSyncId(entity, target);
+      replaced = (await loadWireRow(entity, userId, own, resolvers))?.wire;
       // Same row made on both sides: keep it and take the inbound syncId.
       where = eq(table.id, target.id);
       adopted = true;
@@ -523,7 +542,7 @@ export async function writeWireRow(
       resolveId: resolvers.resolveId,
     });
   }
-  return { id, created: !target };
+  return { id, created: !target, replaced, revived };
 }
 
 /** Deletes the user's row, through the entity's own remove when it has one. */

@@ -311,14 +311,8 @@ export function hashWire(
   wire: SyncRow,
   key: Buffer,
 ): string {
-  const skip = new Set([
-    ...LOCATION_KEYS,
-    ...entity.readOnlyFields,
-    ...(entity.hashIgnore ?? []),
-  ]);
   const content: Record<string, unknown> = {};
-  for (const [field, value] of Object.entries(wire)) {
-    if (skip.has(field)) continue;
+  for (const [field, value] of sentFields(entity, wire)) {
     const normalized = normalize(value);
     if (normalized === null || normalized === "") continue;
     content[field] = normalized;
@@ -372,6 +366,49 @@ export function unheldFields(
       field in stored &&
       !holds(normalize(stored[field]), normalize(pushed[field])),
   );
+}
+
+/** What a value says; an empty text says nothing. */
+function said(value: unknown): unknown {
+  const normalized = normalize(value);
+  return normalized === "" ? null : normalized;
+}
+
+export function sameValue(a: unknown, b: unknown): boolean {
+  return JSON.stringify(said(a)) === JSON.stringify(said(b));
+}
+
+/** The fields of a wire row that count as its content. */
+export function sentFields(
+  entity: RegisteredSyncEntity,
+  wire: SyncRow,
+): Array<[string, unknown]> {
+  const skip = new Set([
+    ...LOCATION_KEYS,
+    ...entity.readOnlyFields,
+    ...(entity.hashIgnore ?? []),
+  ]);
+  return Object.entries(wire).filter(([field]) => !skip.has(field));
+}
+
+/**
+ * Whether replacing `ours` with `theirs` takes something away that someone
+ * set here. Data from before the first sync (`merging`) only has to be in
+ * there: an empty field on this side says nothing yet, and a switch or a
+ * number may just be the default.
+ */
+export function losesOurs(
+  entity: RegisteredSyncEntity,
+  ours: SyncRow,
+  theirs: SyncRow,
+  merging: boolean,
+): boolean {
+  return sentFields(entity, ours).some(([field, value]) => {
+    if (!merging) return !sameValue(value, theirs[field]);
+    if (entity.mergeIgnore?.includes(field)) return false;
+    const our = said(value);
+    return typeof our !== "number" && !holds(said(theirs[field]), our);
+  });
 }
 
 /** Parents before children when an entity references itself. */

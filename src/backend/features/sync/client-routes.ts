@@ -198,6 +198,7 @@ export function createClientRouter(
           },
         });
 
+        await manager.stop(userId);
         const previous = await host.links.get(userId);
         if (previous) {
           await host.replica.removeSharedCopies(previous.userId);
@@ -222,10 +223,8 @@ export function createClientRouter(
           remoteUserId: linked.user.id,
           remoteUsername: linked.user.username,
         });
-        const engine = manager.engineFor(userId);
-        engine.reset();
         await manager.applyProxy(link);
-        engine.request(0);
+        manager.engineFor(userId).request(0);
         res.json(await statusBody(userId));
       } catch (error) {
         log.warn("Linking to a server failed", {
@@ -315,7 +314,7 @@ export function createClientRouter(
         })
         .catch(() => {});
 
-      manager.stop(userId);
+      await manager.stop(userId);
       await host.replica.removeSharedCopies(userId);
       if (keepData) {
         // New syncIds so this data reads as new if it is ever linked again.
