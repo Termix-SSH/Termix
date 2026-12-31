@@ -14,6 +14,7 @@ import { dbHealthMonitor } from "@/lib/db-health-monitor";
 import { getDeviceId } from "@/lib/device-id";
 import { APP_CHALLENGE_HEADER, pendingAppChallenge } from "@/lib/app-return";
 import { clearCoreReadCache, noteCoreRequest } from "@/api/core-read-cache";
+import { requestEnded, requestStarted } from "@/api/pending-requests";
 
 import type { EmbeddedFrameWindow } from "@/lib/embedded-frame";
 import { desktopBridge } from "@/lib/desktop-bridge";
@@ -211,6 +212,7 @@ function createApiInstance(
 
   instance.interceptors.request.use((config: AxiosRequestConfigExtended) => {
     noteCoreRequest(config.method);
+    if (!config.__longPoll) config.waitingId = requestStarted();
     config.startTime = performance.now();
     config.requestId = `req_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
     if (isDevMode) {
@@ -228,6 +230,7 @@ function createApiInstance(
     (response: AxiosResponse) => {
       noteCoreRequest(response.config.method);
       const config = response.config as AxiosRequestConfigExtended;
+      requestEnded(config.waitingId);
       const now = performance.now();
       const responseTime = Math.round(now - (config.startTime || now));
       const context: LogContext = {
@@ -248,6 +251,7 @@ function createApiInstance(
     },
     (error: AxiosErrorExtended) => {
       noteCoreRequest(error.config?.method);
+      requestEnded(error.config?.waitingId);
       const data = error.response?.data as
         { error?: string; code?: string } | undefined;
       const status = error.response?.status;
@@ -299,6 +303,8 @@ function isDev(): boolean {
 export interface AxiosRequestConfigExtended extends InternalAxiosRequestConfig {
   startTime?: number;
   requestId?: string;
+  /** Set while the request waits for its answer. */
+  waitingId?: number;
   __silentRetry?: boolean;
   /** The server holds the answer back, so it is not a slow request. */
   __longPoll?: boolean;

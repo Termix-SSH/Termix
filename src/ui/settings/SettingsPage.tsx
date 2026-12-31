@@ -5,6 +5,7 @@ import { ListRow } from "@/components/list";
 import { SearchBox } from "@/components/search-box";
 import { usePluginDocsUrl } from "@/components/use-plugin-docs-url";
 import { Block, PlaceBody, PlaceLoading } from "./parts";
+import { PlaceGate } from "./PlaceGate";
 import { PlaceDocsContext } from "@/settings/parts-context";
 import { EmptyState } from "@/components/empty-state";
 import { PluginIcon } from "@/plugin-frame/frame-plugin-icon";
@@ -50,6 +51,8 @@ const GROUPS: PlaceGroup[] = ["you", "server", "plugins"];
 
 /** Opens the Advanced fold around a row, scrolls to it and marks it. */
 function revealSetting(root: HTMLElement | null, id: string): boolean {
+  // Rows still move while the place loads.
+  if (root?.querySelector("[data-place-loading]")) return false;
   let el = root?.querySelector<HTMLElement>(
     `[data-setting="${CSS.escape(id)}"]`,
   );
@@ -116,7 +119,7 @@ export function SettingsPage(props: SettingsPageProps) {
     let timer = 0;
     const attempt = () => {
       if (revealSetting(detailRef.current, target)) return;
-      if (++tries < 25) timer = window.setTimeout(attempt, 120);
+      if (++tries < 35) timer = window.setTimeout(attempt, 120);
     };
     timer = window.setTimeout(attempt, 0);
     return () => window.clearTimeout(timer);
@@ -262,11 +265,18 @@ export function SettingsPage(props: SettingsPageProps) {
             }
           >
             {plugin ? (
-              <PluginPlace key={plugin.id} plugin={plugin} />
-            ) : View ? (
+              <PlaceGate key={plugin.id}>
+                <PluginPlace plugin={plugin} />
+              </PlaceGate>
+            ) : !View ? (
+              <EmptyState title={t("settings.nothingHere")} />
+            ) : placeId === "plugins" ? (
+              // Its list asks the registry, which can take a while.
               <View key={placeId} />
             ) : (
-              <EmptyState title={t("settings.nothingHere")} />
+              <PlaceGate key={placeId}>
+                <View />
+              </PlaceGate>
             )}
           </React.Suspense>
         </CardIconContext.Provider>
