@@ -450,6 +450,7 @@
 
 - Exporting hosts to a file keeps the RDP, VNC and Telnet logins, the domain, the SSH port, the SSH switch, the parent host and port knocking
 - A data export keeps folder colors, preferences, host sources, trusted host keys, pinned logins and saved feature secrets, and links them up again on the new server
+- Importing a Termix JSON file takes up to 2000 hosts instead of stopping at 100, so a big export can be read back in one go
 - Settings kept on this device, like a rearranged host overview, are no longer lost on reload
 - Sorting the host list also sorts the hosts nested under another host
 - Cloning a host copies all its settings, such as the connection settings, environment variables and proxy, and says so when some could not be copied

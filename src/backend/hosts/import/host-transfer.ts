@@ -110,11 +110,11 @@ export function createHostTransfer({ audit }: { audit: AuditCall }) {
       }),
 
     /**
-     * Core only: every host of a backup in one import. Split up, a host could
-     * land in another part than its jump host or parent host, and fail.
-     * Not part of the plugin API.
+     * Core only: every host of a backup or a Termix file in one import. Split
+     * up, a host could land in another part than its jump host or parent host,
+     * and fail. The caller sets the limit. Not part of the plugin API.
      */
-    importBackup: (
+    importAll: (
       hosts: unknown[],
       options: { overwrite?: boolean; credentials?: unknown[] },
     ) =>

@@ -11,7 +11,7 @@ import { getErrorMessage } from "@/lib/error-message";
 import { importSummary } from "./app-import";
 import { SAMPLE_HOSTS, downloadJson } from "./sample";
 
-const MAX_IMPORT_HOSTS = 100;
+const MAX_IMPORT_HOSTS = 2000;
 
 const SHOWN_ERRORS = 3;
 
@@ -63,10 +63,16 @@ export function FileImportView({
   };
 
   async function importJson(text: string) {
-    const parsed = JSON.parse(text);
-    const hosts = Array.isArray(parsed) ? parsed : (parsed.hosts ?? []);
+    let parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      toast.error(t("fileImport.notJson"));
+      return;
+    }
+    const hosts = Array.isArray(parsed) ? parsed : (parsed?.hosts ?? []);
     const credentials =
-      !Array.isArray(parsed) && Array.isArray(parsed.credentials)
+      !Array.isArray(parsed) && Array.isArray(parsed?.credentials)
         ? parsed.credentials
         : undefined;
     if (!Array.isArray(hosts) || hosts.length === 0) {
@@ -118,7 +124,10 @@ export function FileImportView({
         icon={<UploadIcon />}
         help={{ core: "importExport" }}
       >
-        <FormRow label={t("fileImport.file")} hint={t("fileImport.jsonHint")}>
+        <FormRow
+          label={t("fileImport.file")}
+          hint={t("fileImport.jsonLimitHint", { max: MAX_IMPORT_HOSTS })}
+        >
           <div>
             <Button
               variant="primary"

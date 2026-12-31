@@ -222,7 +222,7 @@ describe("backup routes", () => {
     const listed = await request("GET", "/backup/files");
     expect(listed.body.files).toHaveLength(1);
 
-    const importBackup = vi.fn(async (_hosts: unknown[]) => ({
+    const importAll = vi.fn(async (_hosts: unknown[]) => ({
       success: 1,
       updated: 0,
       skipped: 0,
@@ -230,7 +230,7 @@ describe("backup routes", () => {
       errors: [],
       createdHostIds: [],
     }));
-    Object.assign(mock.ctx.hosts, { importBackup });
+    Object.assign(mock.ctx.hosts, { importAll });
     const bad = await request("POST", "/backup/restore", {
       key: run.body.key,
       passphrase: "not the one",
@@ -240,7 +240,7 @@ describe("backup routes", () => {
       key: run.body.key,
     });
     expect(restored.body).toMatchObject({ success: 1 });
-    expect(importBackup.mock.calls[0][0][0]).toMatchObject({
+    expect(importAll.mock.calls[0][0][0]).toMatchObject({
       name: "web",
       password: "hunter2",
     });
@@ -305,7 +305,7 @@ describe("restoring many hosts", () => {
       });
       Object.assign(mock.ctx.hosts, {
         importMany: importHosts,
-        importBackup: importHosts,
+        importAll: importHosts,
       });
 
       const { key } = await backups.run("user-1");

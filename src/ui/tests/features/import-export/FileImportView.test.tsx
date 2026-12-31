@@ -41,13 +41,12 @@ function setup(result: Record<string, unknown>) {
   const input = document.querySelector(
     'input[type="file"]',
   ) as HTMLInputElement;
-  const pick = (hosts: unknown[]) => {
-    const file = new File([JSON.stringify({ hosts })], "hosts.json", {
-      type: "application/json",
-    });
+  const pickText = (text: string) => {
+    const file = new File([text], "hosts.json", { type: "application/json" });
     fireEvent.change(input, { target: { files: [file] } });
   };
-  return { api, onClose, onImported, pick };
+  const pick = (hosts: unknown[]) => pickText(JSON.stringify({ hosts }));
+  return { api, onClose, onImported, pick, pickText };
 }
 
 const host = { ip: "10.0.0.1", port: 22, username: "deploy" };
@@ -73,6 +72,31 @@ describe("FileImportView", () => {
         (call: unknown[]) => (call[1] as { overwrite: boolean }).overwrite,
       ),
     ).toEqual([false, true]);
+  });
+
+  it("sends a whole export in one go and stops past 2000 hosts", async () => {
+    const { api, pick } = setup({ success: 500, updated: 0, failed: 0 });
+    pick(Array.from({ length: 500 }, () => host));
+    await waitFor(() => expect(api.post).toHaveBeenCalledTimes(1));
+    expect(
+      (api.post.mock.calls[0] as unknown[])[1] as { hosts: unknown[] },
+    ).toMatchObject({ hosts: { length: 500 } });
+    pick(Array.from({ length: 2001 }, () => host));
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        'hosts.importTooMany:{"max":2000}',
+      ),
+    );
+    expect(api.post).toHaveBeenCalledTimes(1);
+  });
+
+  it("says when the file is not JSON", async () => {
+    const { api, pickText } = setup({});
+    pickText("Host web\n  HostName 10.0.0.2\n");
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith("fileImport.notJson"),
+    );
+    expect(api.post).not.toHaveBeenCalled();
   });
 
   it("says why hosts failed when nothing was imported", async () => {

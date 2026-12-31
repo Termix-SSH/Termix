@@ -28,6 +28,12 @@ async function start(permissions: string[] = ["import-export.use"]) {
     router: () => (router = express.Router()),
     permissions,
   });
+  // Core's own import, which takes a whole file. The mock only has the
+  // public one.
+  Object.assign(mock.ctx.hosts, {
+    importAll: (rows: unknown[], options: never) =>
+      mock.ctx.hosts.importMany(rows, options),
+  });
   await activate(await featureContextOf(mock));
 
   const app = express();
@@ -61,7 +67,7 @@ async function request(method: string, path: string, body?: unknown) {
 
 describe("bulk import", () => {
   it("imports the rows and reports the counts", async () => {
-    const spy = vi.spyOn(mock.ctx.hosts, "importMany");
+    const spy = vi.spyOn(mock.ctx.hosts, "importAll");
     const result = await request("POST", "/bulk-import", {
       hosts: [{ name: "a", ip: "10.0.0.1", port: 22, username: "root" }],
       overwrite: true,
@@ -85,15 +91,30 @@ describe("bulk import", () => {
     expect(result.status).toBe(400);
   });
 
-  it("refuses more than 100 hosts", async () => {
-    const hosts = Array.from({ length: 101 }, () => ({ ip: "10.0.0.1" }));
+  it("takes a whole export at once, up to 2000 hosts", async () => {
+    const spy = vi.spyOn(mock.ctx.hosts, "importAll").mockResolvedValue({
+      success: 2000,
+      updated: 0,
+      skipped: 0,
+      failed: 0,
+      errors: [],
+      createdHostIds: [],
+    });
+    const hosts = Array.from({ length: 2000 }, () => ({ ip: "10.0.0.1" }));
+    const result = await request("POST", "/bulk-import", { hosts });
+    expect(result.status).toBe(200);
+    expect(spy.mock.calls[0][0]).toHaveLength(2000);
+  });
+
+  it("refuses more than 2000 hosts", async () => {
+    const hosts = Array.from({ length: 2001 }, () => ({ ip: "10.0.0.1" }));
     const result = await request("POST", "/bulk-import", { hosts });
     expect(result.status).toBe(400);
-    expect(result.body.error).toMatch(/100/);
+    expect(result.body.error).toMatch(/2000/);
   });
 
   it("passes credential placeholders through", async () => {
-    const spy = vi.spyOn(mock.ctx.hosts, "importMany");
+    const spy = vi.spyOn(mock.ctx.hosts, "importAll");
     await request("POST", "/bulk-import", {
       hosts: [{ ip: "10.0.0.1" }],
       credentials: [{ alias: "deploy" }],
@@ -105,7 +126,7 @@ describe("bulk import", () => {
   });
 
   it("answers 403 when the user may not create hosts", async () => {
-    vi.spyOn(mock.ctx.hosts, "importMany").mockRejectedValue(
+    vi.spyOn(mock.ctx.hosts, "importAll").mockRejectedValue(
       new Error("The acting user lacks the hosts.create permission"),
     );
     const result = await request("POST", "/bulk-import", {
@@ -115,7 +136,7 @@ describe("bulk import", () => {
   });
 
   it("answers 400 with the reason when the import is invalid", async () => {
-    vi.spyOn(mock.ctx.hosts, "importMany").mockRejectedValue(
+    vi.spyOn(mock.ctx.hosts, "importAll").mockRejectedValue(
       new Error("An atomic import cannot overwrite existing hosts"),
     );
     const result = await request("POST", "/bulk-import", {

@@ -10,8 +10,7 @@ import { renderSshConfig } from "../../hosts/import/ssh-config-export.js";
 import type { ImportFile } from "./importers/types.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 
-const MAX_IMPORT_HOSTS = 100;
-const MAX_APP_HOSTS = 2000;
+const MAX_HOSTS = 2000;
 // Remmina and SecureCRT keep one file for each host.
 const MAX_APP_FILES = 2500;
 const MAX_APP_FILE_CHARS = 10 * 1024 * 1024;
@@ -56,7 +55,7 @@ export function registerRoutes(router: Router, ctx: FeatureContext): void {
    * /plugin-api/import-export/bulk-import:
    *   post:
    *     summary: Import hosts from Termix JSON rows
-   *     description: Imports up to 100 hosts for the signed-in user. The user needs the host create and edit permissions.
+   *     description: Imports up to 2000 hosts for the signed-in user. The user needs the host create and edit permissions.
    *     tags:
    *       - Import and Export
    *     requestBody:
@@ -95,13 +94,13 @@ export function registerRoutes(router: Router, ctx: FeatureContext): void {
         .status(400)
         .json({ error: "Hosts array is required and must not be empty" });
     }
-    if (hosts.length > MAX_IMPORT_HOSTS) {
+    if (hosts.length > MAX_HOSTS) {
       return res.status(400).json({
-        error: `Maximum ${MAX_IMPORT_HOSTS} hosts allowed per import`,
+        error: `Maximum ${MAX_HOSTS} hosts allowed per import`,
       });
     }
     try {
-      const result = await ctx.hosts.importMany(hosts, {
+      const result = await ctx.hosts.importAll(hosts, {
         overwrite: overwrite === true,
         credentials: Array.isArray(credentials) ? credentials : undefined,
       });
@@ -249,9 +248,9 @@ export function registerRoutes(router: Router, ctx: FeatureContext): void {
       }
       return fail(ctx, res, error);
     }
-    if (parsed.hosts.length > MAX_APP_HOSTS) {
+    if (parsed.hosts.length > MAX_HOSTS) {
       return res.status(400).json({
-        error: `Maximum ${MAX_APP_HOSTS} hosts allowed per import`,
+        error: `Maximum ${MAX_HOSTS} hosts allowed per import`,
         code: "tooMany",
       });
     }

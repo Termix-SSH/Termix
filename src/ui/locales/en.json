@@ -8804,7 +8804,8 @@
         "sampleHint": "A small file in the format Termix reads, to start from.",
         "moreErrors_one": "and {{count}} more problem",
         "moreErrors_other": "and {{count}} more problems",
-        "jsonHint": "Pick a Termix JSON file. Up to 100 hosts at once.",
+        "jsonLimitHint": "Pick a Termix JSON file. Up to {{max}} hosts at once.",
+        "notJson": "This file is not a Termix JSON file",
         "replace": "Replace hosts you already have",
         "replaceHint": "A host with the same address, port and username counts as the same. When off, it is skipped."
       }

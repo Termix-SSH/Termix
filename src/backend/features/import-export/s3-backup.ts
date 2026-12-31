@@ -358,7 +358,7 @@ export function createBackups(ctx: FeatureContext) {
       ? (parsed.credentials as Record<string, unknown>[])
       : undefined;
     if (!hosts.length) return { success: 0, updated: 0, skipped: 0, failed: 0 };
-    const { success, updated, skipped, failed } = await ctx.hosts.importBackup(
+    const { success, updated, skipped, failed } = await ctx.hosts.importAll(
       hosts,
       { overwrite, credentials },
     );
