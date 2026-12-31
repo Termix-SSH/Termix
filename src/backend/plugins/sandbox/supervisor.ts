@@ -309,8 +309,8 @@ class PluginProcess {
   /** Turned off for good; a start still on its way must not finish. */
   private off = false;
   /** Lines the plugin causes: its output, bad messages, refused queries. */
-  private readonly lines = new LineBudget(LOG_LINES_PER_MINUTE, (dropped) =>
-    this.log("warn", `dropped ${dropped} log lines`),
+  private readonly lines = new LineBudget(LOG_LINES_PER_MINUTE, () =>
+    this.log("warn", "wrote too many log lines, some are left out"),
   );
   readonly tokens = new SandboxTokenStore();
   /** Why it can never stop when idle, or null. */

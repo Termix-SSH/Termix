@@ -37,6 +37,15 @@ describe("the output of a plugin process", () => {
     expect(Math.max(...lines.map((l) => l.length))).toBeLessThan(80 * 1024);
   });
 
+  it("passes on a set number of lines a minute", async () => {
+    const stream = new PassThrough();
+    const lines: string[] = [];
+    readLines(stream, (line) => lines.push(line), 3);
+    stream.end("line\n".repeat(10_000));
+    await finished(stream);
+    expect(lines).toHaveLength(3);
+  });
+
   it("does nothing without a stream", () => {
     expect(() => readLines(null, () => {})).not.toThrow();
   });

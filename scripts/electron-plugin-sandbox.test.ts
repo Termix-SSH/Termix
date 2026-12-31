@@ -6,10 +6,13 @@
 import { EventEmitter } from "node:events";
 import { createRequire } from "node:module";
 import path from "node:path";
+import { PassThrough } from "node:stream";
+import { finished } from "node:stream/promises";
 import { pathToFileURL } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import * as policy from "../src/backend/plugins/sandbox/launcher/policy.js";
 import * as frames from "../src/backend/plugins/sandbox/frames.js";
+import * as outputLines from "../src/backend/plugins/sandbox/output-lines.js";
 
 const require = createRequire(import.meta.url);
 const { createPluginSandboxHost } = require("../electron/plugin-sandbox.cjs");
@@ -38,7 +41,7 @@ class FakePort extends EventEmitter {
 
 function fakeChild() {
   const stdinWrites: Buffer[] = [];
-  const stderr = Object.assign(new EventEmitter(), { setEncoding: vi.fn() });
+  const stderr = new PassThrough();
   return Object.assign(new EventEmitter(), {
     pid: 4321,
     stdin: Object.assign(new EventEmitter(), {
@@ -93,6 +96,7 @@ function setup(options: Record<string, unknown> = {}) {
     },
     loadPolicy: () => policy,
     loadFrames: () => frames,
+    loadOutput: () => outputLines,
     ...options,
   });
   return { host, backend, spawns, posted, ports };
@@ -188,6 +192,26 @@ describe("desktop plugin sandbox host", () => {
     child.stdout.emit("data", frame.subarray(0, 3));
     child.stdout.emit("data", frame.subarray(3));
     expect(ports[0].posted).toEqual([Buffer.from("hello")]);
+  });
+
+  it("passes on what the child writes to stderr, but not without end", async () => {
+    const { host, backend, spawns, posted } = setup();
+    vi.spyOn(require("fs"), "mkdirSync").mockImplementation(() => undefined);
+    host.handle(spawnMessage(), backend);
+    await settle();
+    const { stderr } = spawns[0].child;
+    stderr.write("hello\n");
+    stderr.end("fatal: no end of line");
+    await finished(stderr);
+    const lines = () =>
+      posted.filter((p) => p.message.op === "log").map((p) => p.message.line);
+    expect(lines()).toEqual(["hello", "fatal: no end of line"]);
+
+    host.handle(spawnMessage({ id: "r2" }), backend);
+    await settle();
+    spawns[1].child.stderr.end("flood\n".repeat(50_000));
+    await finished(spawns[1].child.stderr);
+    expect(lines().length).toBeLessThan(2000);
   });
 
   it("stops a child that sends a frame over the limit", async () => {

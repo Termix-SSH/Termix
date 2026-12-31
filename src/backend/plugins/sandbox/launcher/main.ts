@@ -30,7 +30,7 @@ import { signalProcess, type Owner } from "./signal.js";
 import { createOomTracker, exitCodeFor, stopMessage } from "./exit.js";
 import { readMemoryLimit } from "../memory-limit.js";
 import { preferOomKill } from "../oom-score.js";
-import { readLines } from "../output-lines.js";
+import { FORWARDED_LINES_PER_MINUTE, readLines } from "../output-lines.js";
 
 const SANDBOX_MESSAGE = "tmx-sandbox";
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -243,8 +243,11 @@ function startPlugin(
     [child.stdout, "out"],
     [child.stderr, "err"],
   ] as const) {
-    readLines(stream, (line) =>
-      reply(core, { op: "log", id, stream: name, line: line.slice(0, 4000) }),
+    readLines(
+      stream,
+      (line) =>
+        reply(core, { op: "log", id, stream: name, line: line.slice(0, 4000) }),
+      FORWARDED_LINES_PER_MINUTE,
     );
   }
   child.once("exit", (code, signal) => {

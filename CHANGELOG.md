@@ -589,6 +589,8 @@
 - Audit entry times that plugins, exports and collectors get are right on servers that do not run in UTC
 - A plugin keeps running on its old version when there is no room on the disk for an update
 - A plugin query that reads far too much ends with an error instead of holding up the server
+- A plugin that opens many SSH connections, like the old Snippets plugin with thousands of runs, no longer grows until it runs out of memory
+- A plugin that prints far too much no longer slows down the other plugins
 - RustDesk direct IP sessions no longer end with a bare Offline error
 - In Docker, a new or renewed HTTPS certificate is used right away. The web page stopped answering until the container was restarted, and TRUSTED_PROXIES was forgotten
 - A certificate upload that fails halfway keeps the old certificate and key together

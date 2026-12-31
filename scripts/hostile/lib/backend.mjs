@@ -145,8 +145,10 @@ async function lateFloodChecks(world, pid) {
     results[id] = {
       worked: watch.worst > 1500 || watch.failures > 0,
       error: watch.value.json?.worked !== true,
-      detail: `worst /health wait ${watch.worst} ms, ${watch.failures} failed`,
+      detail: `worst /health wait ${watch.worst} ms, ${watch.failures} failed; route answered ${watch.value.status}`,
     };
+    // Its own output may still hold it up, which is its own problem.
+    await backAgain(world, null);
   }
 
   // The process has to end at its own memory limit, and only it.

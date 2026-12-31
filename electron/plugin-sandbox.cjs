@@ -30,6 +30,7 @@ function realPath(file) {
  *
  * @typedef {typeof import("../src/backend/plugins/sandbox/launcher/policy.js")} Policy
  * @typedef {typeof import("../src/backend/plugins/sandbox/frames.js")} Frames
+ * @typedef {typeof import("../src/backend/plugins/sandbox/output-lines.js")} OutputLines
  */
 
 /**
@@ -45,6 +46,7 @@ function realPath(file) {
  *   log?: import("./types").Log,
  *   loadPolicy?: () => Policy,
  *   loadFrames?: () => Frames,
+ *   loadOutput?: () => OutputLines,
  * }} deps
  */
 function createPluginSandboxHost(deps) {
@@ -64,6 +66,8 @@ function createPluginSandboxHost(deps) {
       ),
     loadFrames = () =>
       require(path.join(backendDir, "plugins", "sandbox", "frames.js")),
+    loadOutput = () =>
+      require(path.join(backendDir, "plugins", "sandbox", "output-lines.js")),
   } = deps;
   // The pinned Node can't read the asar. What main itself loads stays in it,
   // where the app's integrity check covers it.
@@ -77,6 +81,8 @@ function createPluginSandboxHost(deps) {
   let policy = null;
   /** @type {Frames | null} */
   let frames = null;
+  /** @type {OutputLines | null} */
+  let outputLines = null;
   /** @type {import("./plugin-runtime.cjs").PluginRuntime | null} */
   let runtime = null;
 
@@ -119,6 +125,7 @@ function createPluginSandboxHost(deps) {
     const id = String(request.id ?? "");
     const rules = (policy ??= loadPolicy());
     const wire = (frames ??= loadFrames());
+    const output = (outputLines ??= loadOutput());
     if (children.has(id) || !rules.isPluginId(String(request.pluginId ?? ""))) {
       reply(backend, { op: "error", id, message: "bad request" });
       return;
@@ -214,26 +221,17 @@ function createPluginSandboxHost(deps) {
     );
     child.stdout.on("data", (chunk) => reader.push(chunk));
 
-    let buffer = "";
-    child.stderr.setEncoding("utf8");
-    child.stderr.on("data", (chunk) => {
-      buffer += String(chunk);
-      let index = buffer.indexOf("\n");
-      while (index >= 0) {
-        const line = buffer.slice(0, index).replace(/\r$/, "");
-        buffer = buffer.slice(index + 1);
-        if (line) {
-          reply(backend, {
-            op: "log",
-            id,
-            stream: "err",
-            line: line.slice(0, 4000),
-          });
-        }
-        index = buffer.indexOf("\n");
-      }
-      if (buffer.length > 64 * 1024) buffer = "";
-    });
+    output.readLines(
+      child.stderr,
+      (/** @type {string} */ line) =>
+        reply(backend, {
+          op: "log",
+          id,
+          stream: "err",
+          line: line.slice(0, 4000),
+        }),
+      output.FORWARDED_LINES_PER_MINUTE,
+    );
 
     child.once("exit", (code, signal) => {
       children.delete(id);
