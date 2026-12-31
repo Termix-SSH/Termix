@@ -144,6 +144,8 @@ test("a backup code signs in when the key is lost", async () => {
   await button("Continue to verify").click();
   await page.getByPlaceholder("000000").fill(totp(secret));
   await button("Verify").click();
+  // The key is in use already, so it is asked for first.
+  await inDialog(page, "Use security key").click();
   const codes = page.locator(".grid-cols-2 > span");
   await expect(codes.first()).toBeVisible();
   const [first, second] = await codes.allInnerTexts();
