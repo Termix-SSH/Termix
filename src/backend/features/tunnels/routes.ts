@@ -23,6 +23,7 @@ import {
 import type { SavedTunnelStore } from "./saved-store.js";
 import { socketOf } from "../../../types/tunnels/sockets.js";
 import type { FeatureContext } from "../types.js";
+import { bindStream } from "../../auth/socket-sessions.js";
 import { userEvents } from "../../http/user-events.js";
 import { actor } from "../shared/requests.js";
 import { isNonEmptyString } from "../../utils/values.js";
@@ -152,6 +153,7 @@ export function registerTunnelRoutes(
    *         description: Missing the tunnels.use permission.
    */
   router.get("/status/stream", (req: Request, res: Response) => {
+    bindStream(req, res);
     res.writeHead(200, {
       "Content-Type": "text/event-stream",
       "Cache-Control": "no-store, no-transform",

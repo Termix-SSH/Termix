@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createUserEventsClient } from "@/api/user-events";
+import { createUserEventsClient, userEventsClient } from "@/api/user-events";
 
 function setHidden(hidden: boolean) {
   vi.spyOn(document, "hidden", "get").mockReturnValue(hidden);
@@ -76,4 +76,24 @@ describe("a hidden window's event stream", () => {
     expect(connect).toHaveBeenCalledTimes(1);
     events.stop();
   });
+});
+
+it("signs the window out when the server refuses its stream", async () => {
+  vi.useFakeTimers();
+  const answers = [
+    new Response("", { status: 200 }),
+    new Response(JSON.stringify({ error: "Invalid token" }), { status: 401 }),
+  ];
+  vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+    answers.shift()!,
+  );
+  const logout = vi.fn();
+  window.addEventListener("termix:logout", logout);
+  userEventsClient().want("jobs");
+  await vi.advanceTimersByTimeAsync(1_000);
+  expect(logout).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(5_000);
+  expect(logout).toHaveBeenCalledOnce();
+  userEventsClient().stop();
+  window.removeEventListener("termix:logout", logout);
 });

@@ -1,6 +1,7 @@
 import { readServerEvents } from "@/lib/server-events";
 import { wait } from "@/lib/wait";
 import { createListeners } from "@/lib/listeners";
+import { noteRefused } from "@/api/client";
 import { coreFetch } from "@/api/plugin-transport";
 
 /**
@@ -177,11 +178,17 @@ const HIDDEN_MS = 60_000;
 export function userEventsClient(): UserEventsClient {
   if (!shared) {
     shared = createUserEventsClient({
-      connect: (topics, init) =>
-        coreFetch(
+      connect: async (topics, init) => {
+        const startedAt = performance.now();
+        const response = await coreFetch(
           `/events?topics=${encodeURIComponent(topics.join(","))}`,
           init,
-        ),
+        );
+        // The server ends the stream with the login, so this window hears it
+        // without asking for anything else.
+        await noteRefused(response, startedAt);
+        return response;
+      },
       ...(window.isSecureContext ? {} : { hiddenMs: HIDDEN_MS }),
     });
   }

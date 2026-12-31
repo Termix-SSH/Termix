@@ -1,5 +1,6 @@
 import express, { type Request, type Response } from "express";
 import { AuthManager } from "../auth/auth-manager.js";
+import { bindStream } from "../auth/socket-sessions.js";
 import { PermissionManager } from "../rbac/permission-manager.js";
 import { databaseLogger } from "../logging/logger.js";
 import { jobs, JOBS_TOPIC } from "./jobs.js";
@@ -205,6 +206,7 @@ eventsRouter.get("/", async (req: Request, res: Response) => {
   } catch (error) {
     return failed(res, error, "events_open");
   }
+  bindStream(req, res);
   await userEvents.open(req, res, userId, topics);
 });
 

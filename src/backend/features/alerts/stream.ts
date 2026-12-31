@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { bindStream } from "../../auth/socket-sessions.js";
 import { userEvents, type UserEvents } from "../../http/user-events.js";
 
 export const ALERTS_TOPIC = "alerts";
@@ -16,6 +17,7 @@ export function createAlertStream(hub: UserEvents = userEvents) {
       userId: string,
       hello: unknown,
     ): Promise<void> {
+      bindStream(req, res);
       await hub.open(req, res, userId, [ALERTS_TOPIC], { skipHello: true });
       try {
         res.write(`event: unread\ndata: ${JSON.stringify(hello)}\n\n`);

@@ -1,5 +1,5 @@
 /**
- * Ties every open socket to the login session that opened it.
+ * Ties every open socket and event stream to the login session that opened it.
  *
  * A socket outlives the request that authenticated it, so without this a
  * revoked, expired or idle session kept whatever sockets it already had.
@@ -7,6 +7,7 @@
  * idle timeout and anything deleted another way.
  */
 
+import type { Request, Response } from "express";
 import {
   createCurrentApiKeyRepository,
   createCurrentSessionRepository,
@@ -18,6 +19,9 @@ import {
   type OpenSocket,
   type SocketBinding,
 } from "./open-sockets.js";
+import type { AuthenticatedRequest } from "./auth-request.js";
+import { getClientIp } from "../http/request-origin.js";
+import { endQuietly } from "../utils/end-quietly.js";
 
 const SOCKET_SWEEP_MS = 5_000;
 /** How long an API key's carrier session is kept ahead while its socket is open. */
@@ -105,6 +109,25 @@ export function bindSocket(binding: SocketBinding): BoundSocket {
   };
 }
 
+/** Stands in for the session of a stream that an API key opened. */
+const API_KEY_STREAM = "api-key:";
+
+/** Ends an event stream together with the login or API key that opened it. */
+export function bindStream(req: Request, res: Response): void {
+  const { sessionId, apiKeyId, ...caller } = req as AuthenticatedRequest;
+  // The session belongs to the admin, whoever they act as.
+  const userId = caller.actingAdminUserId ?? caller.userId;
+  if (!userId || (!sessionId && !apiKeyId)) return;
+  const { unbind } = bindSocket({
+    sessionId: sessionId ?? `${API_KEY_STREAM}${apiKeyId}`,
+    userId,
+    apiKeyId,
+    address: getClientIp(req),
+    close: () => endQuietly(res),
+  });
+  res.on("close", unbind);
+}
+
 export function idleExpired(session: {
   idleTimeout: number | null;
   lastActiveAt: string;
@@ -158,6 +181,13 @@ async function sweepOnce(): Promise<void> {
     const set = bySession.get(id);
     if (!set) continue;
     const entries = [...set];
+    if (id.startsWith(API_KEY_STREAM)) {
+      const keyId = id.slice(API_KEY_STREAM.length);
+      if (!(await store.apiKeyUsable(keyId, entries[0].binding.userId))) {
+        endSocketSession(id);
+      }
+      continue;
+    }
     const row = rows.get(id);
     if (
       !row ||

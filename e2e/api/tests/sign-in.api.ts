@@ -3,6 +3,7 @@ import {
   Client,
   admin,
   anonymous,
+  base,
   sessionToken,
   signIn,
   unique,
@@ -286,10 +287,17 @@ describe("sessions and users", () => {
     const { userId } = await client.get("/users/me");
     const socket = await Socket.open(TERMINAL, client.token);
     expect(socket.closed).toBeNull();
+    const events = await fetch(`${base()}/events?topics=jobs`, {
+      headers: { authorization: `Bearer ${client.token}` },
+      signal: AbortSignal.timeout(20_000),
+    });
+    expect(events.status).toBe(200);
 
     await admin().post(`/users/admin/${userId}/disable`);
     // Well under the half minute between two looks at open sockets.
     await expect.poll(() => socket.closed?.code, { timeout: 3_000 }).toBe(1008);
+    // Reads to its end, which only comes when the server ends it.
+    await events.text();
     await client.want(401, "GET", "/users/me");
     const again = await Socket.open(TERMINAL, client.token).catch(() => null);
     if (again) await expect.poll(() => again.closed?.code).toBe(1008);

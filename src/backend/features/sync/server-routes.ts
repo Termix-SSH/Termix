@@ -5,6 +5,7 @@
  */
 
 import express, { type Request, type Response } from "express";
+import { bindStream } from "../../auth/socket-sessions.js";
 import { userOf } from "./client-helpers.js";
 import type { PluginSyncHost } from "../../plugins/sdk/backend.js";
 import {
@@ -398,6 +399,7 @@ export function createServerRouter(
     authenticate,
     async (req: Request, res: Response) => {
       const userId = userOf(req);
+      bindStream(req, res);
       res.setHeader("Content-Type", "text/event-stream");
       res.setHeader("Cache-Control", "no-cache, no-transform");
       res.setHeader("Connection", "keep-alive");

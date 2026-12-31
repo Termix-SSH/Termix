@@ -183,6 +183,19 @@ function handleEndedLogin(startedAt: number): void {
   userWasAuthenticated = false;
 }
 
+/** The same for a request that does not go through axios. */
+export async function noteRefused(
+  response: Response,
+  startedAt: number,
+): Promise<void> {
+  if (response.status !== 401) return;
+  const data = await response
+    .clone()
+    .json()
+    .catch(() => undefined);
+  if (isEndedLogin(data)) handleEndedLogin(startedAt);
+}
+
 function createApiInstance(
   baseURL: string,
   service: keyof typeof SERVICE_LOGGERS,
