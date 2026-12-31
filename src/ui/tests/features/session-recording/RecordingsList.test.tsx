@@ -143,6 +143,24 @@ describe("the recordings list", () => {
     expect(await screen.findByText("list.noMatches")).toBeTruthy();
   });
 
+  it("shows a recording once when new ones pushed the pages along", async () => {
+    await show();
+    const older = recording({ id: 3, target: "older" });
+    api.listRecordings.mockResolvedValue({ logs: [live, older], total: 151 });
+    fireEvent.click(screen.getByText("list.more"));
+    await act(async () => {});
+    expect(screen.getAllByRole("row")).toHaveLength(5);
+  });
+
+  it("says when more could not be read", async () => {
+    await show();
+    api.listRecordings.mockRejectedValue(new Error("down"));
+    fireEvent.click(screen.getByText("list.more"));
+    await act(async () => {});
+    expect(toast.error).toHaveBeenCalledWith("list.loadFailed");
+    expect(screen.getByText("web-1")).toBeTruthy();
+  });
+
   it("asks only for one's own without the right to audit", async () => {
     may.audit = false;
     may["admin.plugins.manage"] = false;

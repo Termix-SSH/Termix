@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePermission, useTranslation } from "@/app-api";
-import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
 import {
   DropdownMenu,
@@ -8,42 +7,22 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
-import { EmptyState } from "@/components/empty-state";
-import {
-  DeviceCameraVideoIcon,
-  DownloadIcon,
-  TrashIcon,
-  XIcon,
-} from "@/components/icons";
+import { DownloadIcon, TrashIcon, XIcon } from "@/components/icons";
 import { TableLayout } from "@/components/layouts/layouts";
-import { LoadingState } from "@/components/loading-state";
 import { Pane } from "@/components/pane";
-import { ToolbarSelect } from "@/components/panel-layout";
-import type { RowAction } from "@/components/row-actions";
-import { SearchBox } from "@/components/search-box";
-import { Table, type TableColumn, type TableSort } from "@/components/table";
+import { Table, type TableSort } from "@/components/table";
 import { useIsMobile } from "@/hooks/use-mobile";
 import type { Recording, RecordingSort } from "@/types/session-recording/api";
-import { formatBytes, formatDateTime } from "@/lib/format";
-import { clock, typeName } from "./format";
+import { recordingColumns } from "./list-columns";
+import { recordingRowActions } from "./list-row-actions";
+import { RecordingsEmpty } from "./RecordingsEmpty";
+import { ANY, RecordingsFilters, type Filters } from "./RecordingsFilters";
 import { useRecordingActions } from "./use-recording-actions";
 import { useRecordings } from "./use-recordings";
 
-const ANY = "any";
-const TYPES = [
-  "ssh",
-  "local",
-  "serial",
-  "docker",
-  "telnet",
-  "rdp",
-  "vnc",
-  "ard",
-  "rustdesk",
-];
-const DAYS = ["1", "7", "30"];
 const DAY_MS = 86_400_000;
 const NEWEST: TableSort = { column: "startedAt", direction: "desc" };
+const NO_FILTERS: Filters = { text: "", protocol: ANY, days: ANY, mine: false };
 
 export interface RecordedHost {
   id: number;
@@ -67,13 +46,11 @@ export function RecordingsList({
   const isMobile = useIsMobile();
   const mayAudit = usePermission("audit");
   const actions = useRecordingActions();
-  const [text, setText] = useState("");
+  const [filters, setFilters] = useState(NO_FILTERS);
   const [search, setSearch] = useState("");
-  const [protocol, setProtocol] = useState(ANY);
-  const [days, setDays] = useState(ANY);
-  const [mine, setMine] = useState(false);
   const [sort, setSort] = useState<TableSort>(NEWEST);
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const { text, protocol, days, mine } = filters;
 
   useEffect(() => {
     const timer = setTimeout(() => setSearch(text.trim()), 250);
@@ -116,132 +93,17 @@ export function RecordingsList({
     await refresh();
   };
 
-  const rowActions = (recording: Recording): RowAction[] => [
-    { id: "play", label: t("list.play"), onSelect: () => onOpen(recording) },
-    {
-      id: "link",
-      label: t("player.copyLink"),
-      onSelect: () => void actions.copyLink(recording.id),
-    },
-    ...actions.exportActions([recording]).map((action, index) => ({
-      ...action,
-      label: t("export.as", { format: action.label }),
-      separator: index === 0,
-    })),
-    ...(actions.mayAudit
-      ? [
-          {
-            id: "hold",
-            label: t(recording.hold ? "list.holdOff" : "list.holdOn"),
-            separator: true,
-            onSelect: () =>
-              void actions.setHold(recording, !recording.hold).then((ok) => {
-                if (ok) void refresh();
-              }),
-          },
-        ]
-      : []),
-    ...(actions.mayDelete
-      ? [
-          {
-            id: "delete",
-            label: t("list.delete"),
-            danger: true,
-            separator: true,
-            onSelect: () => void remove([recording]),
-          },
-        ]
-      : []),
-  ];
-
-  const columns: TableColumn<Recording>[] = [
-    {
-      id: "target",
-      header: t("list.host"),
-      width: isMobile ? 170 : 240,
-      sortValue: (recording) => recording.target,
-      title: (recording) => recording.target ?? undefined,
-      cell: (recording) => (
-        <span className="flex min-w-0 items-center gap-2">
-          <span className="min-w-0 truncate">
-            {recording.target ?? t("list.noHost")}
-          </span>
-          {!recording.endedAt && <Badge>{t("list.live")}</Badge>}
-          {recording.hold && <Badge>{t("list.onHold")}</Badge>}
-        </span>
-      ),
-    },
-    {
-      id: "protocol",
-      header: t("list.type"),
-      width: 110,
-      dim: true,
-      sortValue: (recording) => recording.protocol,
-      cell: (recording) => typeName(recording.protocol, t),
-    },
-    ...(everyone
-      ? [
-          {
-            id: "username",
-            header: t("list.person"),
-            width: 160,
-            dim: true,
-            sortValue: (recording: Recording) => recording.username,
-            cell: (recording: Recording) => recording.username ?? "",
-          },
-        ]
-      : []),
-    {
-      id: "startedAt",
-      header: t("list.started"),
-      width: 180,
-      dim: true,
-      sortValue: (recording) => recording.startedAt,
-      cell: (recording) => formatDateTime(recording.startedAt),
-    },
-    {
-      id: "duration",
-      header: t("list.length"),
-      width: 100,
-      dim: true,
-      sortValue: (recording) => recording.duration,
-      cell: (recording) =>
-        recording.duration === null ? "" : clock(recording.duration * 1000),
-    },
-    {
-      id: "sizeBytes",
-      header: t("list.size"),
-      width: 100,
-      dim: true,
-      sortValue: (recording) => recording.sizeBytes,
-      cell: (recording) =>
-        recording.sizeBytes === null ? "" : formatBytes(recording.sizeBytes),
-    },
-  ];
-  const shownColumns = isMobile
-    ? columns.filter(({ id }) => id === "target" || id === "startedAt")
-    : columns;
+  const rowActions = (recording: Recording) =>
+    recordingRowActions(recording, {
+      t,
+      actions,
+      onOpen,
+      onHeld: () => void refresh(),
+      onRemove: (list) => void remove(list),
+    });
 
   const filtered =
     !!search || protocol !== ANY || days !== ANY || host !== null || mine;
-  const state =
-    status === "loading" ? (
-      <LoadingState />
-    ) : status === "failed" ? (
-      <EmptyState
-        icon={DeviceCameraVideoIcon}
-        title={t("list.loadFailed")}
-        action={
-          <Button onClick={() => void refresh()}>{t("list.retry")}</Button>
-        }
-      />
-    ) : (
-      <EmptyState
-        icon={DeviceCameraVideoIcon}
-        title={t(filtered ? "list.noMatches" : "list.empty")}
-        hint={filtered ? undefined : t("list.emptyHint")}
-      />
-    );
 
   return (
     <TableLayout
@@ -291,56 +153,18 @@ export function RecordingsList({
         )
       }
       end={
-        <>
-          <SearchBox
-            value={text}
-            onChange={setText}
-            placeholder={t("list.search")}
-          />
-          {!isMobile && (
-            <>
-              <ToolbarSelect
-                label={t("list.type")}
-                value={protocol}
-                onChange={setProtocol}
-                options={[
-                  { value: ANY, label: t("list.anyType") },
-                  ...TYPES.map((value) => ({
-                    value,
-                    label: typeName(value, t),
-                  })),
-                ]}
-              />
-              {mayAudit && (
-                <ToolbarSelect
-                  label={t("list.person")}
-                  value={mine ? "mine" : ANY}
-                  onChange={(value) => setMine(value === "mine")}
-                  options={[
-                    { value: ANY, label: t("list.everyone") },
-                    { value: "mine", label: t("list.mine") },
-                  ]}
-                />
-              )}
-            </>
-          )}
-          <ToolbarSelect
-            label={t("list.started")}
-            value={days}
-            onChange={setDays}
-            options={[
-              { value: ANY, label: t("list.anyTime") },
-              ...DAYS.map((value) => ({
-                value,
-                label: t("list.lastDays", { count: Number(value) }),
-              })),
-            ]}
-          />
-        </>
+        <RecordingsFilters
+          filters={filters}
+          onChange={(change) =>
+            setFilters((current) => ({ ...current, ...change }))
+          }
+          isMobile={isMobile}
+          mayAudit={mayAudit}
+        />
       }
     >
       <Table
-        columns={shownColumns}
+        columns={recordingColumns(t, { isMobile, everyone })}
         rows={recordings}
         rowKey={(recording) => String(recording.id)}
         label={t("list.title")}
@@ -352,7 +176,15 @@ export function RecordingsList({
         onSelectedChange={isMobile ? undefined : setSelected}
         onRowOpen={onOpen}
         rowActions={rowActions}
-        state={recordings.length === 0 ? state : undefined}
+        state={
+          recordings.length === 0 ? (
+            <RecordingsEmpty
+              status={status}
+              filtered={filtered}
+              onRetry={() => void refresh()}
+            />
+          ) : undefined
+        }
       />
       {recordings.length > 0 && recordings.length < total && (
         <Pane edge="top" className="flex shrink-0 justify-center p-2">

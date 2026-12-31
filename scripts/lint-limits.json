@@ -76,7 +76,6 @@
   "src/ui/features/import-export/AppImportView.tsx > AppImportView: 32",
   "src/ui/features/import-export/BackupView.tsx > BackupView: 31",
   "src/ui/features/import-export/BackupView.tsx > formOf: 30",
-  "src/ui/features/session-recording/RecordingsList.tsx > RecordingsList: 32",
   "src/ui/features/snippets/ScheduleForm.tsx > ScheduleForm: 44",
   "src/ui/features/snippets/SnippetEditor.tsx > SnippetEditor: 26",
   "src/ui/features/snippets/SnippetsScreen.tsx > SnippetsScreen: 44",
