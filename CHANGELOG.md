@@ -835,6 +835,8 @@
 - Sync errors name the host or other item they are about
 - A tunnel passes on a reply to a program that has already finished sending, instead of cutting it off
 - A tunnel says when its port is already in use or needs more rights
+- A tunnel from this computer comes back by itself after the connection to the server or the SSH host drops
+- A large download through a tunnel from this computer is no longer cut off at the end
 
 ### Removed
 

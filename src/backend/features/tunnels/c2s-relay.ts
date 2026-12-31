@@ -65,7 +65,9 @@ export function keepRelayAlive(ws: WebSocket, intervalMs = RELAY_PING_MS) {
   });
   const timer = setInterval(() => {
     if (ws.readyState !== 1) return;
-    if (unanswered >= MISSED_PINGS) {
+    // A paused socket reads no pongs.
+    if (ws.isPaused) unanswered = 0;
+    else if (unanswered >= MISSED_PINGS) {
       ws.terminate();
       return;
     }
@@ -129,6 +131,14 @@ function describeC2SRelayError(error: unknown): string {
   return message || "Failed to open relay";
 }
 
+function isDoneSending(text: string): boolean {
+  try {
+    return (JSON.parse(text) as { type?: string }).type === "end";
+  } catch {
+    return false;
+  }
+}
+
 function pauseForBackpressure(ws: WebSocket, source?: Duplex): void {
   if (!source || ws.bufferedAmount <= WS_HIGH_WATERMARK) return;
 
@@ -168,11 +178,16 @@ function writeRemoteChunk(
     closeTarget();
     return;
   }
-  if (!target.write(chunk)) {
+  if (!target.write(chunk) && !ws.isPaused) {
     ws.pause();
-    target.once("drain", () => {
+    // A stream that closes never drains, and the relay must not stay paused.
+    const resume = () => {
+      target.off("drain", resume);
+      target.off("close", resume);
       if (ws.readyState === 1) ws.resume();
-    });
+    };
+    target.once("drain", resume);
+    target.once("close", resume);
   }
 }
 
@@ -311,12 +326,13 @@ export function createC2SRelay(ctx: FeatureContext) {
     const streams = new Map<string, Duplex>();
     let closed = false;
 
-    const closeStream = (streamId: string) => {
+    const closeStream = (streamId: string, flush = false) => {
       const stream = streams.get(streamId);
       if (!stream) return;
       streams.delete(streamId);
       try {
-        stream.destroy();
+        if (flush) stream.end(() => stream.destroy());
+        else stream.destroy();
       } catch {
         // Already gone.
       }
@@ -348,6 +364,8 @@ export function createC2SRelay(ctx: FeatureContext) {
           inbound,
         );
       });
+      // Done sending, but maybe still waiting for an answer.
+      inbound.on("end", () => sendMessage(ws, { type: "end", streamId }));
       inbound.on("close", () => {
         streams.delete(streamId);
         sendMessage(ws, { type: "close", streamId });
@@ -391,7 +409,7 @@ export function createC2SRelay(ctx: FeatureContext) {
             );
           }
         } else if (message.type === "close") {
-          closeStream(streamId);
+          closeStream(streamId, true);
         }
       } catch (error) {
         ctx.log.warn(
@@ -469,7 +487,9 @@ export function createC2SRelay(ctx: FeatureContext) {
     };
 
     outbound.on("data", (chunk: Buffer) => {
-      if (ws.readyState === 1) ws.send(chunk);
+      if (ws.readyState !== 1) return;
+      ws.send(chunk);
+      pauseForBackpressure(ws, outbound);
     });
     outbound.on("close", () => {
       if (ws.readyState === 1) ws.close();
@@ -487,16 +507,20 @@ export function createC2SRelay(ctx: FeatureContext) {
     ws.on("close", close);
     ws.on("error", close);
     ws.on("message", (data, isBinary) => {
-      if (!isBinary) return;
+      if (!isBinary) {
+        // The program on the desktop is done sending but still listens.
+        if (isDoneSending(data.toString())) outbound.end();
+        return;
+      }
       const chunk = Buffer.isBuffer(data)
         ? data
         : Array.isArray(data)
           ? Buffer.concat(data)
           : Buffer.from(data as ArrayBuffer);
-      outbound.write(chunk);
+      writeRemoteChunk(outbound, chunk, ws, () => ws.close());
     });
 
-    ws.send(JSON.stringify({ type: "ready" }));
+    ws.send(JSON.stringify({ type: "ready", halfClose: true }));
   }
 
   async function test(ws: WebSocket, message: C2SOpenMessage): Promise<void> {

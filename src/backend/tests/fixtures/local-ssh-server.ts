@@ -334,6 +334,10 @@ export async function startLocalSshServer(
       }
       auth.reject(["password"]);
     });
+    const listeners = new Map<string, net.Server>();
+    client.on("close", () => {
+      for (const listener of listeners.values()) listener.close();
+    });
     client.on("ready", () => {
       // Without it every SFTP reply waits on a delayed ACK, 40 ms or more.
       (client as unknown as { setNoDelay(on: boolean): void }).setNoDelay(true);
@@ -348,6 +352,43 @@ export async function startLocalSshServer(
           channel.on("close", () => socket.destroy());
           socket.on("close", () => channel.end());
           channel.pipe(socket).pipe(channel);
+        });
+      });
+      client.on("request", (accept, reject, name, info) => {
+        const { bindAddr, bindPort } = info as {
+          bindAddr: string;
+          bindPort: number;
+        };
+        if (name === "cancel-tcpip-forward") {
+          listeners.get(`${bindAddr}:${bindPort}`)?.close();
+          return void accept?.();
+        }
+        if (name !== "tcpip-forward") return void reject?.();
+        const listener = net.createServer({ allowHalfOpen: true }, (socket) => {
+          socket.on("error", () => {});
+          client.forwardOut(
+            bindAddr,
+            bindPort,
+            "127.0.0.1",
+            socket.remotePort ?? 0,
+            (error, channel) => {
+              if (error) return void socket.destroy();
+              channel.on("error", () => {});
+              channel.on("close", () => socket.destroy());
+              // ssh2's server channels close on end(), sshd only says it
+              // is done sending.
+              channel.pipe(socket).pipe(channel, { end: false });
+              socket.on("end", () =>
+                (channel as unknown as { eof(): void }).eof(),
+              );
+              socket.on("close", () => channel.end());
+            },
+          );
+        });
+        listener.once("error", () => reject?.());
+        listener.listen(bindPort, "127.0.0.1", () => {
+          listeners.set(`${bindAddr}:${bindPort}`, listener);
+          accept?.();
         });
       });
       let sessions = 0;

@@ -31,9 +31,9 @@ export function checkConnection(
   });
 }
 
-function pauseSourceForSocket(ws: WebSocket, source?: Socket): void {
+export function pauseSourceForSocket(ws: WebSocket, source?: Socket): void {
   if (!source?.pause || !source?.resume) return;
-  if (ws.bufferedAmount <= WS_HIGH_WATERMARK) return;
+  if (!(ws.bufferedAmount > WS_HIGH_WATERMARK)) return;
 
   source.pause();
   const resumeTimer = setInterval(() => {
@@ -77,12 +77,26 @@ export function writeRemoteChunk(
   }
 
   const canContinue = target.write(chunk);
-  if (!canContinue && typeof ws.pause === "function") {
+  if (!canContinue && !ws.isPaused && typeof ws.pause === "function") {
     ws.pause();
-    target.once("drain", () => {
+    // A socket that closes never drains, and the relay must not stay paused.
+    const resume = () => {
+      target.off("drain", resume);
+      target.off("close", resume);
       if (ws.readyState === WebSocket.OPEN && typeof ws.resume === "function") {
         ws.resume();
       }
-    });
+    };
+    target.once("drain", resume);
+    target.once("close", resume);
   }
+}
+
+/** Closes a socket once what was written to it has gone out. */
+export function finishSocket(socket: Socket): void {
+  if (typeof socket.end !== "function") {
+    socket.destroy();
+    return;
+  }
+  socket.end(() => socket.destroy());
 }

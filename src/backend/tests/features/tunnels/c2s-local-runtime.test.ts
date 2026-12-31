@@ -50,7 +50,8 @@ function setup(link: unknown = defaultLink) {
       return socket as unknown as WebSocket;
     },
     netImpl: {
-      createServer: ((callback: typeof incoming) => {
+      createServer: ((...args: unknown[]) => {
+        const callback = args.at(-1) as typeof incoming | undefined;
         if (typeof callback === "function") incoming = callback;
         return server;
       }) as never,
@@ -419,6 +420,33 @@ describe("client tunnel socket keepalive", () => {
       ws.emit("close");
       vi.advanceTimersByTime(50_000);
       expect(ws.ping).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("closes a socket whose server stopped answering", () => {
+    vi.useFakeTimers();
+    try {
+      const ws = Object.assign(new EventEmitter(), {
+        readyState: 1,
+        isPaused: false,
+        ping: vi.fn(),
+        terminate: vi.fn(),
+      });
+      keepSocketAlive(ws as unknown as WebSocket, 1000);
+      vi.advanceTimersByTime(2000);
+      ws.emit("pong");
+      vi.advanceTimersByTime(3000);
+      expect(ws.terminate).not.toHaveBeenCalled();
+      // A paused socket reads no pongs, so they are not counted.
+      ws.isPaused = true;
+      vi.advanceTimersByTime(10_000);
+      expect(ws.terminate).not.toHaveBeenCalled();
+      ws.isPaused = false;
+      vi.advanceTimersByTime(4000);
+      expect(ws.terminate).toHaveBeenCalled();
+      ws.emit("close");
     } finally {
       vi.useRealTimers();
     }

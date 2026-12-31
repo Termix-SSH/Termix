@@ -9,7 +9,6 @@ import {
   localAddress,
   normalizeAddresses,
   normalizeError,
-  parseSocks5Target,
   remoteAddress,
   tunnelMode,
   tunnelName as nameOf,
@@ -24,6 +23,8 @@ import {
   type TunnelStatus,
 } from "./remote.js";
 import { checkConnection } from "./streams.js";
+import { createConnections } from "./connections.js";
+import { createReconnects } from "./reconnect.js";
 import {
   dialAddress,
   guessScheme,
@@ -62,6 +63,7 @@ interface C2SRuntimeDeps {
 }
 
 const PING_MS = 25_000;
+const MISSED_PINGS = 3;
 const TEST_TIMEOUT_MS = 180_000;
 
 type TestResult =
@@ -86,10 +88,20 @@ export function checkLocalPortAvailable(
 }
 
 // A proxy in front of the server may drop an idle WebSocket, which stopped
-// the tunnel. Pings count as traffic.
+// the tunnel. Pings count as traffic, and a server that stops answering them
+// is gone, so the socket is closed for the tunnel to try again.
 export function keepSocketAlive(ws: WebSocket, intervalMs = PING_MS): void {
+  let unanswered = 0;
+  ws.on("pong", () => {
+    unanswered = 0;
+  });
   const timer = setInterval(() => {
-    if (ws.readyState === WebSocket.OPEN) ws.ping();
+    if (ws.readyState !== WebSocket.OPEN) return;
+    // A paused socket reads no pongs.
+    if (ws.isPaused) unanswered = 0;
+    else if (unanswered >= MISSED_PINGS) return ws.terminate();
+    unanswered++;
+    ws.ping();
   }, intervalMs);
   timer.unref?.();
   ws.once("close", () => clearInterval(timer));
@@ -132,6 +144,14 @@ export function createC2SRuntime(deps: C2SRuntimeDeps) {
     setError,
     openSocket,
   };
+
+  const reconnects = createReconnects();
+  const starting = new Map<string, Promise<StartResult>>();
+  const { openRelay, handleDynamic, handleLocal } = createConnections({
+    openSocket,
+    log,
+    setError,
+  });
 
   async function requireLink(): Promise<LinkInfo> {
     const link = await deps.getLink();
@@ -214,94 +234,6 @@ export function createC2SRuntime(deps: C2SRuntimeDeps) {
     };
   }
 
-  async function openRelay(
-    tunnel: C2STunnel,
-    targetHost: string,
-    targetPort: number,
-    socket: Socket,
-    initialData?: Buffer,
-  ): Promise<void> {
-    // SOCKS negotiation leaves the socket flowing. Keep incoming bytes buffered
-    // while resolving the relay, before its data handler can be installed.
-    socket.pause();
-    const tunnelConfig = normalizeAddresses(tunnel);
-    const name = tunnel.name || nameOf(tunnel);
-    const { ws, url } = await openSocket(name);
-    log(`[c2s] opening relay for ${name}`, { url, targetHost, targetPort });
-    const pendingChunks: Buffer[] = [];
-    let ready = false;
-    let closed = false;
-
-    const cleanup = () => {
-      if (closed) return;
-      closed = true;
-      try {
-        socket.destroy();
-      } catch {
-        // expected during shutdown
-      }
-      try {
-        ws.close();
-      } catch {
-        // expected during shutdown
-      }
-    };
-
-    const sendChunk = (chunk: Buffer) => {
-      if (ready && ws.readyState === WebSocket.OPEN) ws.send(chunk);
-      else pendingChunks.push(chunk);
-    };
-
-    socket.on("data", sendChunk);
-    socket.resume();
-    socket.on("close", cleanup);
-    // One connection failing must not stop the tunnel: the listener refuses
-    // new connections while the tunnel is not connected, and a browser opens
-    // many at once.
-    socket.on("error", (error) => {
-      log(`[c2s] ${name} local socket error:`, error.message);
-      cleanup();
-    });
-    ws.on("close", cleanup);
-    ws.on("error", (error) => {
-      log(`[c2s] ${name} relay error:`, error.message);
-      cleanup();
-    });
-
-    ws.on("open", () => {
-      ws.send(
-        JSON.stringify({ type: "open", tunnelConfig, targetHost, targetPort }),
-      );
-    });
-
-    ws.on("message", (data, isBinary) => {
-      if (isBinary) {
-        socket.write(Buffer.isBuffer(data) ? data : Buffer.from(data as never));
-        return;
-      }
-
-      try {
-        const message = JSON.parse(data.toString());
-        if (message.type === "ready") {
-          ready = true;
-          if (initialData?.length) ws.send(initialData);
-          while (pendingChunks.length > 0) ws.send(pendingChunks.shift()!);
-        } else if (message.type === "error") {
-          const relayError = normalizeError(
-            message.error,
-            "Relay rejected the client tunnel",
-          );
-          log("[c2s] relay error:", relayError);
-          if (relayError === SESSION_EXPIRED_ERROR) setError(name, relayError);
-          cleanup();
-        }
-      } catch (error) {
-        log("[c2s] invalid relay message:", (error as Error).message);
-        cleanup();
-      }
-    });
-  }
-
   async function testRelay(
     tunnel: C2STunnel,
     targetHost?: string,
@@ -318,6 +250,7 @@ export function createC2SRuntime(deps: C2SRuntimeDeps) {
 
     return new Promise((resolve) => {
       let settled = false;
+      let connected = false;
       // The relay sends its reason and then closes; keep the reason.
       let relayError: string | null = null;
       const settle = (result: TestResult) => {
@@ -353,6 +286,7 @@ export function createC2SRuntime(deps: C2SRuntimeDeps) {
           const message = JSON.parse(data.toString());
           if (message.type === "ready") {
             clearTimeout(timer);
+            connected = true;
             settle({ success: true });
           } else if (message.type === "error") {
             clearTimeout(timer);
@@ -369,11 +303,12 @@ export function createC2SRuntime(deps: C2SRuntimeDeps) {
         settle(failure(error.message, "Tunnel test failed"));
       });
       ws.on("close", () => {
-        if (runtime && runtimes.get(tunnel.name as string) === runtime) {
-          setError(
-            tunnel.name as string,
-            relayError || "Endpoint SSH connection closed",
-          );
+        if (runtime && !runtime.stopped && runtime.authSocket === ws) {
+          if (runtimes.get(tunnel.name as string) === runtime) {
+            const reason = relayError || "Endpoint SSH connection closed";
+            if (connected && runtime.lost) runtime.lost(reason);
+            else setError(tunnel.name as string, reason);
+          }
         }
         clearTimeout(timer);
         settle({ success: false, error: "Tunnel test connection closed" });
@@ -451,82 +386,154 @@ export function createC2SRuntime(deps: C2SRuntimeDeps) {
     return testRelay(testTunnel, remote, endpointPort);
   }
 
-  function handleDynamicConnection(tunnel: C2STunnel, socket: Socket): void {
-    const name = tunnel.name || nameOf(tunnel);
-    let buffer: Buffer = Buffer.alloc(0);
-    let stage = "greeting";
-
-    const fail = (code = 0x01, message = "SOCKS5 request failed") => {
-      setError(name, message);
-      if (!socket.destroyed) {
-        socket.write(Buffer.from([0x05, code, 0x00, 0x01, 0, 0, 0, 0, 0, 0]));
-        socket.destroy();
-      }
+  /** A remote tunnel, which comes back by itself after a drop. */
+  function startRemoteTunnel(
+    tunnel: C2STunnel,
+    index: number,
+  ): Promise<StartResult> {
+    const name = nameOf(tunnel, index);
+    const lost = (reason: string) => {
+      const dropped = runtimes.get(name);
+      if (!dropped) return;
+      // Its row stays while it waits, with nothing open behind it.
+      const waiting: Runtime = {
+        ...dropped,
+        ws: undefined,
+        sockets: new Map(),
+        close: () => {},
+        waiting: true,
+      };
+      runtimes.set(name, waiting);
+      void reconnects.run({
+        name,
+        tunnel,
+        reason,
+        show: (status) => {
+          waiting.status = status;
+          runtimes.set(name, waiting);
+          emit();
+        },
+        attempt: () => startRemote({ ...remoteContext, lost }, tunnel, index),
+      });
     };
-
-    const onData = (chunk: Buffer) => {
-      buffer = Buffer.concat([buffer, chunk]);
-
-      try {
-        if (stage === "greeting") {
-          if (buffer.length < 2) return;
-          if (buffer[0] !== 0x05) {
-            fail(0x01, "Invalid SOCKS5 greeting");
-            return;
-          }
-          const methodsLength = buffer[1];
-          if (buffer.length < 2 + methodsLength) return;
-          socket.write(Buffer.from([0x05, 0x00]));
-          buffer = buffer.subarray(2 + methodsLength);
-          stage = "connect";
-        }
-
-        if (stage === "connect") {
-          const target = parseSocks5Target(buffer);
-          if (!target) return;
-
-          stage = "piping";
-          socket.off("data", onData);
-          const remainder = buffer.subarray(target.bytesRead);
-          socket.write(Buffer.from([0x05, 0x00, 0x00, 0x01, 0, 0, 0, 0, 0, 0]));
-          openRelay(tunnel, target.host, target.port, socket, remainder).catch(
-            (error: Error) => {
-              const message = normalizeError(
-                error.message,
-                "Dynamic relay failed",
-              );
-              log("[c2s] dynamic relay failed:", message);
-              fail(0x05, message);
-            },
-          );
-        }
-      } catch (error) {
-        log("[c2s] SOCKS5 parse failed:", (error as Error).message);
-        fail(0x01, (error as Error).message || "SOCKS5 parse failed");
-      }
-    };
-
-    socket.on("data", onData);
-    socket.on("error", () => socket.destroy());
+    return startRemote({ ...remoteContext, lost }, tunnel, index);
   }
 
-  function handleLocalConnection(tunnel: C2STunnel, socket: Socket): void {
-    const name = tunnel.name || nameOf(tunnel);
-    openRelay(
-      tunnel,
-      remoteAddress(tunnel),
-      Number(tunnel.endpointPort),
-      socket,
-    ).catch((error: Error) => {
-      const message = normalizeError(error.message, "Local relay failed");
-      log("[c2s] local relay failed:", message);
-      if (message === SESSION_EXPIRED_ERROR) setError(name, message);
-      socket.destroy();
-    });
+  /** Why the listener's place can not be used, or its socket file. */
+  function listenPlace(
+    tunnel: C2STunnel,
+    mode: string,
+    sourcePort: number,
+  ): { socket?: string; error?: string } {
+    const wanted = socketOf(tunnel.listenSocket);
+    if (wanted && mode !== "dynamic") {
+      try {
+        return { socket: listenSocketPath(wanted) };
+      } catch (error) {
+        return { error: (error as Error).message };
+      }
+    }
+    const valid =
+      Number.isInteger(sourcePort) && sourcePort >= 1 && sourcePort <= 65535;
+    return valid ? {} : { error: "Invalid local port" };
+  }
+
+  /** Why nothing else may listen there, or null. */
+  async function placeTaken(
+    bindHost: string,
+    sourcePort: number,
+    listenSocket: string | undefined,
+  ): Promise<string | null> {
+    for (const runtime of runtimes.values()) {
+      if (
+        runtime.mode !== "remote" &&
+        (listenSocket
+          ? runtime.listenSocket === listenSocket
+          : runtime.bindHost === bindHost && runtime.sourcePort === sourcePort)
+      ) {
+        return `Another client tunnel already uses ${listenSocket ?? `${bindHost}:${sourcePort}`}`;
+      }
+    }
+    if (listenSocket) {
+      try {
+        await prepareListenSocket(listenSocket);
+        return null;
+      } catch (error) {
+        return (error as Error).message;
+      }
+    }
+    const availability = await checkLocalPortAvailable(
+      bindHost,
+      sourcePort,
+      netImpl,
+    );
+    return availability.available
+      ? null
+      : availability.error || "Port is already in use";
+  }
+
+  /** Checks the way through the server, and keeps checking it after a drop. */
+  function verify(
+    name: string,
+    tunnel: C2STunnel,
+    connection: C2STunnel,
+  ): void {
+    const runtime = runtimes.get(name);
+    if (!runtime) return;
+    const fixed =
+      connection.mode !== "dynamic" && !socketOf(connection.targetSocket);
+    const current = () => runtimes.get(name) === runtime;
+    const attempt = async () => {
+      const result = (await testRelay(
+        connection,
+        fixed ? remoteAddress(connection) : undefined,
+        fixed ? Number(connection.endpointPort) : undefined,
+        runtime,
+      )) as { success: boolean; error?: string };
+      if (result.success && current()) {
+        setStatus(name, { connected: true, status: "CONNECTED" });
+      }
+      return result;
+    };
+    runtime.lost = (reason) =>
+      void reconnects.run({
+        name,
+        tunnel,
+        reason,
+        attempt,
+        show: (status) => {
+          if (current()) setStatus(name, status);
+        },
+      });
+    const failed = (reason?: string) => {
+      if (current()) {
+        setError(name, reason || "Endpoint SSH connection failed");
+      }
+    };
+    void attempt()
+      .then((result) => {
+        if (!result.success) failed(result.error);
+      })
+      .catch((error: Error) => failed(error.message));
   }
 
   async function start(tunnel: C2STunnel, index = 0): Promise<StartResult> {
     const resolved = await resolveSourceHost(tunnel);
+    const name = nameOf(resolved, index);
+    // Two presses of Start must not open it twice.
+    const pending = starting.get(name);
+    if (pending) return pending;
+    const operation = startResolved(resolved, index).finally(() =>
+      starting.delete(name),
+    );
+    starting.set(name, operation);
+    return operation;
+  }
+
+  async function startResolved(
+    resolved: C2STunnel,
+    index: number,
+  ): Promise<StartResult> {
     const mode = tunnelMode(resolved);
     const name = nameOf(resolved, index);
     const tunnelConfig: C2STunnel = {
@@ -547,65 +554,42 @@ export function createC2SRuntime(deps: C2SRuntimeDeps) {
       endpointPort: resolved.endpointPort,
     });
 
-    if (mode === "remote") return startRemote(remoteContext, resolved, index);
+    // Starting it by hand takes over from a retry that is waiting.
+    if (runtimes.get(name)?.waiting) reconnects.cancel(name);
+    if (mode === "remote") return startRemoteTunnel(resolved, index);
     if (!resolved.sourceHostId) {
       return { success: false, error: "Endpoint SSH host is required" };
     }
-    let listenSocket: string | undefined;
-    const wanted = socketOf(resolved.listenSocket);
-    if (wanted && mode !== "dynamic") {
-      try {
-        listenSocket = listenSocketPath(wanted);
-      } catch (error) {
-        return { success: false, error: (error as Error).message };
-      }
-    } else if (
-      !Number.isInteger(sourcePort) ||
-      sourcePort < 1 ||
-      sourcePort > 65535
-    ) {
-      return { success: false, error: "Invalid local port" };
-    }
+    const place = listenPlace(resolved, mode, sourcePort);
+    if (place.error) return { success: false, error: place.error };
+    const listenSocket = place.socket;
 
     if (runtimes.get(name)) return { success: true, tunnelName: name };
+    const taken = await placeTaken(bindHost, sourcePort, listenSocket);
+    if (taken) return { success: false, error: taken };
 
-    for (const runtime of runtimes.values()) {
-      if (
-        runtime.mode !== "remote" &&
-        (listenSocket
-          ? runtime.listenSocket === listenSocket
-          : runtime.bindHost === bindHost && runtime.sourcePort === sourcePort)
-      ) {
-        return {
-          success: false,
-          error: `Another client tunnel already uses ${listenSocket ?? `${bindHost}:${sourcePort}`}`,
-        };
-      }
-    }
+    return listen(name, resolved, {
+      ...tunnelConfig,
+      name,
+      mode,
+    });
+  }
 
-    if (listenSocket) {
-      try {
-        await prepareListenSocket(listenSocket);
-      } catch (error) {
-        return { success: false, error: (error as Error).message };
-      }
-    } else {
-      const availability = await checkLocalPortAvailable(
-        bindHost,
-        sourcePort,
-        netImpl,
-      );
-      if (!availability.available) {
-        return {
-          success: false,
-          error: availability.error || "Port is already in use",
-        };
-      }
-    }
-
+  function listen(
+    name: string,
+    tunnel: C2STunnel,
+    connection: C2STunnel,
+  ): Promise<StartResult> {
+    const mode = tunnelMode(connection);
+    const bindHost = localAddress(connection);
+    const listenSocket = socketOf(tunnel.listenSocket)
+      ? listenPlace(tunnel, mode, 0).socket
+      : undefined;
+    const sourcePort = listenSocket ? 0 : Number(tunnel.sourcePort);
     const sockets = new Set<Socket>();
-    const connection: C2STunnel = { ...tunnelConfig, name, mode };
     const server = netImpl.createServer(
+      // Half open, so a program that only stops sending still gets its answer.
+      { allowHalfOpen: true },
       background.bind((socket: Socket) => {
         if (!runtimes.get(name)?.status.connected) {
           socket.destroy();
@@ -613,8 +597,9 @@ export function createC2SRuntime(deps: C2SRuntimeDeps) {
         }
         sockets.add(socket);
         socket.on("close", () => sockets.delete(socket));
-        if (mode === "dynamic") handleDynamicConnection(connection, socket);
-        else handleLocalConnection(connection, socket);
+        socket.on("error", () => socket.destroy());
+        if (mode === "dynamic") handleDynamic(connection, socket);
+        else handleLocal(connection, socket);
       }),
     );
 
@@ -650,34 +635,7 @@ export function createC2SRuntime(deps: C2SRuntimeDeps) {
           status: "CONNECTING",
           reason: "Verifying endpoint SSH connection",
         });
-
-        const runtime = runtimes.get(name);
-        const fixed =
-          mode !== "dynamic" && !socketOf(tunnelConfig.targetSocket);
-        void testRelay(
-          connection,
-          fixed ? remoteAddress(tunnelConfig) : undefined,
-          fixed ? Number(tunnelConfig.endpointPort) : undefined,
-          runtime,
-        )
-          .then((result) => {
-            if (runtimes.get(name) !== runtime) return;
-            if (result.success) {
-              setStatus(name, { connected: true, status: "CONNECTED" });
-            } else {
-              setError(
-                name,
-                (result as { error?: string }).error ||
-                  "Endpoint SSH connection failed",
-              );
-            }
-          })
-          .catch((error: Error) => {
-            if (runtimes.get(name) === runtime) {
-              setError(name, error.message || "Endpoint SSH connection failed");
-            }
-          });
-
+        verify(name, tunnel, connection);
         resolve({ success: true, tunnelName: name });
       };
       // listen-host-ok: a socket file in the Termix sockets folder, not a port
@@ -698,9 +656,11 @@ export function createC2SRuntime(deps: C2SRuntimeDeps) {
   }
 
   async function stop(name: string): Promise<{ success: true }> {
+    reconnects.cancel(name);
     const runtime = runtimes.get(name);
     if (!runtime) return { success: true };
 
+    runtime.stopped = true;
     setStatus(name, { connected: false, status: "DISCONNECTING" });
     runtime.authSocket?.close();
 
@@ -723,7 +683,9 @@ export function createC2SRuntime(deps: C2SRuntimeDeps) {
   }
 
   function stopAll(): void {
+    reconnects.cancelAll();
     for (const [name, runtime] of [...runtimes.entries()]) {
+      runtime.stopped = true;
       try {
         runtime.authSocket?.close();
         if (typeof runtime.close === "function") {
