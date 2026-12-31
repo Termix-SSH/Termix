@@ -1,7 +1,6 @@
 import { lazyPart } from "@/lib/lazy-part";
 import { CloudIcon } from "@/components/icons";
 import type { TermixApp } from "@/app-api";
-import { AccountSwitcher } from "./AccountSwitcher";
 import { followActiveAccount } from "./follow-active";
 import { setApp } from "./app";
 import { remoteOf, useRemoteStatusValue } from "./RemoteHost";
@@ -9,6 +8,9 @@ import { subscribeSyncStatus } from "./sync/status";
 import { useSyncAttentionCount, useSyncTone } from "./sync/use-sync-status";
 
 // Screens load when first drawn.
+const AccountSwitcher = lazyPart(() =>
+  import("./AccountSwitcher").then((m) => m.AccountSwitcher),
+);
 const SitesCard = lazyPart(() =>
   import("./SitesCard").then((m) => m.SitesCard),
 );

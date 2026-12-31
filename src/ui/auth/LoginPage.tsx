@@ -27,7 +27,6 @@ import { loginHeading, type LoginView } from "./login-view";
 import type { MethodActions } from "./MethodList";
 import { splitMethods } from "@/auth/split-methods";
 import { RegisterForm } from "./RegisterForm";
-import { ResetPassword } from "./ResetPassword";
 import { SecondFactorStep } from "./SecondFactorStep";
 import { SignInForm } from "./SignInForm";
 import { markFirstRun, takeSessionEnded } from "@/lib/stored-login";
@@ -47,6 +46,10 @@ import {
   UpdatedPanel,
 } from "./StatusPanels";
 import { lazyPart } from "@/lib/lazy-part";
+
+const ResetPassword = lazyPart(() =>
+  import("./ResetPassword").then((m) => m.ResetPassword),
+);
 
 // Only a new server shows it.
 const RestoreBackup = lazyPart(() =>

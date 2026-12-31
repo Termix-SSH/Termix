@@ -1,9 +1,9 @@
 import i18n, { type BackendModule, type ResourceKey } from "i18next";
 import { initReactI18next } from "react-i18next";
-import LanguageDetector from "i18next-browser-languagedetector";
 
 import enTranslation from "virtual:termix-en";
 import enFeatureFiles from "virtual:termix-en-features";
+import { saveLocal } from "@/lib/local-storage";
 import { laterStringsOf } from "./add-english";
 import { applyDocumentLanguage, isolateValue } from "./direction";
 import { TRANSLATED_LANGUAGES } from "./languages";
@@ -189,7 +189,7 @@ const localeBackend: BackendModule = {
   },
 };
 
-/** The saved pick, read the way the detector below reads it. */
+/** The language picked in this browser. The cookie covers a cleared storage. */
 function storedLanguage(): string | null {
   try {
     return (
@@ -202,31 +202,34 @@ function storedLanguage(): string | null {
   }
 }
 
+function storeLanguage(language: string): void {
+  saveLocal("i18nextLng", language);
+  try {
+    document.cookie = `i18nextLng=${language}; path=/; SameSite=Strict`;
+  } catch {
+    // Cookies may be blocked; the pick then lasts until the page closes.
+  }
+}
+
 // The html lang and dir follow the picked language. Set before React paints
 // anything, and again on every change.
 applyDocumentLanguage(normalizeLanguageCode(storedLanguage()));
 i18n.on("languageChanged", (language) => {
   applyDocumentLanguage(normalizeLanguageCode(language));
+  storeLanguage(language);
 });
 
 i18n
   .use(localeBackend)
-  .use(LanguageDetector)
   .use(initReactI18next)
   .init({
+    lng: normalizeLanguageCode(storedLanguage()),
     supportedLngs,
     fallbackLng: "en",
     // A plugin's namespace falls back to core, so plugins keep using the
     // shared strings (common.*, hosts.*) without copying them.
     fallbackNS: CORE_NAMESPACE,
     debug: false,
-
-    detection: {
-      order: ["localStorage", "cookie"],
-      caches: ["localStorage", "cookie"],
-      lookupLocalStorage: "i18nextLng",
-      lookupCookie: "i18nextLng",
-    },
 
     resources: {
       en: {

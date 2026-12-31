@@ -20,16 +20,13 @@ import {
 import { createAlertsApi } from "./api";
 import { createMaintenanceStore } from "./maintenance-store";
 import { registerMaintenance } from "./muted-host";
-import {
-  AlertFeedEditForm,
-  AlertFeedLabel,
-  DEFAULT_ALERT_FEED_CONFIG,
-  createAlertFeedWidget,
-} from "./AlertFeedWidget";
 import { GRID_SIZE } from "@/registry/homepage-widget";
 
 // Screens load when first drawn.
 const BellMenu = lazyPart(() => import("./BellMenu").then((m) => m.BellMenu));
+const AlertFeedEditForm = lazyPart(() =>
+  import("./AlertFeedWidget").then((m) => m.AlertFeedEditForm),
+);
 
 // The full alerts screen (channels, rules) loads when its tab opens.
 const AlertsView = lazy(() =>
@@ -37,6 +34,12 @@ const AlertsView = lazy(() =>
 );
 
 const VIEW_ID = "alerts";
+
+/** The widget's name in the homepage add menu, in this plugin's locale. */
+function AlertFeedLabel({ part }: { part: "name" | "description" }) {
+  const { t } = useTranslation();
+  return <>{t(part === "name" ? "widget.name" : "widget.description")}</>;
+}
 
 export function activate(app: TermixApp): void {
   const events = hasShellEventStream()
@@ -150,11 +153,15 @@ export function activate(app: TermixApp): void {
     description: "Your latest alerts",
     category: "monitoring",
     icon: <BellIcon />,
-    defaultConfig: DEFAULT_ALERT_FEED_CONFIG,
+    defaultConfig: { maxItems: 10, showRead: false },
     defaultSize: { w: GRID_SIZE * 10, h: GRID_SIZE * 10 },
     minSize: { w: GRID_SIZE * 6, h: GRID_SIZE * 5 },
     components: {
-      view: createAlertFeedWidget(createAlertsApi(app.api), store) as never,
+      view: lazyPart(() =>
+        import("./AlertFeedWidget").then((m) =>
+          m.createAlertFeedWidget(createAlertsApi(app.api), store),
+        ),
+      ) as never,
       editForm: AlertFeedEditForm as never,
       label: AlertFeedLabel as never,
     },

@@ -1,11 +1,4 @@
-import {
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { ShieldCheckIcon } from "@/components/icons";
@@ -27,12 +20,7 @@ import { PanePrompt } from "@/components/surface/surface-scope";
 import { PROMPT_BUTTON } from "@/components/surface/prompt-styles";
 import { Segmented } from "@/components/panel-layout";
 import { LoadingState } from "@/components/loading-state";
-import {
-  hasPendingStepUp,
-  holdStepUp,
-  settleStepUp,
-  subscribeStepUp,
-} from "@/auth/step-up";
+import { settleStepUp } from "@/auth/step-up";
 
 /**
  * The shell asks for a second factor itself, so a plugin (framed or not)
@@ -40,10 +28,6 @@ import {
  * prompt its plugin's backend describes (or a screen of a plugin in the
  * page).
  */
-
-function usePending(): boolean {
-  return useSyncExternalStore(subscribeStepUp, hasPendingStepUp, () => false);
-}
 
 function errorText(error: unknown, fallback: string): string {
   const message = (error as { message?: unknown })?.message;
@@ -202,7 +186,7 @@ function StepUpPane({
   );
 }
 
-function StepUpCard() {
+export function StepUpCard() {
   const { t } = useTranslation();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -259,11 +243,4 @@ export function ConnectVerifyPrompt({
       }}
     />
   );
-}
-
-/** Mounted once by the shell; asks nothing until someone calls requestStepUp. */
-export function StepUpPromptHost() {
-  const open = usePending();
-  useEffect(() => holdStepUp(), []);
-  return open ? <StepUpCard /> : null;
 }

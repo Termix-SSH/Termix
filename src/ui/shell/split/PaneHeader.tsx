@@ -35,6 +35,7 @@ import type { SplitTab } from "./split-tabs";
 import { listPanes, MAX_PANES, type PaneEdge } from "./split-tree";
 import { beginSplitDrag, endSplitDrag, moveSplitDrag } from "./split-drag";
 import { tabLabel } from "@/shell/split/tab-label";
+import { SPLIT_DOWN_KEYS, SPLIT_RIGHT_KEYS } from "./split-keys";
 
 export interface SplitViewActions {
   focusPane: (paneId: string) => void;
@@ -77,10 +78,6 @@ export interface PaneContext {
 }
 
 const DRAG_THRESHOLD = 5;
-
-export const SPLIT_RIGHT_KEYS = "Ctrl+Shift+\\";
-export const SPLIT_DOWN_KEYS = "Ctrl+Shift+-";
-export const ZOOM_KEYS = "Ctrl+Shift+Enter";
 
 /** The pane's number; the accent one is the pane the tool row acts on. */
 export function PaneIndex({

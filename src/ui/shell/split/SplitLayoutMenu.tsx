@@ -18,7 +18,7 @@ import {
   type SplitPresetId,
 } from "./split-presets";
 import { MAX_PANES, type PaneEdge } from "./split-tree";
-import { SPLIT_DOWN_KEYS, SPLIT_RIGHT_KEYS, ZOOM_KEYS } from "./PaneHeader";
+import { SPLIT_DOWN_KEYS, SPLIT_RIGHT_KEYS, ZOOM_KEYS } from "./split-keys";
 import { paneNavHotkeyLabel } from "@/lib/pane-nav-hotkey";
 import { menuLabelClass } from "@/components/menu-styles";
 

@@ -11,7 +11,7 @@ WORKDIR /app
 
 ARG SOURCE_DATE_EPOCH
 RUN if [ -n "$SOURCE_DATE_EPOCH" ]; then cp /etc/apt/sources.list.d/debian.sources /tmp/debian.sources && snap=$(date -u -d "@$SOURCE_DATE_EPOCH" +%Y%m%dT%H%M%SZ) && settled=$(date -u -d "@$((SOURCE_DATE_EPOCH - 21600))" +%Y%m%dT%H%M%SZ) && sed -i -e "s|http://deb.debian.org/debian-security|http://snapshot.debian.org/archive/debian-security/$snap|" -e "s|http://deb.debian.org/debian|http://snapshot.debian.org/archive/debian/$settled|" /etc/apt/sources.list.d/debian.sources; fi && \
-    apt-get -o Acquire::Check-Valid-Until=false -o Acquire::Retries=5 update && apt-get install -y --no-install-recommends python3 make g++ && rm -rf /var/lib/apt/lists/* && \
+    apt-get -o Acquire::Check-Valid-Until=false -o Acquire::Retries=5 update && apt-get install -y --no-install-recommends python3 make g++ zopfli && rm -rf /var/lib/apt/lists/* && \
     if [ -f /tmp/debian.sources ]; then mv /tmp/debian.sources /etc/apt/sources.list.d/debian.sources; fi
 
 COPY package*.json ./
@@ -37,12 +37,13 @@ COPY . .
 # The full build also writes the backend, which the image takes from the
 # backend stage, so only the web files are kept here. No source maps ship, and
 # no .woff copies of fonts, since every browser Termix runs in reads .woff2.
+# zopfli writes a normal .gz some 4 percent smaller than gzip -9 does.
 RUN npm cache clean --force && \
     TERMIX_RUNTIME_BASE_PATH=true NODE_OPTIONS="--max-old-space-size=3072" npm run build && \
     rm -rf dist/backend dist/plugins && \
     find dist \( -name "*.map" -o -name "*.woff" \) -delete && \
     node scripts/brotli-assets.mjs dist/assets && \
-    find dist/assets -type f \( -name "*.js" -o -name "*.css" -o -name "*.mjs" \) -exec gzip -n -9 {} +
+    find dist/assets -type f \( -name "*.js" -o -name "*.css" -o -name "*.mjs" \) -print0 | xargs -0 -n 20 -P 4 sh -c 'zopfli --i5 "$@" && rm "$@"' _
 
 # Stage 3: Build backend
 FROM deps AS backend-builder

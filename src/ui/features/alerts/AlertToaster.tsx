@@ -1,60 +1,15 @@
 import { useEffect, useMemo, useRef } from "react";
 import { toast } from "sonner";
-import { XIcon } from "@/components/icons";
 import { usePluginApi, useSettings, useTabs, useTranslation } from "@/app-api";
-import { Button, IconButton } from "@/components/button";
-import { ToastCard } from "@/components/sonner";
-import type { AlertItem } from "../../../types/alerts/types.js";
-import { ActionButtons } from "./actions";
-import { itemActions, itemDisplay } from "@/features/alerts/announcement-item";
+import { itemDisplay } from "@/features/alerts/announcement-item";
+import { lazyPart } from "@/lib/lazy-part";
 import { createAlertsApi } from "./api";
-import { Markdown } from "./markdown";
 import { shouldPopUp, type PopupLevel } from "./popups";
 import type { AlertsStore } from "./store";
 
-/**
- * A card that stays on screen until closed, for an announcement that asks
- * for one. Rendered by core's toaster, outside this plugin's providers, so
- * it takes what it needs as props.
- */
-export function AnnouncementCard({
-  item,
-  labels,
-  openTab,
-  onClose,
-  onView,
-}: {
-  item: AlertItem;
-  labels: { close: string; view: string };
-  openTab: (id: string) => void;
-  onClose: () => void;
-  onView: () => void;
-}) {
-  return (
-    <ToastCard role="region" aria-label={item.title}>
-      <div className="flex items-start gap-2">
-        <span className="flex-1 text-normal font-strong">{item.title}</span>
-        <IconButton label={labels.close} onClick={onClose}>
-          <XIcon />
-        </IconButton>
-      </div>
-      {item.body && (
-        <Markdown
-          text={item.body}
-          className="max-h-side-list overflow-y-auto text-small text-fg-dim"
-        />
-      )}
-      <ActionButtons
-        actions={itemActions(item) ?? []}
-        openTab={openTab}
-        onAction={onClose}
-      />
-      <Button variant="link" className="self-start" onClick={onView}>
-        {labels.view}
-      </Button>
-    </ToastCard>
-  );
-}
+const AnnouncementCard = lazyPart(() =>
+  import("./AnnouncementCard").then((m) => m.AnnouncementCard),
+);
 
 /** Pops up alerts as they arrive, as far as the user's setting allows. */
 export function AlertToaster({

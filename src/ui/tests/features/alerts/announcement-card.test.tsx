@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { AnnouncementCard } from "@/features/alerts/AlertToaster";
+import { AnnouncementCard } from "@/features/alerts/AnnouncementCard";
 import type { AlertItem } from "../../../../types/alerts/types.js";
 
 const item: AlertItem = {

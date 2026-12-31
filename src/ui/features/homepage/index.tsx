@@ -2,9 +2,13 @@ import { AppsIcon } from "@/components/icons";
 import type { StandaloneViewProps, TabProps, TermixApp } from "@/app-api";
 import { shell } from "@/registry/shell-bridge";
 import { DashboardView } from "@/dashboard/DashboardView";
-import { ServiceLinksCard } from "./ServiceLinksCard";
+import { lazyPart } from "@/lib/lazy-part";
 import { setHomepageApi } from "./api";
 import { startWidgets } from "./widgets/load-widgets";
+
+const ServiceLinksCard = lazyPart(() =>
+  import("./ServiceLinksCard").then((m) => m.ServiceLinksCard),
+);
 
 /** Saved Homepage tabs and links show the one dashboard. */
 function HomepageTab({ isVisible, shell: tabShell }: TabProps) {

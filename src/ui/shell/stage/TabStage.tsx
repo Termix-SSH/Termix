@@ -1,13 +1,15 @@
 import { CONTENT_ID } from "../frame/SkipLinks";
 import { useRef } from "react";
 import { cn } from "@/lib/utils";
-import { SplitView } from "@/shell/split/SplitView";
 import { SplitDropOverlay } from "@/shell/split/SplitDropOverlay";
 import { lazyPart } from "@/lib/lazy-part";
 import { SplitLayoutMenu } from "@/shell/split/SplitLayoutMenu";
 import { PaneTools } from "@/shell/split/PaneTools";
 import { useTabStageStore, useShell } from "@/shell/controller/shell-context";
 
+const SplitView = lazyPart(() =>
+  import("@/shell/split/SplitView").then((m) => m.SplitView),
+);
 const EmptyPanePicker = lazyPart(() =>
   import("@/shell/split/EmptyPanePicker").then((m) => m.EmptyPanePicker),
 );

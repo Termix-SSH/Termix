@@ -22,11 +22,6 @@ interface AlertFeedConfig {
   showAcknowledged?: boolean;
 }
 
-export const DEFAULT_ALERT_FEED_CONFIG: AlertFeedConfig = {
-  maxItems: 10,
-  showRead: false,
-};
-
 function showsRead(config: Partial<AlertFeedConfig>): boolean {
   return config.showRead ?? config.showAcknowledged ?? false;
 }
@@ -213,10 +208,4 @@ export function AlertFeedEditForm({
       </FormRow>
     </div>
   );
-}
-
-/** The widget's name in the homepage add menu, in this plugin's locale. */
-export function AlertFeedLabel({ part }: { part: "name" | "description" }) {
-  const { t } = useTranslation();
-  return <>{t(part === "name" ? "widget.name" : "widget.description")}</>;
 }

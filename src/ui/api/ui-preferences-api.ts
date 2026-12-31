@@ -1,3 +1,4 @@
+import type { AxiosAdapter } from "axios";
 import { authApi, handleApiError } from "@/api/client";
 import {
   sanitizeUiPreferences,
@@ -24,6 +25,18 @@ export function forgetUiPreferences(): void {
   recent.invalidate();
 }
 
+/** Goes on after the page is gone, which an XMLHttpRequest does not. */
+const sendKeepalive: AxiosAdapter = async (config) => {
+  const { status, statusText } = await fetch(authApi.getUri(config), {
+    method: "PUT",
+    body: config.data as string,
+    headers: config.headers.toJSON() as Record<string, string>,
+    credentials: "include",
+    keepalive: true,
+  });
+  return { data: null, status, statusText, headers: {}, config };
+};
+
 /**
  * Sends a partial document. The backend merges overrides two levels deep, so
  * only changed keys need to be sent; a null clears an override and hands the
@@ -39,7 +52,7 @@ export async function saveUiPreferences(
     await authApi.put(
       "/ui-preferences",
       preferences,
-      keepalive ? { adapter: "fetch", fetchOptions: { keepalive } } : undefined,
+      keepalive ? { adapter: sendKeepalive } : undefined,
     );
     recent.invalidate();
   } catch (error) {

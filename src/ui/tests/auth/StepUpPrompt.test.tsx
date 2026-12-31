@@ -29,7 +29,7 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-const { StepUpPromptHost } = await import("@/auth/StepUpPrompt");
+const { StepUpPromptHost } = await import("@/auth/StepUpPromptHost");
 const { requestStepUp } = await import("@/auth/step-up");
 const { registerSecondFactor } = await import("@/registry/auth-registry");
 

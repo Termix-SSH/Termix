@@ -4,15 +4,13 @@ import { loadLayout } from "@/shell/layout/use-layout";
 import { isElectron } from "@/lib/electron";
 import { ServerStatusProvider } from "@/contexts/ServerStatusContext";
 import { ComponentSlot } from "@/shell/ActionSlot";
-import { DesktopUpdateToasts } from "@/shell/DesktopUpdateToasts";
 import { BetaFeedbackAsk } from "@/shell/BetaFeedbackAsk";
-import { DesktopTrayNotice } from "@/shell/DesktopTrayNotice";
 import { SafeModeNotice } from "@/shell/SafeModeNotice";
 import { TabPortals } from "@/shell/stage/TabPortals";
 import { ShellLayout } from "@/shell/ShellLayout";
 import { ShellControllerProvider } from "@/shell/controller/ShellControllerProvider";
 import { FrameState } from "@/plugin-host/frames/FrameState";
-import { StepUpPromptHost } from "@/auth/StepUpPrompt";
+import { StepUpPromptHost } from "@/auth/StepUpPromptHost";
 import { IdleSignOut } from "@/auth/IdleSignOut";
 import { useDeviceExtras } from "@/lib/device-extras";
 import { useSettingsRequest } from "@/plugin-host/settings-request";
@@ -23,6 +21,16 @@ const FirstRun = lazy(() =>
   import("@/first-run/FirstRun").then((m) => ({ default: m.FirstRun })),
 );
 const AppLockLook = lazy(() => import("@/shell/AppLockLook"));
+const DesktopTrayNotice = lazy(() =>
+  import("@/shell/DesktopTrayNotice").then((m) => ({
+    default: m.DesktopTrayNotice,
+  })),
+);
+const DesktopUpdateToasts = lazy(() =>
+  import("@/shell/DesktopUpdateToasts").then((m) => ({
+    default: m.DesktopUpdateToasts,
+  })),
+);
 const DesktopSystem = lazy(() => import("@/shell/DesktopSystem"));
 const DeviceExtras = lazy(() => import("@/shell/DeviceExtras"));
 const SettingsRequestPrompt = lazy(
@@ -80,12 +88,12 @@ export function ShellRoot({
             <DeviceExtras />
           </Suspense>
         )}
-        {isElectron() && <DesktopUpdateToasts />}
-        {isElectron() && <DesktopTrayNotice />}
         {isElectron() && (
           <Suspense fallback={null}>
             <AppLockLook />
             <DesktopSystem />
+            <DesktopUpdateToasts />
+            <DesktopTrayNotice />
           </Suspense>
         )}
       </ShellControllerProvider>

@@ -148,6 +148,24 @@ function smallIcons() {
 }
 
 /**
+ * axios carries a second way to send requests, over fetch, for places without
+ * XMLHttpRequest. Every browser has that, and it is a fifth of axios.
+ */
+function axiosWithoutFetch() {
+  return {
+    name: "termix-axios-without-fetch",
+    apply: "build" as const,
+    transform(_code: string, id: string) {
+      if (!slashes(id).endsWith("/axios/lib/adapters/fetch.js")) return null;
+      return {
+        code: "export const getFetch = () => null; export const isFetchAdapter = () => false;",
+        map: null,
+      };
+    },
+  };
+}
+
+/**
  * The desktop loads index.html from file://, where a header can't be set, so
  * its build carries the policy as a meta tag. Server builds get it from the
  * response header, and a second copy in the page breaks behind proxies that
@@ -209,6 +227,7 @@ export default defineConfig({
     desktopCspMeta(),
     localeSplit(),
     smallIcons(),
+    axiosWithoutFetch(),
     pluginIconFiles(),
   ],
   define: {
