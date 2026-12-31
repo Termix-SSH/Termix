@@ -3,6 +3,7 @@ import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Button, IconButton } from "@/components/button";
+import { FormRow } from "@/components/form-row";
 import { CopyIcon, LinkIcon } from "@/components/icons";
 import { Input } from "@/components/input";
 import { Switch } from "@/components/switch";
@@ -65,8 +66,7 @@ function Release({
   empty: string | undefined;
 }) {
   return (
-    <SettingRow
-      id="updates.releases"
+    <FormRow
       label={label}
       hint={release ? formatDate(release.publishedAt) : empty}
     >
@@ -76,7 +76,7 @@ function Release({
           <LinkIcon />
         </External>
       )}
-    </SettingRow>
+    </FormRow>
   );
 }
 
@@ -259,9 +259,8 @@ export default function UpdatesPlace() {
           }
         >
           {betaPlugins.map((plugin) => (
-            <SettingRow
+            <FormRow
               key={plugin.id}
-              id="updates.pluginBetas"
               label={pluginName(t, plugin)}
               hint={
                 plugin.channel === "beta"
@@ -283,7 +282,7 @@ export default function UpdatesPlace() {
                   {t("settings.updates.backToStable")}
                 </Button>
               )}
-            </SettingRow>
+            </FormRow>
           ))}
           <SettingRow
             id="updates.pluginBetas"

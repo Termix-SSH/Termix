@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 
 const getChannelReleases = vi.fn();
+const getPlugins = vi.fn();
 
 vi.mock("@/api/system-status-api", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -10,7 +11,7 @@ vi.mock("@/api/system-status-api", async (importOriginal) => ({
 }));
 vi.mock("@/api/plugins-api", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  getPlugins: async () => [],
+  getPlugins: () => getPlugins(),
 }));
 vi.mock("react-i18next", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -25,6 +26,8 @@ const NONE = "settings.updates.noRelease";
 describe("the newest releases in Settings, Updates", () => {
   beforeEach(() => {
     getChannelReleases.mockReset();
+    getPlugins.mockReset();
+    getPlugins.mockResolvedValue([]);
   });
 
   it("says it could not check while the server is offline", async () => {
@@ -53,5 +56,34 @@ describe("the newest releases in Settings, Updates", () => {
     expect(screen.queryByText(NONE)).toBeNull();
     answer({ stable: null, beta: null, checked: true });
     await waitFor(() => expect(screen.getAllByText(NONE)).toHaveLength(2));
+  });
+
+  it("gives search one row for each setting", async () => {
+    const release = {
+      version: "27.1.0",
+      publishedAt: "2027-01-01T00:00:00Z",
+      url: "https://example.com",
+    };
+    getChannelReleases.mockResolvedValue({ stable: release, beta: release });
+    getPlugins.mockResolvedValue(
+      ["one", "two"].map((id) => ({
+        id,
+        name: id,
+        version: "1.0.0",
+        channel: "beta",
+      })),
+    );
+    const { container } = render(<UpdatesPlace />);
+    expect(await screen.findAllByText("v1.0.0")).toHaveLength(2);
+    expect(screen.getAllByText("v27.1.0")).toHaveLength(2);
+    const ids = [...container.querySelectorAll("[data-setting]")].map(
+      (row) => (row as HTMLElement).dataset.setting,
+    );
+    expect(ids.sort()).toEqual([
+      "updates.betas",
+      "updates.feedback",
+      "updates.pluginBetas",
+      "updates.releases",
+    ]);
   });
 });
