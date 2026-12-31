@@ -3778,7 +3778,8 @@
             "description": "Where pasted and uploaded terminal images are written. Auto picks by connection, Local and Remote (SFTP) are fixed.",
             "auto": "Auto",
             "local": "Local",
-            "remoteSftp": "Remote (SFTP)"
+            "remoteSftp": "Remote (SFTP)",
+            "unset": "Default"
           },
           "imageLocalDir": {
             "label": "Local directory",

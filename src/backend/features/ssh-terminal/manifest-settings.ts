@@ -43,6 +43,7 @@ export const terminalSettings: NonNullable<
       type: "select",
       labelKey: "settings.admin.imageStorageMode.label",
       descriptionKey: "settings.admin.imageStorageMode.description",
+      placeholderKey: "settings.admin.imageStorageMode.unset",
       group: "settings.admin.group.images",
       options: [
         {
