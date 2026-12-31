@@ -10,6 +10,7 @@ import crypto from "crypto";
 import type { SyncEntityReference, SyncRow } from "../plugins/sdk/backend.js";
 import { FieldCrypto } from "../crypto/field-crypto.js";
 import type { RegisteredSyncEntity } from "../plugins/sync-registry.js";
+import { isUnset, newFields } from "./new-fields.js";
 
 export type ResolveSyncId = (
   entityType: string,
@@ -312,7 +313,10 @@ export function hashWire(
   key: Buffer,
 ): string {
   const content: Record<string, unknown> = {};
+  const fresh = newFields(entity);
   for (const [field, value] of sentFields(entity, wire)) {
+    // Getting a new column is not an edit.
+    if (fresh.has(field) && isUnset(value)) continue;
     const normalized = normalize(value);
     if (normalized === null || normalized === "") continue;
     content[field] = normalized;
@@ -404,6 +408,8 @@ export function losesOurs(
   merging: boolean,
 ): boolean {
   return sentFields(entity, ours).some(([field, value]) => {
+    // A field the other side does not know stays as it is here.
+    if (!(field in theirs)) return false;
     if (!merging) return !sameValue(value, theirs[field]);
     if (entity.mergeIgnore?.includes(field)) return false;
     const our = said(value);

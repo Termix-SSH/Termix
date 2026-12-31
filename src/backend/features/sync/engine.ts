@@ -56,6 +56,8 @@ export class SyncEngine {
   /** Types with rows that did not make it here, read again in a while. */
   private readonly retryTypes = new Set<string>();
   private lastRetry = 0;
+  /** What the server took in this pass, so it surely has it. */
+  private readonly justSent = new Set<string>();
   private stopped = false;
   private current: Promise<void> | null = null;
   readonly state: EngineState = {
@@ -235,7 +237,9 @@ export class SyncEngine {
       // A first pass pulls before it pushes, so rows both sides already
       // have are matched up instead of sent back as edits.
       const firstPass = fresh.knownTypes.length === 0;
+      const versions = await this.versions(fresh);
       if (!firstPass) {
+        if (fresh.options.versions !== versions) await this.compareAll(fresh);
         await this.push(fresh);
         if (this.fullNext || Date.now() - this.lastFullCheck >= FULL_CHECK_MS) {
           this.fullNext = false;
@@ -251,6 +255,7 @@ export class SyncEngine {
         await this.push((await this.getLink())!);
         this.lastFullCheck = Date.now();
       }
+      await this.updateLink({ options: { ...fresh.options, versions } });
 
       // Rows that came before something they point at.
       await this.host.relink?.(link.userId);
@@ -325,6 +330,82 @@ export class SyncEngine {
     if (result.token) await this.updateLink({ sessionToken: result.token });
   }
 
+  /** What this app and its server run, to notice an update of either. */
+  private async versions(link: SyncLinkInfo): Promise<string> {
+    const { version } = await this.host.http.json<{ version?: string }>(
+      link,
+      "/sync/v2/info",
+      { timeoutMs: 15_000 },
+    );
+    if (version && version !== link.serverVersion) {
+      await this.updateLink({ serverVersion: version });
+    }
+    return `${this.host.info.version()} ${version ?? ""}`;
+  }
+
+  /** Fills in what an update of the app or the server added to records. */
+  private async compareAll(link: SyncLinkInfo): Promise<void> {
+    const { replica, entities, mergeAfterUpdate } = this.host;
+    if (!mergeAfterUpdate) return;
+    const { userId } = link;
+    const types = link.knownTypes.filter(
+      (type) => !link.disabledTypes.includes(type),
+    );
+    if (types.length === 0) return;
+    const { changes, restoredTo } = await this.fetchChanges(link, 0, types);
+    // Older data than this device has, which the full check looks after.
+    if (restoredTo !== null) return;
+    const records = await replica.records.list(userId);
+    const resolvers = replica.resolvers(userId);
+    for (const change of await this.sortChanges(changes)) {
+      const { entityType, syncId, revision, row } = change;
+      const record = records.get(replica.records.key(entityType, syncId));
+      const known = entities.get(entityType);
+      if (!known || known.readOnly || !row) continue;
+      if (!record || record.deleted || record.revision <= 0) continue;
+      this.checkStopped();
+      try {
+        const ours = await replica.loadRow(
+          entityType,
+          userId,
+          syncId,
+          resolvers,
+        );
+        if (!ours) continue;
+        const next = await mergeAfterUpdate(
+          entityType,
+          ours,
+          { row, revision },
+          record,
+        );
+        if (next.conflict) {
+          await this.keepOurs(userId, change, change, { resolvers });
+        }
+        if (next.write) {
+          await replica.writeRow(
+            entityType,
+            userId,
+            { ...next.row, syncId },
+            resolvers,
+          );
+        }
+        const now = await replica.loadRow(
+          entityType,
+          userId,
+          syncId,
+          resolvers,
+        );
+        await replica.records.put(userId, entityType, syncId, {
+          revision,
+          hash: next.push ? null : (now?.hash ?? null),
+          deleted: false,
+        });
+      } catch (error) {
+        await this.rowFailed(userId, change, error);
+      }
+    }
+  }
+
   /** This device's rows of one type, or null so the other types still go. */
   private async loadLocal(type: string, userId: string, resolvers: unknown) {
     try {
@@ -397,6 +478,7 @@ export class SyncEngine {
   }
 
   private async push(link: SyncLinkInfo): Promise<void> {
+    this.justSent.clear();
     const { ops, hashes } = await this.outbox(link);
     this.state.pending = ops.length;
     if (ops.length === 0) return;
@@ -423,6 +505,7 @@ export class SyncEngine {
         const op = byKey.get(key);
         if (!op) continue;
         this.checkStopped();
+        if (result.status === "ok") this.justSent.add(key);
         try {
           await this.settle(link, op, result, hashes.get(key) ?? null);
         } catch (error) {
@@ -826,6 +909,7 @@ export class SyncEngine {
             synced: record,
             lostThere:
               !!record &&
+              !this.justSent.has(key) &&
               record.revision >
                 Math.min(change.revision, restoredTo ?? Infinity),
             // A record at revision 0 only holds an error.

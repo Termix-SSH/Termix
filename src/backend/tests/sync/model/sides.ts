@@ -10,7 +10,7 @@ import type {
   SyncLinkInfo,
   SyncRow,
 } from "../../../plugins/sdk/backend.js";
-import type { SyncTrash } from "../../../trash/sync.js";
+import type { SyncHostExtras } from "../../../sync/host.js";
 import { oldEncryptionKey } from "../../fixtures/old-database.js";
 import { openWorld, TEST_USER } from "../../trash/trash-world.js";
 
@@ -23,7 +23,7 @@ import { openWorld, TEST_USER } from "../../trash/trash-world.js";
  * them up. There is one graph, and the side a call runs on picks the database.
  */
 
-type Host = PluginSyncHost & { trash: SyncTrash };
+type Host = PluginSyncHost & SyncHostExtras;
 export type Raw = Record<string, unknown>;
 
 export const START = Date.parse("2027-01-04T12:00:00.000Z");
@@ -88,6 +88,8 @@ export interface Sides {
   desktops: Desktop[];
   host: Host;
   modules: Awaited<ReturnType<typeof loadModules>>;
+  /** What the server says it runs. */
+  version: string;
   addDesktop: (name: string, options?: { empty?: boolean }) => Promise<Desktop>;
   /** Puts an older copy of the server's database back. */
   restoreServer: (copy: Buffer) => void;
@@ -288,7 +290,13 @@ export async function openSides(seed: number): Promise<Sides> {
         url.searchParams.get("types")?.split(","),
       );
       const { records, ...rest } = page;
-      return { ...rest, changes: records };
+      const read = Number(url.searchParams.get("read") ?? 0);
+      const from = Number(url.searchParams.get("cursor") ?? 0);
+      return {
+        ...rest,
+        changes: records,
+        restoredTo: await host.restoredTo(Math.max(from, read)),
+      };
     }
     if (url.pathname === "/sync/v2/push") {
       const ops = await host.feed.parsePushOps(body);
@@ -299,6 +307,7 @@ export async function openSides(seed: number): Promise<Sides> {
       return host.trash.answer(TEST_USER, host.trash.parse(body) ?? []);
     }
     if (url.pathname === "/sync/v2/session/refresh") return { token: null };
+    if (url.pathname === "/sync/v2/info") return { version: sides.version };
     throw new Error(`No answer for ${pathname}`);
   }
 
@@ -402,6 +411,7 @@ export async function openSides(seed: number): Promise<Sides> {
     desktops: [],
     host,
     modules,
+    version: "27.1.0",
     addDesktop,
     restoreServer: (copy) => {
       server.sqlite.close();

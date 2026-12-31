@@ -1,0 +1,37 @@
+/**
+ * Columns added after 26.10.0, the oldest version this one opens and syncs
+ * with. Sync reads this too, since the other side may not have them yet.
+ */
+export const NEW_COLUMNS: Array<[table: string, column: string, definition: string]> = [
+  ["api_keys", "scopes", "TEXT"],
+  ["api_keys", "host_ids", "TEXT"],
+  ["api_keys", "auto_approve", "INTEGER NOT NULL DEFAULT 0"],
+  ["api_keys", "allowed_addresses", "TEXT"],
+  ["audit_logs", "prev_hash", "TEXT"],
+  ["audit_logs", "hash", "TEXT"],
+  ["plugins", "run_unisolated", "INTEGER NOT NULL DEFAULT 0"],
+  ["sessions", "restriction", "TEXT"],
+  ["sessions", "idle_timeout", "INTEGER"],
+  ["ssh_credentials", "local_only", "INTEGER NOT NULL DEFAULT 0"],
+  ["ssh_credentials", "secret_changed_at", "TEXT"],
+  ["ssh_credentials", "secret_reminder", "TEXT"],
+  ["ssh_credentials", "secret_reminder_sent_at", "TEXT"],
+  ["ssh_data", "color", "TEXT"],
+  ["ssh_data", "icon", "TEXT"],
+  ["ssh_data", "host_key_changed_at", "TEXT"],
+  ["ssh_data", "host_key_trusted_by", "TEXT"],
+  ["ssh_data", "custom_fields", "TEXT"],
+  ["ssh_data", "careful", "INTEGER NOT NULL DEFAULT 0"],
+  ["sync_records", "kept", "TEXT"],
+  ["user_open_tabs", "tab_group", "TEXT"],
+  ["user_preferences", "ui_font", "TEXT"],
+  ["user_preferences", "date_format", "TEXT"],
+  ["user_preferences", "layout_id", "TEXT"],
+  ["user_preferences", "theme_id", "TEXT"],
+  ["users", "display_name", "TEXT"],
+  ["users", "email", "TEXT"],
+  ["users", "disabled_at", "TEXT"],
+  ["users", "disabled_reason", "TEXT"],
+  ["users", "last_login_at", "TEXT"],
+  ["users", "managed_by", "TEXT"],
+];

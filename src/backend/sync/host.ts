@@ -94,6 +94,7 @@ import {
   remoteJson,
 } from "./client/http.js";
 import { applyElectronProxyConfig } from "./client/electron-proxy.js";
+import { mergeAfterUpdate, type UpdatedRow } from "./client/after-update.js";
 import { noteKept, relink, restoreKept } from "./client/kept.js";
 import { defaultDeviceName, desktopConnectionOrigin } from "./client/device.js";
 import { setAuthCookie, clearAuthCookie } from "../auth/session-cookie.js";
@@ -331,6 +332,13 @@ export interface SyncHostExtras {
     theirs: SyncRow,
     merging: boolean,
   ) => boolean;
+  /** See client/after-update.ts. */
+  mergeAfterUpdate: (
+    type: string,
+    ours: WireRow,
+    theirs: { row: SyncRow; revision: number },
+    record: { hash: string | null; revision: number },
+  ) => Promise<UpdatedRow>;
 }
 
 export function createSyncHost(): PluginSyncHost & SyncHostExtras {
@@ -378,6 +386,8 @@ export function createSyncHost(): PluginSyncHost & SyncHostExtras {
     relink,
     losesOurs: (type, ours, theirs, merging) =>
       losesOurs(entityOf(type), ours, theirs, merging),
+    mergeAfterUpdate: (type, ours, theirs, record) =>
+      mergeAfterUpdate(entityOf(type), ours, theirs, record),
 
     replica: {
       resolvers: (userId, onMissing) => createResolvers(userId, onMissing),
