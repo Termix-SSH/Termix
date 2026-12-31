@@ -21,14 +21,17 @@ import type {
   PluginSettingsField,
   PluginSummary,
 } from "@/api/plugins-api";
-import {
-  HostPluginSections,
-  type HostPluginSettings,
-} from "./HostPluginSections";
+import { lazyPart } from "@/lib/lazy-part";
+import type { HostPluginSettings } from "./HostPluginSections";
 import { hasVisibleFields } from "./settings-fields-util";
 import { isDefaultableField } from "@/sidebar/host-defaults/catalog";
 
 const TAB_PREFIX = "feature:";
+
+// Only the host editor draws the fields, so they stay out of the first load.
+const HostFields = lazyPart(() =>
+  import("./HostPluginSections").then((m) => m.HostPluginSections),
+);
 
 export function hostFeatureTabId(pluginId: string): string {
   return `${TAB_PREFIX}${pluginId}`;
@@ -188,7 +191,7 @@ export function syncHostFeatureTabs(plugins: PluginSummary[]): string[] {
           )
         : undefined,
       component: ({ form, setField }) => (
-        <HostPluginSections
+        <HostFields
           plugins={[plugin]}
           values={(form as HostFormLike)?.pluginSettings ?? {}}
           setValue={(pluginId, key, value) => {
