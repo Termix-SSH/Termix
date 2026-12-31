@@ -249,7 +249,8 @@ export function writeFiles(server: TestServer): void {
   put("plugin-data/hello/big.bin", crypto.randomBytes(300_000));
   put("plugin-data/hello/empty", "");
   put("plugin-data/hello/Zoë 🚀.txt", "name");
-  put("plugin-data/session-recording/session_recordings/1/a.cast", "recorded");
+  put("plugin-data/session-recording/session_logs/1/a.cast", "recorded");
+  put("plugin-data/session-recording/session_recordings/1/b.guac", "desktop");
   put("uploads/half.zip", "leftover");
   put("backups/server/older.tmxbackup", "older");
   put(".plugin-data-owners.json", '{"hello":20001}');

@@ -48,9 +48,12 @@ export const isLeftOut = (topName: string) =>
   LEFT_OUT_NAMES.has(topName) ||
   LEFT_OUT.some((pattern) => pattern.test(topName));
 
+/** Terminal recordings are in one, remote desktop ones in the other. */
+const RECORDING_FOLDERS = new Set(["session_logs", "session_recordings"]);
+
 /** Recordings are big, so they only go in when asked for. */
 export const isRecording = (file: string) =>
-  file.split("/").includes("session_recordings");
+  file.split("/").some((part) => RECORDING_FOLDERS.has(part));
 
 export const isPluginCode = (file: string) => file.startsWith("plugins/");
 

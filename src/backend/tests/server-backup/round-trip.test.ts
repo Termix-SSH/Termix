@@ -196,7 +196,9 @@ describe("a backup of a whole server", () => {
     const names = fs.readdirSync(path.join(to.dir, ".restore/new"), {
       recursive: true,
     });
-    expect(names.some((name) => String(name).endsWith("a.cast"))).toBe(false);
+    expect(names.filter((name) => /\.(cast|guac)$/.test(String(name)))).toEqual(
+      [],
+    );
     expect(names.some((name) => String(name).endsWith("big.bin"))).toBe(true);
     expect(
       names.some((name) => /half\.zip|older\.tmx|owners/.test(String(name))),

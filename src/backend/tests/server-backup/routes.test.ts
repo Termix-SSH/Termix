@@ -239,7 +239,7 @@ describe("making a backup", () => {
     expect(listed.backups).toEqual([expect.objectContaining({ name })]);
     expect(listed.size).toEqual({
       data: expect.any(Number),
-      recordings: "recorded".length,
+      recordings: "recorded".length + "desktop".length,
     });
 
     const file = await download(name);
