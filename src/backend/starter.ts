@@ -1,7 +1,4 @@
 import dotenv from "dotenv";
-import { promises as fs, readFileSync } from "fs";
-import path from "path";
-import { fileURLToPath } from "url";
 import { AutoSSLSetup } from "./tls/self-signed.js";
 import { SystemCrypto } from "./crypto/system-crypto.js";
 import {
@@ -19,6 +16,9 @@ import {
   putRestoredDataInPlace,
   undoRemoteRestore,
 } from "./server-backup/start.js";
+import { logEnvProblems } from "./server/check-env.js";
+import { loadSavedEnv } from "./server/saved-env.js";
+import { getLocalVersion } from "./utils/app-version.js";
 import { installConsoleCapture } from "./logging/log-buffer.js";
 
 installConsoleCapture();
@@ -205,6 +205,149 @@ for (const event of ["uncaughtException", "unhandledRejection"] as const) {
   });
 }
 
+async function trustExtraCertificates(): Promise<void> {
+  // The desktop app's fuses stop Node reading NODE_EXTRA_CA_CERTS itself.
+  const extraCa = await import("./network/extra-ca.js");
+  if (!extraCa.trustExtraCertificates(extraCa.cachedExtraCaCertificates())) {
+    if (process.env.NODE_EXTRA_CA_CERTS) {
+      systemLogger.warn(
+        "NODE_EXTRA_CA_CERTS is set but no certificates could be added from it",
+        { operation: "extra_ca_certs" },
+      );
+    }
+  }
+}
+
+async function checkTrustedProxyAuth(
+  trustedProxyAuth: ReturnType<typeof getTrustedProxyAuthConfig>,
+): Promise<void> {
+  // Enabled external login methods are refused at runtime instead: their
+  // plugins are not running yet at this point.
+  const { createCurrentUserAuthRepository, createCurrentUserRepository } =
+    await import("./database/repositories/factory.js");
+  const [users, secondFactorUsers] = await Promise.all([
+    createCurrentUserRepository().listAll(),
+    createCurrentUserAuthRepository().listUserIdsWithSecondFactors(),
+  ]);
+  const conflictingUser = users.some(
+    (user) => user.isExternal || secondFactorUsers.has(user.id),
+  );
+  if (process.env.OIDC_CLIENT_ID || conflictingUser) {
+    throw new Error(
+      "Trusted proxy authentication cannot start while OIDC or a second factor is enabled",
+    );
+  }
+  systemLogger.info("Trusted proxy authentication enabled", {
+    operation: "trusted_proxy_auth_enabled",
+    usernameHeader: trustedProxyAuth.usernameHeader,
+    roleHeader: trustedProxyAuth.roleHeader,
+    trustedProxyCount: trustedProxyAuth.trustedProxies.length,
+  });
+}
+
+/** The level saved in Settings, over LOG_LEVEL. */
+async function loadLogLevel(): Promise<void> {
+  const { getCurrentSettingValue } =
+    await import("./database/repositories/factory.js");
+  const logLevel = getCurrentSettingValue("log_level");
+  if (logLevel) {
+    setGlobalLogLevel(logLevel);
+    systemLogger.info(`Log level set to: ${logLevel}`, {
+      operation: "log_level_init",
+    });
+  }
+}
+
+async function startCoreParts(): Promise<void> {
+  await startPart("Admin alerts", async () => {
+    (await import("./notify/admin-alerts.js")).startAdminAlerts();
+  });
+  await startPart("Memory watch", async () => {
+    (await import("./plugins/sandbox/memory.js")).startMemoryWatch();
+  });
+  await startPart("Audit chain checks", async () => {
+    (await import("./audit/audit-chain.js")).startAuditChainChecks();
+  });
+  await startPart("Admin holds", async () => {
+    (await import("./auth/admin-holds.js")).startAdminHolds();
+  });
+  await startPart("Recovery requests", async () => {
+    (await import("./recovery/requests.js")).startRecoveryWatch();
+  });
+  await startPart("Operations maintenance", async () => {
+    const { startOperationsMaintenance } =
+      await import("./operations/maintenance.js");
+    await startOperationsMaintenance();
+  });
+  await startPart("Secret reminders", async () => {
+    (await import("./credentials/secret-reminders.js")).startSecretReminders();
+  });
+  await startPart("Credential changes", async () => {
+    (await import("./credentials/change/runs.js")).startCredentialChanges();
+  });
+}
+
+async function startPartsAfterPlugins(): Promise<void> {
+  await startPart("Plugin data migrations", async () => {
+    const { runPluginDataMigrations } =
+      await import("./upgrade/boot-migrations.js");
+    await runPluginDataMigrations();
+  });
+  // After the plugins, so the alerts feature is there to tell admins.
+  await startPart("Disk watch", async () => {
+    (await import("./notify/disk-watch.js")).startDiskWatch();
+  });
+  await startPart("Host source schedule", async () => {
+    (await import("./hosts/sources/schedule.js")).startHostSourceSchedule();
+  });
+  await startPart("Connection upkeep", async () => {
+    (await import("./hosts/connection-upkeep.js")).startConnectionUpkeep();
+  });
+  await startPart("Expired shares", async () => {
+    (await import("./rbac/expired-access.js")).startExpiredAccessCleanup();
+  });
+  await startPart("Trash expiry", async () => {
+    (await import("./trash/schedule.js")).startTrashExpiry();
+  });
+  await startPart("Plugin auto update", async () => {
+    (await import("./plugins/auto-update.js")).startPluginAutoUpdate();
+  });
+  await startPart("Plugin trust checks", async () => {
+    (await import("./plugins/revocations.js")).startTrustChecks();
+  });
+  const inventoryFile = process.env.TERMIX_ROUTE_INVENTORY_FILE;
+  if (inventoryFile) {
+    await startPart("Route inventory", async () => {
+      const { writeRouteInventory } =
+        await import("./plugins/route-inventory.js");
+      writeRouteInventory(inventoryFile);
+    });
+  }
+  if (embedded) {
+    await startPart("Desktop update check", async () => {
+      const { startDesktopUpdateCheck } =
+        await import("./updates/desktop-update-check.js");
+      startDesktopUpdateCheck();
+    });
+  }
+}
+
+/** What can wait until people can use the server. */
+async function afterStart(dataDir: string): Promise<void> {
+  const { afterGoodStart } = await import("./upgrade/old-plugins/index.js");
+  const { logRetiredEnv } = await import("./server/retired-env.js");
+  logRetiredEnv();
+  const { tellAdminsGuacdIsGone } =
+    await import("./upgrade/guacd-retirement.js");
+  const { tellAdminsWhatStopped } = await import("./upgrade/stopped-notice.js");
+  void afterGoodStart()
+    .then(() => tellAdminsGuacdIsGone())
+    .then(() => tellAdminsWhatStopped());
+  void noteRestore(dataDir)
+    .then(() => import("./server-backup/schedule.js"))
+    .then(({ startServerBackupSchedule }) => startServerBackupSchedule());
+}
+
 (async () => {
   const initStartTime = Date.now();
   try {
@@ -214,58 +357,17 @@ for (const event of ["uncaughtException", "unhandledRejection"] as const) {
     const { holdDataFolder } = await import("./database/instance-lock.js");
     await holdDataFolder(dataDir);
     putRestoredDataInPlace(dataDir);
-    const envPath = path.join(dataDir, ".env");
-    try {
-      await fs.access(envPath);
-      const persistentConfig = dotenv.config({ path: envPath, quiet: true });
-      if (persistentConfig.parsed) {
-        Object.assign(process.env, persistentConfig.parsed);
-      }
-    } catch {
-      // expected - env file may not exist
-    }
+    loadSavedEnv();
+    logEnvProblems();
 
-    // The desktop app's fuses stop Node reading NODE_EXTRA_CA_CERTS itself.
-    const { cachedExtraCaCertificates, trustExtraCertificates } =
-      await import("./network/extra-ca.js");
-    if (!trustExtraCertificates(cachedExtraCaCertificates())) {
-      if (process.env.NODE_EXTRA_CA_CERTS) {
-        systemLogger.warn(
-          "NODE_EXTRA_CA_CERTS is set but no certificates could be added from it",
-          { operation: "extra_ca_certs" },
-        );
-      }
-    }
+    await trustExtraCertificates();
 
     systemLogger.info("Termix backend initialization started", {
       operation: "backend_init_start",
       nodeEnv: process.env.NODE_ENV || "production",
-      port: process.env.PORT || 4090,
     });
 
-    let version = process.env.VERSION || "unknown";
-    if (version === "unknown") {
-      const candidates = [
-        path.join(process.cwd(), "package.json"),
-        path.join(
-          path.dirname(fileURLToPath(import.meta.url)),
-          "../../../package.json",
-        ),
-      ];
-      for (const packageJsonPath of candidates) {
-        try {
-          const packageJson = JSON.parse(
-            readFileSync(packageJsonPath, "utf-8"),
-          );
-          if (packageJson.version) {
-            version = packageJson.version;
-            break;
-          }
-        } catch {
-          // try the next location
-        }
-      }
-    }
+    const version = getLocalVersion() ?? "unknown";
     process.env.VERSION = version;
 
     versionLogger.info(`Termix Backend starting - Version: ${version}`, {
@@ -310,30 +412,7 @@ for (const event of ["uncaughtException", "unhandledRejection"] as const) {
       ...(databaseDialect === "sqlite" ? {} : { host: describeDatabaseHost() }),
     });
 
-    if (trustedProxyAuth.enabled) {
-      // Enabled external login methods are refused at runtime instead: their
-      // plugins are not running yet at this point.
-      const { createCurrentUserAuthRepository, createCurrentUserRepository } =
-        await import("./database/repositories/factory.js");
-      const [users, secondFactorUsers] = await Promise.all([
-        createCurrentUserRepository().listAll(),
-        createCurrentUserAuthRepository().listUserIdsWithSecondFactors(),
-      ]);
-      const conflictingUser = users.some(
-        (user) => user.isExternal || secondFactorUsers.has(user.id),
-      );
-      if (process.env.OIDC_CLIENT_ID || conflictingUser) {
-        throw new Error(
-          "Trusted proxy authentication cannot start while OIDC or a second factor is enabled",
-        );
-      }
-      systemLogger.info("Trusted proxy authentication enabled", {
-        operation: "trusted_proxy_auth_enabled",
-        usernameHeader: trustedProxyAuth.usernameHeader,
-        roleHeader: trustedProxyAuth.roleHeader,
-        trustedProxyCount: trustedProxyAuth.trustedProxies.length,
-      });
-    }
+    if (trustedProxyAuth.enabled) await checkTrustedProxyAuth(trustedProxyAuth);
 
     const { runCoreBootMigrations } = await import("./boot.js");
     await runCoreBootMigrations();
@@ -381,16 +460,7 @@ for (const event of ["uncaughtException", "unhandledRejection"] as const) {
     // dashboard's uptime and recent-activity routes are core forwarders and are
     // mounted on the main server in database.ts.
 
-    // Initialize log level from database settings
-    const { getCurrentSettingValue } =
-      await import("./database/repositories/factory.js");
-    const logLevel = getCurrentSettingValue("log_level");
-    if (logLevel) {
-      setGlobalLogLevel(logLevel);
-      systemLogger.info(`Log level set to: ${logLevel}`, {
-        operation: "log_level_init",
-      });
-    }
+    await loadLogLevel();
 
     // The desktop app opens its window on this, then keeps its loading screen
     // up until plugins-listed below. Plugins start in the background, and the
@@ -408,34 +478,7 @@ for (const event of ["uncaughtException", "unhandledRejection"] as const) {
       sendToParent({ type: "plugins-listed" });
     };
 
-    await startPart("Admin alerts", async () => {
-      (await import("./notify/admin-alerts.js")).startAdminAlerts();
-    });
-    await startPart("Memory watch", async () => {
-      (await import("./plugins/sandbox/memory.js")).startMemoryWatch();
-    });
-    await startPart("Audit chain checks", async () => {
-      (await import("./audit/audit-chain.js")).startAuditChainChecks();
-    });
-    await startPart("Admin holds", async () => {
-      (await import("./auth/admin-holds.js")).startAdminHolds();
-    });
-    await startPart("Recovery requests", async () => {
-      (await import("./recovery/requests.js")).startRecoveryWatch();
-    });
-    await startPart("Operations maintenance", async () => {
-      const { startOperationsMaintenance } =
-        await import("./operations/maintenance.js");
-      await startOperationsMaintenance();
-    });
-    await startPart("Secret reminders", async () => {
-      (
-        await import("./credentials/secret-reminders.js")
-      ).startSecretReminders();
-    });
-    await startPart("Credential changes", async () => {
-      (await import("./credentials/change/runs.js")).startCredentialChanges();
-    });
+    await startCoreParts();
 
     // After the parts above, so a feature's activate() sees a fully wired
     // server.
@@ -455,69 +498,16 @@ for (const event of ["uncaughtException", "unhandledRejection"] as const) {
     });
     // No plugins, or the runtime failed before it listed them.
     announcePluginsListed();
-    await startPart("Plugin data migrations", async () => {
-      const { runPluginDataMigrations } =
-        await import("./upgrade/boot-migrations.js");
-      await runPluginDataMigrations();
-    });
-    // After the plugins, so the alerts feature is there to tell admins.
-    await startPart("Disk watch", async () => {
-      (await import("./notify/disk-watch.js")).startDiskWatch();
-    });
-    await startPart("Host source schedule", async () => {
-      (await import("./hosts/sources/schedule.js")).startHostSourceSchedule();
-    });
-    await startPart("Connection upkeep", async () => {
-      (await import("./hosts/connection-upkeep.js")).startConnectionUpkeep();
-    });
-    await startPart("Expired shares", async () => {
-      (await import("./rbac/expired-access.js")).startExpiredAccessCleanup();
-    });
-    await startPart("Trash expiry", async () => {
-      (await import("./trash/schedule.js")).startTrashExpiry();
-    });
-    await startPart("Plugin auto update", async () => {
-      (await import("./plugins/auto-update.js")).startPluginAutoUpdate();
-    });
-    await startPart("Plugin trust checks", async () => {
-      (await import("./plugins/revocations.js")).startTrustChecks();
-    });
-    const inventoryFile = process.env.TERMIX_ROUTE_INVENTORY_FILE;
-    if (inventoryFile) {
-      await startPart("Route inventory", async () => {
-        const { writeRouteInventory } =
-          await import("./plugins/route-inventory.js");
-        writeRouteInventory(inventoryFile);
-      });
-    }
-    if (embedded) {
-      await startPart("Desktop update check", async () => {
-        const { startDesktopUpdateCheck } =
-          await import("./updates/desktop-update-check.js");
-        startDesktopUpdateCheck();
-      });
-    }
+    await startPartsAfterPlugins();
 
     systemLogger.success("Termix backend started successfully", {
       operation: "backend_init_complete",
-      port: process.env.PORT || 4090,
+      port: process.env.EMBEDDED_BACKEND_PORT || 30001,
       ssl: process.env.ENABLE_SSL === "true",
       duration: Date.now() - initStartTime,
     });
 
-    const { afterGoodStart } = await import("./upgrade/old-plugins/index.js");
-    const { logRetiredEnv } = await import("./server/retired-env.js");
-    logRetiredEnv();
-    const { tellAdminsGuacdIsGone } =
-      await import("./upgrade/guacd-retirement.js");
-    const { tellAdminsWhatStopped } =
-      await import("./upgrade/stopped-notice.js");
-    void afterGoodStart()
-      .then(() => tellAdminsGuacdIsGone())
-      .then(() => tellAdminsWhatStopped());
-    void noteRestore(dataDir)
-      .then(() => import("./server-backup/schedule.js"))
-      .then(({ startServerBackupSchedule }) => startServerBackupSchedule());
+    await afterStart(dataDir);
 
     // dev.mjs starts reloading plugins once it hears this, so here it waits
     // for them.

@@ -132,6 +132,22 @@ const instanceId = crypto.randomUUID();
 let previousHolder = "";
 let releaseFolder: (() => void) | null = null;
 
+function makeDataFolder(dataDir: string): void {
+  try {
+    fs.mkdirSync(dataDir, { recursive: true });
+  } catch (error) {
+    const { code } = error as NodeJS.ErrnoException;
+    const why =
+      code === "EEXIST" || code === "ENOTDIR"
+        ? "there is a file with that name"
+        : getErrorMessage(error);
+    throw new Error(
+      `Termix can't create its data folder ${path.resolve(dataDir)}: ${why}. Check DATA_DIR and who owns the folder above it.`,
+      { cause: error },
+    );
+  }
+}
+
 /** Before anything reads or writes the data folder. */
 export async function holdDataFolder(
   dataDir: string,
@@ -146,7 +162,7 @@ export async function holdDataFolder(
     return;
   }
   if (releaseFolder) return;
-  fs.mkdirSync(dataDir, { recursive: true });
+  makeDataFolder(dataDir);
   // A folder that can't be written has its own plain message later.
   try {
     fs.accessSync(dataDir, fs.constants.W_OK);
