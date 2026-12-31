@@ -1,11 +1,9 @@
 import { useTranslation } from "@/app-api";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { KeyIcon, TrashIcon } from "@/components/icons";
 import { toast } from "sonner";
 import { Button, IconButton, AddButton } from "@/components/button";
-import { buttonVariants } from "@/components/button-variants";
 import { Input } from "@/components/input";
-import { cn } from "@/lib/utils";
 import { PasswordInput } from "@/components/password-input";
 import { Switch } from "@/components/switch";
 import type { SyncBasicAuth, SyncClientCert, SyncProxyHeader } from "./api";
@@ -78,6 +76,7 @@ export function ProxySettingsFields({
 }: ProxySettingsFieldsProps) {
   const { t } = useTranslation();
   const [signingIn, setSigningIn] = useState(false);
+  const certInput = useRef<HTMLInputElement>(null);
   const canSignIn = !!serverUrl?.trim() && !!proxySignInBridge();
 
   const setHeader = (index: number, patch: Partial<SyncProxyHeader>) => {
@@ -240,29 +239,36 @@ export function ProxySettingsFields({
         </div>
         {clientCert && (
           <div className="flex items-center gap-2">
-            <label className={cn(buttonVariants(), "shrink-0 cursor-pointer")}>
+            <Button
+              className="shrink-0"
+              onClick={() => certInput.current?.click()}
+            >
               {t("sync.proxy.chooseCert")}
-              <input
-                type="file"
-                accept=".pfx,.p12"
-                className="hidden"
-                onChange={async (event) => {
-                  const file = event.target.files?.[0];
-                  event.target.value = "";
-                  if (!file) return;
-                  const pfx = await readFileAsBase64(file).catch(() => "");
-                  if (!pfx) return;
-                  onChange({
-                    clientCert: {
-                      ...clientCert,
-                      pfx,
-                      name: file.name,
-                      set: false,
-                    },
-                  });
-                }}
-              />
-            </label>
+            </Button>
+            <input
+              ref={certInput}
+              type="file"
+              accept=".pfx,.p12"
+              className="hidden"
+              onChange={async (event) => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                if (!file) return;
+                const pfx = await readFileAsBase64(file).catch(() => "");
+                if (!pfx) {
+                  toast.error(t("sync.proxy.certUnreadable"));
+                  return;
+                }
+                onChange({
+                  clientCert: {
+                    ...clientCert,
+                    pfx,
+                    name: file.name,
+                    set: false,
+                  },
+                });
+              }}
+            />
             <span className="min-w-0 flex-1 truncate text-small text-fg-dim">
               {clientCert.name ?? t("sync.proxy.noCert")}
             </span>

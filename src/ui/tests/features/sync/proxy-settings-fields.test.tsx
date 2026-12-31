@@ -12,6 +12,13 @@ vi.mock("@/app-api", async (importOriginal) => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
+const toast = vi.hoisted(() => ({
+  error: vi.fn(),
+  info: vi.fn(),
+  success: vi.fn(),
+}));
+vi.mock("sonner", () => ({ toast }));
+
 const { ProxySettingsFields } =
   await import("@/features/sync/sync/ProxySettingsFields");
 
@@ -121,6 +128,40 @@ describe("ProxySettingsFields headers and basic auth", () => {
         },
       }),
     );
+  });
+});
+
+describe("ProxySettingsFields certificate chooser", () => {
+  const empty = { pfx: "", passphrase: "", name: null };
+
+  it("opens from the keyboard and says when a file is unreadable", async () => {
+    const onChange = vi.fn();
+    const { container } = render(
+      <ProxySettingsFields
+        customHeaders={[]}
+        basicAuth={null}
+        clientCert={empty}
+        onChange={onChange}
+      />,
+    );
+    const input = container.querySelector<HTMLInputElement>("[type=file]");
+    const opened = vi.fn();
+    input?.addEventListener("click", opened);
+    const button = screen.getByRole("button", {
+      name: "sync.proxy.chooseCert",
+    });
+    button.focus();
+    expect(document.activeElement).toBe(button);
+    fireEvent.click(button);
+    expect(opened).toHaveBeenCalledOnce();
+
+    fireEvent.change(input as HTMLInputElement, {
+      target: { files: [new File([], "empty")] },
+    });
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith("sync.proxy.certUnreadable"),
+    );
+    expect(onChange).not.toHaveBeenCalled();
   });
 });
 

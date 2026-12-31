@@ -216,4 +216,27 @@ describe("account switcher on the desktop", () => {
     fireEvent.click(screen.getByText("accounts.removeLabel:Home"));
     await waitFor(() => expect(mocks.toast.error).toHaveBeenCalledWith("busy"));
   });
+
+  it("says what is lost with an account", async () => {
+    mocks.confirm.mockResolvedValue(false);
+    mocks.api.get.mockResolvedValue({
+      data: { accounts: accounts.map((a) => ({ ...a, active: a.id === "a" })) },
+    });
+    render(<AccountSwitcher />);
+    await waitFor(() => expect(row("Home")).toBeTruthy());
+    fireEvent.click(
+      screen.getByText("accounts.removeLabel:accounts.thisDevice"),
+    );
+    fireEvent.click(screen.getByText("accounts.removeLabel:https://work"));
+
+    await waitFor(() => expect(mocks.confirm).toHaveBeenCalledTimes(2));
+    expect(
+      (mocks.confirm.mock.calls as unknown[][]).map(
+        ([ask]) => (ask as { description: string }).description,
+      ),
+    ).toEqual([
+      "accounts.removeLocalDescription",
+      "accounts.removeDescription:https://work",
+    ]);
+  });
 });

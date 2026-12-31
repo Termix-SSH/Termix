@@ -32,6 +32,8 @@ interface Row {
   title: string;
   detail: string;
   active: boolean;
+  /** Whether a server has this account's data too. */
+  linked?: boolean;
   /** Colour of the small status dot, if the row has one. */
   state?: "ok" | "busy" | "bad";
 }
@@ -164,13 +166,16 @@ function DesktopSwitcher() {
       ? `${account.username} | ${account.serverUrl ?? ""}`
       : t("accounts.notLinked"),
     active: account.active,
+    linked: account.linked,
     state: stateOf(account.status),
   }));
 
   async function remove(row: Row) {
     const ok = await confirm({
       title: t("accounts.removeTitle"),
-      description: t("accounts.removeDescription", { name: row.title }),
+      description: row.linked
+        ? t("accounts.removeDescription", { name: row.title })
+        : t("accounts.removeLocalDescription"),
     });
     if (!ok) return;
     try {
