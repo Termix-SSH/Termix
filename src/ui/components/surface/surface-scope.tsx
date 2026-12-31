@@ -434,6 +434,20 @@ export function InlineView({
     return () => closeView(id);
   }, [open, id, openView, closeView]);
 
+  // Closing hands focus back to what opened the view, once the page under
+  // it is no longer inert.
+  useLayoutEffect(() => {
+    if (!open) return;
+    const opener = document.activeElement as HTMLElement | null;
+    return () => {
+      setTimeout(() => {
+        const active = document.activeElement;
+        if ((!active || active === document.body) && opener?.isConnected)
+          opener.focus({ preventScroll: true });
+      }, 0);
+    };
+  }, [open]);
+
   // The view covers the surface: other plugins' views under it hide.
   const overlay = scope?.overlay;
   useEffect(() => {

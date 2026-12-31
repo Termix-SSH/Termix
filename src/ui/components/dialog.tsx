@@ -7,6 +7,19 @@ import { cn } from "@/lib/utils";
 import { IconButton } from "@/components/button";
 import { useForeignOccluder } from "@/components/foreign/use-foreign-occluder";
 
+// The last thing focused outside menus and dialogs: what a dialog came from,
+// also when a menu that is gone by now opened it.
+let lastOutside: HTMLElement | null = null;
+document.addEventListener(
+  "focusin",
+  (event) => {
+    const target = event.target as HTMLElement;
+    if (!target.closest("[role=menu], [data-slot=dialog-content]"))
+      lastOutside = target;
+  },
+  true,
+);
+
 function Dialog({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Root>) {
@@ -50,24 +63,43 @@ function DialogContent({
   children,
   showCloseButton = true,
   ref,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
 }) {
   const { t } = useTranslation();
+  // Radix only hands focus back to a DialogTrigger, and most dialogs here
+  // open from state.
+  const opener = React.useRef<HTMLElement | null>(null);
+  const occluder = useForeignOccluder(ref);
+  const content = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      if (node) opener.current = lastOutside;
+      occluder(node);
+    },
+    [occluder],
+  );
 
   return (
     <DialogPortal>
       <DialogOverlay />
       <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4">
         <DialogPrimitive.Content
-          ref={useForeignOccluder(ref)}
+          ref={content}
           data-slot="dialog-content"
           data-area="float"
           className={cn(
             "pointer-events-auto relative flex max-h-full w-dialog max-w-full flex-col gap-4 overflow-auto rounded-card line-box bg-frame p-4 text-normal text-fg shadow-dialog outline-none",
             className,
           )}
+          onCloseAutoFocus={(event) => {
+            onCloseAutoFocus?.(event);
+            const back = opener.current;
+            if (event.defaultPrevented || !back?.isConnected) return;
+            event.preventDefault();
+            back.focus({ preventScroll: true });
+          }}
           {...props}
         >
           {children}
