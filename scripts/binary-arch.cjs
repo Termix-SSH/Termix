@@ -41,7 +41,7 @@ function fileArchitectures(file) {
 const PLATFORMED =
   /-(linux|linuxmusl|darwin|win32|android|freebsd)-(x64|arm64|arm|armv7|ia32|s390x|ppc64|riscv64|loong64)$/;
 
-/** Files Node never loads on this platform and arch, like another OS's sharp or prebuild. */
+/** Files Node never loads on this platform and arch, like another OS's prebuild. */
 function foreign(file, platform, arch) {
   const parts = file.split(/[\\/]/);
   return parts.some((part, i) => {

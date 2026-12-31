@@ -12,6 +12,7 @@
     "noEmit": false,
     "rootDir": "./src",
     "outDir": "./dist/backend",
+    "removeComments": true,
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,

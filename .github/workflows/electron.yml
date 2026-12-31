@@ -196,9 +196,7 @@ jobs:
           Write-Host "Spectre libs present: $($found.FullName)"
 
       - name: Install dependencies
-        run: |
-          npm run ci:install
-          node scripts/install-windows-sharp.cjs
+        run: npm run ci:install
 
       # electron-builder signs each file with Azure Artifact Signing as it makes
       # it, so the update files and blockmaps match what ships. It signs in
@@ -383,9 +381,7 @@ jobs:
           sudo apt-get install -y libfuse2 libatomic1 libatomic1-arm64-cross g++-aarch64-linux-gnu rpm
 
       - name: Install dependencies
-        run: |
-          npm run ci:install
-          node scripts/install-linux-sharp.cjs
+        run: npm run ci:install
 
       # A beta build has to know it is a beta, or it reports the stable version.
       - name: Stamp beta version
@@ -584,9 +580,7 @@ jobs:
           cache: "npm"
 
       - name: Install dependencies
-        run: |
-          npm run ci:install
-          node scripts/install-macos-sharp.cjs
+        run: npm run ci:install
 
       # A beta build has to know it is a beta, or it reports the stable version.
       - name: Stamp beta version
@@ -758,14 +752,14 @@ jobs:
             release/termix_macos_arm64_update.zip.blockmap
           retention-days: 30
 
-      - name: Verify macOS packaging (sharp, plugin runtime)
+      - name: Verify macOS packaging (SQLite, plugin runtime)
         run: |
           artifacts=(release/termix_macos_*_dmg.dmg)
           MAS_PKG=$(find release -name "termix_macos_universal_mas.pkg" -type f | head -n 1)
           if [ -n "$MAS_PKG" ]; then
             artifacts+=("$MAS_PKG")
           fi
-          node scripts/verify-macos-sharp.cjs "${artifacts[@]}"
+          node scripts/verify-macos-packaging.cjs "${artifacts[@]}"
 
       - name: Locate macOS MAS PKG
         id: locate_mas_pkg
@@ -1023,8 +1017,8 @@ jobs:
           echo "dmg_name=$DMG_NAME" >> "$GITHUB_OUTPUT"
           echo "checksum=$CHECKSUM" >> "$GITHUB_OUTPUT"
 
-      - name: Verify macOS packaging (sharp, plugin runtime)
-        run: node scripts/verify-macos-sharp.cjs release_asset/termix_macos_universal_dmg.dmg
+      - name: Verify macOS packaging (SQLite, plugin runtime)
+        run: node scripts/verify-macos-packaging.cjs release_asset/termix_macos_universal_dmg.dmg
 
       - name: Prepare Homebrew submission files
         env:
@@ -1122,9 +1116,7 @@ jobs:
           cache: "npm"
 
       - name: Install dependencies
-        run: |
-          npm run ci:install
-          node scripts/install-macos-sharp.cjs
+        run: npm run ci:install
 
       - name: Check for Code Signing Certificates
         id: check_certs
@@ -1281,7 +1273,7 @@ jobs:
         run: |
           npm run build && npx electron-builder --mac mas --universal --config.buildVersion="$BUILD_VERSION" --publish never
 
-      - name: Verify macOS packaging (sharp, plugin runtime)
+      - name: Verify macOS packaging (SQLite, plugin runtime)
         if: steps.check_certs.outputs.has_certs == 'true'
         run: |
           MAS_PKG=$(find release -name "termix_macos_universal_mas.pkg" -type f | head -n 1)
@@ -1289,7 +1281,7 @@ jobs:
             echo "MAS pkg not found under release/; aborting."
             exit 1
           fi
-          node scripts/verify-macos-sharp.cjs "$MAS_PKG"
+          node scripts/verify-macos-packaging.cjs "$MAS_PKG"
 
       - name: Generate App Store release notes
         id: asc_notes

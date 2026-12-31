@@ -3,8 +3,8 @@ import { PNG } from "pngjs";
 import {
   ImageNormalizeError,
   normalizeImage,
-  orientPixels,
 } from "../../../../features/ssh-terminal/images/image-normalize.js";
+import { orientPixels } from "../../../../utils/image-pixels.js";
 import {
   BLUE,
   closeTo,

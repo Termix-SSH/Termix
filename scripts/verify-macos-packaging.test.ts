@@ -10,73 +10,9 @@ const {
   verifyApp,
   verifyPluginRuntime,
   verifyPluginRuntimeSignatures,
-} = require("./verify-macos-sharp.cjs");
+} = require("./verify-macos-packaging.cjs");
 
 const temporaryDirectories: string[] = [];
-
-// A universal build has mergeASARs: false, so @electron/universal ships
-// app-x64.asar.unpacked and app-arm64.asar.unpacked side by side instead of
-// a single app.asar.unpacked. A plain x64/arm64-only build only ever has one.
-function createApp(architectures: string[], universal = false) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "termix-sharp-test-"));
-  temporaryDirectories.push(root);
-  const app = path.join(root, "Termix.app");
-
-  for (const architecture of architectures) {
-    const unpackedDir = universal
-      ? `app-${architecture}.asar.unpacked`
-      : "app.asar.unpacked";
-    const modules = path.join(
-      app,
-      `Contents/Resources/${unpackedDir}/node_modules/@img`,
-    );
-    const sharp = path.join(modules, `sharp-darwin-${architecture}/lib`);
-    const libvips = path.join(
-      modules,
-      `sharp-libvips-darwin-${architecture}/lib`,
-    );
-    fs.mkdirSync(sharp, { recursive: true });
-    fs.mkdirSync(libvips, { recursive: true });
-    fs.writeFileSync(path.join(sharp, `sharp-darwin-${architecture}.node`), "");
-    fs.writeFileSync(path.join(libvips, "libvips.dylib"), "");
-  }
-
-  return app;
-}
-
-afterEach(() => {
-  for (const directory of temporaryDirectories.splice(0)) {
-    fs.rmSync(directory, { recursive: true, force: true });
-  }
-});
-
-describe("macOS sharp artifact verification", () => {
-  it("derives the expected architecture from artifact names", () => {
-    expect(expectedArchitecture("termix_macos_x64_dmg.dmg")).toBe("x64");
-    expect(expectedArchitecture("termix_macos_arm64_dmg.dmg")).toBe("arm64");
-    expect(expectedArchitecture("termix_macos_universal_mas.pkg")).toBe(
-      "universal",
-    );
-  });
-
-  it("accepts a universal app with both sharp architectures", () => {
-    expect(() =>
-      verifyApp(createApp(["x64", "arm64"], true), "universal", false),
-    ).not.toThrow();
-  });
-
-  it("rejects a universal app missing one architecture's sharp binaries", () => {
-    expect(() =>
-      verifyApp(createApp(["arm64"], true), "universal", false),
-    ).toThrow(/sharp-darwin-x64/);
-  });
-
-  it("rejects an x64 app containing only arm64 sharp binaries", () => {
-    expect(() => verifyApp(createApp(["arm64"]), "x64", false)).toThrow(
-      /sharp-darwin-x64/,
-    );
-  });
-});
 
 const CPU = { x64: 0x01000007, arm64: 0x0100000c } as const;
 
@@ -86,6 +22,64 @@ function thinMachO(arch: keyof typeof CPU) {
   buffer.writeUInt32LE(CPU[arch], 4);
   return buffer;
 }
+
+// A universal build has mergeASARs: false, so @electron/universal ships
+// app-x64.asar.unpacked and app-arm64.asar.unpacked side by side instead of
+// a single app.asar.unpacked. A plain x64/arm64-only build only ever has one.
+function createApp(architectures: (keyof typeof CPU)[], universal = false) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "termix-packaging-test-"));
+  temporaryDirectories.push(root);
+  const app = path.join(root, "Termix.app");
+  for (const architecture of architectures) {
+    const unpacked = universal
+      ? `app-${architecture}.asar.unpacked`
+      : "app.asar.unpacked";
+    const driver = path.join(
+      app,
+      `Contents/Resources/${unpacked}/node_modules/better-sqlite3/build/Release`,
+    );
+    fs.mkdirSync(driver, { recursive: true });
+    fs.writeFileSync(
+      path.join(driver, "better_sqlite3.node"),
+      thinMachO(architecture),
+    );
+  }
+  return app;
+}
+
+afterEach(() => {
+  for (const directory of temporaryDirectories.splice(0)) {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+describe("macOS artifact verification", () => {
+  it("derives the expected architecture from artifact names", () => {
+    expect(expectedArchitecture("termix_macos_x64_dmg.dmg")).toBe("x64");
+    expect(expectedArchitecture("termix_macos_arm64_dmg.dmg")).toBe("arm64");
+    expect(expectedArchitecture("termix_macos_universal_mas.pkg")).toBe(
+      "universal",
+    );
+  });
+
+  it("accepts a universal app with SQLite for both architectures", () => {
+    expect(() =>
+      verifyApp(createApp(["x64", "arm64"], true), "universal"),
+    ).not.toThrow();
+  });
+
+  it("rejects a universal app missing one architecture's SQLite", () => {
+    expect(() => verifyApp(createApp(["arm64"], true), "universal")).toThrow(
+      /no better-sqlite3 for x64/,
+    );
+  });
+
+  it("rejects an x64 app containing only the arm64 SQLite", () => {
+    expect(() => verifyApp(createApp(["arm64"]), "x64")).toThrow(
+      /no better-sqlite3 for x64/,
+    );
+  });
+});
 
 function fatMachO(arches: (keyof typeof CPU)[]) {
   const buffer = Buffer.alloc(8 + arches.length * 20 + 64);

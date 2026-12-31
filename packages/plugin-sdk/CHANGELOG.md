@@ -27,6 +27,7 @@ Plugin API 2.9.0. Needs Termix 26.11.2.
 - `termix-plugin validate` says to build first when `dist` is missing, and warns about a layout or theme, which Termix 27.1.0 never loads
 - Layouts, themes and sync providers from other authors always stay in their frame. Termix 27.1.0 removed the switch that let them run in the page
 - A page a plugin route answers always gets an origin of its own from Termix 27.1.0, also in its own tab. The guide says how to give it data
+- `sharp` no longer comes with Termix from 27.1.0. Bundle a plain JavaScript library like `pngjs` or `jpeg-js` to change pictures
 - `useDot` on `registerHostBadge` is still accepted but Termix 27.1.0 draws no dot on host rows
 
 ### Fixed

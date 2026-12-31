@@ -25,7 +25,6 @@ export function scan(root, arch, platform = process.platform) {
       else if (
         entry.isFile() &&
         (/\.node$/i.test(entry.name) ||
-          /vips.*(?:\.so(?:\.[\d.]+)?|\.dll|\.dylib)$/i.test(entry.name) ||
           /^(node|termix-plugin-jail)(\.exe)?$/.test(entry.name)) &&
         !foreign(file, platform, arch)
       ) {
@@ -41,10 +40,7 @@ export function scan(root, arch, platform = process.platform) {
   walk(root);
   if (process.platform !== "win32" && files.length)
     console.log(execFileSync("file", files, { encoding: "utf8" }));
-  const sharp = new RegExp(`sharp-${platform}(musl)?-${arch}[\\\\/].*\\.node$`);
-  for (const required of [sharp, /better.sqlite3.*\.node$/i]) {
-    if (!files.some((f) => required.test(f)))
-      errors.push("Missing " + required);
-  }
+  if (!files.some((f) => /better.sqlite3.*\.node$/i.test(f)))
+    errors.push("Missing better-sqlite3");
   if (errors.length) throw Error(errors.join("\n"));
 }

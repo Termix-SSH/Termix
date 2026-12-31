@@ -30,17 +30,12 @@ function findApp(root) {
   throw new Error(`No .app bundle found below ${root}`);
 }
 
-function containsFile(root, suffix) {
-  const pending = [root];
-  while (pending.length) {
-    const current = pending.pop();
-    for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
-      const candidate = path.join(current, entry.name);
-      if (entry.isDirectory()) pending.push(candidate);
-      if (entry.isFile() && entry.name.endsWith(suffix)) return true;
-    }
-  }
-  return false;
+function nativeModules(root) {
+  if (!fs.existsSync(root)) return [];
+  return fs
+    .readdirSync(root, { recursive: true })
+    .filter((file) => file.endsWith(".node"))
+    .map((file) => path.join(root, file));
 }
 
 // electron-builder's mac config sets mergeASARs: false, so a universal build
@@ -56,49 +51,17 @@ function unpackedModulesDir(app, arch, architecture) {
   return path.join(resources, "app.asar.unpacked/node_modules");
 }
 
-function verifyApp(app, architecture, runtimeCheck) {
+/** Every architecture has the database driver it opens the data with. */
+function verifyApp(app, architecture) {
   for (const arch of architectures[architecture]) {
-    const modules = unpackedModulesDir(app, arch, architecture);
-    for (const [packageName, nativeSuffix] of [
-      [`sharp-darwin-${arch}`, ".node"],
-      [`sharp-libvips-darwin-${arch}`, ".dylib"],
-    ]) {
-      const packagePath = path.join(modules, "@img", packageName);
-      if (
-        !fs.existsSync(packagePath) ||
-        !containsFile(packagePath, nativeSuffix)
-      ) {
-        throw new Error(
-          `${path.basename(app)} is missing the native binary from @img/${packageName}`,
-        );
-      }
-    }
-  }
-
-  if (!runtimeCheck) return;
-
-  // The app has the runAsNode fuse off, so it can not run scripts. sharp is
-  // N-API, so the runner's own node loads the packaged copy for its arch.
-  const smoke = [
-    "const sharp = require(process.argv[1]);",
-    "sharp({create:{width:1,height:1,channels:4,background:'#000'}})",
-    ".png().toBuffer().then(() => process.exit(0)).catch(e => { console.error(e); process.exit(1); });",
-  ].join("");
-
-  const arch = process.arch;
-  if (!architectures[architecture].includes(arch)) return;
-  const sharpPath = path.join(
-    unpackedModulesDir(app, arch, architecture),
-    "sharp",
-  );
-  const result = spawnSync(process.execPath, ["-e", smoke, sharpPath], {
-    encoding: "utf8",
-    timeout: 120_000,
-  });
-  if (result.status !== 0) {
-    throw new Error(
-      `${path.basename(app)} failed the ${arch} sharp runtime smoke test:\n${result.error || result.stderr || result.stdout}`,
+    const drivers = nativeModules(
+      path.join(unpackedModulesDir(app, arch, architecture), "better-sqlite3"),
     );
+    if (!drivers.some((file) => machOArchitectures(file).includes(arch))) {
+      throw new Error(
+        `${path.basename(app)} has no better-sqlite3 for ${arch}`,
+      );
+    }
   }
 }
 
@@ -198,7 +161,9 @@ function verifyPluginRuntimeSignatures(
 
 function verifyArtifact(artifact) {
   const architecture = expectedArchitecture(artifact);
-  const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), "termix-sharp-"));
+  const temporaryRoot = fs.mkdtempSync(
+    path.join(os.tmpdir(), "termix-packaging-"),
+  );
   let mountedAt;
 
   try {
@@ -214,21 +179,19 @@ function verifyArtifact(artifact) {
         mountedAt,
       ]);
       const app = findApp(mountedAt);
-      verifyApp(app, architecture, true);
+      verifyApp(app, architecture);
       verifyPluginRuntime(app, architecture);
     } else if (artifact.endsWith(".pkg")) {
       const expanded = path.join(temporaryRoot, "expanded");
       execFileSync("pkgutil", ["--expand-full", artifact, expanded]);
       const app = findApp(expanded);
-      verifyApp(app, architecture, false);
+      verifyApp(app, architecture);
       verifyPluginRuntime(app, architecture);
       verifyPluginRuntimeSignatures(app);
     } else {
       throw new Error(`Unsupported macOS artifact: ${artifact}`);
     }
-    console.log(
-      `Verified macOS sharp and plugin runtime packaging: ${path.basename(artifact)}`,
-    );
+    console.log(`Verified macOS packaging: ${path.basename(artifact)}`);
   } finally {
     if (mountedAt) {
       for (let attempt = 0; attempt < 5; attempt++) {
@@ -257,11 +220,11 @@ module.exports = {
 
 if (require.main === module) {
   if (process.platform !== "darwin") {
-    throw new Error("macOS sharp artifact verification must run on macOS");
+    throw new Error("macOS artifact verification must run on macOS");
   }
   if (process.argv.length < 3) {
     throw new Error(
-      "Usage: node scripts/verify-macos-sharp.cjs <artifact> [...]",
+      "Usage: node scripts/verify-macos-packaging.cjs <artifact> [...]",
     );
   }
 

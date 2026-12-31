@@ -29,7 +29,7 @@ beforeEach(async () => {
   h.repository = pictures;
   await pictures.save("u1", {
     provider: "1",
-    data: Buffer.from("webp bytes").toString("base64"),
+    data: Buffer.from("picture bytes").toString("base64"),
     etag: "tag1",
   });
 
@@ -79,11 +79,11 @@ describe("profile picture routes", () => {
   it("serves the picture with its type, nosniff and a cache tag", async () => {
     const response = await get("/u1/picture");
     expect(response.status).toBe(200);
-    expect(response.headers.get("content-type")).toBe("image/webp");
+    expect(response.headers.get("content-type")).toBe("image/png");
     expect(response.headers.get("x-content-type-options")).toBe("nosniff");
     expect(response.headers.get("cache-control")).toBe("private, no-cache");
     expect(response.headers.get("etag")).toBe('"tag1"');
-    expect(await response.text()).toBe("webp bytes");
+    expect(await response.text()).toBe("picture bytes");
     const again = await get("/u1/picture", "u2", {
       "if-none-match": '"tag1"',
       // Without this, fetch asks for a fresh copy.

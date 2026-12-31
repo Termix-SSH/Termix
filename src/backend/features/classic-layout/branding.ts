@@ -1,7 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import jpeg from "jpeg-js";
-import { PNG } from "pngjs";
+import type { Pixels } from "../../utils/image-pixels.js";
 
 export interface BrandingSettings {
   appName: string;
@@ -40,44 +39,17 @@ export function parseBrandingTagline(value: unknown): string | null {
   return trimmed;
 }
 
-/** Width and height from a PNG's IHDR, read before decoding anything. */
-function pngSize(buffer: Buffer): { width: number; height: number } | null {
-  const signature = "89504e470d0a1a0a";
-  if (buffer.length < 24 || buffer.subarray(0, 8).toString("hex") !== signature)
-    return null;
-  if (buffer.subarray(12, 16).toString("latin1") !== "IHDR") return null;
-  return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
-}
-
-function decodeLogo(
-  kind: "png" | "jpeg",
+async function decodeLogo(
+  kind: "png" | "jpg",
   buffer: Buffer,
-): { width: number; height: number; data: Buffer } | null {
-  if (kind === "png") {
-    const size = pngSize(buffer);
-    if (
-      !size ||
-      size.width === 0 ||
-      size.height === 0 ||
-      size.width * size.height > BRANDING_LOGO_MAX_INPUT_PIXELS
-    ) {
-      return null;
-    }
-    const png = PNG.sync.read(buffer, { checkCRC: true });
-    return { width: png.width, height: png.height, data: png.data };
+): Promise<Pixels | null> {
+  const { decodePixels, imageHeader } =
+    await import("../../utils/image-pixels.js");
+  const header = imageHeader(buffer, kind);
+  if (header.width * header.height > BRANDING_LOGO_MAX_INPUT_PIXELS) {
+    return null;
   }
-  if (buffer[0] !== 0xff || buffer[1] !== 0xd8) return null;
-  const image = jpeg.decode(buffer, {
-    useTArray: true,
-    formatAsRGBA: true,
-    maxResolutionInMP: BRANDING_LOGO_MAX_INPUT_PIXELS / 1_000_000,
-    maxMemoryUsageInMB: 128,
-  });
-  return {
-    width: image.width,
-    height: image.height,
-    data: Buffer.from(image.data),
-  };
+  return decodePixels(buffer, kind, header);
 }
 
 /**
@@ -102,10 +74,14 @@ export async function parseBrandingLogoDataUrl(
   }
 
   try {
-    const decoded = decodeLogo(match[1] === "png" ? "png" : "jpeg", buffer);
+    const decoded = await decodeLogo(
+      match[1] === "png" ? "png" : "jpg",
+      buffer,
+    );
     if (!decoded) return null;
+    const { PNG } = await import("pngjs");
     const out = new PNG({ width: decoded.width, height: decoded.height });
-    decoded.data.copy(out.data);
+    out.data.set(decoded.data);
     const normalized = PNG.sync.write(out);
     if (normalized.length > BRANDING_LOGO_MAX_BYTES) return null;
     return `data:image/png;base64,${normalized.toString("base64")}`;

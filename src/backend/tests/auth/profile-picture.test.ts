@@ -17,7 +17,7 @@ vi.mock("../../http/user-events.js", () => ({
   },
 }));
 
-const { shrinkPicture, syncProfilePicture, removeProfilePicture } =
+const { pictureType, removeProfilePicture, shrinkPicture, syncProfilePicture } =
   await import("../../auth/profile-picture.js");
 
 let adapter: TestSqliteDatabase;
@@ -50,16 +50,83 @@ afterEach(async () => {
 });
 
 describe("shrinkPicture", () => {
-  it("turns a large picture into a small square WebP", async () => {
+  it("turns a large picture into a small square JPEG", async () => {
     const image = await shrinkPicture(await picture(200));
     const meta = await sharp(image!).metadata();
-    expect([meta.format, meta.width, meta.height]).toEqual(["webp", 128, 128]);
+    expect([meta.format, meta.width, meta.height]).toEqual(["jpeg", 128, 128]);
+    expect(pictureType(image!)).toBe("image/jpeg");
+    const { channels } = await sharp(image!).stats();
+    expect(channels.map((channel) => Math.round(channel.mean))).toEqual([
+      expect.closeTo(200, -1),
+      expect.closeTo(0, -1),
+      expect.closeTo(0, -1),
+    ]);
   });
 
-  it.each(["jpeg", "gif", "webp"] as const)("reads %s", async (format) => {
+  it("keeps the middle of a wide picture", async () => {
+    const wide = await sharp(await picture(200, 300))
+      .extend({ left: 200, right: 200, background: "#0000ff" })
+      .png()
+      .toBuffer();
+    const { data } = await sharp((await shrinkPicture(wide))!)
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    expect(data[2]).toBeLessThan(20);
+    expect(data[data.length - 1]).toBeLessThan(20);
+  });
+
+  it("keeps see-through parts as a PNG", async () => {
+    const clear = await sharp({
+      create: {
+        width: 300,
+        height: 300,
+        channels: 4,
+        background: { r: 0, g: 200, b: 0, alpha: 0.5 },
+      },
+    })
+      .png()
+      .toBuffer();
+    const image = await shrinkPicture(clear);
+    expect(pictureType(image!)).toBe("image/png");
+    const raw = await sharp(image!).raw().toBuffer();
+    expect([...raw.subarray(0, 4)]).toEqual([0, 200, 0, 128]);
+  });
+
+  it("turns a phone photo upright", async () => {
+    // Stored with the red half on the left, shown with it on top.
+    const photo = await sharp(await picture(200, 200))
+      .extend({ right: 200, background: "#0000ff" })
+      .resize(400, 400, { fit: "fill" })
+      .jpeg()
+      .withMetadata({ orientation: 6 })
+      .toBuffer();
+    const raw = await sharp((await shrinkPicture(photo))!)
+      .raw()
+      .toBuffer();
+    expect(raw[0]).toBeGreaterThan(150);
+    expect(raw[raw.length - 3]).toBeLessThan(50);
+  });
+
+  it("does not make a small picture bigger", async () => {
+    const image = await shrinkPicture(await picture(10, 32));
+    expect((await sharp(image!).metadata()).width).toBe(32);
+  });
+
+  it.each(["gif", "webp"] as const)("keeps a small %s", async (format) => {
     const source = sharp(await picture(10, 32));
     const bytes = await source[format]().toBuffer();
-    expect(await shrinkPicture(bytes)).not.toBeNull();
+    const image = await shrinkPicture(bytes);
+    expect(image).toEqual(bytes);
+    expect(pictureType(image!)).toBe(`image/${format}`);
+    const big = Buffer.concat([bytes, Buffer.alloc(64 * 1024)]);
+    expect(await shrinkPicture(big)).toBeNull();
+  });
+
+  it("refuses an interlaced PNG", async () => {
+    const bytes = await sharp(await picture(10, 32))
+      .png({ progressive: true })
+      .toBuffer();
+    expect(await shrinkPicture(bytes)).toBeNull();
   });
 
   it("refuses SVG, other files and a broken image", async () => {

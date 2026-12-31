@@ -24,8 +24,6 @@ export const BACKEND_EXTERNALS = [
   "axios",
   "drizzle-orm",
   "drizzle-orm/*",
-  // Native image processing, loaded on first use by the terminal's image upload.
-  "sharp",
 ];
 
 /**

@@ -1,6 +1,6 @@
 import type { Request, RequestHandler, Response, Router } from "express";
 import type { AuthenticatedRequest } from "../../../types/index.js";
-import { PICTURE_EVENT, PICTURE_TYPE } from "../../auth/profile-picture.js";
+import { PICTURE_EVENT, pictureType } from "../../auth/profile-picture.js";
 import { createCurrentUserPictureRepository } from "../../database/repositories/factory.js";
 import { userEvents } from "../../http/user-events.js";
 import { authLogger } from "../../logging/logger.js";
@@ -78,9 +78,9 @@ export function registerUserPictureRoutes(
    *           type: string
    *     responses:
    *       200:
-   *         description: A small WebP image.
+   *         description: A small JPEG, PNG, GIF or WebP image.
    *         content:
-   *           image/webp:
+   *           image/*:
    *             schema:
    *               type: string
    *               format: binary
@@ -100,14 +100,15 @@ export function registerUserPictureRoutes(
         if (!picture?.shown) {
           return res.status(404).json({ error: "No picture" });
         }
+        const image = Buffer.from(picture.data, "base64");
         res.set({
-          "Content-Type": PICTURE_TYPE,
+          "Content-Type": pictureType(image),
           "X-Content-Type-Options": "nosniff",
           // Asked again each time, so a changed or hidden one shows at once.
           "Cache-Control": "private, no-cache",
           ETag: `"${picture.etag}"`,
         });
-        res.send(Buffer.from(picture.data, "base64"));
+        res.send(image);
       } catch (error) {
         authLogger.error("Failed to read a profile picture", error);
         res.status(500).json({ error: "Failed to read the picture" });

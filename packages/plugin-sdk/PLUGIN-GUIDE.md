@@ -747,7 +747,7 @@ ctx.operations.register("demo.restart", {
 ### Shared packages
 
 These come from Termix and are never bundled: `@termix-ssh/plugin-sdk`, `express`, `ssh2`, `ws`, `multer`,
-`cookie-parser`, `axios`, `drizzle-orm`, `sharp` and every Node builtin. List the ones you use in
+`cookie-parser`, `axios`, `drizzle-orm` and every Node builtin. List the ones you use in
 `peerDependencies`. Any other npm package is bundled.
 
 ### Workers and WebAssembly

@@ -203,9 +203,9 @@ describe("afterPack files for other systems", () => {
     "node-pty/lib/index.js",
     "@serialport/bindings-cpp/prebuilds/linux-x64/node.glibc.node",
     "@serialport/bindings-cpp/prebuilds/linux-x64/node.musl.node",
-    "@img/sharp-linux-x64/lib/sharp.node",
-    "@img/sharp-linuxmusl-x64/lib/sharp.node",
-    "@img/sharp-win32-x64/lib/sharp.node",
+    "@vendor/tool-linux-x64/lib/tool.node",
+    "@vendor/tool-linuxmusl-x64/lib/tool.node",
+    "@vendor/tool-win32-x64/lib/tool.node",
   ];
 
   function left(electronPlatformName: string, arch: string, out = "/out") {
@@ -223,7 +223,7 @@ describe("afterPack files for other systems", () => {
     expect(left("linux", "x64")).toEqual([
       "node-pty/lib/index.js",
       "@serialport/bindings-cpp/prebuilds/linux-x64/node.glibc.node",
-      "@img/sharp-linux-x64/lib/sharp.node",
+      "@vendor/tool-linux-x64/lib/tool.node",
     ]);
   });
 
@@ -231,7 +231,7 @@ describe("afterPack files for other systems", () => {
     expect(left("win32", "x64")).toEqual([
       "node-pty/prebuilds/win32-x64/pty.node",
       "node-pty/lib/index.js",
-      "@img/sharp-win32-x64/lib/sharp.node",
+      "@vendor/tool-win32-x64/lib/tool.node",
     ]);
   });
 

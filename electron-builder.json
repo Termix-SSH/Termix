@@ -26,8 +26,6 @@
     "node_modules/better-sqlite3/**/*",
     "node_modules/node-pty/**/*",
     "node_modules/@serialport/bindings-cpp/**/*",
-    "node_modules/sharp/**/*",
-    "node_modules/@img/**/*",
     "public/icons/**/*",
     "public/icon.*"
   ],
@@ -64,7 +62,6 @@
     "!node_modules/node-pty/{deps,src,scripts,third_party}/**/*",
     "!node_modules/node-pty/lib/**/*.test.js",
     "!node_modules/**/node_modules/{nan,node-addon-api}/**/*",
-    "!node_modules/sharp/{src,install}/**/*",
     "!node_modules/drizzle-orm/**/*.cjs",
     "!node_modules/axios/dist/{browser,esm}/**/*",
     "!node_modules/axios/dist/*.js",

@@ -61,4 +61,5 @@ describe("the image's nginx extras", () => {
 // Without it glibc keeps each password hash's 19 MB in the thread that made it.
 it("the image makes glibc give big blocks back", () => {
   expect(read("docker/Dockerfile")).toMatch(/MALLOC_MMAP_THRESHOLD_=4194304/);
+  expect(read("docker/Dockerfile")).toMatch(/MALLOC_ARENA_MAX=1/);
 });

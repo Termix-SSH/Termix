@@ -8,7 +8,7 @@ import { checkBinary, scan } from "./architecture.mjs";
 it("rejects an x64 ELF addon in an arm64 package", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "termix-arch-"));
   try {
-    const file = path.join(dir, "sharp.node");
+    const file = path.join(dir, "binding.node");
     const header = Buffer.alloc(64);
     Buffer.from("7f454c46020101", "hex").copy(header);
     header.writeUInt16LE(62, 18);
@@ -76,9 +76,7 @@ function tree(files: Record<string, number>) {
 }
 
 const arm64Package = {
-  "@img/sharp-linux-arm64/lib/sharp-linux-arm64.node": 183,
-  "@img/sharp-linux-x64/lib/sharp-linux-x64.node": 62,
-  "@img/sharp-libvips-linux-x64/lib/libvips-cpp.so.8.18.8": 62,
+  "@vendor/tool-linux-x64/lib/tool.node": 62,
   "better-sqlite3/prebuilds/linux-arm64.node": 183,
   "better-sqlite3/prebuilds/linux-x64.node": 62,
   "better-sqlite3/prebuilds/linuxmusl-x64.node": 62,
@@ -91,11 +89,11 @@ it("ignores packages and prebuilds made for another platform or arch", () => {
   try {
     expect(() => scan(root, "arm64", "linux")).not.toThrow();
     expect(
-      foreign("/a/node_modules/@img/sharp-win32-arm64/x.dll", "win32", "x64"),
+      foreign("/a/node_modules/@vendor/tool-win32-arm64/x.dll", "win32", "x64"),
     ).toBe(true);
     expect(
       foreign(
-        "/a/node_modules/@img/sharp-linuxmusl-x64/x.node",
+        "/a/node_modules/@vendor/tool-linuxmusl-x64/x.node",
         "linux",
         "x64",
       ),
@@ -122,13 +120,14 @@ it("fails on an x86_64 build folder inside an arm64 package", () => {
   }
 });
 
-it("fails when only another arch's sharp binding ships", () => {
+it("fails when only another arch's SQLite ships", () => {
   const root = tree({
-    "@img/sharp-linux-x64/lib/sharp-linux-x64.node": 62,
-    "better-sqlite3/build/Release/better_sqlite3.node": 183,
+    "better-sqlite3/prebuilds/linux-x64.node": 62,
   });
   try {
-    expect(() => scan(root, "arm64", "linux")).toThrow(/Missing .*sharp-linux/);
+    expect(() => scan(root, "arm64", "linux")).toThrow(
+      "Missing better-sqlite3",
+    );
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

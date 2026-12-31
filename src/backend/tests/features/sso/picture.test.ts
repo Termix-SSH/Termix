@@ -181,7 +181,7 @@ describe("the picture claim", () => {
 
     const stored = await pictures.findByUserId("u1");
     const meta = await sharp(Buffer.from(stored!.data, "base64")).metadata();
-    expect([meta.format, meta.width]).toEqual(["webp", 128]);
+    expect([meta.format, meta.width]).toEqual(["jpeg", 128]);
     expect(provider.hits).toEqual([
       { path: "/me.png", authorization: undefined },
     ]);

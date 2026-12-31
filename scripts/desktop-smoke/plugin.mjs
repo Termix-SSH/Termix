@@ -1,8 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-// What a plugin may import from Termix (externals.mjs in the SDK). sharp is
-// left out, as a native package needs more than this plugin asks for.
+// What a plugin may import from Termix (externals.mjs in the SDK).
 const PACKAGES = [
   "@termix-ssh/plugin-sdk/manifest",
   "@termix-ssh/plugin-sdk/ssh-certs",

@@ -26,11 +26,8 @@
 /scripts/generate-appstore-notes.cjs @LukeGus
 /scripts/generate-beta-body.cjs @LukeGus
 /scripts/generate-release-body.cjs @LukeGus
-/scripts/install-linux-sharp.cjs @LukeGus
-/scripts/install-macos-sharp.cjs @LukeGus
-/scripts/install-windows-sharp.cjs @LukeGus
 /scripts/latest-dev-branch.cjs @LukeGus
 /scripts/parse-dev-branch.cjs @LukeGus
 /scripts/sync-version.cjs @LukeGus
-/scripts/verify-macos-sharp.cjs @LukeGus
+/scripts/verify-macos-packaging.cjs @LukeGus
 /scripts/check-workflow-secrets.cjs @LukeGus
