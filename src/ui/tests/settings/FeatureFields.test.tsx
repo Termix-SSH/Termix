@@ -7,7 +7,10 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { type PluginSummary } from "@/api/plugins-api";
+import {
+  PluginSettingsValidationError,
+  type PluginSummary,
+} from "@/api/plugins-api";
 
 const api = vi.hoisted(() => ({
   getPlugins: vi.fn(),
@@ -318,9 +321,32 @@ describe("a feature split over two blocks", () => {
     await waitFor(() =>
       expect(api.updatePluginAdminSettings).toHaveBeenCalledWith("ai", {
         one: true,
-        two: false,
       }),
     );
+  });
+
+  it("puts a refused switch back and saves the next change alone", async () => {
+    api.getPluginAdminSettings.mockResolvedValue({ one: false, two: false });
+    api.updatePluginAdminSettings
+      .mockRejectedValueOnce(
+        new PluginSettingsValidationError({ one: "not that one" }),
+      )
+      .mockResolvedValue({ one: false, two: true });
+    render(
+      <FeatureFields plugin={split()} scope="admin" only={["one", "two"]} />,
+    );
+    const [one, two] = await screen.findAllByRole("switch");
+    fireEvent.click(one);
+    expect(await screen.findByText("not that one")).toBeTruthy();
+    expect(one.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(two);
+    await waitFor(() =>
+      expect(api.updatePluginAdminSettings).toHaveBeenLastCalledWith("ai", {
+        two: true,
+      }),
+    );
+    expect(two.getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByText("not that one")).toBeTruthy();
   });
 
   it("draws core's own rows, even when the settings cannot load", async () => {

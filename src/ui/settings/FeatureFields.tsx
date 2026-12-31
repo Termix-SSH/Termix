@@ -33,24 +33,23 @@ export interface ExtraRows {
   advanced?: React.ReactNode;
 }
 
-/** One feature's values, saved on their own as they change. */
-function usePluginValues(
-  pluginId: string,
-  scope: "user" | "admin",
-  /** Saves only these keys. */
-  only?: string[],
-) {
+type Values = Record<string, unknown>;
+
+/**
+ * One feature's values, saved on their own as they change. Only what changed
+ * is sent, so a value the server refuses does not stop the next save.
+ */
+function usePluginValues(pluginId: string, scope: "user" | "admin") {
   const { t } = useTranslation();
-  const [values, setValues] = React.useState<Record<string, unknown> | null>(
-    null,
-  );
+  const [values, setValues] = React.useState<Values | null>(null);
   const [loadFailed, setLoadFailed] = React.useState(false);
   const [errors, setErrors] = React.useState<PluginSettingsErrors>({});
   const timer = React.useRef<number>(0);
   const queue = React.useRef(Promise.resolve());
-  const latest = React.useRef<Record<string, unknown>>({});
-  const onlyRef = React.useRef(only);
-  onlyRef.current = only;
+  const latest = React.useRef<Values>({});
+  const saved = React.useRef<Values>({});
+  /** Changed and not sent yet, and whether a refusal puts the old value back. */
+  const pending = React.useRef(new Map<string, boolean>());
   React.useEffect(() => {
     let alive = true;
     setLoadFailed(false);
@@ -61,6 +60,7 @@ function usePluginValues(
       .then((loaded) => {
         if (!alive) return;
         latest.current = loaded;
+        saved.current = loaded;
         setValues(loaded);
       })
       .catch(() => {
@@ -73,29 +73,50 @@ function usePluginValues(
 
   const save = React.useCallback(() => {
     timer.current = 0;
-    const snapshot = latest.current;
-    const keys = onlyRef.current;
-    // The other block of this feature saves the rest.
-    const own = keys
-      ? Object.fromEntries(
-          Object.entries(snapshot).filter(([key]) => keys.includes(key)),
-        )
-      : snapshot;
+    const changed = [...pending.current];
+    if (!changed.length) return;
+    pending.current.clear();
+    const keys = changed.map(([key]) => key);
+    const sent = Object.fromEntries(
+      keys.map((key) => [key, latest.current[key]]),
+    );
+    /** A key changed again since keeps the newer value. */
+    const show = (from: Values, only: string[]) => {
+      const next = { ...latest.current };
+      for (const key of only)
+        if (!pending.current.has(key)) next[key] = from[key];
+      latest.current = next;
+      setValues(next);
+    };
     queue.current = queue.current.then(async () => {
       try {
         const update =
           scope === "admin"
             ? updatePluginAdminSettings
             : updatePluginUserSettings;
-        const saved = await update(pluginId, own);
-        if (latest.current !== snapshot) return;
-        latest.current = { ...snapshot, ...saved };
-        setValues(latest.current);
-        setErrors({});
+        const answer = await update(pluginId, sent);
+        saved.current = { ...saved.current, ...sent, ...answer };
+        show(saved.current, Object.keys(answer));
+        setErrors((before) =>
+          Object.fromEntries(
+            Object.entries(before).filter(([key]) => !keys.includes(key)),
+          ),
+        );
       } catch (error) {
-        if (error instanceof PluginSettingsValidationError)
-          setErrors(error.errors);
-        else toast.error(t("settings.saveFailed"));
+        const refused = error instanceof PluginSettingsValidationError;
+        show(
+          saved.current,
+          changed.filter(([, atOnce]) => atOnce).map(([key]) => key),
+        );
+        if (refused) {
+          setErrors((before) => ({ ...before, ...error.errors }));
+          return;
+        }
+        // The next save tries the typed ones again.
+        for (const [key, atOnce] of changed)
+          if (!atOnce && !pending.current.has(key))
+            pending.current.set(key, false);
+        toast.error(t("settings.saveFailed"));
       }
     });
   }, [pluginId, scope, t]);
@@ -113,10 +134,11 @@ function usePluginValues(
   const setValue =
     (field: PluginSettingsField | undefined, key: string) =>
     (value: unknown) => {
+      const now = field ? AT_ONCE.has(field.type) : false;
       latest.current = { ...latest.current, [key]: value };
       setValues(latest.current);
+      pending.current.set(key, now);
       window.clearTimeout(timer.current);
-      const now = field ? AT_ONCE.has(field.type) : false;
       timer.current = window.setTimeout(
         () => void save(),
         now ? 0 : TYPING_PAUSE_MS,
@@ -163,7 +185,7 @@ export function FeatureFields({
   scope: "user" | "admin";
   help?: DocsPage;
   advanced?: string[];
-  /** Shows and saves only these keys, for a feature split over two blocks. */
+  /** Shows only these keys, for a feature split over two blocks. */
   only?: string[];
   /** Core's own rows that belong in this block. */
   extra?: ExtraRows;
@@ -181,7 +203,6 @@ export function FeatureFields({
   const { values, loadFailed, errors, setValue } = usePluginValues(
     plugin.id,
     scope,
-    only,
   );
 
   const fields = (
