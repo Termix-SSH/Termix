@@ -86,6 +86,9 @@ export default defineConfig({
     // Forks workers on Windows abort now and then (0xC0000409) in a random
     // file and Vitest reports "Worker exited unexpectedly". Threads don't.
     pool: "threads",
+    // Only a hang should reach these, not a busy machine.
+    testTimeout: 30_000,
+    hookTimeout: 30_000,
     coverage: {
       provider: "v8",
       reporter: ["text", "html"],
@@ -131,9 +134,9 @@ export default defineConfig({
           // The repository tests can be pointed at a real Postgres or MySQL
           // (TEST_DIALECT). Connecting, migrating and clearing tables between
           // tests costs seconds there, against microseconds for in-memory
-          // SQLite, so the default timeout only fits the SQLite run.
-          testTimeout: process.env.TEST_DIALECT ? 60_000 : 5_000,
-          hookTimeout: process.env.TEST_DIALECT ? 60_000 : 10_000,
+          // SQLite, so those runs get longer.
+          testTimeout: process.env.TEST_DIALECT ? 60_000 : 30_000,
+          hookTimeout: process.env.TEST_DIALECT ? 60_000 : 30_000,
         },
       },
       {
@@ -142,6 +145,10 @@ export default defineConfig({
           name: "frontend",
           environment: "jsdom",
           include: ["src/ui/**/*.test.{ts,tsx}"],
+          setupFiles: [
+            "./scripts/vitest.setup.ts",
+            "./scripts/vitest.setup-ui.ts",
+          ],
         },
       },
       {

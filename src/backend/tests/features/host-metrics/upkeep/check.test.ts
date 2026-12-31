@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { UpkeepChecks } from "../../../../features/host-metrics/upkeep/check.js";
 import type { HostShell } from "../../../../features/host-metrics/upkeep/host-shell.js";
 import { alpine, debian } from "./recorded-checks.js";
@@ -19,6 +19,10 @@ function shellOf(
 }
 
 const look = { password: "", updates: true };
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe("looking up the updates of a host", () => {
   it("gives the list, as root, without installing", async () => {
@@ -51,12 +55,15 @@ describe("looking up the updates of a host", () => {
   });
 
   it("answers pending when it takes long, and joins the same check", async () => {
+    vi.useFakeTimers();
     let finish: (value: ReturnType<typeof ok>) => void = () => {};
     const posix = vi.fn(
       () => new Promise<ReturnType<typeof ok>>((resolve) => (finish = resolve)),
     );
     const checks = new UpkeepChecks(shellOf(posix), 5);
-    expect((await checks.check("ann", host, look)).pending).toBe(true);
+    const first = checks.check("ann", host, look);
+    await vi.advanceTimersByTimeAsync(5);
+    expect((await first).pending).toBe(true);
     const second = checks.check("ann", host, look);
     finish(ok(debian));
     expect((await second).packages).toHaveLength(3);
