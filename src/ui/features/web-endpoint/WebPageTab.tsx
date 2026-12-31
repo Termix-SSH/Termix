@@ -92,20 +92,21 @@ function usePageSignIn(
   reloadFrame: () => void,
   relaunch: () => void,
 ) {
-  const [asking, setAsking] = useState<{ again: boolean } | null>(null);
-  const tried = useRef(false);
+  const [asking, setAsking] = useState<{ last: string | null } | null>(null);
+  // The name sent last, until the page takes it.
+  const tried = useRef<string | null>(null);
 
   const signIn = async (username: string, password: string) => {
     setAsking(null);
     if (opened?.mode === "view") {
       native.current?.signIn(username, password);
-      tried.current = true;
+      tried.current = username;
       return;
     }
     if (opened?.mode !== "page") return;
     try {
       await signInToPage(opened.origin, opened.ticket, username, password);
-      tried.current = true;
+      tried.current = username;
       reloadFrame();
     } catch {
       relaunch();
@@ -114,10 +115,10 @@ function usePageSignIn(
 
   return {
     asking,
-    ask: () => setAsking({ again: tried.current }),
+    ask: () => setAsking({ last: tried.current }),
     cancel: () => setAsking(null),
     worked: () => {
-      tried.current = false;
+      tried.current = null;
     },
     signIn,
   };
@@ -333,7 +334,7 @@ function OpenPage({
       {login.asking && (
         <SignInDialog
           page={page.label}
-          again={login.asking.again}
+          last={login.asking.last}
           onSubmit={(username, password) =>
             void login.signIn(username, password)
           }

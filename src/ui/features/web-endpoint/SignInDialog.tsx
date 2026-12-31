@@ -16,18 +16,18 @@ import { PasswordInput } from "@/components/password-input";
 /** For a page that asks for a name and password before it loads. */
 export function SignInDialog({
   page,
-  again,
+  last,
   onSubmit,
   onCancel,
 }: {
   page: string;
-  /** The page refused what was typed before. */
-  again: boolean;
+  /** The name the page just refused. */
+  last: string | null;
   onSubmit: (username: string, password: string) => void;
   onCancel: () => void;
 }) {
   const { t } = useTranslation();
-  const [username, setUsername] = useState("");
+  const [username, setUsername] = useState(last ?? "");
   const [password, setPassword] = useState("");
   return (
     <Dialog open onOpenChange={(open) => !open && onCancel()}>
@@ -48,7 +48,7 @@ export function SignInDialog({
         >
           <FormRow label={t("signIn.username")}>
             <Input
-              autoFocus
+              autoFocus={last === null}
               autoComplete="off"
               value={username}
               onChange={(event) => setUsername(event.target.value)}
@@ -56,9 +56,10 @@ export function SignInDialog({
           </FormRow>
           <FormRow
             label={t("signIn.password")}
-            error={again ? t("signIn.refused") : undefined}
+            error={last !== null ? t("signIn.refused") : undefined}
           >
             <PasswordInput
+              autoFocus={last !== null}
               autoComplete="off"
               value={password}
               onChange={(event) => setPassword(event.target.value)}

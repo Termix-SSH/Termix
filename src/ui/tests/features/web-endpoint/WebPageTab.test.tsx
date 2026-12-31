@@ -191,6 +191,11 @@ describe("a page through Termix", () => {
     );
     say({ termixPage: "problem", problem: "login" });
     expect(await screen.findByText(TEXT.signIn.refused)).toBeTruthy();
+    // Only the password is typed again.
+    expect(screen.getByLabelText(TEXT.signIn.username)).toHaveProperty(
+      "value",
+      "root",
+    );
   });
 
   it("opens again by itself after it ran out", async () => {
