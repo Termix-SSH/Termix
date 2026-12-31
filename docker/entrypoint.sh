@@ -3,6 +3,7 @@ set -e
 
 PUID=${PUID:-1000}
 PGID=${PGID:-1000}
+DATA_DIR=${DATA_DIR:-/app/data}
 
 # Each plugin's data folder belongs to that plugin's own user, so it is left
 # out here. The launcher puts its group right before core starts.
@@ -13,7 +14,7 @@ chown_data() {
 if [ "$(id -u)" = "0" ] && [ "$TERMIX_PLUGIN_LAUNCHER" != "1" ]; then
     if [ "$PUID" = "0" ]; then
         echo "Running as root (PUID=0, PGID=$PGID)"
-        chown_data root:root /app/data
+        chown_data root:root "$DATA_DIR"
         [ -n "$TERMIX_BACKUP_DIR" ] && { mkdir -p "$TERMIX_BACKUP_DIR" 2>/dev/null || true; }
         chown -R root:root /app/uploads /tmp/nginx 2>/dev/null || true
     else
@@ -24,7 +25,7 @@ if [ "$(id -u)" = "0" ] && [ "$TERMIX_PLUGIN_LAUNCHER" != "1" ]; then
         [ "$PGID" != "$CUR_GID" ] && { groupmod -o -g "$PGID" node 2>/dev/null || true; }
         [ "$PUID" != "$CUR_UID" ] && { usermod -o -u "$PUID" node 2>/dev/null || true; }
 
-        chown_data node:node /app/data
+        chown_data node:node "$DATA_DIR"
         # Only the folder itself, since it may be a share with other things in it.
         if [ -n "$TERMIX_BACKUP_DIR" ]; then
             mkdir -p "$TERMIX_BACKUP_DIR" 2>/dev/null && chown node:node "$TERMIX_BACKUP_DIR" 2>/dev/null || true
@@ -49,8 +50,6 @@ if [ "$(id -u)" = "0" ] && [ "$TERMIX_PLUGIN_LAUNCHER" != "1" ]; then
     fi
     exec node --disable-sigusr1 dist/backend/backend/plugins/sandbox/launcher/main.js "$0" "$@"
 fi
-
-DATA_DIR=${DATA_DIR:-/app/data}
 
 # Data restored from a backup goes in place before its settings are read.
 if [ -f "$DATA_DIR/.restore/state.json" ]; then
@@ -90,6 +89,16 @@ if [ -f "$DATA_DIR/.env" ]; then
                     \"*\") val="${val#\"}"; val="${val%\"}" ;;
                     \'*\') val="${val#\'}"; val="${val%\'}" ;;
                 esac
+                # Core seals its data with the keys in this file, so they win.
+                eval "outside=\${$key-}"
+                case "$key" in
+                    ENABLE_SSL|SSL_PORT|SSL_CERT_PATH|SSL_KEY_PATH|SSL_DOMAIN) ;;
+                    *)
+                        if [ -n "$outside" ] && [ -n "$val" ] && [ "$outside" != "$val" ]; then
+                            echo "WARNING: $key in $DATA_DIR/.env is used, not the one set for the container"
+                        fi
+                        ;;
+                esac
                 export "$key=$val"
                 ;;
         esac
@@ -105,8 +114,8 @@ fi
 export PORT=${PORT:-8080}
 export ENABLE_SSL=${ENABLE_SSL:-false}
 export SSL_PORT=${SSL_PORT:-8443}
-export SSL_CERT_PATH=${SSL_CERT_PATH:-/app/data/ssl/termix.crt}
-export SSL_KEY_PATH=${SSL_KEY_PATH:-/app/data/ssl/termix.key}
+export SSL_CERT_PATH=${SSL_CERT_PATH:-$DATA_DIR/ssl/termix.crt}
+export SSL_KEY_PATH=${SSL_KEY_PATH:-$DATA_DIR/ssl/termix.key}
 export TERMIX_SSL_TERMINATED_BY_NGINX=true
 
 echo "Configuring web UI to run on port: $PORT"
@@ -155,29 +164,29 @@ if [ "$ENABLE_SSL" = "true" ] && [ "$PORT" = "$SSL_PORT" ]; then
     sed -i '/# BEGIN HTTP_REDIRECT_SERVER/,/# END HTTP_REDIRECT_SERVER/d' /tmp/nginx/nginx.conf
 fi
 
-mkdir -p /app/data /app/uploads
+mkdir -p "$DATA_DIR" /app/uploads
 chmod 755 /app/uploads 2>/dev/null || true
 if [ "$TERMIX_PLUGIN_LAUNCHER" = "1" ]; then
     # Plugins run as their own users: they may pass through the data folder
     # and read plugin code, never the database, keys or settings.
-    chmod 711 /app/data 2>/dev/null || true
-    for entry in /app/data/* /app/data/.[!.]*; do
+    chmod 711 "$DATA_DIR" 2>/dev/null || true
+    for entry in "$DATA_DIR"/* "$DATA_DIR"/.[!.]*; do
         [ -e "$entry" ] || continue
         case "$(basename "$entry")" in
             plugins|plugin-data) ;;
             *) chmod -R go-rwx "$entry" 2>/dev/null || true ;;
         esac
     done
-    [ -d /app/data/plugins ] && chmod -R a+rX /app/data/plugins 2>/dev/null || true
+    [ -d "$DATA_DIR/plugins" ] && chmod -R a+rX "$DATA_DIR/plugins" 2>/dev/null || true
 else
-    chmod 755 /app/data 2>/dev/null || true
+    chmod 755 "$DATA_DIR" 2>/dev/null || true
 fi
 
-if [ -w /app/data ]; then
+if [ -w "$DATA_DIR" ]; then
     echo "Data directory is writable"
 else
-    echo "ERROR: The data folder /app/data is not writable (read only mount or wrong owner). Termix keeps its database there and can't start until it can write to it."
-    ls -ld /app/data
+    echo "ERROR: The data folder $DATA_DIR is not writable (read only mount or wrong owner). Termix keeps its database there and can't start until it can write to it."
+    ls -ld "$DATA_DIR"
 fi
 
 if [ "$ENABLE_SSL" = "true" ]; then
@@ -214,6 +223,13 @@ if [ "$ENABLE_SSL" = "true" ]; then
         echo "Generating SSL certificates for domain: $DOMAIN"
         SSL_OPENSSL_CONF="$SSL_CERT_DIR/openssl.conf"
 
+        # A browser only takes an address from an IP entry.
+        case "$DOMAIN" in
+            *:*) DOMAIN_ENTRY=IP.4 ;;
+            *[!0-9.]*) DOMAIN_ENTRY=DNS.1 ;;
+            *) DOMAIN_ENTRY=IP.4 ;;
+        esac
+
         cat > "$SSL_OPENSSL_CONF" << EOF
 [req]
 default_bits = 2048
@@ -236,7 +252,7 @@ keyUsage = nonRepudiation, digitalSignature, keyEncipherment
 subjectAltName = @alt_names
 
 [alt_names]
-DNS.1 = $DOMAIN
+$DOMAIN_ENTRY = $DOMAIN
 DNS.2 = localhost
 DNS.3 = 127.0.0.1
 IP.1 = 127.0.0.1
