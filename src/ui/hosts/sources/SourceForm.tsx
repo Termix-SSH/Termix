@@ -124,7 +124,12 @@ export function SourceForm({
   const [config, setConfig] = useState<Record<string, unknown>>(
     source?.config ?? preset ?? {},
   );
-  const [settings, setSettings] = useState(() => sourceSettings(source));
+  const [chosen, setSettings] = useState(() => sourceSettings(source));
+  // With no saved login to pick, a new source starts without one.
+  const settings = {
+    ...chosen,
+    authType: chosen.authType || (credentials.length ? "credential" : "none"),
+  };
   const changeSettings = (patch: Partial<SourceSettings>) =>
     setSettings((current) => ({ ...current, ...patch }));
   const [saveError, setSaveError] = useState("");

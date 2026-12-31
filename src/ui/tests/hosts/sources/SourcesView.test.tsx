@@ -19,6 +19,7 @@ const m = vi.hoisted(() => ({
   sync: vi.fn(async () => undefined),
   confirm: vi.fn(async () => true),
   toast: vi.fn(),
+  noCredentials: false,
   mobile: false,
   jobs: [] as unknown[],
   hosts: [] as unknown[],
@@ -67,10 +68,13 @@ vi.mock("@/hooks/useSshAuthProviders", () => ({
   }),
 }));
 vi.mock("@/hosts/editor/use-credential-options", () => ({
-  useCredentialOptions: () => [
-    { id: "5", name: "key", username: "root" },
-    { id: "6", name: "nameless", username: "" },
-  ],
+  useCredentialOptions: () =>
+    m.noCredentials
+      ? []
+      : [
+          { id: "5", name: "key", username: "root" },
+          { id: "6", name: "nameless", username: "" },
+        ],
 }));
 vi.mock("@/hosts/editor/use-folder-options", () => ({
   useFolderOptions: () => ({ folderPaths: [], folderMeta: new Map() }),
@@ -245,6 +249,7 @@ const type = (label: string, value: string) =>
 beforeEach(() => {
   vi.clearAllMocks();
   m.mobile = false;
+  m.noCredentials = false;
   m.jobs = [];
   m.hosts = [{ id: "7", name: "pve" } as Host];
   m.types.mockResolvedValue([fake, viaHost]);
@@ -419,6 +424,15 @@ describe("adding one", () => {
     );
     // Back on the list.
     expect(await screen.findByText("hostSources.title")).toBeTruthy();
+  });
+
+  it("starts without a login when none is saved", async () => {
+    m.noCredentials = true;
+    await add();
+    type("hostSources.type", "fake");
+    const login = screen.getByLabelText(/^hostSources\.login/);
+    expect((login as HTMLSelectElement).value).toBe("none");
+    expect(screen.queryByLabelText("hosts.credential")).toBeNull();
   });
 
   it("does not offer a login that needs a secret on every host", async () => {

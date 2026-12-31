@@ -7,7 +7,8 @@ import type {
 /** How new hosts from a source sign in, where they go and how it syncs. */
 export function sourceSettings(source: HostSourceInfo | null) {
   return {
-    authType: source?.authType ?? "credential",
+    // Unset until picked: what suits depends on the saved logins.
+    authType: source?.authType ?? "",
     credentialId: source?.credentialId ? String(source.credentialId) : "",
     username: source?.username ?? "",
     folder: source?.folder ?? "",
