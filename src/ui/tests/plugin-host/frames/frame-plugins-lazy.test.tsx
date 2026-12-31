@@ -59,7 +59,8 @@ const summary = {
   contributes: { panels: [{ id: "gizmo" }], tabs: [] },
 } as unknown as PluginSummary;
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** Clocks are faked for each test, so a long wait takes no real time. */
+const sleep = (ms: number) => vi.advanceTimersByTimeAsync(ms);
 
 function frames(): HTMLIFrameElement[] {
   return [
@@ -142,6 +143,7 @@ async function bootFrame(options: {
 const host = { id: 1, name: "h", ip: "1.2.3.4", pluginSettings: {} };
 
 beforeEach(() => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
   resetPluginStore();
   resetPanels();
   resetCompanions();
@@ -455,7 +457,6 @@ describe("lazy background frames", () => {
     expect(frames()).toHaveLength(0);
 
     const now = Date.now();
-    vi.useFakeTimers({ now, toFake: ["setInterval", "clearInterval", "Date"] });
     const settled: string[] = [];
     void Promise.resolve(items[0].run(host as never, {} as never)).then(
       (value) => settled.push(String(value)),
