@@ -86,6 +86,20 @@ export async function loginRulesStarted(): Promise<boolean> {
   return active() || safeModeOn();
 }
 
+const LOGIN_FEATURES = ["sso", "ldap", "totp", "webauthn"];
+const LOGIN_FEATURES_WAIT_MS = 10_000;
+
+/** So a login page opened right after a restart lists every way to sign in. */
+export async function loginFeaturesStarted(): Promise<void> {
+  const waiting = () =>
+    !startupDone &&
+    LOGIN_FEATURES.some((id) => !loader?.get(id) || pluginStarting(id));
+  const deadline = Date.now() + LOGIN_FEATURES_WAIT_MS;
+  while (waiting() && Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+}
+
 let startFeature: FeatureStarter = async (manifest) => {
   throw new Error(`Nothing starts built-in features, asked for ${manifest.id}`);
 };

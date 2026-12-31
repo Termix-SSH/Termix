@@ -311,6 +311,8 @@ export function registerAuthRoutes(router: Router): void {
     try {
       const { loginPluginsAfterUpdate } =
         await import("../../upgrade/old-plugins/index.js");
+      const { loginFeaturesStarted } = await import("../../plugins/runtime.js");
+      await loginFeaturesStarted();
       res.json({
         methods: await listPublicLoginMethods(),
         secondFactors: listPublicSecondFactors(),
