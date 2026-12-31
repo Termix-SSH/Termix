@@ -7172,7 +7172,7 @@
       },
       "paletteHintPaste": "Paste in the active terminal tab",
       "targetTerminals": "Run in",
-      "targetTerminalsHint": "optional, else the active tab",
+      "targetTerminalsHint": "Optional, else the active tab",
       "selectAll": "All",
       "selectNone": "None",
       "plugin": {
