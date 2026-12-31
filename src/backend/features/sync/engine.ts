@@ -19,6 +19,8 @@ import type {
   SyncRow,
 } from "../../plugins/sdk/backend.js";
 import type { SyncHostExtras } from "../../sync/host.js";
+import type { Meeting } from "../../sync/wire.js";
+import { breather } from "../../utils/breather.js";
 import type { JobHandle } from "../../jobs/types.js";
 import type { TrashAnswer } from "../../trash/sync.js";
 import {
@@ -38,6 +40,7 @@ import {
   type EngineLog,
   SyncStopped,
   syncable,
+  needsSending,
   batches,
 } from "./engine-parts.js";
 import { getErrorMessage } from "../../utils/error-message.js";
@@ -62,6 +65,7 @@ export class SyncEngine {
   /** What the server took in this pass, so it surely has it. */
   private readonly justSent = new Set<string>();
   private stopped = false;
+  private readonly breathe = breather();
   private current: Promise<void> | null = null;
   /** Shown while this device syncs for the first time. */
   private job: JobHandle | null = null;
@@ -113,8 +117,12 @@ export class SyncEngine {
     await this.current;
   }
 
-  /** The link this pass works for is gone, so nothing more may be written. */
-  private checkStopped(): void {
+  /**
+   * Called before each row. The app stays usable while thousands are written,
+   * and nothing more may be written once the link this pass works for is gone.
+   */
+  private async nextRow(): Promise<void> {
+    await this.breathe();
     if (this.stopped) throw new SyncStopped();
   }
 
@@ -226,7 +234,7 @@ export class SyncEngine {
     }
     await this.updateLink({ status: "syncing" });
     this.job =
-      link.knownTypes.length === 0
+      link.lastSyncAt === null
         ? (await import("../../jobs/jobs.js")).jobs.start({
             // One line in the list, also when it takes a few tries.
             id: `first-sync:${link.userId}`,
@@ -282,8 +290,12 @@ export class SyncEngine {
       this.openEvents(done);
       this.job?.done(null);
     } catch (error) {
+      if (this.stopped) {
+        this.job?.stopped();
+        return;
+      }
       this.job?.fail();
-      if (!this.stopped) await this.fail(error);
+      await this.fail(error);
     }
   }
 
@@ -383,7 +395,7 @@ export class SyncEngine {
       const known = entities.get(entityType);
       if (!known || known.readOnly || !row) continue;
       if (!record || record.deleted || record.revision <= 0) continue;
-      this.checkStopped();
+      await this.nextRow();
       try {
         const ours = await replica.loadRow(
           entityType,
@@ -460,11 +472,7 @@ export class SyncEngine {
       for (const row of rows.values()) {
         const key = replica.records.key(entity.type, row.syncId);
         const record = records.get(key);
-        if (record && !record.deleted && record.hash === row.hash) continue;
-        // Unavailable server rows can recover without another local edit.
-        if (record?.errorHash === row.hash && record.error !== "unavailable") {
-          continue;
-        }
+        if (!needsSending(record, row.hash)) continue;
         ops.push({
           entityType: entity.type,
           syncId: row.syncId,
@@ -482,12 +490,7 @@ export class SyncEngine {
         if (record.revision === 0) continue;
         if (rows.has(record.syncId) || failed.has(record.syncId)) continue;
         if (entity.covers && !(await entity.covers(record.syncId))) continue;
-        if (
-          record.errorHash === DELETED_HASH &&
-          record.error !== "unavailable"
-        ) {
-          continue;
-        }
+        if (!needsSending(record, DELETED_HASH)) continue;
         ops.push({
           entityType: entity.type,
           syncId: record.syncId,
@@ -506,6 +509,7 @@ export class SyncEngine {
     if (ops.length === 0) return;
 
     for (const batch of batches(ops)) {
+      this.progress("syncSending", ops.length - this.state.pending, ops.length);
       const { results } = await this.host.http.json<{
         results: SyncPushResult[];
       }>(link, "/sync/v2/push", {
@@ -526,7 +530,7 @@ export class SyncEngine {
         );
         const op = byKey.get(key);
         if (!op) continue;
-        this.checkStopped();
+        await this.nextRow();
         if (result.status === "ok") this.justSent.add(key);
         try {
           await this.settle(link, op, result, hashes.get(key) ?? null);
@@ -535,7 +539,6 @@ export class SyncEngine {
         }
       }
       this.state.pending = Math.max(0, this.state.pending - batch.length);
-      this.progress("syncSending", ops.length - this.state.pending, ops.length);
     }
   }
 
@@ -615,7 +618,7 @@ export class SyncEngine {
       userId,
       op,
       { row: result.row, revision: result.revision },
-      { resolvers },
+      { resolvers, meeting: op.baseRevision === 0 ? "unseen" : "synced" },
     );
     if (result.deleted) {
       await replica.deleteRow(op.entityType, userId, op.syncId);
@@ -824,7 +827,7 @@ export class SyncEngine {
         continue;
       const entity = entities.get(record.entityType);
       if (!entity) continue;
-      this.checkStopped();
+      await this.nextRow();
       const local = await replica
         .loadRow(record.entityType, userId, record.syncId, resolvers)
         .catch(() => null);
@@ -921,7 +924,7 @@ export class SyncEngine {
 
     const sorted = await this.sortChanges(changes);
     for (const [index, change] of sorted.entries()) {
-      this.checkStopped();
+      await this.nextRow();
       this.progress("syncGetting", index, sorted.length);
       const entity = entities.get(change.entityType);
       if (!entity) continue;
@@ -953,7 +956,7 @@ export class SyncEngine {
               record.revision >
                 Math.min(change.revision, restoredTo ?? Infinity),
             // A record at revision 0 only holds an error.
-            merging: adopt && !record?.revision,
+            meeting: record?.revision ? "synced" : adopt ? "first" : "unseen",
           });
         }
         if (change.deleted) {
@@ -1013,8 +1016,7 @@ export class SyncEngine {
       synced?: SyncRecordInfo;
       /** The server went back to before the version this device last got. */
       lostThere?: boolean;
-      /** Neither side has seen the other's row yet. */
-      merging?: boolean;
+      meeting?: Meeting;
     },
   ): Promise<void> {
     const { replica } = this.host;
@@ -1022,13 +1024,13 @@ export class SyncEngine {
       .loadRow(entityType, userId, syncId, about.resolvers)
       .catch(() => null);
     if (!ours) return;
-    const { synced, lostThere, merging = false } = about;
+    const { synced, lostThere, meeting = "synced" } = about;
     const unchanged = synced && !synced.deleted && synced.hash === ours.hash;
     if (unchanged && !lostThere) return;
     if (theirs.row) {
       const loses = this.host.losesOurs
-        ? this.host.losesOurs(entityType, ours.wire, theirs.row, merging)
-        : !merging;
+        ? this.host.losesOurs(entityType, ours.wire, theirs.row, meeting)
+        : meeting !== "first";
       if (!loses) return;
     }
     await replica.conflicts.save(

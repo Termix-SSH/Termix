@@ -474,6 +474,24 @@ interface WriteResult {
   revived?: WireRow;
 }
 
+/** Brings a row back from the trash when the other side has it again. */
+async function reviveRow(
+  entity: RegisteredSyncEntity,
+  userId: string,
+  syncId: string,
+): Promise<SyncRow | null> {
+  const { restoreForSync } = await import("../trash/trash.js");
+  if (!(await restoreForSync(userId, entity.type, syncId))) return null;
+  const row = await findStoredRow(entity, userId, syncId);
+  if (!row?.localOnly) return row;
+  // Kept on this device before it was deleted, but the server has it too.
+  await db()
+    .update(tableOf(entity))
+    .set({ localOnly: false })
+    .where(locate(entity, userId, syncId));
+  return { ...row, localOnly: false };
+}
+
 /**
  * Writes an inbound wire row for the user. `extra` is set on top of the
  * inbound fields, for columns this side owns (a shared copy's source).
@@ -494,17 +512,8 @@ export async function writeWireRow(
   let current = await findStoredRow(entity, userId, syncId);
   let revived: WireRow | undefined;
   if (!current && !entity.singleton) {
-    const { restoreForSync } = await import("../trash/trash.js");
-    if (await restoreForSync(userId, entity.type, syncId)) {
-      current = await findStoredRow(entity, userId, syncId);
-      // Kept on this device before it was deleted, but the server has it too.
-      if (current?.localOnly) {
-        await db()
-          .update(table)
-          .set({ localOnly: false })
-          .where(locate(entity, userId, syncId));
-        current = { ...current, localOnly: false };
-      }
+    current = await reviveRow(entity, userId, syncId);
+    if (current) {
       revived =
         (await loadWireRow(entity, userId, syncId, resolvers)) ?? undefined;
     }

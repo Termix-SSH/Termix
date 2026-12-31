@@ -11,6 +11,7 @@ import { DESKTOP_USER, SERVER_USER, Side, createHost } from "./fake-host.js";
 const job = vi.hoisted(() => ({
   done: vi.fn(),
   fail: vi.fn(),
+  stopped: vi.fn(),
   update: vi.fn(),
 }));
 const startJob = vi.hoisted(() => vi.fn(() => job));

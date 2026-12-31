@@ -50,8 +50,8 @@ export interface CoreSyncEntityOptions {
   covers?: (syncId: string) => boolean;
   /** Keys kept off the content hash and out of writes. */
   hashIgnore?: readonly string[];
-  /** Fields nobody types, so no reason for a conflict on the first sync. */
-  mergeIgnore?: readonly string[];
+  /** Fields nobody types, so no reason for a conflict. */
+  conflictIgnore?: readonly string[];
   /**
    * Fields a server checks it stored as pushed. One it stored differently
    * makes the push a conflict carrying the server's row, so the desktop does

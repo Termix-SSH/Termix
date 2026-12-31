@@ -5,6 +5,7 @@ import type {
   SyncLinkInfo,
   SyncLinkPatch,
   SyncPushOp,
+  SyncRecordInfo,
   SyncRow,
 } from "../../plugins/sdk/backend.js";
 
@@ -93,6 +94,17 @@ export function syncable(
   if (link.disabledTypes.includes(entity.type)) return false;
   if (serverTypes && !serverTypes.has(entity.type)) return false;
   return true;
+}
+
+/** Whether a row has to go out, now that it has this hash. */
+export function needsSending(
+  record: SyncRecordInfo | undefined,
+  hash: string,
+): boolean {
+  if (!record) return true;
+  if (!record.deleted && record.hash === hash) return false;
+  // Unavailable server rows can recover without another local edit.
+  return record.errorHash !== hash || record.error === "unavailable";
 }
 
 /** Splits a push into batches the server accepts. */

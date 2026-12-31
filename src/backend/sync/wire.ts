@@ -397,24 +397,33 @@ export function sentFields(
 }
 
 /**
+ * What this device knew of the server's row it now gets. "synced": an earlier
+ * version. "unseen": nothing, but it may be one sent from here whose answer
+ * was lost. "first": nothing, and neither side has seen the other's rows.
+ */
+export type Meeting = "synced" | "unseen" | "first";
+
+/**
  * Whether replacing `ours` with `theirs` takes something away that someone
- * set here. Data from before the first sync (`merging`) only has to be in
- * there: an empty field on this side says nothing yet, and a switch or a
- * number may just be the default.
+ * set here. A row the server was not known to have only has to be in there:
+ * an empty field on this side says nothing yet, and the server fills some in.
+ * On a first sync a switch or a number may also just be the default.
  */
 export function losesOurs(
   entity: RegisteredSyncEntity,
   ours: SyncRow,
   theirs: SyncRow,
-  merging: boolean,
+  meeting: Meeting,
 ): boolean {
   return sentFields(entity, ours).some(([field, value]) => {
     // A field the other side does not know stays as it is here.
     if (!(field in theirs)) return false;
-    if (!merging) return !sameValue(value, theirs[field]);
-    if (entity.mergeIgnore?.includes(field)) return false;
+    if (entity.conflictIgnore?.includes(field)) return false;
+    if (sameValue(value, theirs[field])) return false;
+    if (meeting === "synced") return true;
     const our = said(value);
-    return typeof our !== "number" && !holds(said(theirs[field]), our);
+    if (meeting === "first" && typeof our === "number") return false;
+    return !holds(said(theirs[field]), our);
   });
 }
 

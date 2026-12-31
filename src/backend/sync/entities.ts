@@ -342,7 +342,7 @@ export function registerCoreSyncEntities(): void {
       // A server whose plugin rejects a setting (another version, a field the
       // user may not write) skips it without failing the write.
       verifyFields: ["pluginSettings"],
-      mergeIgnore: [
+      conflictIgnore: [
         "defaultOverrides",
         "hostKeyFingerprint",
         "hostKeyType",
@@ -744,6 +744,23 @@ function storedForm(field: string, value: unknown): unknown {
   return value;
 }
 
+/** The columns of a shared host, without its secrets when they stay here. */
+function sharedHostColumns(host: SyncRow, withheld: boolean): SyncRow {
+  const wire: SyncRow = {};
+  for (const [field, value] of Object.entries(host)) {
+    if (SHARED_HOST_DROP.includes(field) || field === "loginRequired") continue;
+    wire[field] = storedForm(field, value);
+  }
+  // Always sent, so a copy never keeps a login the share no longer has.
+  for (const field of SHARED_HOST_SECRETS) {
+    wire[field] = (!withheld && wire[field]) || null;
+  }
+  if (withheld) {
+    wire.socks5ProxyChain = withoutPasswords(wire.socks5ProxyChain);
+  }
+  return wire;
+}
+
 async function loadSharedHosts(userId: string): Promise<SyncRow[]> {
   const {
     createCurrentRbacAccessRepository,
@@ -802,19 +819,7 @@ async function loadSharedHosts(userId: string): Promise<SyncRow[]> {
       // Connect and view recipients reach the host through the server, so
       // their copy carries no login.
       const withheld = loginRequired || !SECRET_LEVELS.has(permissionLevel);
-      const wire: SyncRow = {};
-      for (const [field, value] of Object.entries(host)) {
-        if (SHARED_HOST_DROP.includes(field)) continue;
-        if (field === "loginRequired") continue;
-        wire[field] = storedForm(field, value);
-      }
-      // Always sent, so a copy never keeps a login the share no longer has.
-      for (const field of SHARED_HOST_SECRETS) {
-        wire[field] = (!withheld && wire[field]) || null;
-      }
-      if (withheld) {
-        wire.socks5ProxyChain = withoutPasswords(wire.socks5ProxyChain);
-      }
+      const wire = sharedHostColumns(host, withheld);
       wire.jumpHosts = await jumpHostsToSyncIds(host.jumpHosts);
       wire.pluginSettings = pluginSettings.get(hostId) ?? {};
       const protocolAuth = await exportSharedProtocolLogins(

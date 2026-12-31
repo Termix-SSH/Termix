@@ -68,7 +68,7 @@ import {
   setKept,
   setRecordError,
 } from "./records.js";
-import { losesOurs, orderSelfReferences } from "./wire.js";
+import { losesOurs, orderSelfReferences, type Meeting } from "./wire.js";
 import { onLocalWrite } from "./server/write-listeners.js";
 import {
   answerTrash,
@@ -333,7 +333,7 @@ async function keepRevived(
   const ours = rows.get(syncId) ?? revived;
   const record = await getRecord(userId, entity.type, syncId);
   if (record?.hash === ours.hash) return;
-  if (losesOurs(entity, ours.wire, wire, false)) {
+  if (losesOurs(entity, ours.wire, wire, "synced")) {
     await saveConflict(userId, entity.type, syncId, ours.wire, 0);
   }
 }
@@ -349,7 +349,7 @@ export interface SyncHostExtras {
     type: string,
     ours: SyncRow,
     theirs: SyncRow,
-    merging: boolean,
+    meeting: Meeting,
   ) => boolean;
   /** See client/after-update.ts. */
   mergeAfterUpdate: (
@@ -404,8 +404,8 @@ export function createSyncHost(): PluginSyncHost & SyncHostExtras {
     restoredTo,
     relink,
     claimData,
-    losesOurs: (type, ours, theirs, merging) =>
-      losesOurs(entityOf(type), ours, theirs, merging),
+    losesOurs: (type, ours, theirs, meeting) =>
+      losesOurs(entityOf(type), ours, theirs, meeting),
     mergeAfterUpdate: (type, ours, theirs, record) =>
       mergeAfterUpdate(entityOf(type), ours, theirs, record),
 
@@ -443,7 +443,7 @@ export function createSyncHost(): PluginSyncHost & SyncHostExtras {
           wire,
           resolvers as Resolvers,
         );
-        if (replaced && losesOurs(entity, replaced, wire, true)) {
+        if (replaced && losesOurs(entity, replaced, wire, "first")) {
           await saveConflict(userId, type, String(wire.syncId), replaced, 0);
         }
         if (revived) await keepRevived(entity, userId, revived, wire);

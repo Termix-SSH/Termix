@@ -95,6 +95,15 @@ async function hostOn(side: Side, syncId: string): Promise<Raw | undefined> {
   return (await wireOf(sides, side)).get("hosts")?.get(syncId);
 }
 
+/** The server takes what this device sends, but the device never hears it. */
+async function loseThePushAnswer(): Promise<void> {
+  const { network } = laptop;
+  // A pass asks for the server's version first.
+  network.breaksAt = network.requests + 2;
+  await laptop.sync();
+  network.offline = false;
+}
+
 const conflictsOf = (desktop: Desktop) =>
   desktop.run(async () =>
     (await desktop.host.replica.conflicts.list(TEST_USER)).map(
@@ -356,13 +365,21 @@ describe("edits on two sides", () => {
     const syncId = await addHost(server);
     await laptop.sync();
     await edit(laptop, syncId, { name: "web 2" });
-    laptop.network.answerLost = 1;
-    await laptop.sync();
-    laptop.network.answerLost = 0;
-    await laptop.sync();
-    await laptop.sync();
+    await loseThePushAnswer();
     expect(await hostOn(server, syncId)).toMatchObject({ name: "web 2" });
+    await laptop.sync();
+    await laptop.sync();
     expect(await conflictsOf(laptop)).toEqual([]);
+  });
+
+  it("an edit made after the answer to a new host was lost is kept", async () => {
+    await laptop.sync();
+    const syncId = await addHost(laptop);
+    await loseThePushAnswer();
+    await edit(laptop, syncId, { port: 2222 });
+    await laptop.sync();
+    expect(await hostOn(server, syncId)).toMatchObject({ port: 22 });
+    expect(await conflictsOf(laptop)).toMatchObject([{ port: 2222 }]);
   });
 
   it("an edit on a host deleted before it went out is kept when it comes back", async () => {

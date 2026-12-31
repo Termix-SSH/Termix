@@ -81,6 +81,8 @@ interface Network {
   answerLost: number;
   offline: boolean;
   requests: number;
+  /** The answer of this request is lost, and the network with it. */
+  breaksAt: number | null;
 }
 
 export interface Sides {
@@ -346,6 +348,7 @@ export async function openSides(seed: number): Promise<Sides> {
       answerLost: 0,
       offline: false,
       requests: 0,
+      breaksAt: null,
     };
     const real = (await side.run(async () =>
       modules.host.createSyncHost(),
@@ -371,7 +374,8 @@ export async function openSides(seed: number): Promise<Sides> {
       // Back on this side's clock.
       vi.stubEnv("ELECTRON_EMBEDDED", "true");
       vi.setSystemTime(clock.now + side.clockOffset);
-      if (rng.chance(network.answerLost)) {
+      if (network.requests === network.breaksAt) network.offline = true;
+      if (network.offline || rng.chance(network.answerLost)) {
         throw new NetworkError("The answer was lost");
       }
       return result;

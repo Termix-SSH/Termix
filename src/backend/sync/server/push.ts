@@ -40,6 +40,7 @@ import { orderSelfReferences, unheldFields } from "../wire.js";
 import { notifyListeners, reconcileUser } from "./feed.js";
 import { groupPushedFolders } from "../../trash/trash.js";
 import { markWrittenBy } from "./sharing.js";
+import { breather } from "../../utils/breather.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 
 export interface PushOp {
@@ -328,7 +329,14 @@ export async function applyPush(
   const results = new Map<PushOp, Outcome>();
   // Only the first op for a row is applied; repeats in the batch are duplicates.
   const seen = new Set<string>();
+  // A first sync sends thousands of new rows. Others get a turn in between,
+  // which is safe as a new row can't undo what they change meanwhile.
+  const onlyNew = ops.every(
+    ({ op, baseRevision }) => op === "upsert" && baseRevision === 0,
+  );
+  const breathe = breather();
   for (const op of orderOps(ops)) {
+    if (onlyNew) await breathe();
     const key = recordKey(op.entityType, op.syncId);
     if (seen.has(key)) continue;
     seen.add(key);
