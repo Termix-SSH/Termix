@@ -8779,7 +8779,7 @@
           "serial": "Serial ports are not saved as hosts. Open them from Quick connect",
           "password": "Imported without its password, it could not be read",
           "invalid": "Could not be read",
-          "proxmox": "Proxmox guest. Use Import from Proxmox on its host",
+          "proxmox": "Proxmox guest. Use Import from Proxmox, under More on the Hosts screen",
           "sealed": "Sealed by the vault, so it cannot be read",
           "os": "Neither Windows nor Linux: {{detail}}",
           "sshConfig": "Points at an SSH config file. Import that file as an SSH config"
