@@ -456,6 +456,7 @@
 - The host editor asks again for the sign-in methods when the first request fails
 - Checking for Docker updates no longer says all images are up to date when some could not be checked, and names the tool the host is missing
 - Ctrl+V and the Paste button work in Telnet
+- A host shared with someone who has no access to its jump host now connects. It goes through the jump host with the owner's login and shows nothing about it
 - A terminal through a jump host asks to accept the key of a new jump host, instead of failing until you opened that host on its own
 - A terminal keeps its screen while the connection is gone, keeps trying for 5 minutes instead of 1, and starts a new shell under the old output when the server was restarted
 - A big paste into a program no longer fills the command history with thousands of lines

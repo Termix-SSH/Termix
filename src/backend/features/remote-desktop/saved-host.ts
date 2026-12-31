@@ -173,11 +173,13 @@ async function throughJumpHosts(
   gateway: GatewayAddress | null,
 ): Promise<Route> {
   if (jumpHosts.length === 0) return direct;
+  // The jump hosts lead to the gateway, which knows the host.
+  const targetHost = gateway?.host ?? direct.hostname;
   try {
     const tunnel = await openJumpTunnel(ctx, log, {
       jumpHosts,
-      // The jump hosts lead to the gateway, which knows the host.
-      targetHost: gateway?.host ?? direct.hostname,
+      savedHost: { hostId, ip: targetHost },
+      targetHost,
       targetPort: gateway?.port ?? direct.port,
       connectId,
     });

@@ -23,6 +23,7 @@ import {
   type PrepareOptions,
   type StartInteractionRequest,
 } from "../hosts/connect/connections.js";
+import type { JumpTarget } from "../hosts/lent-jump-hosts.js";
 import { provideSshTransport } from "../hosts/connect/transport-providers.js";
 import type { OpenTransportOptions } from "../hosts/connect/transport.js";
 import type {
@@ -99,8 +100,14 @@ export function createFeatureSsh(
     /** A client at the end of a jump chain, for forwarding past it. */
     jumpChain: async (
       jumpHosts: Array<{ hostId: number }>,
-      options?: { prompt?: PluginSshPromptChannel },
-    ) => connections.jumpChain(jumpHosts, sshUser(), options?.prompt),
+      options?: { prompt?: PluginSshPromptChannel; target?: JumpTarget },
+    ) =>
+      connections.jumpChain(
+        jumpHosts,
+        sshUser(),
+        options?.prompt,
+        options?.target,
+      ),
 
     dropPooled: connections.dropPooled,
 

@@ -167,6 +167,7 @@ export async function connectHost(
     config.sock = options.sock;
   } else {
     const opening = openSshTransport(host, config, {
+      userId: options.userId,
       log: options.log,
       prompt: options.prompt,
       signal,

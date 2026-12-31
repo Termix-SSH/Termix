@@ -19,6 +19,7 @@ import type {
   SshPromptChannel,
 } from "./connect/types.js";
 import { resolveHostById } from "./host-resolver.js";
+import { lentJumpHosts, type JumpTarget } from "./lent-jump-hosts.js";
 import { explainHostKeyError } from "./unsupported-key.js";
 
 type JumpHostConfig = {
@@ -60,6 +61,11 @@ async function resolveJumpHost(
   }
 }
 
+/** Logins saved with a host. Signing in as yourself is not lent to others. */
+const SAVED_LOGINS = new Set(["password", "key", "credential", "agent"]);
+
+const ASK_OWNER = "Ask the owner of this host to check it.";
+
 class JumpHostChainError extends Error {
   constructor(
     message: string,
@@ -74,8 +80,13 @@ class JumpHostChainError extends Error {
   }
 }
 
-interface Hop {
+interface ResolvedHop {
   host: JumpHostConfig;
+  /** Whose hop it is, when the person connecting may not see it. */
+  lentBy?: string;
+}
+
+interface Hop extends ResolvedHop {
   index: number;
   total: number;
   client: SSHClient;
@@ -190,18 +201,57 @@ function signInToHop(
   });
 }
 
+/** Every jump host with a login, before the first one is dialed. */
+async function resolveHops(
+  jumpHosts: Array<{ hostId: number }>,
+  userId: string,
+  target?: JumpTarget,
+): Promise<ResolvedHop[]> {
+  const total = jumpHosts.length;
+  const hops: ResolvedHop[] = [];
+  let lent: Awaited<ReturnType<typeof lentJumpHosts>> | undefined;
+  for (const [index, { hostId }] of jumpHosts.entries()) {
+    const own = await resolveJumpHost(hostId, userId);
+    if (own) {
+      hops.push({ host: own });
+      continue;
+    }
+    if (target) lent ??= await lentJumpHosts(target, userId);
+    const host = lent?.hostIds.has(hostId)
+      ? await resolveJumpHost(hostId, lent.ownerId)
+      : null;
+    if (!host || !SAVED_LOGINS.has(host.authType ?? "password")) {
+      fileLogger.error(`Jump host ${index + 1} not found`, undefined, {
+        operation: "jump_host_chain",
+        hostId,
+        hopIndex: index,
+        totalHops: total,
+      });
+      throw new JumpHostChainError(
+        `Jump host ${index + 1} of ${total} was not found, or you can't use it`,
+        index,
+        total,
+      );
+    }
+    hops.push({ host, lentBy: lent?.ownerId });
+  }
+  return hops;
+}
+
 async function connectHop(
   hop: Hop,
   userId: string,
   previous: SSHClient | null,
 ): Promise<void> {
-  const { host, client, prompt } = hop;
+  const { host, client } = hop;
+  // A prompt names the host, and the answer is the owner's to give.
+  const prompt = hop.lentBy ? undefined : hop.prompt;
   // Each hop goes through the same pipeline as the target, so hops get
   // every auth type, not just password, key and agent.
   const { config, outcome } = await buildConnectConfig(
     host as unknown as SshConnectHost,
     {
-      userId,
+      userId: hop.lentBy ?? userId,
       purpose: "jump-host",
       profile: "jump",
       client,
@@ -228,40 +278,47 @@ async function connectHop(
     (config.sock as Duplex | undefined)?.destroy();
     throw new Error("Jump host connection closed");
   }
-  await signInToHop(hop, config, config.readyTimeout);
+  await signInToHop({ ...hop, prompt }, config, config.readyTimeout);
+}
+
+function hopError(
+  { index, total, lentBy }: Hop,
+  error: unknown,
+): JumpHostChainError {
+  // The reason can hold the address or the login of a host they may not see.
+  if (lentBy) {
+    return new JumpHostChainError(
+      `Could not connect through jump host ${index + 1} of ${total}. ${ASK_OWNER}`,
+      index,
+      total,
+    );
+  }
+  if (error instanceof JumpHostChainError) return error;
+  return new JumpHostChainError(
+    `Jump host ${index + 1}/${total}: ${getErrorMessage(error, "Connection failed")}`,
+    index,
+    total,
+    (error as { code?: string } | null)?.code,
+    { cause: error },
+  );
 }
 
 /**
  * Signs in to each jump host through the one before it and resolves to the
- * last one. Closing any of them closes the whole chain.
+ * last one. Closing any of them closes the whole chain. With a target, hops
+ * its owner did not share are opened with the owner's login.
  */
 export async function createJumpHostChain(
   jumpHosts: Array<{ hostId: number }>,
   userId: string,
   prompt?: SshPromptChannel,
   signal?: AbortSignal,
+  target?: JumpTarget,
 ): Promise<SSHClient | null> {
   if (!jumpHosts || jumpHosts.length === 0) return null;
   const total = jumpHosts.length;
 
-  const hosts: JumpHostConfig[] = [];
-  for (const [index, { hostId }] of jumpHosts.entries()) {
-    const host = await resolveJumpHost(hostId, userId);
-    if (!host) {
-      fileLogger.error(`Jump host ${index + 1} not found`, undefined, {
-        operation: "jump_host_chain",
-        hostId,
-        hopIndex: index,
-        totalHops: total,
-      });
-      throw new JumpHostChainError(
-        `Jump host ${index + 1} of ${total} was not found`,
-        index,
-        total,
-      );
-    }
-    hosts.push(host);
-  }
+  const hosts = await resolveHops(jumpHosts, userId, target);
 
   const clients: SSHClient[] = [];
   let closed = false;
@@ -273,29 +330,33 @@ export async function createJumpHostChain(
   signal?.throwIfAborted();
   signal?.addEventListener("abort", closeChain, { once: true });
 
-  for (const [index, host] of hosts.entries()) {
+  for (const [index, { host, lentBy }] of hosts.entries()) {
     const client = new SSHClient();
+    const hop: Hop = {
+      host,
+      lentBy,
+      index,
+      total,
+      client,
+      prompt,
+      isClosed: () => closed,
+    };
     const previous = clients.at(-1) ?? null;
     clients.push(client);
     client.once("close", closeChain);
     try {
-      await connectHop(
-        { host, index, total, client, prompt, isClosed: () => closed },
-        userId,
-        previous,
-      );
+      await connectHop(hop, userId, previous);
       if (closed) throw new Error("Jump host connection closed");
     } catch (error) {
       closeChain();
       closeClient(client);
-      if (error instanceof JumpHostChainError) throw error;
-      throw new JumpHostChainError(
-        `Jump host ${index + 1}/${total}: ${getErrorMessage(error, "Connection failed")}`,
-        index,
-        total,
-        (error as { code?: string } | null)?.code,
-        { cause: error },
-      );
+      if (lentBy) {
+        fileLogger.error("A lent jump host did not connect", error, {
+          operation: "jump_host_connect",
+          hostId: host.id,
+        });
+      }
+      throw hopError(hop, error);
     }
   }
   signal?.removeEventListener("abort", closeChain);

@@ -100,7 +100,9 @@ function HostCards({ host, isVisible }: { host: Host; isVisible: boolean }) {
       jumpNames={
         host.jumpHosts
           ?.map(
-            (j) => hosts.list.find((h) => h.id === j.hostId)?.name || j.hostId,
+            (j) =>
+              hosts.list.find((h) => String(h.id) === String(j.hostId))?.name ||
+              t("hostsPage.hiddenJump"),
           )
           .join(", ") ?? ""
       }

@@ -23,6 +23,7 @@
     "user": "User",
     "credential": "Credential",
     "jump": "Jump hosts",
+    "hiddenJump": "One you have no access to",
     "shared": "Shared with",
     "owner": "Shared by",
     "access": "Access",
@@ -972,6 +973,7 @@
     "failedToShareFolder": "Failed to share folder",
     "sharing": {
       "noRight": "Your role does not let you share. You can still remove access.",
+      "throughJumpHosts": "They connect through the jump hosts too, with your login. A jump host you did not share stays hidden from them.",
       "loadError": "Failed to load sharing data. Please try again.",
       "shareWithSection": "Share with",
       "usersTab": "Users",

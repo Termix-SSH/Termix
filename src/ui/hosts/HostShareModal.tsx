@@ -52,6 +52,27 @@ const EXPIRY_PRESETS = [
 
 type ExpiryPresetKey = (typeof EXPIRY_PRESETS)[number]["key"];
 
+/** What the picked level lets someone do, and how they get there. */
+function LevelNote({
+  level,
+  host,
+  extraHosts = [],
+}: {
+  level: SharePermissionLevel;
+  host: Host | null;
+  extraHosts?: Host[];
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex flex-col gap-1 text-small text-fg-dim">
+      <p>{t(`hosts.sharing.levels.${level}.description`)}</p>
+      {[host, ...extraHosts].some((shared) => shared?.jumpHosts?.length) && (
+        <p>{t("hosts.sharing.throughJumpHosts")}</p>
+      )}
+    </div>
+  );
+}
+
 export function HostShareModal({
   open,
   onClose,
@@ -402,9 +423,11 @@ export function HostShareModal({
             </Button>
           </div>
 
-          <p className="text-small text-fg-dim">
-            {t(`hosts.sharing.levels.${permissionLevel}.description`)}
-          </p>
+          <LevelNote
+            level={permissionLevel}
+            host={host}
+            extraHosts={extraHosts}
+          />
 
           {expiryPreset === "custom" && (
             <Input

@@ -51,6 +51,10 @@ class SshTransportError extends Error {
 }
 
 export interface OpenTransportOptions {
+  /** Who connects. The host's own userId names its owner on a shared host. */
+  userId?: string;
+  /** For a caller that gets the jump client itself: only the user's own hops. */
+  ownJumpHostsOnly?: boolean;
   prompt?: SshPromptChannel;
   /** Knock before connecting when the host has a sequence. Default true. */
   portKnock?: boolean;
@@ -72,13 +76,16 @@ async function openThroughJumpHosts(
   host: SshConnectHost,
   config: MutableConnectConfig,
   userId: string,
-  { prompt, signal }: OpenTransportOptions,
+  { prompt, signal, ownJumpHostsOnly }: OpenTransportOptions,
 ): Promise<OpenedTransport> {
   const jumpClient = await createJumpHostChain(
     host.jumpHosts ?? [],
     userId,
     prompt,
     signal,
+    ownJumpHostsOnly
+      ? undefined
+      : { hostId: host.id, ip: host.ip, port: host.port || 22 },
   );
   if (!jumpClient) {
     throw new SshTransportError(
@@ -155,7 +162,7 @@ export async function openSshTransport(
     port: host.port || 22,
     knocks: options.portKnock === false ? null : host.portKnockSequence,
   };
-  const jumpUserId = host.userId || "";
+  const jumpUserId = options.userId || host.userId || "";
   if (host.jumpHosts && host.jumpHosts.length > 0 && jumpUserId) {
     await knock(target);
     return openThroughJumpHosts(host, config, jumpUserId, options);

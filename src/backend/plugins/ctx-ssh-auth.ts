@@ -361,7 +361,8 @@ export function createPluginSsh({ manifest, bag, audit }: Deps): PluginSsh {
       return connections.openTransport(
         targetOf(host),
         config as MutableConnectConfig,
-        transportOptions,
+        // The plugin gets the client at the end of the chain.
+        { ...transportOptions, ownJumpHostsOnly: true },
       );
     },
 

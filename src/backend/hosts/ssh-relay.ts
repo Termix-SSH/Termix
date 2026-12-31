@@ -136,7 +136,9 @@ async function handleRelay(
       host: sshHost.ip,
       port: sshHost.port || 22,
     } as MutableConnectConfig;
-    const { jumpClient } = await openSshTransport(sshHost, config);
+    const { jumpClient } = await openSshTransport(sshHost, config, {
+      userId,
+    });
     if (done) {
       jumpClient?.end();
       (config.sock as Duplex | undefined)?.destroy();

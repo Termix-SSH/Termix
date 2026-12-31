@@ -331,6 +331,12 @@ describe("HostOverview", () => {
     expect(m.access).not.toHaveBeenCalled();
   });
 
+  it("does not show the id of a jump host that isn't shared", async () => {
+    show({ jumpHosts: [{ hostId: "4711" }] } as Partial<Host>);
+    expect(await screen.findByText("hostsPage.hiddenJump")).toBeTruthy();
+    expect(screen.queryByText(/4711/)).toBeNull();
+  });
+
   it("opens sharing for a manage share", async () => {
     show({ isShared: true, permissionLevel: "manage" } as Partial<Host>);
     fireEvent.click(

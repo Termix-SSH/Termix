@@ -11,10 +11,18 @@ import type { SshConnectHost } from "../../../hosts/connect/types.js";
 const state = vi.hoisted(() => ({
   hosts: new Map<number, Record<string, unknown>>(),
   changedKey: new Set<number>(),
+  /** What the owner of a shared host passes on, checked in its own test. */
+  lent: null as { ownerId: string; hostIds: Set<number> } | null,
 }));
 
 vi.mock("../../../hosts/host-resolver.js", () => ({
-  resolveHostById: async (id: number) => state.hosts.get(id) ?? null,
+  resolveHostById: async (id: number, userId: string) => {
+    const host = state.hosts.get(id);
+    return host && (!host.only || host.only === userId) ? host : null;
+  },
+}));
+vi.mock("../../../hosts/lent-jump-hosts.js", () => ({
+  lentJumpHosts: async () => state.lent,
 }));
 vi.mock("../../../hosts/host-key-verifier.js", () => ({
   SSHHostKeyVerifier: {
@@ -95,6 +103,7 @@ const allClosed = () =>
 beforeEach(() => {
   state.hosts.clear();
   state.changedKey.clear();
+  state.lent = null;
 });
 
 afterEach(async () => {
@@ -294,6 +303,53 @@ describe("a chain of jump hosts", () => {
     await expect(
       connectHost(host(9, 22, { jumpHosts: [proxied] }), options),
     ).rejects.toThrow(/Proxy connection failed: .*ECONNREFUSED/);
+  });
+});
+
+describe("a jump host the person can't see", () => {
+  const visitor = { userId: "u2", purpose: "test" };
+  const hidden = { only: "u1", name: "secret-hop", username: "hop-user" };
+  const failure = (port: number, extra = {}) =>
+    connectHost(
+      host(9, 22, { jumpHosts: [hop(1, port, { ...hidden, ...extra })] }),
+      visitor,
+    ).then(
+      () => "connected",
+      (error: Error) => error.message,
+    );
+
+  it("is used with the owner's login", async () => {
+    const [a, target] = await Promise.all([sshServer(), sshServer()]);
+    state.lent = { ownerId: "u1", hostIds: new Set([1]) };
+    const connection = await connectHost(
+      host(9, target.port, { jumpHosts: [hop(1, a.port, hidden)] }),
+      visitor,
+    );
+    expect(servers.map((server) => server.connections())).toEqual([1, 1]);
+    connection.dispose();
+    await allClosed();
+  });
+
+  it("is not used when it isn't lent", async () => {
+    const a = await sshServer();
+    const message = "Jump host 1 of 1 was not found, or you can't use it";
+    expect(await failure(a.port)).toBe(message);
+    state.lent = { ownerId: "u1", hostIds: new Set([2]) };
+    expect(await failure(a.port)).toBe(message);
+  });
+
+  it("is not used with a personal sign-in of the owner", async () => {
+    state.lent = { ownerId: "u1", hostIds: new Set([1]) };
+    expect(await failure(22, { authType: "opkssh" })).toBe(
+      "Jump host 1 of 1 was not found, or you can't use it",
+    );
+  });
+
+  it("says nothing about itself when it is down", async () => {
+    state.lent = { ownerId: "u1", hostIds: new Set([1]) };
+    expect(await failure(await deadPort())).toBe(
+      "Could not connect through jump host 1 of 1. Ask the owner of this host to check it.",
+    );
   });
 });
 

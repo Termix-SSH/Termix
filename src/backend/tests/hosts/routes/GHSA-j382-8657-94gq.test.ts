@@ -197,8 +197,26 @@ describe("GHSA-j382-8657-94gq shared host", () => {
     expect((await stored()).jumpHosts).toBeNull();
   });
 
+  it.each([
+    ["address", { ip: "192.0.2.9" }],
+    ["port", { ip: "10.0.0.5", port: 2222 }],
+  ])(
+    "refuses another %s behind a jump host the editor can't use",
+    async (_name, body) => {
+      const res = await edit({
+        ...body,
+        jumpHosts: [{ hostId: PRIVATE_HOST }],
+      });
+      expect(res.status).toBe(403);
+      const row = await stored();
+      expect([row.ip, row.port]).toEqual(["10.0.0.5", 22]);
+    },
+  );
+
   it("saves the rest and keeps what the owner put there", async () => {
     const res = await edit({
+      name: "web 2",
+      ip: "10.0.0.5",
       username: "op://owner/web/username",
       useSocks5: true,
       socks5Host: "proxy",
@@ -209,8 +227,8 @@ describe("GHSA-j382-8657-94gq shared host", () => {
     });
     expect(res.status).toBe(200);
     const row = await stored();
-    expect([row.ip, row.username, row.folder]).toEqual([
-      "192.0.2.9",
+    expect([row.name, row.username, row.folder]).toEqual([
+      "web 2",
       "op://owner/web/username",
       "Web",
     ]);

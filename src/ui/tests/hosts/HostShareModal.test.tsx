@@ -86,6 +86,23 @@ import { type Host } from "@/types/ui-types";
 beforeEach(() => setPermissionsForTesting([], true));
 afterEach(cleanup);
 
+it("says that people also go through the jump hosts", async () => {
+  const dialog = (jumpHosts: { hostId: string }[]) => (
+    <SurfaceScope>
+      <HostShareModal
+        open
+        onClose={() => {}}
+        host={{ id: 1, name: "web", jumpHosts } as unknown as Host}
+      />
+    </SurfaceScope>
+  );
+  const { rerender } = render(dialog([]));
+  await screen.findByText("bob");
+  expect(screen.queryByText("hosts.sharing.throughJumpHosts")).toBeNull();
+  rerender(dialog([{ hostId: "9" }]));
+  expect(screen.getByText("hosts.sharing.throughJumpHosts")).toBeTruthy();
+});
+
 it("only lets someone whose role may not share take access away", async () => {
   setPermissionsForTesting(["hosts.view"]);
   const { getHostAccess } = await import("@/api/rbac-api");

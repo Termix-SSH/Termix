@@ -64,8 +64,11 @@ describe("openJumpTunnel", () => {
 
   it("falls back to a jump chain when Tunnels is not running", async () => {
     const { ctx, jumpChain, dispose } = chainCtx();
-    const tunnel = await openJumpTunnel(ctx, log, request);
-    expect(jumpChain).toHaveBeenCalledWith(request.jumpHosts);
+    const savedHost = { hostId: 3, ip: "10.0.0.3" };
+    const tunnel = await openJumpTunnel(ctx, log, { ...request, savedHost });
+    expect(jumpChain).toHaveBeenCalledWith(request.jumpHosts, {
+      target: savedHost,
+    });
     expect(tunnel.port).toBeGreaterThan(0);
     tunnel.close();
     expect(dispose).toHaveBeenCalled();

@@ -37,6 +37,7 @@ import type {
 } from "./types.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 import { closeClient } from "../close-client.js";
+import type { JumpTarget } from "../lent-jump-hosts.js";
 
 /** A host and the user the connection runs as. */
 export interface HostTarget {
@@ -349,12 +350,15 @@ export function createHostConnections({ owner, bag, audit }: Deps) {
       jumpHosts: Array<{ hostId: number }>,
       userId: string,
       prompt?: PluginSshPromptChannel,
+      target?: JumpTarget,
     ): Promise<{ client: Client; dispose: () => void }> => {
       const { createJumpHostChain } = await import("../jump-host-chain.js");
       const client = await createJumpHostChain(
         jumpHosts,
         userId,
         prompt as Parameters<typeof createJumpHostChain>[2],
+        undefined,
+        target,
       );
       const details = `jump chain of ${jumpHosts.length} hop(s)`;
       if (!client) {
@@ -448,7 +452,10 @@ export function createHostConnections({ owner, bag, audit }: Deps) {
       const { openSshTransport } = await import("./transport.js");
       let opened: Awaited<ReturnType<typeof openSshTransport>>;
       try {
-        opened = await openSshTransport(host, config, options);
+        opened = await openSshTransport(host, config, {
+          ...options,
+          userId: target.userId,
+        });
       } catch (error) {
         await audit("ssh_open_transport", describe(host), {
           success: false,

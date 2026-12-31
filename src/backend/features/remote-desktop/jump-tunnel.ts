@@ -2,6 +2,7 @@ import net from "net";
 import type { Duplex } from "stream";
 import { type FeatureLogger } from "../shared/logger.js";
 import { runningTunnelsAccess } from "../tunnels/service.js";
+import type { JumpTarget } from "../../hosts/lent-jump-hosts.js";
 import type { FeatureContext } from "../types.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 
@@ -22,6 +23,8 @@ interface JumpTunnelRequest {
   jumpHosts: Array<{ hostId: number }>;
   targetHost: string;
   targetPort: number;
+  /** The saved host this is for, when it is one. */
+  savedHost?: JumpTarget;
   /** Names the forward, so each session gets one of its own. */
   connectId: string;
 }
@@ -88,7 +91,9 @@ async function forwardThroughChain(
 ): Promise<JumpTunnel> {
   // The chain dials the first hop through that hop's own SOCKS5 settings;
   // the target host's proxy config does not apply to it.
-  const { client, dispose } = await ctx.ssh.jumpChain(request.jumpHosts);
+  const { client, dispose } = await ctx.ssh.jumpChain(request.jumpHosts, {
+    target: request.savedHost,
+  });
   return listenForDisplay({
     dispose,
     dial: () =>

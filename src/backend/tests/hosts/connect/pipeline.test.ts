@@ -760,9 +760,10 @@ describe("connectHost", () => {
     });
     expect(mocks.createJumpHostChain).toHaveBeenCalledWith(
       [{ hostId: 2 }],
-      "owner-1",
+      "user-1",
       prompt,
       undefined,
+      { hostId: 7, ip: "10.0.0.7", port: 22 },
     );
     connection.dispose();
   });
@@ -776,9 +777,10 @@ describe("connectHost", () => {
     );
     expect(mocks.createJumpHostChain).toHaveBeenCalledWith(
       [{ hostId: 2 }, { hostId: 3 }],
-      "owner-1",
+      "user-1",
       undefined,
       undefined,
+      { hostId: 7, ip: "10.0.0.7", port: 22 },
     );
     expect(jumpClient.forwardOut).toHaveBeenCalledWith(
       "127.0.0.1",

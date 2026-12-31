@@ -36,6 +36,26 @@ function jumpIds(value: unknown): number[] {
   }
 }
 
+async function canUseAll(userId: string, hostIds: number[]): Promise<boolean> {
+  for (const id of hostIds) {
+    const access = await PermissionManager.getInstance().canAccessHost(
+      userId,
+      id,
+      "connect",
+    );
+    if (!access.hasAccess) return false;
+  }
+  return true;
+}
+
+/** Whether the owner's jump hosts would lead somewhere else after this. */
+function movesHost(columns: Row, stored: Row | null): boolean {
+  return (["ip", "port"] as const).some(
+    (field) =>
+      columns[field] !== undefined && columns[field] !== stored?.[field],
+  );
+}
+
 /** Why a shared editor may not save these columns, or null. */
 export async function sharedEditRefusal(
   userId: string,
@@ -62,15 +82,13 @@ export async function sharedEditRefusal(
     return OWNER_REFERENCE_ERROR;
   }
 
-  const known = new Set(jumpIds(stored?.jumpHosts));
-  for (const id of jumpIds(columns.jumpHosts)) {
-    if (known.has(id)) continue;
-    const access = await PermissionManager.getInstance().canAccessHost(
-      userId,
-      id,
-      "connect",
-    );
-    if (!access.hasAccess) return "A jump host is not available";
+  const known = jumpIds(stored?.jumpHosts);
+  const next =
+    columns.jumpHosts === undefined ? known : jumpIds(columns.jumpHosts);
+  const added = next.filter((id) => !known.includes(id));
+  if (!(await canUseAll(userId, added))) return "A jump host is not available";
+  if (movesHost(columns, stored) && !(await canUseAll(userId, next))) {
+    return "Only the owner can change the address of a host behind a jump host you have no access to";
   }
   return null;
 }
