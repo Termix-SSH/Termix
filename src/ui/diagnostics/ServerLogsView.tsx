@@ -44,18 +44,24 @@ export function ServerLogsView() {
     const tick = async () => {
       if (document.visibilityState === "visible") {
         try {
-          const first = latest.current === undefined;
-          const result = await getServerLogs({ after: latest.current });
+          const after = latest.current;
+          const result = await getServerLogs({ after });
           if (stopped) return;
           setFailed(false);
-          latest.current = result.latest;
-          const fresh = first
-            ? [...result.boot, ...result.recent]
-            : result.recent;
-          if (first || fresh.length) {
-            setLines((current) =>
-              [...(first ? [] : (current ?? [])), ...fresh].slice(-KEEP_LINES),
-            );
+          // The numbers start over when the server does, so read it all again.
+          if (after !== undefined && result.latest < after) {
+            latest.current = undefined;
+          } else {
+            latest.current = result.latest;
+            const fresh = [...result.boot, ...result.recent];
+            if (after === undefined || fresh.length) {
+              setLines((current) =>
+                [
+                  ...(after === undefined ? [] : (current ?? [])),
+                  ...fresh,
+                ].slice(-KEEP_LINES),
+              );
+            }
           }
         } catch {
           if (!stopped) setFailed(true);

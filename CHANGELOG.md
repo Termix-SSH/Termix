@@ -882,6 +882,8 @@
 - Cleaning up old audit entries no longer breaks the check of the log when something is logged at the same moment
 - The Docker image keeps its keys and certificate in the folder set with DATA_DIR
 - Uploading a certificate says when the certificates in the file are in the wrong order or did not sign yours
+- The server log in the diagnostics page shows new lines on a server that just started, and goes on after a restart
+- The audit log says when it can't be loaded instead of looking empty
 
 ### Removed
 
