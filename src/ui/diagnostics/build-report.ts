@@ -189,13 +189,6 @@ function logLines(lines: ServerLogLine[]): string {
     .join("\n");
 }
 
-function keepLog(line: ServerLogLine, options: ReportOptions): boolean {
-  if (options.logsWarnOnly && line.level !== "warn" && line.level !== "error") {
-    return false;
-  }
-  return true;
-}
-
 interface BuiltReport {
   text: string;
   findings: Finding[];
@@ -203,22 +196,12 @@ interface BuiltReport {
   cut: boolean;
 }
 
-export function buildReport(
+function headLines(
   data: ReportData,
   options: ReportOptions,
-): BuiltReport {
-  const m = reportMasker(data, options.mask);
-  const on = (part: ReportPart) => options.parts[part];
+  findings: Finding[],
+): string[] {
   const focus = options.focusPluginId;
-  const findings = findProblems({
-    request: data.request,
-    server: data.server,
-    probes: data.probes,
-    capture: data.capture,
-    frontends: data.frontends,
-    pageOrigin: window.location.origin,
-  });
-
   const head: string[] = [
     "# Termix diagnostics report",
     "",
@@ -237,28 +220,27 @@ export function buildReport(
     "",
     ...findings.map((f) => `- [${f.level}] ${f.text}`),
   );
+  return head;
+}
 
-  const body: string[] = [];
-  const section = (title: string, content: string) =>
-    body.push("", `## ${title}`, "", content);
+type Section = [title: string, content: string];
 
+function serverSections(data: ReportData, options: ReportOptions): Section[] {
+  const out: Section[] = [];
+  const on = (part: ReportPart) => options.parts[part];
+  const focus = options.focusPluginId;
   if (on("server")) {
-    if (data.server) section("Server", json(data.server.server));
+    if (data.server) out.push(["Server", json(data.server.server)]);
     else if (data.serverError) {
-      section("Server", `Could not be read: ${data.serverError}`);
+      out.push(["Server", `Could not be read: ${data.serverError}`]);
     }
   }
   if (on("plugins")) {
     if (data.server) {
-      section(
-        "Plugins on the server",
-        json({
-          plugins: data.server.plugins.plugins,
-          skipped: data.server.plugins.skipped,
-        }),
-      );
+      const { plugins, skipped } = data.server.plugins;
+      out.push(["Plugins on the server", json({ plugins, skipped })]);
     }
-    section("Plugins in the browser", json(data.frontends));
+    out.push(["Plugins in the browser", json(data.frontends)]);
   }
   if (on("sections") && data.server?.sections.length) {
     const parts = data.server.sections
@@ -267,122 +249,172 @@ export function buildReport(
         (s) =>
           `### ${s.title} (${s.pluginId})\n\n${s.error ? `Error: ${s.error}` : json(s.data)}`,
       );
-    if (parts.length) section("Plugin sections", parts.join("\n\n"));
+    if (parts.length) out.push(["Plugin sections", parts.join("\n\n")]);
   }
-  if (on("request")) {
-    if (data.request)
-      section("Request as the server saw it", json(data.request));
-    else
-      section(
-        "Request as the server saw it",
-        `Could not be read: ${data.requestError ?? "unknown"}`,
-      );
+  return out;
+}
+
+function probeLine(p: ProbeResult): string {
+  const status = String(p.status ?? (p.redirected ? "redirect" : "-"));
+  const extra = [
+    p.cookies ? "" : " no-cookies",
+    p.gotHtml ? " got-html" : "",
+    p.server ? ` server=${p.server}` : "",
+    p.via ? ` via=${p.via}` : "",
+    p.error ? ` error=${p.error}` : "",
+  ].join("");
+  return `${p.ok ? "ok  " : "FAIL"} ${p.name.padEnd(36)} ${status.padEnd(8)} ${String(p.contentType ?? "-").padEnd(34)} ${p.ms}ms${extra}`;
+}
+
+function requestSections(data: ReportData, options: ReportOptions): Section[] {
+  const out: Section[] = [];
+  if (options.parts.request) {
+    out.push([
+      "Request as the server saw it",
+      data.request
+        ? json(data.request)
+        : `Could not be read: ${data.requestError ?? "unknown"}`,
+    ]);
   }
-  if (on("probes") && data.probes.length) {
-    section(
-      "Probes",
-      block(
-        data.probes
-          .map(
-            (p) =>
-              `${p.ok ? "ok  " : "FAIL"} ${p.name.padEnd(36)} ${String(p.status ?? (p.redirected ? "redirect" : "-")).padEnd(8)} ${String(p.contentType ?? "-").padEnd(34)} ${p.ms}ms${p.cookies ? "" : " no-cookies"}${p.gotHtml ? " got-html" : ""}${p.server ? ` server=${p.server}` : ""}${p.via ? ` via=${p.via}` : ""}${p.error ? ` error=${p.error}` : ""}`,
-          )
-          .join("\n"),
-      ),
-    );
+  if (options.parts.probes && data.probes.length) {
+    out.push(["Probes", block(data.probes.map(probeLine).join("\n"))]);
   }
-  const capture = data.capture;
+  return out;
+}
+
+function errorLine(e: CaptureSnapshot["errors"][number]): string {
+  const where = e.where ? ` at ${e.where}` : "";
+  const blocked = e.blocked ? ` blocked=${e.blocked}` : "";
+  const stack = e.stack
+    ? `\n  ${e.stack.split("\n").slice(0, 8).join("\n  ")}`
+    : "";
+  return `${e.at} ${e.kind} [${e.source}] ${e.message}${where}${blocked}${stack}`;
+}
+
+function networkLine(n: CaptureSnapshot["network"][number]): string {
+  const extra = [
+    n.contentType ? ` (${n.contentType})` : "",
+    n.finalUrl ? ` -> ${n.finalUrl}` : "",
+    n.source !== "page" ? ` [${n.source}]` : "",
+    n.error ? ` error=${n.error}` : "",
+  ].join("");
+  return `${n.at} ${n.via.padEnd(5)} ${n.method.padEnd(6)} ${String(n.status ?? "-").padEnd(4)} ${String(n.ms ?? "-").padStart(5)}ms ${n.url}${extra}`;
+}
+
+function socketLine(s: CaptureSnapshot["sockets"][number]): string {
+  const extra = [
+    s.code !== undefined ? ` code=${s.code}` : "",
+    s.reason ? ` reason=${s.reason}` : "",
+    s.afterMs !== undefined ? ` after=${s.afterMs}ms` : "",
+  ].join("");
+  return `${s.at} ${s.event.padEnd(5)} ${s.url}${extra}`;
+}
+
+function browserSections(data: ReportData, options: ReportOptions): Section[] {
+  const out: Section[] = [];
+  const on = (part: ReportPart) => options.parts[part];
+  const { errors, network, sockets, dropped } = data.capture;
   if (on("errors")) {
-    section(
-      `Browser errors (${capture.errors.length})`,
-      capture.errors.length
-        ? block(
-            capture.errors
-              .map(
-                (e) =>
-                  `${e.at} ${e.kind} [${e.source}] ${e.message}${e.where ? ` at ${e.where}` : ""}${e.blocked ? ` blocked=${e.blocked}` : ""}${e.stack ? `\n  ${e.stack.split("\n").slice(0, 8).join("\n  ")}` : ""}`,
-              )
-              .join("\n"),
-          )
-        : "None.",
-    );
+    out.push([
+      `Browser errors (${errors.length})`,
+      errors.length ? block(errors.map(errorLine).join("\n")) : "None.",
+    ]);
   }
   if (on("network")) {
-    section(
-      `Network (${capture.network.length}, dropped ${capture.dropped.network})`,
-      block(
-        capture.network
-          .map(
-            (n) =>
-              `${n.at} ${n.via.padEnd(5)} ${n.method.padEnd(6)} ${String(n.status ?? "-").padEnd(4)} ${String(n.ms ?? "-").padStart(5)}ms ${n.url}${n.contentType ? ` (${n.contentType})` : ""}${n.finalUrl ? ` -> ${n.finalUrl}` : ""}${n.source !== "page" ? ` [${n.source}]` : ""}${n.error ? ` error=${n.error}` : ""}`,
-          )
-          .join("\n") || "None.",
-      ),
-    );
-    if (capture.sockets.length) {
-      section(
-        "WebSockets",
-        block(
-          capture.sockets
-            .map(
-              (s) =>
-                `${s.at} ${s.event.padEnd(5)} ${s.url}${s.code !== undefined ? ` code=${s.code}` : ""}${s.reason ? ` reason=${s.reason}` : ""}${s.afterMs !== undefined ? ` after=${s.afterMs}ms` : ""}`,
-            )
-            .join("\n"),
-        ),
-      );
+    out.push([
+      `Network (${network.length}, dropped ${dropped.network})`,
+      block(network.map(networkLine).join("\n") || "None."),
+    ]);
+    if (sockets.length) {
+      out.push(["WebSockets", block(sockets.map(socketLine).join("\n"))]);
     }
   }
-  if (on("page")) section("Page", json(data.page));
+  if (on("page")) out.push(["Page", json(data.page)]);
   if (on("desktop") && data.desktop) {
-    section("Desktop app updates", json(data.desktop.updater));
+    out.push(["Desktop app updates", json(data.desktop.updater)]);
   }
   if (on("dom")) {
-    section(
+    out.push([
       "Page layout",
       block(options.domText ? data.domWithText : data.dom),
-    );
+    ]);
   }
+  return out;
+}
 
-  // Long lists go last, so a cut never loses the parts above.
-  const tail: { title: string; lines: string[] }[] = [];
-  if (on("desktop") && data.desktop?.log.length) {
-    tail.push({
+interface LongPart {
+  title: string;
+  lines: string[];
+}
+
+function serverLogParts(data: ReportData, options: ReportOptions): LongPart[] {
+  const logs = data.server?.logs;
+  if (!options.parts.logs || !logs) return [];
+  const focus = options.focusPluginId;
+  const keep = (line: ServerLogLine) =>
+    (!options.logsWarnOnly ||
+      line.level === "warn" ||
+      line.level === "error") &&
+    (!focus || !line.pluginId || line.pluginId === focus);
+  const lines = (list: ServerLogLine[]) =>
+    logLines(list.filter(keep)).split("\n");
+  const dropped = logs.droppedBefore
+    ? ` (older lines before ${logs.droppedBefore} were dropped)`
+    : "";
+  return [
+    { title: "Server log since start", lines: lines(logs.boot) },
+    { title: `Server log, recent${dropped}`, lines: lines(logs.recent) },
+  ];
+}
+
+function longParts(data: ReportData, options: ReportOptions): LongPart[] {
+  const out: LongPart[] = [];
+  if (options.parts.desktop && data.desktop?.log.length) {
+    out.push({
       title: "Desktop app log",
       lines: data.desktop.log.map((line) => redactText(line)),
     });
   }
-  if (on("console")) {
-    tail.push({
-      title: `Browser console (${capture.console.length}, dropped ${capture.dropped.console})`,
-      lines: capture.console.map(
+  if (options.parts.console) {
+    const { console: lines, dropped } = data.capture;
+    out.push({
+      title: `Browser console (${lines.length}, dropped ${dropped.console})`,
+      lines: lines.map(
         (c) =>
           `${c.at} ${c.level.toUpperCase().padEnd(5)} [${c.source}] ${c.text}`,
       ),
     });
   }
-  if (on("logs") && data.server?.logs) {
-    const logs = data.server.logs;
-    const pick = (lines: ServerLogLine[]) =>
-      lines.filter(
-        (line) =>
-          keepLog(line, options) &&
-          (!focus || !line.pluginId || line.pluginId === focus),
-      );
-    tail.push({
-      title: "Server log since start",
-      lines: logLines(pick(logs.boot)).split("\n"),
-    });
-    tail.push({
-      title: `Server log, recent${logs.droppedBefore ? ` (older lines before ${logs.droppedBefore} were dropped)` : ""}`,
-      lines: logLines(pick(logs.recent)).split("\n"),
-    });
-  }
+  return [...out, ...serverLogParts(data, options)];
+}
 
-  const fixed = m.text([...head, ...body].join("\n"));
+export function buildReport(
+  data: ReportData,
+  options: ReportOptions,
+): BuiltReport {
+  const m = reportMasker(data, options.mask);
+  const findings = findProblems({
+    request: data.request,
+    server: data.server,
+    probes: data.probes,
+    capture: data.capture,
+    frontends: data.frontends,
+    pageOrigin: window.location.origin,
+  });
+
+  const body = [
+    ...serverSections(data, options),
+    ...requestSections(data, options),
+    ...browserSections(data, options),
+  ].flatMap(([title, content]) => ["", `## ${title}`, "", content]);
+
+  // Long lists go last, so a cut never loses the parts above.
+  const fixed = m.text(
+    [...headLines(data, options, findings), ...body].join("\n"),
+  );
   let budget = MAX_BYTES - fixed.length - 2000;
   let cut = false;
-  const tails = tail.map((part) => {
+  const tails = longParts(data, options).map((part) => {
     let text = m.text(part.lines.join("\n"));
     if (text.length > budget) {
       cut = true;
