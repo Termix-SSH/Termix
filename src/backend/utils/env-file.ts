@@ -10,7 +10,7 @@ export function envFilePath(): string {
  * Empty when there is no file yet. Any other problem is thrown: going on
  * without the keys in it would lock the data.
  */
-export function readEnvFile(): string {
+function readEnvFile(): string {
   try {
     return fs.readFileSync(envFilePath(), "utf8");
   } catch (error) {

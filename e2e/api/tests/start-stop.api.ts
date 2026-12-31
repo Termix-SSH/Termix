@@ -151,14 +151,15 @@ it("stops within 10 seconds with sessions open, and keeps its secrets out of the
     .filter((line) => /^[A-Z_]*(KEY|SECRET|TOKEN)[A-Z_]*=./.test(line))
     .map((line) => line.slice(line.indexOf("=") + 1));
   expect(keys.length).toBeGreaterThan(2);
-  const secrets = {
-    password: account.password,
-    wrong,
-    credential: note,
-    host: target.password,
-    session: me.token ?? "",
-  };
-  const found = Object.entries({ ...secrets, ...keys })
+  const secrets: [string, string][] = [
+    ["password", account.password],
+    ["wrong", wrong],
+    ["credential", note],
+    ["host", target.password],
+    ["session", me.token ?? ""],
+    ...keys.map((key, at): [string, string] => [`key ${at}`, key]),
+  ];
+  const found = secrets
     .filter(([, value]) => server.log().includes(value))
     .map(([name]) => name);
   expect(found).toEqual([]);
