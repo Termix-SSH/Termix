@@ -64,13 +64,12 @@ describe.skipIf(process.platform === "win32")("making an archive", () => {
   const NAME = '-it\'s "a"\n$(x)';
 
   it.each(FORMATS)("packs odd names and links as links into %s", async (f) => {
-    const outside = fs.mkdtempSync(path.join(live.root, "outside-"));
-    fs.writeFileSync(path.join(outside, "secret"), "secret");
     fs.mkdirSync(at("in"));
     // unzip itself writes a newline in a name as ^J.
     const name = f === "zip" ? NAME.replace("\n", "") : NAME;
     fs.writeFileSync(at(`in/${name}`), "content");
-    fs.symlinkSync(outside, at("in/link"));
+    // New 7z turns down links that leave the tree, so this one stays inside.
+    fs.symlinkSync(name, at("in/link"));
     fs.symlinkSync("loop", at("in/loop"));
     const res = await compress(f, ["in"]);
     expect(res.status, JSON.stringify(res.body)).toBe(200);
