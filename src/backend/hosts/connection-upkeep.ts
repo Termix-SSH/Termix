@@ -7,7 +7,11 @@ import { pluginEvents, TOPICS } from "../plugins/events.js";
 import { PermissionManager } from "../rbac/permission-manager.js";
 import { coreTimers } from "../schedule/timers.js";
 import { jumpChainPool } from "./jump-chain-pool.js";
-import { connectedHosts, endUserConnections } from "./open-connections.js";
+import {
+  connectedHosts,
+  endHostConnections,
+  endUserConnections,
+} from "./open-connections.js";
 import { connectionPool } from "./ssh-connection-pool.js";
 
 const ACCESS_CHECK_MS = 30_000;
@@ -19,6 +23,12 @@ function hostChanged(payload: unknown): void {
     (scope) => scope.hostId === hostId || scope.jumpHostIds.includes(hostId),
   );
   jumpChainPool.invalidateHost(hostId);
+}
+
+// Open sessions end too. The access check can't do it: an admin reaches any id.
+function hostDeleted(payload: unknown): void {
+  hostChanged(payload);
+  endHostConnections((payload as { hostId?: unknown } | null)?.hostId);
 }
 
 /** Ends sessions on hosts that are no longer shared with their person. */
@@ -34,7 +44,7 @@ export async function endLostAccess(): Promise<number> {
 
 export function startConnectionUpkeep(): void {
   pluginEvents.on(TOPICS.hostUpdated, hostChanged);
-  pluginEvents.on(TOPICS.hostDeleted, hostChanged);
+  pluginEvents.on(TOPICS.hostDeleted, hostDeleted);
   onSessionsEnded(({ userId }) =>
     connectionPool.retire((scope) => !userId || scope.userId === userId),
   );

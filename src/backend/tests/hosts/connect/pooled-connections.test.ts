@@ -172,6 +172,20 @@ describe("closing what is no longer wanted", () => {
     await openNow(1);
   });
 
+  it("ends open sessions when the host is deleted, not when it is edited", async () => {
+    const { client } = await connections.connect({
+      host: host(),
+      userId: "anna",
+    });
+    let ended = false;
+    client.once("close", () => (ended = true));
+    pluginEvents.emit(TOPICS.hostUpdated, { hostId: 1 });
+    await new Promise((done) => setTimeout(done, 30));
+    expect(ended).toBe(false);
+    pluginEvents.emit(TOPICS.hostDeleted, { hostId: 1 });
+    await openNow(0);
+  });
+
   it("lets a command finish before an edit closes its connection", async () => {
     let ended = false;
     await use("anna", host(), async (client) => {
