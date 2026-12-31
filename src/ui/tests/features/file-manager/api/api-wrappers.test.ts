@@ -179,65 +179,12 @@ describe("recent, pinned and shortcut lists", () => {
 });
 
 describe("host to host transfers", () => {
-  it("works out progress, speed and time", () => {
-    const base = { transferId: "t", status: "running", phase: "transferring" };
-    expect(
-      transfer.getTransferProgressPercent({
-        ...base,
-        bytesTransferred: 50,
-        totalBytes: 200,
-      } as never),
-    ).toBe(25);
-    expect(
-      transfer.getTransferProgressPercent({
-        ...base,
-        itemsCompleted: 9,
-        totalItems: 3,
-      } as never),
-    ).toBe(100);
-    expect(transfer.getTransferProgressPercent(base as never)).toBeUndefined();
-    expect(transfer.formatTransferMbPerSec()).toBe("");
-    expect(transfer.formatTransferMbPerSec(0.5)).toBe("512 KB/s");
-    expect(transfer.formatTransferMbPerSec(12.34)).toBe("12.3 MB/s");
-    expect(transfer.formatDurationMs()).toBe("");
-    expect(transfer.formatDurationMs(250)).toBe("250ms");
-    expect(transfer.formatDurationMs(2500)).toBe("2.5s");
-    expect(transfer.formatDurationMs(125000)).toBe("2m 5s");
-  });
-
-  it("tracks the rate and notices a stall", () => {
-    vi.useFakeTimers();
-    try {
-      const tracker = transfer.createTransferProgressTracker();
-      const status = (bytes?: number) =>
-        ({
-          transferId: "t",
-          status: "running",
-          phase: "transferring",
-          bytesTransferred: bytes,
-        }) as never;
-      expect(tracker.update(status(0))).toEqual({
-        rate: undefined,
-        stalled: false,
-      });
-      vi.advanceTimersByTime(1000);
-      expect(tracker.update(status(1024 * 1024)).rate).toBeCloseTo(1);
-      vi.advanceTimersByTime(6000);
-      expect(tracker.update(status(1024 * 1024)).stalled).toBe(true);
-      expect(tracker.update(status(undefined)).stalled).toBe(true);
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
   it("starts, checks, cancels and retries transfers", async () => {
     await transfer.getTransferMethodPreview("a", ["/x"], "b", "/y");
     await transfer.transferToHost("a", ["/x"], "b", "/y", true, "tar", 4);
     await transfer.getTransferStatus("t1");
     await transfer.listActiveTransfers();
-    await transfer.cancelTransferToHost("t1");
     await transfer.cleanupCancelledTransfer("t1");
-    await transfer.retryTransferToHost("t1");
     await transfer.getTransferRecent(1);
     await transfer.addTransferRecent(1, 2, "/y", "Y");
     expect(client.get.mock.calls.map((call) => call[0])).toEqual([
@@ -245,9 +192,7 @@ describe("host to host transfers", () => {
       "/transferToHost",
       "/transferStatus/t1",
       "/activeTransfers",
-      "/transferCancel/t1",
       "/transferCleanup/t1",
-      "/transferRetry/t1",
       "/transfer-recent",
       "/transfer-recent",
     ]);
@@ -258,38 +203,17 @@ describe("host to host transfers", () => {
     });
 
     fail();
-    await expect(transfer.cancelTransferToHost("t1")).resolves.toBeUndefined();
     for (const call of [
       () => transfer.getTransferMethodPreview("a", [], "b", "/"),
       () => transfer.transferToHost("a", [], "b", "/"),
       () => transfer.getTransferStatus("t"),
       () => transfer.listActiveTransfers(),
       () => transfer.cleanupCancelledTransfer("t"),
-      () => transfer.retryTransferToHost("t"),
       () => transfer.getTransferRecent(1),
       () => transfer.addTransferRecent(1, 2, "/"),
     ]) {
       await expect(call()).rejects.toThrow("boom");
     }
-  });
-
-  it("polls until the transfer ends", async () => {
-    const states = ["running", "running", "partial"];
-    client.get.mockImplementation(async () => ({
-      data: { transferId: "t", status: states.shift(), phase: "transferring" },
-    }));
-    const seen: string[] = [];
-    const done = await transfer.pollTransferUntilComplete(
-      "t",
-      (status) => seen.push(status.status),
-      1,
-    );
-    expect(done.status).toBe("partial");
-    expect(seen).toEqual(["running", "running", "partial"]);
-    fail();
-    await expect(transfer.pollTransferUntilComplete("t")).rejects.toThrow(
-      "boom",
-    );
   });
 });
 

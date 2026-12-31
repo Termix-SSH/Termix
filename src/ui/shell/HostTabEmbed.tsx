@@ -3,8 +3,6 @@ import type { Host, Tab } from "@/types/ui-types";
 import type { TabShellCallbacks } from "@/registry/tab-registry";
 import { renderTabContent } from "@/shell/tabUtils";
 import { withShellHost } from "@/registry/shell-bridge";
-import { getForeignRuntime } from "@/registry/foreign-runtime";
-import { LoadingState } from "@/components/loading-state";
 
 interface HostTabEmbedProps {
   host: Host;
@@ -16,37 +14,11 @@ interface HostTabEmbedProps {
 }
 
 /**
- * In a plugin frame another plugin's tab can't render here, so the shell
- * draws it over this spot in a frame of its own.
- */
-function FramedHostTabEmbed({
-  host,
-  type,
-  isVisible = true,
-}: HostTabEmbedProps) {
-  const Part = getForeignRuntime()!.useTab!(type, host.id);
-  return (
-    <div className="h-full min-h-0 flex flex-col">
-      {Part ? <Part isVisible={isVisible} /> : <LoadingState />}
-    </div>
-  );
-}
-
-/**
  * Draws a registered tab type inside another view, such as a host page, with
  * the same props the tab stage gives it. The embed has its own instance id, so
  * it never collides with the same tool opened as a normal tab.
  */
-export function HostTabEmbed(props: HostTabEmbedProps) {
-  // The runtime is set before anything renders and never changes.
-  const runtime = getForeignRuntime();
-  if (runtime?.useTab && !runtime.withOwn) {
-    return <FramedHostTabEmbed {...props} />;
-  }
-  return <PageHostTabEmbed {...props} />;
-}
-
-function PageHostTabEmbed({
+export function HostTabEmbed({
   host,
   type,
   label,

@@ -1,6 +1,6 @@
 import { validateHostForm } from "../../../hosts/editor/host-validation";
 import { describe, it, expect } from "vitest";
-import { registerHostProtocol } from "@/plugin-host/testing-host";
+import { registerHostProtocol } from "@/registry/host-protocols";
 import {
   applyHostDraft,
   createHostEditorForm,

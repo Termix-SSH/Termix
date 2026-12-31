@@ -2,7 +2,6 @@ import * as React from "react";
 import { ContextMenu as ContextMenuPrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
 import { CheckIcon, ChevronRightIcon } from "@/components/icons";
-import { useForeignOccluder } from "@/components/foreign/use-foreign-occluder";
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
   PHONE_SUB_OFFSET,
@@ -48,7 +47,7 @@ function ContextMenuContent({
       container={globalThis.document?.fullscreenElement as HTMLElement | null}
     >
       <ContextMenuPrimitive.Content
-        ref={useForeignOccluder(ref)}
+        ref={ref}
         data-slot="context-menu-content"
         data-area="float"
         className={cn(menuContentClass, className)}
@@ -172,7 +171,7 @@ function ContextMenuSubContent({
   return (
     <ContextMenuPrimitive.Portal>
       <ContextMenuPrimitive.SubContent
-        ref={useForeignOccluder(ref)}
+        ref={ref}
         data-slot="context-menu-sub-content"
         data-area="float"
         sideOffset={mobile ? PHONE_SUB_OFFSET : undefined}

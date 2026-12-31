@@ -69,99 +69,6 @@ interface TransferTimings {
   hops?: TransferHopMetrics[];
 }
 
-export function getTransferProgressPercent(
-  status: TransferProgressResponse,
-): number | undefined {
-  if (
-    status.bytesTransferred !== undefined &&
-    status.totalBytes !== undefined &&
-    status.totalBytes > 0
-  ) {
-    return Math.min(
-      100,
-      Math.round((status.bytesTransferred / status.totalBytes) * 100),
-    );
-  }
-  if (
-    status.itemsCompleted !== undefined &&
-    status.totalItems !== undefined &&
-    status.totalItems > 0
-  ) {
-    return Math.min(
-      100,
-      Math.round((status.itemsCompleted / status.totalItems) * 100),
-    );
-  }
-  return undefined;
-}
-
-export function formatTransferMbPerSec(
-  mbPerSec?: number,
-  _bytes?: number,
-  _ms?: number,
-): string {
-  if (mbPerSec === undefined || mbPerSec <= 0) return "";
-  if (mbPerSec < 1) return `${(mbPerSec * 1024).toFixed(0)} KB/s`;
-  return `${mbPerSec.toFixed(1)} MB/s`;
-}
-
-export function formatDurationMs(ms?: number): string {
-  if (ms === undefined) return "";
-  if (ms < 1000) return `${ms}ms`;
-  if (ms < 60000) return `${(ms / 1000).toFixed(1)}s`;
-  const minutes = Math.floor(ms / 60000);
-  const seconds = Math.round((ms % 60000) / 1000);
-  return `${minutes}m ${seconds}s`;
-}
-
-interface TransferProgressTracker {
-  update(status: TransferProgressResponse): {
-    rate: number | undefined;
-    stalled: boolean;
-  };
-}
-
-export function createTransferProgressTracker(): TransferProgressTracker {
-  let lastBytes: number | undefined;
-  let lastTime: number | undefined;
-  let lastRate: number | undefined;
-  let lastActivityTime: number | undefined;
-  const STALL_THRESHOLD_MS = 5000;
-
-  return {
-    update(status) {
-      const now = Date.now();
-      const bytes = status.bytesTransferred;
-
-      if (
-        bytes !== undefined &&
-        lastBytes !== undefined &&
-        lastTime !== undefined
-      ) {
-        const deltaBytes = bytes - lastBytes;
-        const deltaMs = now - lastTime;
-        if (deltaMs > 0 && deltaBytes >= 0) {
-          lastRate = (deltaBytes / deltaMs / 1024 / 1024) * 1000;
-          if (deltaBytes > 0) lastActivityTime = now;
-        }
-      } else if (bytes !== undefined) {
-        lastActivityTime = now;
-      }
-
-      lastBytes = bytes;
-      lastTime = now;
-
-      const stalled =
-        lastActivityTime !== undefined &&
-        now - lastActivityTime > STALL_THRESHOLD_MS &&
-        status.status === "running" &&
-        status.phase === "transferring";
-
-      return { rate: lastRate, stalled };
-    },
-  };
-}
-
 export interface TransferProgressResponse {
   transferId: string;
   status: "running" | "success" | "partial" | "error" | "cancelled";
@@ -265,18 +172,6 @@ export async function listActiveTransfers(): Promise<{
   }
 }
 
-export async function cancelTransferToHost(transferId: string): Promise<void> {
-  try {
-    await fileManagerApi().post(`/transferCancel/${transferId}`);
-  } catch (error) {
-    fileLogger.warn("Transfer cancel request failed (non-fatal)", {
-      operation: "host_transfer",
-      transferId,
-      error,
-    });
-  }
-}
-
 export async function cleanupCancelledTransfer(
   transferId: string,
 ): Promise<{ removedPaths: string[]; failedPaths: string[] }> {
@@ -289,51 +184,6 @@ export async function cleanupCancelledTransfer(
   } catch (error) {
     handleApiError(error, "clean up cancelled transfer");
   }
-}
-
-export async function retryTransferToHost(
-  transferId: string,
-): Promise<{ ok: boolean; transferId: string }> {
-  try {
-    const response = await fileManagerApi().post<{
-      ok: boolean;
-      transferId: string;
-    }>(`/transferRetry/${transferId}`);
-    return response.data;
-  } catch (error) {
-    handleApiError(error, "retry transfer");
-  }
-}
-
-export async function pollTransferUntilComplete(
-  transferId: string,
-  onProgress?: (status: TransferProgressResponse) => void,
-  intervalMs = 500,
-): Promise<TransferProgressResponse> {
-  return new Promise((resolve, reject) => {
-    const poll = async () => {
-      try {
-        const status = await getTransferStatus(transferId);
-        onProgress?.(status);
-
-        if (
-          status.status === "success" ||
-          status.status === "partial" ||
-          status.status === "error" ||
-          status.status === "cancelled"
-        ) {
-          resolve(status);
-          return;
-        }
-
-        setTimeout(poll, intervalMs);
-      } catch (err) {
-        reject(err);
-      }
-    };
-
-    void poll();
-  });
 }
 
 // ============================================================================

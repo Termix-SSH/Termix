@@ -270,11 +270,6 @@ describe("namespace escalation is refused", () => {
       expect(isValidPermission("container-tool.ps")).toBe(true);
       expect(isValidPermission("container-tool.automations.run")).toBe(false);
       expect(state.warnings.join()).toMatch(/belongs to someone else/);
-      const { listRegistrationConflicts } =
-        await import("../../plugins/conflicts.js");
-      expect(listRegistrationConflicts()).toContainEqual(
-        expect.objectContaining({ kind: "permission", heldBy: "automations" }),
-      );
     } finally {
       await loader.shutdown();
       fixture.cleanup();

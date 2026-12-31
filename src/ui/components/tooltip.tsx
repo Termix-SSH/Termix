@@ -2,7 +2,6 @@ import * as React from "react";
 import { Tooltip as TooltipPrimitive } from "radix-ui";
 
 import { cn } from "@/lib/utils";
-import { useForeignOccluder } from "@/components/foreign/use-foreign-occluder";
 
 function TooltipProvider({
   delayDuration = 400,
@@ -69,7 +68,7 @@ function TooltipContent({
       container={globalThis.document?.fullscreenElement as HTMLElement | null}
     >
       <TooltipPrimitive.Content
-        ref={useForeignOccluder(ref)}
+        ref={ref}
         data-slot="tooltip-content"
         data-area="float"
         sideOffset={sideOffset}

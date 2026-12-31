@@ -438,11 +438,6 @@ describe("provider clashes", () => {
     expect(() => register({ pluginId: "other-plugin" })).toThrow(
       /already provided by provider-plugin/,
     );
-    const { listRegistrationConflicts } =
-      await import("../../plugins/conflicts.js");
-    expect(listRegistrationConflicts()).toContainEqual(
-      expect.objectContaining({ kind: "service", pluginId: "other-plugin" }),
-    );
   });
 
   it("lets a plugin replace its own registration", () => {

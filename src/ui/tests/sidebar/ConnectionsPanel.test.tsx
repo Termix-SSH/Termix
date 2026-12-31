@@ -69,7 +69,7 @@ import { ConnectionsPanel } from "@/sidebar/ConnectionsPanel";
 import {
   registerSlotContribution,
   resetActionRegistry,
-} from "@/plugin-host/testing-host";
+} from "@/registry/action-registry";
 
 beforeEach(() => {
   mainAxios.getActiveSessions.mockReset();

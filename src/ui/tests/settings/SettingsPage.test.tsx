@@ -29,7 +29,7 @@ vi.mock("@/settings/place-views", async () => {
     look: lazy(() => new Promise(() => {})),
     security: () => <div>sessions section</div>,
   };
-  return { viewFor: (id: string) => views[id], warmPlace: vi.fn() };
+  return { viewFor: (id: string) => views[id] };
 });
 
 afterEach(cleanup);

@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { type PluginSummary } from "@/api/plugins-api";
 import { sshHostToHost } from "@/sidebar/HostManagerData";
 import { createHostEditorForm } from "@/hosts/editor/host-form-data";
-import { HostPluginSections } from "@/plugin-host/testing-host";
+import { HostPluginSections } from "@/settings/HostPluginSections";
 
 vi.mock("react-i18next", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();

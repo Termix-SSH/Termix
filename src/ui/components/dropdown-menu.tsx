@@ -2,7 +2,6 @@ import * as React from "react";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
 import { CheckIcon, ChevronRightIcon } from "@/components/icons";
-import { useForeignOccluder } from "@/components/foreign/use-foreign-occluder";
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
   PHONE_SUB_OFFSET,
@@ -52,7 +51,7 @@ function DropdownMenuContent({
       container={globalThis.document?.fullscreenElement as HTMLElement | null}
     >
       <DropdownMenuPrimitive.Content
-        ref={useForeignOccluder(ref)}
+        ref={ref}
         data-slot="dropdown-menu-content"
         data-area="float"
         sideOffset={sideOffset}
@@ -236,7 +235,7 @@ function DropdownMenuSubContent({
       container={globalThis.document?.fullscreenElement as HTMLElement | null}
     >
       <DropdownMenuPrimitive.SubContent
-        ref={useForeignOccluder(ref)}
+        ref={ref}
         data-slot="dropdown-menu-sub-content"
         data-area="float"
         sideOffset={sideOffset ?? (mobile ? PHONE_SUB_OFFSET : 4)}

@@ -8,9 +8,9 @@ import {
   registerAction,
   registerSlotContribution,
   resetActionRegistry,
-  setPermissionsForTesting,
-  trackTabHandle,
-} from "@/plugin-host/testing-host";
+} from "@/registry/action-registry";
+import { setPermissionsForTesting } from "@/hooks/use-permissions";
+import { trackTabHandle } from "@/shell/tab-handles";
 
 vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),

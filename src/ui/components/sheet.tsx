@@ -5,7 +5,6 @@ import { Dialog as SheetPrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/button";
 import { XIcon } from "@/components/icons";
-import { useForeignOccluder } from "@/components/foreign/use-foreign-occluder";
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;
@@ -24,7 +23,7 @@ function SheetOverlay({
 }: React.ComponentProps<typeof SheetPrimitive.Overlay>) {
   return (
     <SheetPrimitive.Overlay
-      ref={useForeignOccluder(ref)}
+      ref={ref}
       data-slot="sheet-overlay"
       className={cn(
         "fixed inset-0 z-50 bg-overlay text-xs/relaxed supports-backdrop-filter:backdrop-blur-xs",
@@ -52,7 +51,7 @@ function SheetContent({
     <SheetPortal>
       <SheetOverlay />
       <SheetPrimitive.Content
-        ref={useForeignOccluder(ref)}
+        ref={ref}
         data-slot="sheet-content"
         data-side={side}
         className={cn(

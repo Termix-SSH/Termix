@@ -34,7 +34,7 @@ import type { DesktopConnectRequest } from "@/types/desktop-bridge";
 import {
   registerHostAction,
   resetHostContributions,
-} from "@/plugin-host/testing-host";
+} from "@/registry/host-contributions";
 
 const rdpOn = (host: { pluginSettings?: Record<string, unknown> }) =>
   (host.pluginSettings?.["remote-desktop"] as { enableRdp?: boolean })

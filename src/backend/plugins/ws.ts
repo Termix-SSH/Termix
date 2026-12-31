@@ -26,7 +26,6 @@ import type {
 } from "@termix-ssh/plugin-sdk/backend";
 import { pluginLogger } from "../logging/logger.js";
 import { socketOpened } from "../metrics/registry.js";
-import { recordConflict } from "./conflicts.js";
 import {
   extractWebSocketToken,
   isCookieOriginAllowed,
@@ -471,7 +470,6 @@ function mount(given: Route): () => void {
   const { pluginId, path } = route;
   const routeKey = key(pluginId, path);
   if (routes.has(routeKey)) {
-    recordConflict({ kind: "ws", pluginId, name: path });
     throw new Error(`/plugin-ws/${pluginId}${path} is already registered`);
   }
   routes.set(routeKey, route);

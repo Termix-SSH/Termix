@@ -259,7 +259,7 @@ describe("UserPage", () => {
 
   it("shows a tab a plugin contributes, with the user it manages", async () => {
     const { registerSlotContribution } =
-      await import("@/plugin-host/testing-host");
+      await import("@/registry/action-registry");
     const dispose = registerSlotContribution("admin.userTabs", {
       actionId: "fixture.adminTab",
       titleKey: "fixture.tabTitle",
@@ -279,7 +279,7 @@ describe("UserPage", () => {
 
   it("shows the locked notice instead of a plugin tab while data is locked", async () => {
     const { registerSlotContribution } =
-      await import("@/plugin-host/testing-host");
+      await import("@/registry/action-registry");
     const dispose = registerSlotContribution("admin.userTabs", {
       actionId: "fixture.adminTab",
       titleKey: "fixture.tabTitle",

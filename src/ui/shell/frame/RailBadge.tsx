@@ -20,29 +20,3 @@ export function RailBadge({
     </span>
   );
 }
-
-export type RailStatusTone = "ok" | "warning" | "error";
-
-const TONES: Record<RailStatusTone, string> = {
-  ok: kit.okFill,
-  warning: kit.warnFill,
-  error: kit.errorFill,
-};
-
-/** A small colored dot for a rail item that reports a state, like sync. */
-export function RailStatus({
-  useStatus,
-  className = "",
-}: {
-  useStatus: () => RailStatusTone | null | undefined;
-  className?: string;
-}) {
-  const tone = useStatus();
-  if (!tone || !TONES[tone]) return null;
-  return (
-    <span
-      data-tone={tone}
-      className={`absolute size-2 rounded-pill ${TONES[tone]} ${className}`}
-    />
-  );
-}

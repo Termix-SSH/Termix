@@ -3,9 +3,9 @@ import * as React from "react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { XIcon } from "@/components/icons";
 
+import { assignRef } from "@/lib/assign-ref";
 import { cn } from "@/lib/utils";
 import { IconButton } from "@/components/button";
-import { useForeignOccluder } from "@/components/foreign/use-foreign-occluder";
 
 // The last thing focused outside menus and dialogs: what a dialog came from,
 // also when a menu that is gone by now opened it.
@@ -45,7 +45,7 @@ function DialogOverlay({
 }: React.ComponentProps<typeof DialogPrimitive.Overlay>) {
   return (
     <DialogPrimitive.Overlay
-      ref={useForeignOccluder(ref)}
+      ref={ref}
       data-slot="dialog-overlay"
       className={cn("fixed inset-0 isolate z-50 bg-overlay", className)}
       {...props}
@@ -72,13 +72,12 @@ function DialogContent({
   // Radix only hands focus back to a DialogTrigger, and most dialogs here
   // open from state.
   const opener = React.useRef<HTMLElement | null>(null);
-  const occluder = useForeignOccluder(ref);
   const content = React.useCallback(
     (node: HTMLDivElement | null) => {
       if (node) opener.current = lastOutside;
-      occluder(node);
+      assignRef(ref, node);
     },
-    [occluder],
+    [ref],
   );
 
   return (

@@ -17,8 +17,6 @@ import type {
   ShellCall,
 } from "../../backend/plugins/sdk/testing";
 import i18n from "@/i18n/i18n";
-import { createFrameApp } from "@/plugin-frame/frame-app";
-import { encode } from "@/plugin-frame/wire";
 import type { PluginSummary } from "@/api/plugins-api";
 import { ThemeProvider } from "@/look/theme-provider";
 import { SurfaceScope } from "@/components/surface/surface-scope";
@@ -95,11 +93,6 @@ import {
 } from "@/registry/extension-registry";
 import { registerPluginComponent } from "./component-registry";
 import { onboardingSteps } from "@/plugin-host/onboarding-registry";
-import {
-  renderFrameViews,
-  type FrameViewsOptions,
-  type FrameViewsResult,
-} from "./testing-frame-views";
 import type { WorkspaceTabSnapshot } from "@/types/ui-types";
 
 function recordingShell(calls: ShellCall[]): TabShellCallbacks {
@@ -129,93 +122,6 @@ function wrap(element: ReactElement): HTMLElement {
       <SurfaceScope className="h-full">{element}</SurfaceScope>
     </ThemeProvider>,
   ).container;
-}
-
-/**
- * Runs activate the way a sandboxed frame does and reports what the shell
- * would get, so a plugin's own tests catch what a frame can't carry.
- */
-export async function checkFramePlugin(
-  plugin: {
-    activate: (app: never) => unknown;
-    deactivate?: () => unknown;
-  },
-  options: { manifest: Record<string, unknown> },
-): Promise<{
-  registrations: { kind: string; data: unknown }[];
-  problems: string[];
-}> {
-  const manifest = options.manifest as unknown as PluginManifest;
-  const registrations: { kind: string; data: unknown }[] = [];
-  const problems: string[] = [];
-  const notInCheck = () => {
-    throw new Error("Not available while checking frame registrations");
-  };
-  const handle = createFrameApp({
-    pluginId: manifest.id,
-    role: "background",
-    manifest,
-    register: (_rid, kind, data) => {
-      try {
-        const wired = encode(data, { exportFn: () => ({ $fn: "fn" }) });
-        structuredClone(wired);
-        registrations.push({ kind, data: wired });
-      } catch (error) {
-        problems.push(
-          `${kind}: ${error instanceof Error ? error.message : String(error)}`,
-        );
-      }
-    },
-    unregister: () => {},
-    call: async () => undefined,
-    api: new Proxy({}, { get: notInCheck }) as never,
-    fetch: notInCheck as never,
-    wsUrl: notInCheck as never,
-    warn: (message) => problems.push(message),
-  });
-  try {
-    await plugin.activate(handle.app as never);
-  } catch (error) {
-    problems.push(error instanceof Error ? error.message : String(error));
-  }
-  try {
-    await plugin.deactivate?.();
-  } finally {
-    handle.dispose();
-  }
-  return { registrations, problems };
-}
-
-/**
- * Renders every view the plugin registers with the mock shell and reports
- * the core requests a plugin frame would be refused, on top of what
- * checkFramePlugin finds.
- */
-export async function checkFrameViews(
-  plugin: FrontendPluginModule,
-  options: FrameViewsOptions,
-): Promise<
-  FrameViewsResult & {
-    registrations: { kind: string; data: unknown }[];
-    problems: string[];
-  }
-> {
-  const check = await checkFramePlugin(plugin as never, {
-    manifest: options.manifest,
-  });
-  const points: Array<[string, string]> = [];
-  for (const { kind, data } of check.registrations) {
-    const record = data as Record<string, unknown>;
-    if (kind === "slotContribution" && typeof record.slotId === "string") {
-      points.push(["slot", record.slotId]);
-    } else if (kind === "extension" && typeof record.pointId === "string") {
-      points.push(["extension", record.pointId]);
-    } else if (kind === "component" && typeof record.id === "string") {
-      points.push(["component", record.id]);
-    }
-  }
-  const views = await renderFrameViews(plugin, renderPlugin, points, options);
-  return { ...check, ...views };
 }
 
 function missing(kind: string, id: string | number): never {
@@ -660,31 +566,3 @@ export async function renderPlugin(
     },
   };
 }
-
-// Registries a shell-level plugin's own tests fill directly, since they
-// render parts of the shell without activating a plugin.
-export {
-  registerHostAction,
-  resetHostContributions,
-} from "@/registry/host-contributions";
-export { registerHostProtocol } from "@/registry/host-protocols";
-export {
-  declareActionSlot,
-  registerAction,
-  registerSlotContribution,
-  resetActionRegistry,
-} from "@/registry/action-registry";
-export { trackTabHandle } from "@/shell/tab-handles";
-export {
-  registerKeybindingAction,
-  registerKeybindingDefault,
-  resetKeybindingRegistry,
-} from "@/registry/keybinding-registry";
-export { LOCAL_ADAPTIVE_PREFERENCES_KEY } from "@/lib/local-adaptive-preferences";
-export { HostPluginSections } from "@/settings/HostPluginSections";
-export {
-  registerDashboardCard,
-  resetDashboardCards,
-} from "@/registry/dashboard-cards-registry";
-export { resetPluginStore, setPluginSummaries } from "@/registry/plugin-store";
-export { setPermissionsForTesting } from "@/hooks/use-permissions";

@@ -34,7 +34,3 @@ export function useThemeGroups(): { label?: string; options: ThemeOption[] }[] {
     })),
   ];
 }
-
-export function isHexColor(value: string): boolean {
-  return /^#[0-9a-fA-F]{6}$/.test(value) || /^#[0-9a-fA-F]{3}$/.test(value);
-}

@@ -3,9 +3,8 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import {
   registerDashboardCard,
   resetDashboardCards,
-  resetPluginStore,
-  setPluginSummaries,
-} from "@/plugin-host/testing-host";
+} from "@/registry/dashboard-cards-registry";
+import { resetPluginStore, setPluginSummaries } from "@/registry/plugin-store";
 
 vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),

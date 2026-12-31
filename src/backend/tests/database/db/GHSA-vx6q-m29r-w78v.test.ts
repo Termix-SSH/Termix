@@ -1,15 +1,21 @@
 /** A failed write reaches its caller and never leaves a cut file behind. */
 
-import fs from "fs";
-import os from "os";
-import path from "path";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { writeFileAtomic } from "../../../utils/write-file-atomic.js";
+import { publishFile } from "../../../utils/sync-to-disk.js";
 
 let dir: string;
+let target: string;
+let fresh: string;
 
 beforeEach(() => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), "termix-snapshot-"));
+  target = path.join(dir, "db.sqlite");
+  fresh = path.join(dir, "db.sqlite.new");
+  fs.writeFileSync(target, "old contents");
+  fs.writeFileSync(fresh, "new contents");
 });
 
 afterEach(() => {
@@ -18,67 +24,44 @@ afterEach(() => {
 });
 
 describe("GHSA-vx6q-m29r-w78v file write errors", () => {
-  it("puts the whole file in place", async () => {
-    const target = path.join(dir, "db.sqlite");
-    await writeFileAtomic(target, Buffer.from("fresh"));
-    expect(fs.readFileSync(target, "utf8")).toBe("fresh");
+  it("puts the whole file in place", () => {
+    publishFile(fresh, target);
+    expect(fs.readFileSync(target, "utf8")).toBe("new contents");
     expect(fs.readdirSync(dir)).toEqual(["db.sqlite"]);
   });
 
-  it("keeps the old file whole when a write fails part way", async () => {
-    const target = path.join(dir, "db.sqlite");
-    fs.writeFileSync(target, "old contents");
-    vi.spyOn(fs.promises, "rename").mockRejectedValueOnce(
-      new Error("rename failed"),
-    );
-
-    await expect(
-      writeFileAtomic(target, Buffer.from("new contents")),
-    ).rejects.toThrow("rename failed");
+  it("keeps the old file whole when the rename fails", () => {
+    vi.spyOn(fs, "renameSync").mockImplementationOnce(() => {
+      throw new Error("rename failed");
+    });
+    expect(() => publishFile(fresh, target)).toThrow("rename failed");
     expect(fs.readFileSync(target, "utf8")).toBe("old contents");
-    expect(fs.readdirSync(dir)).toEqual(["db.sqlite"]);
   });
 
-  it("fsyncs the temporary file before renaming it into place", async () => {
-    const target = path.join(dir, "db.sqlite");
+  it("fsyncs the new file before renaming it into place", () => {
     const order: string[] = [];
-    const realOpen = fs.promises.open.bind(fs.promises);
-    const realRename = fs.promises.rename.bind(fs.promises);
-
-    vi.spyOn(fs.promises, "open").mockImplementationOnce(async (...args) => {
-      const handle = await realOpen(...args);
-      const realSync = handle.sync.bind(handle);
-      vi.spyOn(handle, "sync").mockImplementation(async () => {
-        order.push("sync");
-        return realSync();
-      });
-      return handle;
+    const sync = fs.fsyncSync;
+    const rename = fs.renameSync;
+    vi.spyOn(fs, "fsyncSync").mockImplementation((handle) => {
+      order.push("sync");
+      sync(handle);
     });
-    vi.spyOn(fs.promises, "rename").mockImplementationOnce(async (...args) => {
+    vi.spyOn(fs, "renameSync").mockImplementation((from, to) => {
       order.push("rename");
-      return realRename(...args);
+      rename(from, to);
     });
-
-    await writeFileAtomic(target, Buffer.from("synced"));
-    expect(order).toEqual(["sync", "rename"]);
-    expect(fs.readFileSync(target, "utf8")).toBe("synced");
+    publishFile(fresh, target);
+    expect(order.slice(0, 2)).toEqual(["sync", "rename"]);
+    expect(fs.readFileSync(target, "utf8")).toBe("new contents");
   });
 
-  it("cleans up the temp file and preserves the old file when fsync fails", async () => {
-    const target = path.join(dir, "db.sqlite");
-    fs.writeFileSync(target, "old contents");
-    const realOpen = fs.promises.open.bind(fs.promises);
-
-    vi.spyOn(fs.promises, "open").mockImplementationOnce(async (...args) => {
-      const handle = await realOpen(...args);
-      vi.spyOn(handle, "sync").mockRejectedValueOnce(new Error("fsync failed"));
-      return handle;
+  it("keeps the old file when fsync fails", () => {
+    const rename = vi.spyOn(fs, "renameSync");
+    vi.spyOn(fs, "fsyncSync").mockImplementationOnce(() => {
+      throw new Error("fsync failed");
     });
-
-    await expect(
-      writeFileAtomic(target, Buffer.from("new contents")),
-    ).rejects.toThrow("fsync failed");
+    expect(() => publishFile(fresh, target)).toThrow("fsync failed");
+    expect(rename).not.toHaveBeenCalled();
     expect(fs.readFileSync(target, "utf8")).toBe("old contents");
-    expect(fs.readdirSync(dir)).toEqual(["db.sqlite"]);
   });
 });

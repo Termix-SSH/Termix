@@ -104,11 +104,6 @@ export class OperationError extends Error {
   }
 }
 
-/** A handler throws this when a host needs a person to sign in first. */
-export class OperationNeedsInteraction extends Error {
-  readonly code = "NEEDS_INTERACTION";
-}
-
 interface OperationRequest {
   actionId: string;
   hostId?: number;

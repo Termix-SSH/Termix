@@ -7,7 +7,6 @@ import {
   type ReactNode,
 } from "react";
 import { createId } from "@/lib/create-id";
-import { getForeignRuntime } from "@/registry/foreign-runtime";
 import { usePluginScope } from "@/contexts/plugin-scope";
 import { embeddedViewCoordinator } from "./embedded-view-coordinator";
 import { embeddedViewApi, overlayOpen } from "@/plugin-host/native-view-api";
@@ -45,21 +44,9 @@ export function NativeView(props: NativeViewProps) {
   const pluginId = usePluginScope();
   const { grant, hidden, className, style } = props;
   if (grant) {
-    const runtime = getForeignRuntime();
     const hide: CSSProperties | undefined = hidden
       ? { ...style, display: "none" }
       : style;
-    if (runtime) {
-      const Placeholder = runtime.Placeholder;
-      return (
-        <Placeholder
-          target={{ listId: "", itemKey: "", fit: "fill", web: grant }}
-          props={{}}
-          className={className}
-          style={hide}
-        />
-      );
-    }
     if (!pluginId) return <>{props.fallback ?? null}</>;
     return (
       <div className={className} style={hide}>

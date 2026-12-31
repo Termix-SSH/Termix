@@ -1,7 +1,7 @@
 import { Suspense, use } from "react";
 import { act, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
-import { viewFor, warmPlace } from "@/settings/place-views";
+import { viewFor } from "@/settings/place-views";
 
 const load = vi.hoisted(() => {
   let resolve!: () => void;
@@ -35,7 +35,7 @@ it("opens a cold settings place when its module finishes loading", async () => {
     });
     expect(screen.getByText("Loading")).toBeTruthy();
 
-    const module = warmPlace("look");
+    const module = vi.mocked(use).mock.calls[0]?.[0];
     vi.mocked(use).mockClear();
 
     await act(async () => {

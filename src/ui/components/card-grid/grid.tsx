@@ -29,7 +29,6 @@ import {
   type TileBox,
   type TileSlot,
 } from "./layout";
-import { ForeignInteractive } from "@/components/foreign/ForeignSlot";
 import { DropdownMenuItem } from "@/components/dropdown-menu";
 import { PointMenu } from "@/components/point-menu";
 
@@ -529,83 +528,76 @@ export function GridCanvas({
 
   return (
     <>
-      {/* While editing, other plugins' views let the drag through. */}
-      <ForeignInteractive interactive={!editing}>
-        <div ref={root} className={className}>
-          <div
-            ref={gridEl}
-            className={stacked ? "flex flex-col" : "tg-grid"}
-            data-edit-mode={editing}
-            style={stacked ? { gap: inset } : { height }}
-          >
-            <style>{styles}</style>
-            {activeBox && (
-              <div
-                data-tg-drop-preview={activeBox.id}
-                aria-hidden="true"
-                style={{
-                  transform: `translate(${leftOf(activeBox) * inlineSign()}px, ${activeBox.y * scale}px)`,
-                  width: widthOf(activeBox),
-                  height: activeBox.h * scale,
-                }}
-              />
-            )}
-            {ordered.map((slot) => {
-              const box = boxById.get(slot.id)!;
-              const frame = active?.id === slot.id ? active.frame : null;
-              const tileHeight = frame
-                ? frame.height
-                : slot.h != null
-                  ? slot.h * scale
-                  : undefined;
-              return (
-                <Tile
-                  key={slot.id}
-                  id={slot.id}
-                  stacked={
-                    stacked
-                      ? slot.h == null
-                        ? {}
-                        : slot.grow
-                          ? { minHeight: slot.h * scale }
-                          : { height: slot.h * scale }
-                      : undefined
-                  }
-                  box={box}
-                  label={tileLabel(slot.id)}
-                  editMode={editing}
-                  active={active?.id === slot.id ? active.kind : undefined}
-                  left={frame ? frame.left : leftOf(box)}
-                  top={frame ? frame.top : box.y * scale}
-                  width={frame ? frame.width : widthOf(box)}
-                  height={tileHeight}
-                  measure={!stacked && slot.h == null}
-                  scale={scale}
-                  minColumns={minColumns}
-                  minHeight={minHeight}
-                  onHeight={reportHeight}
-                  onPointerDown={(event, edge) => begin(event, slot.id, edge)}
-                  onMoveKey={(event) => moveByKey(event, slot.id)}
-                  onResizeKey={(event, axis) =>
-                    resizeByKey(event, slot.id, axis)
-                  }
-                  onSettings={
-                    onSettings ? () => onSettings(slot.id) : undefined
-                  }
-                  onRemove={() => remove(slot.id)}
-                >
-                  {content.get(slot.id)}
-                </Tile>
-              );
-            })}
-          </div>
-          {editing && slots.length === 0 && (
-            <div className="flex items-center justify-center rounded-card border border-dashed border-line py-6 text-small text-fg-dim">
-              {empty ?? t("tileGrid.empty")}
-            </div>
+      <div ref={root} className={className}>
+        <div
+          ref={gridEl}
+          className={stacked ? "flex flex-col" : "tg-grid"}
+          data-edit-mode={editing}
+          style={stacked ? { gap: inset } : { height }}
+        >
+          <style>{styles}</style>
+          {activeBox && (
+            <div
+              data-tg-drop-preview={activeBox.id}
+              aria-hidden="true"
+              style={{
+                transform: `translate(${leftOf(activeBox) * inlineSign()}px, ${activeBox.y * scale}px)`,
+                width: widthOf(activeBox),
+                height: activeBox.h * scale,
+              }}
+            />
           )}
+          {ordered.map((slot) => {
+            const box = boxById.get(slot.id)!;
+            const frame = active?.id === slot.id ? active.frame : null;
+            const tileHeight = frame
+              ? frame.height
+              : slot.h != null
+                ? slot.h * scale
+                : undefined;
+            return (
+              <Tile
+                key={slot.id}
+                id={slot.id}
+                stacked={
+                  stacked
+                    ? slot.h == null
+                      ? {}
+                      : slot.grow
+                        ? { minHeight: slot.h * scale }
+                        : { height: slot.h * scale }
+                    : undefined
+                }
+                box={box}
+                label={tileLabel(slot.id)}
+                editMode={editing}
+                active={active?.id === slot.id ? active.kind : undefined}
+                left={frame ? frame.left : leftOf(box)}
+                top={frame ? frame.top : box.y * scale}
+                width={frame ? frame.width : widthOf(box)}
+                height={tileHeight}
+                measure={!stacked && slot.h == null}
+                scale={scale}
+                minColumns={minColumns}
+                minHeight={minHeight}
+                onHeight={reportHeight}
+                onPointerDown={(event, edge) => begin(event, slot.id, edge)}
+                onMoveKey={(event) => moveByKey(event, slot.id)}
+                onResizeKey={(event, axis) => resizeByKey(event, slot.id, axis)}
+                onSettings={onSettings ? () => onSettings(slot.id) : undefined}
+                onRemove={() => remove(slot.id)}
+              >
+                {content.get(slot.id)}
+              </Tile>
+            );
+          })}
         </div>
-      </ForeignInteractive>
+        {editing && slots.length === 0 && (
+          <div className="flex items-center justify-center rounded-card border border-dashed border-line py-6 text-small text-fg-dim">
+            {empty ?? t("tileGrid.empty")}
+          </div>
+        )}
+      </div>
     </>
   );
 }

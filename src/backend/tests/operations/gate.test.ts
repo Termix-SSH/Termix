@@ -139,7 +139,6 @@ const {
   decideOperationApproval,
   drainPlugin,
   OperationError,
-  OperationNeedsInteraction,
   runOperation,
 } = await import("../../operations/gate.js");
 
@@ -343,7 +342,9 @@ describe("runs", () => {
     register(
       {},
       vi.fn(async () => {
-        throw new OperationNeedsInteraction("Sign in first");
+        throw Object.assign(new Error("Sign in first"), {
+          code: "NEEDS_INTERACTION",
+        });
       }),
     );
     const outcome = await runOperation(base);

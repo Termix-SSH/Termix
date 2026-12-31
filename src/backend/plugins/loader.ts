@@ -60,7 +60,6 @@ import {
 } from "../features/list.js";
 import path from "node:path";
 import { getLocalVersion } from "../utils/app-version.js";
-import { recordConflict } from "./conflicts.js";
 import { tablePrefix } from "@termix-ssh/plugin-sdk/db";
 import { pluginLogger } from "../logging/logger.js";
 import crypto from "node:crypto";
@@ -309,12 +308,6 @@ export class PluginLoader {
       prefixesOverlap(other.id, manifest.id),
     );
     if (overlap) {
-      recordConflict({
-        kind: "id",
-        pluginId: manifest.id,
-        heldBy: overlap.id,
-        name: tablePrefix(manifest.id),
-      });
       throw new Error(
         `Plugin id "${manifest.id}" overlaps "${overlap.id}": their table names would share the prefix ${tablePrefix(overlap.id)}`,
       );

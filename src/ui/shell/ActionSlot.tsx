@@ -5,16 +5,6 @@ import {
   invokeAction,
   type SlotContribution,
 } from "@/registry/action-registry";
-import { getForeignRuntime } from "@/registry/foreign-runtime";
-import { ForeignSlot } from "@/components/foreign/ForeignSlot";
-
-/** Runs a slot button: in a plugin frame through the shell. */
-function runAction(actionId: string, args: unknown[]): Promise<unknown> {
-  const runtime = getForeignRuntime();
-  return runtime
-    ? runtime.invoke(actionId, args)
-    : invokeAction(actionId, ...args);
-}
 
 interface ActionSlotProps {
   slotId: string;
@@ -69,8 +59,9 @@ export function ActionSlot({
     <>
       {contributions.map((contribution) => {
         const invoke = () => {
-          runAction(contribution.actionId, context?.() ?? []).catch((error) =>
-            console.error(`[actions] ${contribution.actionId} failed`, error),
+          invokeAction(contribution.actionId, ...(context?.() ?? [])).catch(
+            (error) =>
+              console.error(`[actions] ${contribution.actionId} failed`, error),
           );
         };
 
@@ -124,13 +115,9 @@ export function ComponentSlot({
   if (contributions.length === 0) return null;
   return (
     <>
-      {contributions.map((contribution) => (
-        <ForeignSlot
-          key={contribution.actionId}
-          of={contribution.component}
-          props={props}
-        />
-      ))}
+      {contributions.map(({ actionId, component: Part }) =>
+        Part ? <Part key={actionId} {...props} /> : null,
+      )}
     </>
   );
 }

@@ -80,7 +80,7 @@ vi.mock("@/app-api", async (importOriginal) => {
 
 import { HostAuthOverrideModal } from "@/sidebar/HostAuthOverrideModal";
 import { canOverrideHostAuth } from "@/hosts/editor/host-permissions";
-import { registerHostProtocol } from "@/plugin-host/testing-host";
+import { registerHostProtocol } from "@/registry/host-protocols";
 
 const host = {
   id: "42",

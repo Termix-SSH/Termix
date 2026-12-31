@@ -89,7 +89,7 @@ import { registerHostProtocol } from "@/registry/host-protocols";
 import {
   registerHostAction,
   resetHostContributions,
-} from "@/plugin-host/testing-host";
+} from "@/registry/host-contributions";
 
 afterEach(() => {
   cleanup();

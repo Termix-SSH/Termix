@@ -28,7 +28,7 @@ const {
   registerKeybindingAction,
   registerKeybindingDefault,
   resetKeybindingRegistry,
-} = await import("@/plugin-host/testing-host");
+} = await import("@/registry/keybinding-registry");
 
 afterEach(() => {
   cleanup();

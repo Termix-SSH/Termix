@@ -1,4 +1,4 @@
-import { registerHostProtocol } from "@/plugin-host/testing-host";
+import { registerHostProtocol } from "@/registry/host-protocols";
 import {
   act,
   cleanup,
@@ -11,8 +11,8 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type Host } from "@/types/ui-types";
-import { registerHostAction } from "@/plugin-host/testing-host";
-import { LOCAL_ADAPTIVE_PREFERENCES_KEY } from "@/plugin-host/testing-host";
+import { registerHostAction } from "@/registry/host-contributions";
+import { LOCAL_ADAPTIVE_PREFERENCES_KEY } from "@/lib/local-adaptive-preferences";
 
 const {
   markTabSurfaceUsedMock,

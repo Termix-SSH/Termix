@@ -2,7 +2,6 @@ import * as React from "react";
 import { Popover as PopoverPrimitive } from "radix-ui";
 
 import { cn } from "@/lib/utils";
-import { useForeignOccluder } from "@/components/foreign/use-foreign-occluder";
 import { popoverContentClass } from "@/components/menu-styles";
 
 function Popover({
@@ -28,7 +27,7 @@ function PopoverContent({
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Content
-        ref={useForeignOccluder(ref)}
+        ref={ref}
         data-slot="popover-content"
         data-area="float"
         align={align}

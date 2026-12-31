@@ -6,7 +6,7 @@ import {
 import type { Host } from "@/types/ui-types";
 import type { SSHHostWithStatus } from "@/api/types";
 import { sshHostToHost } from "@/sidebar/HostManagerData";
-import { registerHostProtocol } from "@/plugin-host/testing-host";
+import { registerHostProtocol } from "@/registry/host-protocols";
 import saved from "./saved-host.json";
 
 const host = {

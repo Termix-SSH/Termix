@@ -5,7 +5,6 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Card } from "@/components/card";
-import { ForeignSlot } from "@/components/foreign/ForeignSlot";
 import { useActionSlot } from "@/hooks/use-action-slot";
 import { LoadingState } from "@/components/loading-state";
 import { Button } from "@/components/button";
@@ -126,11 +125,7 @@ export function StatusCard({
         (notice) =>
           notice.kind === "component" &&
           notice.component && (
-            <ForeignSlot
-              key={notice.actionId}
-              of={notice.component}
-              props={{ hostId: Number(host.id) }}
-            />
+            <notice.component key={notice.actionId} hostId={Number(host.id)} />
           ),
       )}
       {status === "offline" && !keyChanged && (

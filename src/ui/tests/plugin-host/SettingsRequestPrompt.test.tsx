@@ -579,23 +579,9 @@ describe("list edits", () => {
 
   it("tells plugins that this core takes list edits", async () => {
     const { createPluginApp } = await import("@/plugin-host/app");
-    const { createFrameApp } = await import("@/plugin-frame/frame-app");
     const manifest = { id: "runbooks", name: "Runbooks", contributes: {} };
     const shell = createPluginApp("runbooks", manifest as never, null);
     expect(shell.app.settingsChangeFeatures).toEqual({ listEdits: true });
     shell.dispose();
-    const frame = createFrameApp({
-      pluginId: "runbooks",
-      role: "background",
-      manifest: manifest as never,
-      register: vi.fn(),
-      unregister: vi.fn(),
-      call: vi.fn(async () => null),
-      api: {} as never,
-      fetch: vi.fn() as never,
-      wsUrl: vi.fn() as never,
-    });
-    expect(frame.app.settingsChangeFeatures).toEqual({ listEdits: true });
-    frame.dispose();
   });
 });

@@ -3,7 +3,6 @@
 import { getBuiltInFeature } from "../features/list.js";
 import { pluginLogger } from "../logging/logger.js";
 import { startablePluginIds } from "./boot-state.js";
-import { recordConflict } from "./conflicts.js";
 import type { LoadedPlugin } from "./loaded.js";
 import type { PluginPermissionContribution } from "./manifest.js";
 import { getErrorMessage } from "../utils/error-message.js";
@@ -52,9 +51,8 @@ export async function seedPlugins(
     }
 
     if (existing) {
-      // Compared whole, not by version: a manifest edited without a version
-      // bump used to leave the stored copy stale forever, and the API and the
-      // grant check both read the stored copy.
+      // Compared whole, not by version: a manifest can be edited without
+      // a version bump, and the API and the grant check read the stored copy.
       const { name, version } = plugin.manifest;
       // A built-in feature is part of core and always on, whatever its plugin
       // was before.
@@ -195,12 +193,6 @@ export async function registerPluginPermissions(
     // register that group's permissions. The manifest validator refuses the
     // id too; this holds for a manifest that skipped it.
     if (coreGroups.has(plugin.id)) {
-      recordConflict({
-        kind: "permission",
-        pluginId: plugin.id,
-        heldBy: "core",
-        name: plugin.id,
-      });
       pluginLogger.error(
         `Ignoring every ${plugin.id} permission: its id is a core permission group`,
         undefined,
@@ -212,12 +204,6 @@ export async function registerPluginPermissions(
     const accepted = declared.filter((permission) => {
       const head = permission.name.split(".")[0];
       if (coreGroups.has(head) || otherPluginIds.has(head)) {
-        recordConflict({
-          kind: "permission",
-          pluginId: plugin.id,
-          heldBy: coreGroups.has(head) ? "core" : head,
-          name: permission.name,
-        });
         pluginLogger.error(
           `Ignoring ${plugin.id} permission "${permission.name}": it starts with "${head}", which belongs to someone else`,
           undefined,
@@ -274,8 +260,8 @@ export async function registerPluginPermissions(
  * declares itself. Each default is applied at most once and the fact is
  * recorded in rbac_applied_defaults, so an admin who later revokes it does not
  * get it handed back on the next restart. That ledger lives in core rather than
- * in plugin_storage, which cascades with the plugin: uninstall-then-reinstall
- * used to silently re-add a permission that had been deliberately removed.
+ * in plugin_storage, which goes away with the plugin, so uninstalling and
+ * installing again does not bring back a permission an admin removed.
  */
 async function applyRoleDefaults(
   pluginId: string,

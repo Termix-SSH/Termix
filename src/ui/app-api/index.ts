@@ -19,7 +19,6 @@ export type { HostSshOptions } from "../../types/ssh-options.js";
 export type { PluginManifest } from "../../backend/plugins/sdk/manifest.js";
 export { HOST_PROTOCOL_SECRET_KEPT } from "./hosts.js";
 export type {
-  Disposer,
   PluginHostRecord,
   QuickConnectLogin,
   HostProtocolAuthType,

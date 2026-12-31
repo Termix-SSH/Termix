@@ -10,8 +10,6 @@ import {
 } from "react";
 import type React from "react";
 import { createPortal } from "react-dom";
-import { ForeignOccluder } from "@/components/foreign/ForeignSlot";
-import { getForeignRuntime } from "@/registry/foreign-runtime";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { PanelShell } from "@/components/panel-layout";
@@ -317,7 +315,7 @@ export function PanePrompt({
   if (!open) return null;
   const headingId = titleId ?? fallbackId;
   return (
-    <ForeignOccluder
+    <div
       className={cn(
         "absolute inset-0 flex items-center justify-center overflow-y-auto p-4",
         layer === "connection" ? "z-500 bg-content" : "z-50 bg-overlay",
@@ -383,12 +381,12 @@ export function PanePrompt({
         )}
         {!actions && <div className="h-4" />}
       </div>
-    </ForeignOccluder>
+    </div>
   );
 }
 
 /**
- * What used to be a modal: a view that takes over the surface it was opened
+ * A view that takes over the surface it was opened
  * from, with a Back button.
  */
 export function InlineView({
@@ -448,13 +446,7 @@ export function InlineView({
     };
   }, [open]);
 
-  // The view covers the surface: other plugins' views under it hide.
   const overlay = scope?.overlay;
-  useEffect(() => {
-    const runtime = getForeignRuntime();
-    if (!open || !overlay || !runtime) return;
-    return runtime.addOccluder(overlay);
-  }, [open, overlay]);
 
   const requestClose = useCallback(async () => {
     if (onBeforeClose && !(await onBeforeClose())) return;
@@ -553,9 +545,7 @@ export function InlineView({
   if (scope?.overlay) return createPortal(view, scope.overlay);
   if (scope) return null;
   return createPortal(
-    <ForeignOccluder className="fixed inset-0 z-50 bg-content">
-      {view}
-    </ForeignOccluder>,
+    <div className="fixed inset-0 z-50 bg-content">{view}</div>,
     document.body,
   );
 }

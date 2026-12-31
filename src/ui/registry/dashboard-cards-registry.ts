@@ -51,7 +51,6 @@ interface RegisteredDashboardCard {
 const registry = createRegistry<RegisteredDashboardCard>();
 
 export const registerDashboardCard = registry.register;
-export const unregisterDashboardCard = registry.unregister;
 export const getRegisteredDashboardCard = registry.get;
 export const registeredDashboardCardList = registry.list;
 export const useRegisteredDashboardCards = registry.useList;

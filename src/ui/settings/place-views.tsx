@@ -15,21 +15,20 @@ function fieldsPlace(place: string): React.ComponentType {
 
 function lazyPlace(load: () => Promise<{ default: React.ComponentType }>) {
   let pending: ReturnType<typeof load> | undefined;
-  function warm() {
+  function start() {
     pending ??= load().catch((error) => {
       pending = undefined;
       throw error;
     });
     return pending;
   }
-  function View() {
-    const Component = React.use(warm()).default;
+  return function View() {
+    const Component = React.use(start()).default;
     return <Component />;
-  }
-  return { View, warm };
+  };
 }
 
-const modules: Record<string, ReturnType<typeof lazyPlace>> = {
+const modules: Record<string, React.ComponentType> = {
   account: lazyPlace(() => import("./you/AccountPlace")),
   look: lazyPlace(() => import("./you/LookPlace")),
   layout: lazyPlace(() => import("./you/LayoutPlace")),
@@ -56,10 +55,6 @@ const fieldViews: Record<string, React.ComponentType> = {
   usage: fieldsPlace("usage"),
 };
 
-export function warmPlace(id: string) {
-  return modules[id]?.warm();
-}
-
 export function viewFor(id: string) {
-  return modules[id]?.View ?? fieldViews[id];
+  return modules[id] ?? fieldViews[id];
 }
