@@ -39,6 +39,7 @@ type Seen = Pick<IncomingMessage, "method" | "url" | "headers"> & {
 };
 type Answer = (seen: Seen, res: http.ServerResponse) => void;
 interface Target {
+  hostId: number;
   state: SiteState;
 }
 
@@ -94,7 +95,7 @@ async function setup(answer: Answer) {
   );
   const base = await listen(termix);
   const issue = () =>
-    tickets.issue({ userId: "u1" }, { state: createSiteState() });
+    tickets.issue({ userId: "u1" }, { hostId: 1, state: createSiteState() });
   const ticket = issue();
   const at = `/web/${ticket.id}`;
   return {

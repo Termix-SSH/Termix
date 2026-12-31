@@ -1,3 +1,4 @@
+import { runAsActor } from "../../../plugins/actor.js";
 import {
   createPageHttpProxy,
   createPageSocketProxy,
@@ -189,9 +190,14 @@ interface StreamPageDeps {
 export function createStreamPage(deps: StreamPageDeps) {
   const base = {
     tickets: deps.tickets,
-    mayOpen: async (ticket: PageTicket<MoonlightTarget>) =>
-      (await deps.enabled()) &&
-      (await deps.ctx.rbac.hasFor(ticket.userId, "sessions")),
+    mayOpen: async ({ userId, target }: PageTicket<MoonlightTarget>) => {
+      if (!(await deps.enabled())) return false;
+      if (!(await deps.ctx.rbac.hasFor(userId, "sessions"))) return false;
+      const access = await runAsActor(userId, "request", () =>
+        deps.ctx.hosts.checkAccess(target.hostId, "connect"),
+      );
+      return access.hasAccess;
+    },
     upstream: async (): Promise<PageUpstream> => {
       const { config, token } = await deps.client.session();
       return {

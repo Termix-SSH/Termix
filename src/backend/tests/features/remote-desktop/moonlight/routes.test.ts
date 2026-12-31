@@ -49,6 +49,8 @@ interface Options {
   enabled?: boolean;
   target?: unknown;
   denied?: string[];
+  /** Whether the person still has the host. */
+  shared?: () => boolean;
 }
 
 let servers: http.Server[] = [];
@@ -82,6 +84,10 @@ async function start(options: Options = {}) {
             res.status(403).json({ error: "Forbidden" });
           } else next();
         },
+      hasFor: async () => true,
+    },
+    hosts: {
+      checkAccess: async () => ({ hasAccess: options.shared?.() ?? true }),
     },
     currentActor: () => "user-1",
     settings: {
@@ -141,7 +147,11 @@ async function start(options: Options = {}) {
       headers: { "content-type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
-    return { status: response.status, body: await response.json() };
+    const isJson = response.headers.get("content-type")?.includes("json");
+    return {
+      status: response.status,
+      body: isJson ? await response.json() : await response.text(),
+    };
   };
   return { request, audit };
 }
@@ -374,6 +384,18 @@ describe("Moonlight error answers", () => {
     expect(res.status).toBe(500);
     expect(res.body).toEqual({ error: "Moonlight request failed" });
   });
+});
+
+it("stops answering the page when the host is no longer shared", async () => {
+  let shared = true;
+  const { request } = await start({ shared: () => shared });
+  const { body } = await request("POST", "/moonlight/launch/1");
+  const [, ticket] = /web\/([\w-]+)\//.exec(body.proxyUrl) ?? [];
+  // Termix answers this one itself, so no Moonlight server is needed.
+  const config = () => request("GET", `/moonlight/web/${ticket}/config.js`);
+  expect((await config()).status).toBe(200);
+  shared = false;
+  expect((await config()).status).toBe(403);
 });
 
 describe("26.12 Moonlight settings", () => {

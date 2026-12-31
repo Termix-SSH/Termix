@@ -12,7 +12,10 @@ import {
   type HttpProxyOptions,
   type SocketProxyOptions,
 } from "../../../http/page-proxy/forward.js";
-import { createPageTickets } from "../../../http/page-proxy/tickets.js";
+import {
+  createPageTickets,
+  type PageTarget,
+} from "../../../http/page-proxy/tickets.js";
 
 const servers: http.Server[] = [];
 const cleanups: Array<() => void> = [];
@@ -50,7 +53,7 @@ const PAGE: Answer = (_seen, res) => {
 
 async function setup(
   answer: Answer = PAGE,
-  extra: Partial<HttpProxyOptions<string>> = {},
+  extra: Partial<HttpProxyOptions<PageTarget>> = {},
 ) {
   const seen: Seen[] = [];
   const upstream = await listen(
@@ -64,7 +67,7 @@ async function setup(
       });
     }),
   );
-  const tickets = createPageTickets<string>();
+  const tickets = createPageTickets<PageTarget>();
   cleanups.push(() => tickets.endAll());
   const app = express();
   // What core puts on every answer first.
@@ -74,7 +77,7 @@ async function setup(
   });
   app.use(
     "/web",
-    createPageHttpProxy<string>({
+    createPageHttpProxy<PageTarget>({
       tickets,
       mayOpen: async () => true,
       upstream: async () => ({
@@ -86,7 +89,7 @@ async function setup(
     }),
   );
   const base = await listen(http.createServer(app));
-  const ticket = tickets.issue({ userId: "u1" }, "pc");
+  const ticket = tickets.issue({ userId: "u1" }, { hostId: 1 });
   return { seen, tickets, base, page: `${base}/web/${ticket.id}`, ticket };
 }
 
@@ -257,7 +260,7 @@ describe("page HTTP proxy", () => {
     expect(res.status).toBe(201);
     expect(res.headers.get("location")).toBe("offer/3");
     expect(onLocation).toHaveBeenCalledWith(
-      expect.objectContaining({ target: "pc" }),
+      expect.objectContaining({ target: { hostId: 1 } }),
       "/offer/3",
     );
   });
@@ -372,7 +375,9 @@ describe("firstMessage", () => {
 });
 
 describe("page socket proxy", () => {
-  async function socketSetup(extra: Partial<SocketProxyOptions<string>> = {}) {
+  async function socketSetup(
+    extra: Partial<SocketProxyOptions<PageTarget>> = {},
+  ) {
     const seen: IncomingMessage[] = [];
     const got: string[] = [];
     const wss = new WebSocketServer({ noServer: true });
@@ -394,9 +399,9 @@ describe("page socket proxy", () => {
       });
     });
     const upstream = await listen(upstreamServer);
-    const tickets = createPageTickets<string>();
+    const tickets = createPageTickets<PageTarget>();
     cleanups.push(() => tickets.endAll());
-    const proxy = createPageSocketProxy<string>({
+    const proxy = createPageSocketProxy<PageTarget>({
       tickets,
       mayOpen: async () => true,
       upstream: async () => ({
@@ -410,7 +415,7 @@ describe("page socket proxy", () => {
     const server = http.createServer();
     server.on("upgrade", proxy);
     const base = (await listen(server)).replace("http", "ws");
-    const ticket = tickets.issue({ userId: "u1" }, "pc");
+    const ticket = tickets.issue({ userId: "u1" }, { hostId: 1 });
     const connect = (id = ticket.id) => {
       const ws = new WebSocket(`${base}/?ticket=${id}`, {
         headers: { cookie: "jwt=termix", authorization: "Bearer termix" },

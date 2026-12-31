@@ -1,20 +1,23 @@
 import { admin, signIn, unique, user, type Client } from "./helpers/client.ts";
 import { makeHost, openTerminal } from "./helpers/hosts.ts";
+import type { Socket } from "./helpers/socket.ts";
 
 const PASSWORD = "E2e-Passw0rd!share";
 const hopName = unique("hidden-hop");
+const people: string[] = [];
 let guest: Client;
-let guestName = "";
 let hop: any;
 let shared: any;
 
+async function account(name: string): Promise<Client> {
+  const username = unique(name);
+  await admin().post("/users/admin-create", { username, password: PASSWORD });
+  people.push(username);
+  return signIn(username, PASSWORD);
+}
+
 beforeAll(async () => {
-  guestName = unique("guest");
-  await admin().post("/users/admin-create", {
-    username: guestName,
-    password: PASSWORD,
-  });
-  guest = await signIn(guestName, PASSWORD);
+  guest = await account("guest");
   const { userId } = await guest.get("/users/me");
   hop = await makeHost(user(), { name: hopName });
   shared = await makeHost(user(), {
@@ -33,9 +36,8 @@ beforeAll(async () => {
 afterAll(async () => {
   for (const host of [shared, hop])
     if (host) await user().call("DELETE", `/host/db/host/${host.id}`);
-  await admin().call("DELETE", "/users/delete-user", {
-    body: { username: guestName },
-  });
+  for (const username of people)
+    await admin().call("DELETE", "/users/delete-user", { body: { username } });
 });
 
 describe("a shared host behind a jump host the other person can't see", () => {
@@ -96,5 +98,63 @@ describe("a shared host behind a jump host the other person can't see", () => {
         expect.stringMatching(/login/),
       ]);
     }
+  });
+});
+
+describe("an open session on a shared host", () => {
+  const isOpen = async (terminal: Socket) => {
+    const word = unique("still");
+    terminal.send({ type: "input", data: `echo ${word}-$((40+2))\r` });
+    await terminal.until("its output", () =>
+      terminal.text.includes(`${word}-42`),
+    );
+  };
+  const cutOff = (terminal: Socket) =>
+    expect
+      .poll(
+        () =>
+          terminal.closed ??
+          terminal.messages.find((m) => m.type === "disconnected"),
+        { timeout: 3_000 },
+      )
+      .toBeTruthy();
+
+  async function openShared(owner: Client) {
+    const host = await makeHost(owner, {
+      name: unique("open"),
+      shareSshAuth: true,
+    });
+    await (await openTerminal(owner, host)).close();
+    await owner.post(`/rbac/host/${host.id}/share`, {
+      targets: [{ type: "user", id: (await guest.get("/users/me")).userId }],
+      permissionLevel: "connect",
+    });
+    return { host, terminal: await openTerminal(guest, host) };
+  }
+
+  it("ends with the share", async () => {
+    const { host, terminal } = await openShared(user());
+    await isOpen(terminal);
+    const { accessList } = await user().get(`/rbac/host/${host.id}/access`);
+    await user().delete(`/rbac/host/${host.id}/access/${accessList[0].id}`);
+    await cutOff(terminal);
+    await user().delete(`/host/db/host/${host.id}`);
+  });
+
+  it("goes on when a deleted owner's hosts move to someone else", async () => {
+    const { host, terminal } = await openShared(await account("leaver"));
+    await admin().delete("/users/delete-user", { username: people.pop() });
+    await isOpen(terminal);
+    await admin().delete(`/host/db/host/${host.id}`);
+    await cutOff(terminal);
+  });
+
+  it("ends when a deleted owner's hosts go too", async () => {
+    const { terminal } = await openShared(await account("leaver"));
+    await admin().delete("/users/delete-user", {
+      username: people.pop(),
+      successorUserId: "none",
+    });
+    await cutOff(terminal);
   });
 });

@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { bindSocket } from "../../auth/socket-sessions.js";
+import { trackConnection } from "../../hosts/open-connections.js";
 
 /**
  * Launch tickets for pages Termix proxies. A proxied page has no Termix login
@@ -21,6 +22,11 @@ export interface PageOwner {
   userId: string;
   /** The login the launch came from. */
   sessionId?: string;
+}
+
+/** What a launch opened, on one saved host. */
+export interface PageTarget {
+  hostId: number;
 }
 
 export interface PageTicket<T> {
@@ -56,7 +62,7 @@ export interface PageTickets<T> {
   endAll(): void;
 }
 
-export function createPageTickets<T>(
+export function createPageTickets<T extends PageTarget>(
   options: { now?: () => number; bind?: typeof bindSocket } = {},
 ): PageTickets<T> {
   const now = options.now ?? Date.now;
@@ -142,9 +148,13 @@ export function createPageTickets<T>(
       const entry = live(id);
       if (!entry) return null;
       entry.sockets.add(close);
+      const { target, userId } = entry.ticket;
+      // Ends with the share it came from, like any connection to the host.
+      const untrack = trackConnection(target.hostId, close, userId);
       return {
         active: () => entry.login?.markActive(),
         release: () => {
+          untrack();
           if (entry.sockets.delete(close)) touch(entry);
         },
       };
