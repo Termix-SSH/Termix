@@ -102,6 +102,14 @@ export function Notice({
   );
 }
 
+/** For a notice about something that could not be loaded. */
+export function TryAgain({ onClick }: { onClick: () => Promise<void> }) {
+  const { t } = useTranslation();
+  return (
+    <Button onClick={() => void onClick()}>{t("settings.tryAgain")}</Button>
+  );
+}
+
 /** A row's own button. Its click never opens the row. */
 export function RowButton(
   props: Omit<React.ComponentProps<typeof Button>, "variant" | "size">,

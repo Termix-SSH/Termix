@@ -17,7 +17,7 @@ export function useAfterUpdate(enabled: boolean) {
     try {
       setView(await getAfterUpdate());
     } catch {
-      setView(null);
+      // Keeps what is shown; the next look may work again.
     } finally {
       setLoaded(true);
     }

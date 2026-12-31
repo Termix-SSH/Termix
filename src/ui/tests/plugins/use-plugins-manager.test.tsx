@@ -156,3 +156,41 @@ it("leaves features built into the app off the Plugins page", async () => {
   expect(ids).toContain("notes");
   expect(ids).not.toContain("totp");
 });
+
+it("says when the installed plugins could not be loaded, until they are", async () => {
+  api.getPlugins.mockRejectedValueOnce(new Error("offline"));
+  const { result } = renderHook(() => usePluginsManager());
+  await waitFor(() => expect(result.current.loading).toBe(false));
+  expect(result.current.loadFailed).toBe(true);
+  await act(() => result.current.reload());
+  expect(result.current.loadFailed).toBe(false);
+  expect(result.current.plugins).toHaveLength(1);
+});
+
+it("never lets an older answer replace a newer one", async () => {
+  const { result } = renderHook(() => usePluginsManager());
+  await waitFor(() => expect(result.current.loading).toBe(false));
+  const [current] = await api.getPlugins();
+  let answerOld = (_: (typeof current)[]) => {};
+  api.getPlugins.mockReturnValueOnce(
+    new Promise((resolve) => {
+      answerOld = resolve;
+    }),
+  );
+  let old = Promise.resolve();
+  act(() => {
+    old = result.current.refresh();
+  });
+  api.getPlugins.mockResolvedValue([{ ...current, version: "2.0.0" }]);
+  await act(() => result.current.reload());
+  api.getPluginRegistry.mockClear();
+  await act(async () => {
+    answerOld([current]);
+    await old;
+  });
+  expect(result.current.plugins[0].version).toBe("2.0.0");
+  // What the registry check found still shows.
+  expect(api.getPluginRegistry).toHaveBeenCalledOnce();
+  expect(result.current.refreshing).toBe(false);
+  api.getPlugins.mockResolvedValue([current]);
+});

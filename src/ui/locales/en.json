@@ -2347,6 +2347,7 @@
       },
       "nothingMatches": "Nothing matches that.",
       "noneInstalled": "No plugins installed yet",
+      "loadFailed": "Could not load the installed plugins",
       "nothingHere": "Nothing here.",
       "communitySubmit": "How to submit",
       "registries": {

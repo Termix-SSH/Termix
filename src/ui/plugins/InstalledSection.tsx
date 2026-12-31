@@ -371,7 +371,7 @@ export function InstalledSection({
         state={
           manager.loading ? (
             <LoadingState />
-          ) : (
+          ) : manager.loadFailed && plugins.length === 0 ? null : (
             <EmptyState
               icon={PlugIcon}
               title={

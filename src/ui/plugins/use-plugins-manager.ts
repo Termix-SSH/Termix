@@ -60,6 +60,7 @@ export function usePluginsManager() {
   const [registry, setRegistry] = useState<RegistryListing | null>(null);
   const [registryError, setRegistryError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [busy, setBusy] = useState<Set<string>>(new Set());
   const [consent, setConsent] = useState<ConsentRequest | null>(null);
@@ -70,6 +71,8 @@ export function usePluginsManager() {
     signedOnly: false,
   });
   const mounted = useRef(true);
+  const asked = useRef(0);
+  const shown = useRef(0);
 
   useEffect(() => {
     mounted.current = true;
@@ -80,12 +83,21 @@ export function usePluginsManager() {
 
   const load = useCallback(async (refresh = false) => {
     if (refresh) setRefreshing(true);
+    const turn = ++asked.current;
     const [plugins, listing, devMode] = await Promise.allSettled([
       getPlugins(),
       getPluginRegistry(refresh),
       getDeveloperMode(),
     ]);
     if (!mounted.current) return;
+    if (refresh) setRefreshing(false);
+    // A later look already answered; this one may be from before a change.
+    if (turn < shown.current) {
+      if (refresh) await load();
+      return;
+    }
+    shown.current = turn;
+    setLoadFailed(plugins.status === "rejected");
     // Built-in features are part of the app, not plugins to manage here.
     if (plugins.status === "fulfilled") {
       setInstalled(plugins.value.filter((plugin) => !plugin.builtIn));
@@ -98,7 +110,6 @@ export function usePluginsManager() {
       setRegistryError(readError(listing.reason, "").message || "unreachable");
     }
     setLoading(false);
-    setRefreshing(false);
   }, []);
 
   useEffect(() => {
@@ -692,6 +703,7 @@ export function usePluginsManager() {
   return {
     plugins,
     loading,
+    loadFailed,
     refreshing,
     registryError,
     managedByServer: registry?.managedByServer ?? false,

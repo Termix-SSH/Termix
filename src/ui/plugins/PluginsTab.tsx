@@ -14,7 +14,7 @@ import { InstalledSection } from "./InstalledSection";
 import { OPEN_PLUGINS_EVENT, takePendingPluginDetail } from "./open-plugins";
 import { PluginConsentPrompt } from "./PluginConsentPrompt";
 import { PluginDetail, PluginDetailActions } from "./PluginDetail";
-import { Notice, PluginViews, type PluginsView } from "./plugin-list";
+import { Notice, PluginViews, TryAgain, type PluginsView } from "./plugin-list";
 import { usePluginUpdateCheck } from "./plugin-memory";
 import type { PluginEntry } from "./plugin-model";
 import { RegistriesSection } from "./RegistriesSection";
@@ -201,6 +201,11 @@ function PluginNotices({
     <>
       {manager.managedByServer && (
         <Notice tone="info">{t("plugins.manager.managedByServer")}</Notice>
+      )}
+      {manager.loadFailed && (
+        <Notice action={<TryAgain onClick={manager.reload} />}>
+          {t("plugins.manager.loadFailed")}
+        </Notice>
       )}
       {outdated.length > 0 && (
         <Notice

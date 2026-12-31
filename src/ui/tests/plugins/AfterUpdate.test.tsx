@@ -201,6 +201,15 @@ describe("useAfterUpdate", () => {
     expect(result.current.view).toBeNull();
   });
 
+  it("keeps the list when a later look fails", async () => {
+    api.getAfterUpdate.mockResolvedValueOnce(view());
+    const { result } = renderHook(() => useAfterUpdate(true));
+    await waitFor(() => expect(result.current.view).not.toBeNull());
+    api.getAfterUpdate.mockRejectedValueOnce(new Error("offline"));
+    await act(() => result.current.reload());
+    expect(result.current.view?.plugins).toHaveLength(5);
+  });
+
   it("does not ask when disabled", () => {
     renderHook(() => useAfterUpdate(false));
     expect(api.getAfterUpdate).not.toHaveBeenCalled();

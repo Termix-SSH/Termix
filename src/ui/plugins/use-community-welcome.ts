@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { getRegistries, setRegistryEnabled } from "@/api/plugins-api";
+import { anyErrorMessage } from "@/lib/error-message";
 import { useCommunityConsent } from "./use-plugin-switch";
 
 /** Asks an admin once whether to turn on the community registry. */
@@ -22,7 +23,9 @@ export function useCommunityWelcome(
       if (answer) await refresh();
     } catch (error) {
       toast.error(
-        t("plugins.manager.registries.changeFailed", { error: String(error) }),
+        t("plugins.manager.registries.changeFailed", {
+          error: anyErrorMessage(error),
+        }),
       );
     }
   });

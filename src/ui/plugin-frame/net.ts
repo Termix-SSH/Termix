@@ -230,8 +230,9 @@ export function createFrameXhr(
             ? undefined
             : (body as BodyInit | null | undefined),
         signal: controller.signal,
-      }).then(
-        async (response) => {
+      })
+        .then(async (response) => {
+          if (this.controller !== controller) return;
           this.status = response.status;
           this.statusText = response.statusText;
           this.responseURL = this.url;
@@ -257,11 +258,11 @@ export function createFrameXhr(
             this.response = this.responseText;
           }
           this.finish("load");
-        },
-        () => {
+        })
+        // Also when the connection drops halfway through the answer.
+        .catch(() => {
           if (this.controller === controller) this.finish("error");
-        },
-      );
+        });
     }
 
     abort(): void {

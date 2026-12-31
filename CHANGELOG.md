@@ -853,6 +853,8 @@
 - Snippet notes stay notes after an export and import
 - A shortcut bound to a snippet note pastes it without running it
 - Command history no longer keeps a line that holds one of your saved snippet secrets
+- The Plugins page says when the plugins could not be loaded and offers another try, instead of showing none installed
+- A plugin page no longer waits forever when the connection drops in the middle of an answer
 
 ### Removed
 

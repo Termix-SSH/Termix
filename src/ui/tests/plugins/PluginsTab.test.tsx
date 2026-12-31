@@ -35,6 +35,7 @@ const plugin = {
   needsTermix: null as string | null,
 };
 let linked = false;
+let loadFailed = false;
 let extra: Array<typeof plugin> = [];
 let registries: Array<{ id: string }> = [];
 
@@ -74,6 +75,7 @@ vi.mock("@/hooks/use-media-query", async (original) => ({
 }));
 
 const manager = vi.hoisted(() => ({
+  reload: vi.fn(async () => {}),
   updateMany: vi.fn(),
   updateAll: vi.fn(),
   requestUpdate: vi.fn(),
@@ -81,8 +83,10 @@ const manager = vi.hoisted(() => ({
 }));
 vi.mock("@/plugins/use-plugins-manager", () => ({
   usePluginsManager: () => ({
-    plugins: [plugin, ...extra],
+    plugins: loadFailed ? [] : [plugin, ...extra],
     loading: false,
+    loadFailed,
+    reload: manager.reload,
     refreshing: false,
     refresh: vi.fn(),
     toggle: vi.fn(),
@@ -125,6 +129,7 @@ beforeEach(() => {
   localStorage.clear();
   compact.current = false;
   linked = false;
+  loadFailed = false;
   extra = [];
   registries = [];
   plugin.managedByServer = false;
@@ -168,6 +173,15 @@ describe("PluginsTab", () => {
       ).toBeNull();
     },
   );
+
+  it("says the plugins could not be loaded instead of that there are none", async () => {
+    loadFailed = true;
+    await renderTab();
+    expect(await screen.findByText(en.plugins.manager.loadFailed)).toBeTruthy();
+    expect(screen.queryByText(en.plugins.manager.noneInstalled)).toBeNull();
+    fireEvent.click(screen.getByText(en.settings.tryAgain));
+    expect(manager.reload).toHaveBeenCalledOnce();
+  });
 
   it("does not save an answer when the page closes with the question open", async () => {
     setPermissionsForTesting([], true);

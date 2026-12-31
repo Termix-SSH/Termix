@@ -169,6 +169,24 @@ describe("startFramedPlugin", () => {
     plugin.dispose();
   });
 
+  it("stops taking parts from a frame that never stops registering", async () => {
+    const started = startFramedPlugin(summary);
+    const { port } = await fakeFrame(() => undefined);
+    for (let n = 1; n <= 2_050; n++) {
+      port.emit("register", {
+        rid: `action#${n}`,
+        kind: "action",
+        data: { id: `gizmo.a${n}`, handler: () => n },
+      });
+    }
+    port.emit("ready");
+    const plugin = await started;
+    await flush();
+    expect(await invokeAction("gizmo.a2000")).toBe(2_000);
+    expect(await invokeAction("gizmo.a2001")).toBeUndefined();
+    plugin.dispose();
+  });
+
   it("replays what the frame registered and removes it again", async () => {
     const started = startFramedPlugin(summary);
     const { port } = await fakeFrame(() => undefined);

@@ -164,6 +164,19 @@ describe("createFrameXhr", () => {
     expect(await errored).toBe("error");
     expect(a.status).toBe(0);
 
+    // The answer starts and the connection drops before it ends.
+    const dropping = (async () => ({
+      status: 200,
+      headers: new Headers(),
+      arrayBuffer: () => Promise.reject(new TypeError("dropped")),
+    })) as unknown as typeof fetch;
+    const d = xhrFor(dropping);
+    d.open("GET", "/x");
+    const dropped = done(d);
+    d.send();
+    expect(await dropped).toBe("error");
+    expect(d.status).toBe(0);
+
     const hanging = (() => new Promise(() => {})) as unknown as typeof fetch;
     const b = xhrFor(hanging);
     b.open("POST", "/x");

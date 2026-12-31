@@ -27,6 +27,7 @@ import { Switch } from "@/components/switch";
 import { Table, type TableColumn } from "@/components/table";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useCommunityConsent } from "./use-plugin-switch";
+import { Notice, TryAgain } from "./plugin-list";
 import type { PluginsManager } from "./use-plugins-manager";
 
 interface RegistryRow {
@@ -77,19 +78,17 @@ export function RegistriesSection({
   const confirm = useConfirm();
   const askCommunity = useCommunityConsent();
   const [state, setState] = useState<RegistriesState | null>(null);
+  const [failure, setFailure] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const load = useCallback(async () => {
     try {
       setState(await getRegistries());
+      setFailure(null);
     } catch (error) {
-      toast.error(
-        t("plugins.manager.registries.loadFailed", {
-          error: errorOf(error).message,
-        }),
-      );
+      setFailure(errorOf(error).message);
     }
-  }, [t]);
+  }, []);
 
   useEffect(() => {
     void load();
@@ -272,6 +271,11 @@ export function RegistriesSection({
         }
       >
         {notices}
+        {failure !== null && (
+          <Notice action={<TryAgain onClick={load} />}>
+            {t("plugins.manager.registries.loadFailed", { error: failure })}
+          </Notice>
+        )}
         <div className="relative min-h-0 flex-1 overflow-y-auto">
           <Table
             className="flex-none"
@@ -304,7 +308,7 @@ export function RegistriesSection({
                       : []
                 : undefined
             }
-            state={<LoadingState />}
+            state={failure === null && <LoadingState />}
           />
           <div className="flex flex-col gap-3 p-3">
             <p className="text-small text-fg-dim">

@@ -65,6 +65,17 @@ afterEach(() => {
 });
 
 describe("RegistriesSection", () => {
+  it("offers another try when the registries could not be loaded", async () => {
+    api.getRegistries.mockRejectedValueOnce(new Error("offline"));
+    await renderSection();
+    expect(
+      await screen.findByText("Could not load registries: offline"),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByText(en.settings.tryAgain));
+    expect(await screen.findAllByRole("switch")).toHaveLength(1);
+    expect(screen.queryByText(/Could not load registries/)).toBeNull();
+  });
+
   it("asks before turning community plugins on", async () => {
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     await renderSection();
