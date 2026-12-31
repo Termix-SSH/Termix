@@ -23,8 +23,8 @@ import type {
 } from "../../../types/snippets/schedules.js";
 import type { FeatureContext, FeatureTable } from "../types.js";
 import { executeOnHost, type ExecOutcome } from "./execute-routes.js";
-import type { SnippetRecord, SnippetRepository } from "./repository.js";
-import { getAccessibleSnippet } from "./route-helpers.js";
+import type { SnippetRepository } from "./repository.js";
+import { getAccessibleSnippet, isOwnSnippet } from "./route-helpers.js";
 import { MAX_RUN_HOSTS, type RunStore } from "./runs.js";
 import { scheduleTiming } from "./schedule-timing.js";
 import { recordSecretUse, type SecretStore } from "./secrets.js";
@@ -196,7 +196,7 @@ export function createSnippetSchedules(deps: {
       lastError: row.lastError,
       newerVersion:
         !!snippet &&
-        snippet.userId !== row.userId &&
+        !isOwnSnippet(snippet, row.userId) &&
         snippet.content.trim() !== row.pinnedContent.trim(),
     };
   }
@@ -285,7 +285,7 @@ export function createSnippetSchedules(deps: {
     const snippet = await getAccessibleSnippet(repo, row.snippetId, userId);
     if (!snippet) return { error: REASONS.snippet };
     if (snippet.isNote) return { error: REASONS.note };
-    const own = (snippet as SnippetRecord).userId === userId;
+    const own = isOwnSnippet(snippet, userId);
     const content = own ? snippet.content : row.pinnedContent;
     const name = own ? snippet.name : row.pinnedName;
 
@@ -394,7 +394,9 @@ export function createSnippetSchedules(deps: {
       outcome = { error: "The run could not start. See the server log" };
     }
     if (outcome.reported) return;
-    const name = snippet.userId === row.userId ? snippet.name : row.pinnedName;
+    const name = isOwnSnippet(snippet, row.userId)
+      ? snippet.name
+      : row.pinnedName;
     if (outcome.error) {
       runs.fail(row.userId, { id: snippet.id, name }, row.id, outcome.error);
     }

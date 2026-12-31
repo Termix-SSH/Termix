@@ -469,6 +469,21 @@ describe("scheduled runs", () => {
     expect((await state(s)).newerVersion).toBe(false);
   });
 
+  it("keeps a linked desktop's copy of a shared snippet pinned too", async () => {
+    const s = await scheduled();
+    db.sqlite
+      .prepare("UPDATE p_snippets_snippets SET shared_source = ?")
+      .run(JSON.stringify({ ownerUsername: "boss", permissionLevel: "view" }));
+    // What the next sync brings.
+    db.sqlite
+      .prepare("UPDATE p_snippets_snippets SET content = 'rm -rf /tmp/x'")
+      .run();
+    await minutes(5);
+    await s.tick();
+    expect(s.execute.mock.calls[0][2]).toBe("uptime");
+    expect((await state(s)).newerVersion).toBe(true);
+  });
+
   it("fails once the snippet is no longer shared", async () => {
     const s = await scheduled({}, "uptime", "other");
     db.sqlite.prepare("DELETE FROM p_snippets_snippet_access").run();

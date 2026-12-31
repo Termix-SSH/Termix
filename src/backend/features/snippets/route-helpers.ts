@@ -78,3 +78,9 @@ export async function secretsForRequest(
     return null;
   }
 }
+
+/** A linked desktop keeps copies of what others share under your own id. */
+export function isOwnSnippet(snippet: object, userId: string): boolean {
+  const row = snippet as { userId?: string; sharedSource?: string | null };
+  return row.userId === userId && !row.sharedSource;
+}

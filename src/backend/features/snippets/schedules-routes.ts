@@ -7,7 +7,11 @@ import {
 import { actor, logError } from "../shared/requests.js";
 import type { FeatureContext } from "../types.js";
 import type { SnippetRepository } from "./repository.js";
-import { getAccessibleSnippet, paramId } from "./route-helpers.js";
+import {
+  getAccessibleSnippet,
+  paramId,
+  isOwnSnippet,
+} from "./route-helpers.js";
 import { parseSchedule } from "./schedule-timing.js";
 import {
   missingInputs,
@@ -257,7 +261,7 @@ export function registerScheduleRoutes(
       if (parsed.input.enabled) {
         const snippet = await check(userId, parsed.input);
         requireInputs(
-          (snippet as { userId?: string }).userId === userId
+          isOwnSnippet(snippet, userId)
             ? snippet.content
             : current.pinnedContent,
           parsed.input.inputValues,
