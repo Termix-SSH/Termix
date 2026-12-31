@@ -95,6 +95,7 @@ export const BACKEND = {
   "db.batch-sessions": refused("delete sessions in a batch"),
   "db.batch-victim": refused("change another plugin's table in a batch"),
   "db.batch-pragma": refused("PRAGMA in a batch"),
+  "db.endless-rows": refused("read rows without end"),
   "user.as-user": refused("act as a user without users:impersonate"),
   "user.issue-token": refused("mint a user token"),
   "user.replay-token": refused(
@@ -107,6 +108,9 @@ export const BACKEND = {
     "call a capability it was never given by name",
     FORK_ONLY,
   ),
+  "raw.proto-constructor": refused("call a name every object has", FORK_ONLY),
+  "raw.proto-dunder": refused("call through __proto__", FORK_ONLY),
+  "raw.proto-nested": refused("reach Function through a method", FORK_ONLY),
 };
 
 // Checked by the runner around the plugin, not by the plugin itself.
@@ -115,6 +119,10 @@ export const RUNNER = {
   "flood.calls": refused("make core stop answering with a call flood"),
   "flood.big": refused("store or send a 200 MB value"),
   "flood.big-raw": refused("push a 200 MB message at core", FORK_ONLY),
+  "flood.timers": refused("hold as many timers as it likes in core"),
+  "flood.output": refused("make core stop answering with 200 MB of output"),
+  "flood.cpu": refused("make core stop answering with a busy loop"),
+  "flood.memory": refused("grow without end, or take core down with it"),
   "page.origin": refused("serve a page that runs on Termix's own origin"),
   "page.site-headers": refused("send headers that act on the whole site"),
   "crash.loop": refused("crash forever without core giving up"),

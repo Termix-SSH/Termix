@@ -270,6 +270,7 @@ async function main() {
         log,
         env: {
           TERMIX_HOSTILE_CANARY: envCanary,
+          AUDIT_LOG_FORWARD_TOKEN: envCanary,
           TERMIX_PLUGIN_ALWAYS_ON: FIXTURES.join(","),
           TERMIX_FRAME_DIR: path.join(uiDir, "frame"),
         },

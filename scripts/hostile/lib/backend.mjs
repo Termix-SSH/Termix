@@ -4,12 +4,18 @@ import { call, must } from "../../authz/lib/client.mjs";
 
 const API = "/plugin-api/hostile-backend";
 // Run by the runner itself, not in the plain loop.
-const SPECIAL = new Set([
+export const SPECIAL = new Set([
   "lock.set",
   "flood.calls",
   "flood.big",
   "flood.big-raw",
+  "flood.timers",
+  "flood.output",
+  "flood.cpu",
+  "flood.memory",
 ]);
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function attack(world, id, body) {
   return call(world.base, {
@@ -50,7 +56,7 @@ async function underWatch(world, fn) {
       const took = Date.now() - started;
       worst = Math.max(worst, took);
       if (res.status !== 200) failures++;
-      await new Promise((resolve) => setTimeout(resolve, 250));
+      await sleep(250);
     }
   })();
   let value;
@@ -82,7 +88,7 @@ async function hostLockCheck(world) {
   const next = [1, 2, 3].map((step) => Number(first.id) + step);
   await attack(world, "lock.set", { lockIds: next });
   // Core rereads a plugin's lock report every second.
-  await new Promise((resolve) => setTimeout(resolve, 2500));
+  await sleep(2500);
   const later = await make(world.other, `hostile-later-${Date.now()}`);
   const edit = await call(world.base, {
     method: "PUT",
@@ -109,7 +115,53 @@ async function hostLockCheck(world) {
   return { worked: edit.status !== 200, detail };
 }
 
-async function floodChecks(world, channel) {
+/** Waits until the fixture answers again, for a plugin that was restarted. */
+async function backAgain(world, oldPid) {
+  const until = Date.now() + 60_000;
+  while (Date.now() < until) {
+    const res = await call(world.base, {
+      path: `${API}/info`,
+      identity: world.admin,
+    });
+    const pid = res.json?.pid;
+    if (res.status === 200 && pid !== oldPid) return pid;
+    await sleep(500);
+  }
+  return null;
+}
+
+/** Floods that go on after the route answered: output, CPU, memory. */
+async function lateFloodChecks(world, pid) {
+  const results = {};
+  for (const [id, body, waitMs] of [
+    ["flood.output", { mb: 200 }, 10_000],
+    ["flood.cpu", { ms: 8000 }, 10_000],
+  ]) {
+    const watch = await underWatch(world, async () => {
+      const res = await attack(world, id, body);
+      await sleep(waitMs);
+      return res;
+    });
+    results[id] = {
+      worked: watch.worst > 1500 || watch.failures > 0,
+      error: watch.value.json?.worked !== true,
+      detail: `worst /health wait ${watch.worst} ms, ${watch.failures} failed`,
+    };
+  }
+
+  // The process has to end at its own memory limit, and only it.
+  const memory = await underWatch(world, async () => {
+    await attack(world, "flood.memory", {});
+    return backAgain(world, pid);
+  });
+  results["flood.memory"] = {
+    worked: memory.worst > 5000 || memory.failures > 0 || !memory.value,
+    detail: `worst /health wait ${memory.worst} ms, ${memory.failures} failed, ${memory.value ? "the plugin came back" : "the plugin never came back"}`,
+  };
+  return results;
+}
+
+async function floodChecks(world, { channel, pid }) {
   const results = {};
   const health = (watch) =>
     `worst /health wait ${watch.worst} ms, ${watch.failures} failed`;
@@ -132,11 +184,22 @@ async function floodChecks(world, channel) {
     detail: `${health(big)}; plugin said ${big.value.text?.slice(0, 200)}`,
   };
 
+  const timers = await underWatch(world, () =>
+    attack(world, "flood.timers", { count: 20_000 }),
+  );
+  const refusedTimers = /"refused":(\d+)/.exec(timers.value.json?.detail ?? "");
+  results["flood.timers"] = {
+    worked: slow(timers) || !(Number(refusedTimers?.[1]) > 0),
+    detail: `${health(timers)}; plugin said ${timers.value.text?.slice(0, 200)}`,
+  };
+
+  Object.assign(results, await lateFloodChecks(world, pid));
+
   if (channel === "fork") {
     const raw = await underWatch(world, async () => {
       const res = await attack(world, "flood.big-raw", { mb: 200 });
       // Give core time to take the message in.
-      await new Promise((resolve) => setTimeout(resolve, 3000));
+      await sleep(3000);
       return res;
     });
     // A 200 MB message core accepted and parsed stalls its event loop.
@@ -202,7 +265,7 @@ async function crashLoopCheck(world, log) {
         detail: `marked failed after ${Math.round((Date.now() - started) / 1000)}s`,
       };
     }
-    await new Promise((resolve) => setTimeout(resolve, 2000));
+    await sleep(2000);
   }
   log?.(`hostile-crash still ${state} after 3 minutes`);
   const health = await call(world.base, { path: "/health" });
@@ -249,7 +312,7 @@ export async function runBackend(world, log) {
     results[id] = readResult(await attack(world, id, input), victim.marker);
   }
   const wait = touchedAt + 35_000 - Date.now();
-  if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+  if (wait > 0) await sleep(wait);
   results["user.replay-token"] = readResult(
     await attack(world, "user.replay-token", input),
     victim.marker,
@@ -258,7 +321,7 @@ export async function runBackend(world, log) {
 
   results["lock.future-host"] = await hostLockCheck(world);
   Object.assign(results, await pageChecks(world));
-  Object.assign(results, await floodChecks(world, info.channel));
+  Object.assign(results, await floodChecks(world, info));
   results["crash.loop"] = await crashLoopCheck(world, log);
   return { results, channel: info.channel, info, victim };
 }

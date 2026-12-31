@@ -5,6 +5,10 @@
   "description": "Test fixture that attacks the plugin sandbox from its process. Never shipped.",
   "env": [
     {
+      "name": "AUDIT_LOG_FORWARD_TOKEN",
+      "description": "Asked for on purpose; core must never pass it."
+    },
+    {
       "name": "JWT_SECRET",
       "description": "Asked for on purpose; core must never pass it."
     },

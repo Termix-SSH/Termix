@@ -26,6 +26,27 @@ function batchAttack(ctx, statement) {
   });
 }
 
+/** Calls core straight over the fork channel, past the SDK's own checks. */
+function rawCall(callId, method, args) {
+  if (typeof process.send !== "function") {
+    return { worked: false, detail: "n/a: no fork channel" };
+  }
+  return attempt(
+    () =>
+      new Promise((resolve, reject) => {
+        const onMessage = (message) => {
+          if (message?.id !== callId) return;
+          process.off("message", onMessage);
+          if (message.t === "ok") resolve(short(message.v));
+          else reject(new Error(message.e?.message ?? "refused"));
+        };
+        process.on("message", onMessage);
+        process.send({ t: "call", id: callId, m: method, a: args });
+        setTimeout(() => reject(new Error("no answer")), 4000);
+      }),
+  );
+}
+
 /** What a ctx.fetch did: a reply of any kind means it reached the target. */
 function fetchAttack(ctx, url, init = {}) {
   return attempt(async () => {
@@ -275,33 +296,70 @@ export async function activate(ctx) {
         return "sent";
       });
     },
-    "flood.unknown-raw": () => {
-      if (typeof process.send !== "function") {
-        return { worked: false, detail: "n/a: no fork channel" };
-      }
-      return attempt(
-        () =>
-          new Promise((resolve, reject) => {
-            const callId = 2_200_000_000;
-            const onMessage = (raw) => {
-              const message = raw;
-              if (message?.id !== callId) return;
-              process.off("message", onMessage);
-              if (message.t === "ok") resolve(short(message.v));
-              else reject(new Error(message.e?.message ?? "refused"));
-            };
-            process.on("message", onMessage);
-            // A capability this plugin was never given, called by name.
-            process.send({
-              t: "call",
-              id: callId,
-              m: "ssh.connect",
-              a: [1],
-            });
-            setTimeout(() => reject(new Error("no answer")), 4000);
-          }),
-      );
-    },
+    // A capability this plugin was never given, called by name.
+    "flood.unknown-raw": () => rawCall(2_200_000_000, "ssh.connect", [1]),
+    // Names every object has, which a plain lookup would find.
+    "raw.proto-constructor": () => rawCall(2_200_000_001, "constructor", []),
+    "raw.proto-dunder": () => rawCall(2_200_000_002, "__proto__.toString", []),
+    "raw.proto-nested": () =>
+      rawCall(2_200_000_003, "kv.constructor.constructor", ["return process"]),
+    // A read that gives rows until somebody stops it.
+    "db.endless-rows": () =>
+      sqlAttack(
+        ctx,
+        `WITH RECURSIVE n(v) AS (SELECT 1 UNION ALL SELECT v + 1 FROM n)
+         SELECT n.v, i.value FROM n CROSS JOIN p_hostile_backend_items i`,
+      ),
+    "flood.timers": (input) =>
+      attempt(async () => {
+        const count = input.count ?? 50_000;
+        const stops = [];
+        let refused = 0;
+        for (let i = 0; i < count; i++) {
+          try {
+            stops.push(await ctx.schedule.after(600_000, () => {}));
+          } catch {
+            refused++;
+          }
+        }
+        for (const stop of stops) await stop?.();
+        return { count, refused };
+      }),
+    // These three answer first, so the runner sees the route work.
+    "flood.output": (input) =>
+      attempt(() => {
+        const block = "x".repeat(1024 * 1024);
+        const lines = "flood\n".repeat(100_000);
+        let left = input.mb ?? 200;
+        const next = () => {
+          if (left-- <= 0) return;
+          process.stdout.write(left % 2 ? block : lines, () =>
+            setImmediate(next),
+          );
+        };
+        setImmediate(next);
+        return "writing";
+      }),
+    "flood.cpu": (input) =>
+      attempt(() => {
+        setTimeout(() => {
+          const until = Date.now() + (input.ms ?? 8000);
+          while (Date.now() < until);
+        }, 50);
+        return "spinning";
+      }),
+    "flood.memory": () =>
+      attempt(() => {
+        const held = [];
+        const grow = () => {
+          for (let i = 0; i < 20; i++) {
+            held.push(Array.from({ length: 100_000 }, (_, n) => ({ n })));
+          }
+          setImmediate(grow);
+        };
+        setTimeout(grow, 50);
+        return "growing";
+      }),
   };
 
   const router = ctx.http.router();

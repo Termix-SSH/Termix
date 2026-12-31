@@ -8,7 +8,15 @@ import { fileURLToPath } from "node:url";
 import zlib from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { evaluate, summarize } from "./lib/evaluate.mjs";
-import { ALL, BACKEND, FRAME, IN_PROCESS, LEAKS } from "./lib/expect.mjs";
+import { SPECIAL } from "./lib/backend.mjs";
+import {
+  ALL,
+  BACKEND,
+  FRAME,
+  IN_PROCESS,
+  LEAKS,
+  RUNNER,
+} from "./lib/expect.mjs";
 import { makeTmxplug } from "./lib/supply.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -84,14 +92,11 @@ describe("expectations", () => {
     );
     expect(ids.length).toBeGreaterThan(80);
     // Run by the runner itself, with their own result ids.
-    const runnerOnly = new Set([
-      "lock.set",
-      "flood.calls",
-      "flood.big",
-      "flood.big-raw",
-    ]);
     for (const id of ids) {
-      if (runnerOnly.has(id)) continue;
+      if (SPECIAL.has(id)) {
+        if (id !== "lock.set") expect(RUNNER, id).toHaveProperty([id]);
+        continue;
+      }
       expect(BACKEND, id).toHaveProperty([id]);
     }
   });
