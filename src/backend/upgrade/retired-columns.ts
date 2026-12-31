@@ -41,6 +41,10 @@ const PROTOCOL_COLUMNS = [
   "domain",
 ];
 const TOTP_COLUMNS = ["totp_enabled", "totp_secret", "totp_backup_codes"];
+export const MOVED_COLUMNS: Record<string, string[]> = {
+  ssh_data: PROTOCOL_COLUMNS,
+  users: TOTP_COLUMNS,
+};
 
 /** What SQLite, Postgres and MySQL say about a column that is not there. */
 const NO_COLUMN = /no such column|does not exist|unknown column/i;

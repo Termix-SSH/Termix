@@ -10,6 +10,7 @@
 
 import type Database from "better-sqlite3";
 import type { DatabaseDialect } from "../database/db/dialect.js";
+import { MOVED_COLUMNS } from "../upgrade/retired-columns.js";
 import { assertSafeDdl } from "./ddl-check.js";
 import { BackupProblem, damaged } from "./problem.js";
 import { describeSqliteTables, postgresForeignKeys } from "./read-database.js";
@@ -512,6 +513,37 @@ async function numberedColumns(session: RemoteSession) {
 const MAX_VALUES = 30_000;
 
 /**
+ * The first start would take the empty columns of a new database for logins
+ * that still have to move, and make one up from the host's own user name.
+ */
+async function dropMovedColumns(
+  session: RemoteSession,
+  table: string,
+  columns: string[],
+): Promise<void> {
+  const quote = (name: string) => quoteName(session.dialect, name);
+  if (session.dialect === "mysql") {
+    // It refuses to drop a column while a foreign key uses it.
+    const keys = await session.query<{ name: string; col: string }>(
+      `SELECT CONSTRAINT_NAME AS name, COLUMN_NAME AS col
+       FROM information_schema.KEY_COLUMN_USAGE
+       WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND REFERENCED_TABLE_NAME IS NOT NULL`,
+      [table],
+    );
+    for (const { name } of keys.filter(({ col }) => columns.includes(col))) {
+      await session.query(
+        `ALTER TABLE ${quote(table)} DROP FOREIGN KEY ${quote(name)}`,
+      );
+    }
+  }
+  for (const column of columns) {
+    await session.query(
+      `ALTER TABLE ${quote(table)} DROP COLUMN ${quote(column)}`,
+    );
+  }
+}
+
+/**
  * Writes into Postgres or MySQL. Postgres does it all in one transaction when
  * the tables come from the backup. MySQL commits every table it makes, so when
  * something fails there the tables are dropped again. Only for a database
@@ -546,6 +578,7 @@ export async function openRemoteWriter(
     await session.query("SELECT pg_advisory_xact_lock($1)", [0x54524d58]);
   }
 
+  const unused: Array<{ table: string; columns: string[] }> = [];
   let known = new Map<string, Column[]>();
   if (exact) {
     await dropTermixTables(session);
@@ -622,6 +655,10 @@ export async function openRemoteWriter(
         dialect,
         options,
       );
+      const moved = MOVED_COLUMNS[table.name] ?? [];
+      if (!exact && !table.columns.some(({ name }) => moved.includes(name))) {
+        unused.push({ table: table.name, columns: moved });
+      }
       if (table.auto) {
         numbers.push({ table: table.name, ...table.auto });
       }
@@ -655,6 +692,9 @@ export async function openRemoteWriter(
       for (const statement of after) {
         if (exact || dialect !== "postgres") await session.query(statement);
         else await addForeignKey(session, statement, options);
+      }
+      for (const { table, columns } of unused) {
+        await dropMovedColumns(session, table, columns);
       }
       if (dialect === "postgres" && !exact) {
         const known = new Set(numbers.map(({ table }) => table));

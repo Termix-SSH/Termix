@@ -283,6 +283,22 @@ describe.skipIf(!live)("moving a server to another database", () => {
     }, 180_000);
   }
 
+  it("leaves no empty login columns for the first start to fill", async () => {
+    for (const dialect of ["postgres", "mysql"] as const) {
+      await move("sqlite", dialect);
+      const rows = await on(dialect, (session) =>
+        session.query<{ name: string }>(
+          `SELECT column_name AS name FROM information_schema.columns WHERE table_name IN ('ssh_data', 'users') AND table_schema = ${dialect === "postgres" ? "current_schema()" : "DATABASE()"}`,
+        ),
+      );
+      const names = rows.map(({ name }) => name);
+      expect(names).toContain("username");
+      expect(names).not.toContain("rdp_user");
+      expect(names).not.toContain("rdp_credential_id");
+      expect(names).not.toContain("totp_secret");
+    }
+  }, 120_000);
+
   it("numbers new rows after the moved ones", async () => {
     await move("sqlite", "postgres");
     const [host] = await on("postgres", (session) =>
