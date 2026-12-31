@@ -20,4 +20,17 @@ describe("settings search", () => {
     ]));
   it("clears an empty query", () =>
     expect(searchSettings(items, "  ", (k) => k)).toEqual([]));
+  it("finds settings by keyword, feature name and words with a dash", () => {
+    const rows = [
+      { place: "account", entry: { id: "account.twoStep", labelKey: "Codes" } },
+      { place: "data", entry: { id: "docker:stacksEnabled", labelKey: "On" } },
+    ];
+    const text: Record<string, string> = {
+      "settings.keywords.account.twoStep": "two-factor totp",
+      "docker:plugin.name": "Docker",
+    };
+    const translate = (key: string) => text[key] ?? key;
+    expect(searchSettings(rows, "two factor", translate)).toEqual([rows[0]]);
+    expect(searchSettings(rows, "Docker", translate)).toEqual([rows[1]]);
+  });
 });

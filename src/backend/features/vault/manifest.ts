@@ -66,6 +66,8 @@ export const manifest: PluginManifest = {
           key: "redirectUri",
           type: "custom",
           component: "redirectUri",
+          labelKey: "settings.redirectUri.vaultLabel",
+          descriptionKey: "settings.redirectUri.vaultHint",
         },
         {
           key: "privateHosts",

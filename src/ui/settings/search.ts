@@ -94,37 +94,57 @@ export function searchItems(
   return items;
 }
 
+/** Lower case, with "two-step" and "two step" the same. */
+const plain = (text: string) => text.toLowerCase().replace(/-/g, " ");
+
 function words(entry: SettingEntry, translate: Translate): string {
   const label = translate(labelKeyOf(entry));
-  const hintKey = entry.hintKey ?? `settings.${entry.id}Hint`;
-  const hint = translate(hintKey);
-  return `${label} ${hint === hintKey ? "" : hint}`.toLowerCase();
+  const optional = (key: string) => {
+    const text = translate(key);
+    return text === key ? "" : text;
+  };
+  const hint = optional(entry.hintKey ?? `settings.${entry.id}Hint`);
+  // Words people type that the label and hint don't have.
+  const more = optional(`settings.keywords.${entry.id.replaceAll(":", ".")}`);
+  // A feature's name finds its settings, like "docker".
+  const [feature, key] = entry.id.split(":");
+  const name = key ? optional(pluginKey(feature, "plugin.name")) : "";
+  return `${label} ${hint} ${more} ${name}`;
 }
 
+/** Whether a word of the text starts with this. */
+const startsWord = (text: string, part: string) =>
+  ` ${text}`.includes(` ${part}`);
+
 /**
- * Items whose label or hint holds every word of the query, labels that
- * start with the query first.
+ * Items whose label, hint or keywords hold every word of the query. Labels
+ * that match come first, then words that match from their start.
  */
 export function searchSettings(
   items: SearchItem[],
   query: string,
   translate: Translate,
 ): SearchItem[] {
-  const parts = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const parts = plain(query).split(/\s+/).filter(Boolean);
   if (!parts.length) return [];
   const scored: { item: SearchItem; score: number }[] = [];
   for (const item of items) {
     const placeKey = item.place.startsWith("plugin:")
       ? pluginKey(item.place.slice(7), "plugin.name")
       : `settings.place.${item.place}`;
-    const text =
-      `${words(item.entry, translate)} ${translate(placeKey)} ${item.pageName ?? ""}`.toLowerCase();
+    const text = plain(
+      `${words(item.entry, translate)} ${translate(placeKey)} ${item.pageName ?? ""}`,
+    );
     if (!parts.every((part) => text.includes(part))) continue;
-    const label = translate(labelKeyOf(item.entry)).toLowerCase();
-    scored.push({
-      item,
-      score: label.startsWith(parts[0]) ? 0 : label.includes(parts[0]) ? 1 : 2,
-    });
+    const label = plain(translate(labelKeyOf(item.entry)));
+    const score = label.startsWith(parts[0])
+      ? 0
+      : startsWord(label, parts[0])
+        ? 1
+        : parts.every((part) => startsWord(text, part))
+          ? 2
+          : 3;
+    scored.push({ item, score });
   }
   return scored.sort((a, b) => a.score - b.score).map((entry) => entry.item);
 }

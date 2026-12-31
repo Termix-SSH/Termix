@@ -74,6 +74,8 @@ export const manifest: PluginManifest = {
           key: "redirectUri",
           type: "custom",
           component: "redirectUri",
+          labelKey: "settings.redirectUri.label",
+          descriptionKey: "settings.redirectUri.description",
         },
       ],
     },

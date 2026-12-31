@@ -34,6 +34,8 @@ export const terminalSettings: NonNullable<
       key: "touchInput",
       type: "custom",
       component: "touchInput",
+      labelKey: "touchInput.enabled",
+      descriptionKey: "touchInput.enabledDesc",
       group: "settings.admin.group.touch",
     },
     {
@@ -99,6 +101,7 @@ export const terminalSettings: NonNullable<
       key: "imageStorageTest",
       type: "custom",
       component: "imageStorageTest",
+      labelKey: "settings.admin.imageStorageTest.label",
       group: "settings.admin.group.images",
     },
     {

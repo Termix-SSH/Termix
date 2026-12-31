@@ -80,6 +80,7 @@ export const manifest: PluginManifest = {
           key: "status",
           type: "custom",
           component: "status",
+          labelKey: "settings.status.label",
           permission: "manage",
         },
         {

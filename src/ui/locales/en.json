@@ -13,7 +13,7 @@
       "hint": "Hosts that are online are checked every few hours. New results show up here as they come in."
     },
     "emptyHint": "Add a host or import a file, including ~/.ssh/config.",
-    "import": "Import hosts",
+    "import": "Import",
     "linkServer": "Link another server",
     "shareSelected": "Share {{count}} hosts",
     "load": "Load {{load}}",
@@ -69,7 +69,6 @@
     "stats": "Stats",
     "group": "Group by folder",
     "view": "View",
-    "import": "Import",
     "empty": "No hosts yet",
     "noMatch": "No matching hosts",
     "selected": "Selected ({{count}})",
@@ -2800,7 +2799,7 @@
       "confirmTabClose": "Confirm tab close",
       "confirmTabCloseHint": "Ask before closing terminal tabs",
       "showTabNumbers": "Show tab numbers",
-      "showTabNumbersHint": "Display a number on each tab to help tell them apart",
+      "showTabNumbersHint": "Number each tab to tell them apart. Set for this device.",
       "firstLastTabs": "Restore open tabs",
       "firstPage": "Open to",
       "firstPageHint": "The page shown after you sign in.",
@@ -3067,6 +3066,157 @@
         "operationsView": "View operations",
         "pluginsManage": "Manage plugins",
         "networkScan": "Scan networks for hosts"
+      }
+    },
+    "keywords": {
+      "account": {
+        "password": "change password reset",
+        "twoStep": "2fa totp mfa two factor otp authenticator",
+        "loginHistory": "login history logins",
+        "apiKeys": "api token",
+        "sessions": "devices logged in sign out",
+        "yourData": "export import backup download hosts",
+        "linkedLogins": "sso google github oidc single sign on link",
+        "passkeys": "security key webauthn yubikey",
+        "webauthn": {
+          "security-key": "yubikey fido webauthn"
+        }
+      },
+      "telemetry": {
+        "shareFeatureUsage": "telemetry analytics statistics",
+        "enabled": "telemetry analytics"
+      },
+      "look": {
+        "theme": "dark mode light mode color scheme",
+        "accent": "colour color",
+        "ownTheme": "custom theme css",
+        "density": "compact comfortable spacing",
+        "fontSize": "text size zoom scale",
+        "hourFormat": "24 hour 12 hour clock",
+        "dateOrder": "date format",
+        "timeZone": "timezone",
+        "serverDefault": "default theme everyone",
+        "appName": "branding white label",
+        "statusColors": "green red online offline"
+      },
+      "layout": {
+        "sidebarSide": "sidebar left right",
+        "toolRow": "toolbar",
+        "bottomBar": "status bar footer",
+        "preset": "preset simple advanced mode",
+        "osLogos": "os icons",
+        "firstPage": "start page home page startup landing",
+        "firstTool": "default tool",
+        "openInTree": "tree sidebar",
+        "tabRefreshButton": "reload reconnect"
+      },
+      "hosts": {
+        "density": "compact comfortable spacing",
+        "address": "ip address hostname",
+        "striped": "stripes zebra",
+        "clickOpens": "click opens"
+      },
+      "ssh-terminal": {
+        "screenReaderMode": "accessibility",
+        "zmodem": "zmodem lrzsz upload download",
+        "commandAutocomplete": "suggestions completion",
+        "sessionPersistence": "persistent keep alive disconnect",
+        "sessionTimeoutMinutes": "persistence keep alive disconnect",
+        "touchInput": "touch mobile keyboard"
+      },
+      "file-manager": {
+        "transferSpeedLimit": "bandwidth",
+        "confirmBeforeTrash": "confirm delete",
+        "transferConcurrency": "parallel"
+      },
+      "host-metrics": {
+        "temperatureUnit": "fahrenheit celsius",
+        "metricsInterval": "metrics interval sampling"
+      },
+      "shortcuts": {
+        "defaults": "keyboard keybindings hotkeys",
+        "custom": "keyboard keybindings hotkeys"
+      },
+      "alerts": {
+        "popups": "notifications toast",
+        "publicUrl": "public url",
+        "retentionDays": "retention"
+      },
+      "device": {
+        "keepScreenOn": "sleep wake lock",
+        "browserAlerts": "browser notifications push"
+      },
+      "users": {
+        "list": "add user accounts",
+        "roles": "permissions rbac",
+        "adminHostAccess": "admin access other users hosts"
+      },
+      "login": {
+        "registration": "sign up register accounts",
+        "passwordReset": "forgot password",
+        "message": "banner notice motd",
+        "sessionLength": "session length stay signed in logout"
+      },
+      "login-security": {
+        "idleTimeoutMinutes": "auto logout timeout",
+        "secondFactor": "2fa mfa two factor totp",
+        "connectFactor": "2fa mfa two factor"
+      },
+      "sso": {
+        "enabled": "oidc oauth saml ldap",
+        "providers": "oidc oauth saml ldap google github"
+      },
+      "security": {
+        "trustHostKeys": "known hosts fingerprint",
+        "credentialStorage": "credentials vault secrets",
+        "adminWait": "delay hold approval",
+        "allowedAddresses": "allowlist whitelist ip firewall",
+        "newSignInKey": "jwt rotate secret",
+        "newEncryptionKey": "rotate",
+        "tls": "ssl tls https let's encrypt certificate",
+        "auditLog": "logs history",
+        "auditForwarding": "syslog siem webhook"
+      },
+      "web-endpoint": {
+        "allowServerTargets": "web page proxy"
+      },
+      "host-status": {
+        "warnCertificates": "certificate expiry ssl",
+        "intervalSeconds": "ping interval",
+        "historyDays": "uptime history"
+      },
+      "opkssh": {
+        "redirectUri": "opkssh openpubkey"
+      },
+      "vault": {
+        "redirectUri": "vault openbao step ca"
+      },
+      "secret-sources": {
+        "privateEndpoints": "bitwarden 1password vaultwarden secrets"
+      },
+      "tailscale": {
+        "privateHosts": "tailscale headscale"
+      },
+      "plugins": {
+        "developerMode": "developer sideload"
+      },
+      "data": {
+        "backup": "restore export",
+        "database": "postgres mysql sqlite mariadb"
+      },
+      "sync": {
+        "sites": "remote server multiple servers"
+      },
+      "session-sharing": {
+        "globallyEnabled": "share terminal collaborate"
+      },
+      "about": {
+        "reportBug": "github issue feedback",
+        "diagnostics": "troubleshoot debug logs",
+        "logLevel": "debug logging"
+      },
+      "homepage": {
+        "privateEndpoints": "dashboard homepage"
       }
     }
   },
@@ -3697,6 +3847,9 @@
             "label": "X server for X11 programs",
             "description": "Where windows of graphical programs show up, for terminals with X11 forwarding and for X11 apps in Tunnels, like localhost:0. The Termix server connects to it, so this is mostly for the desktop app with VcXsrv, XQuartz or Xwayland on this computer. Leave empty to turn both off.",
             "placeholder": "localhost:0"
+          },
+          "imageStorageTest": {
+            "label": "Image storage test"
           }
         },
         "host": {
@@ -8975,6 +9128,9 @@
         "shareFeatureUsage": {
           "label": "Include my feature usage",
           "description": "Counts which kinds of tabs you open in the anonymous usage statistics. Nothing about you or your hosts is sent."
+        },
+        "status": {
+          "label": "Usage report"
         }
       },
       "status": {
@@ -9275,6 +9431,9 @@
           "alertOnSiteErrors": {
             "label": "Alert when a site can not be reached",
             "description": "Send an alert when a remote site stops answering and when it comes back."
+          },
+          "sites": {
+            "label": "Sites"
           }
         }
       },
@@ -9541,7 +9700,7 @@
             "showTabNumbers": "Show tab numbers",
             "showTabNumbersDesc": "Display a number on each tab to help tell them apart",
             "tabTitleWidth": "Tab title width",
-            "tabTitleWidthDesc": "Longer tab titles end in ... and show in full when you hover",
+            "tabTitleWidthDesc": "Longer tab titles end in ... and show in full on hover. Set for this device.",
             "tabTitleWidth_small": "Small",
             "tabTitleWidth_medium": "Medium",
             "tabTitleWidth_large": "Large",

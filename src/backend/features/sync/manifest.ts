@@ -97,6 +97,7 @@ export const manifest: PluginManifest = {
           key: "sites",
           type: "custom",
           component: "sites",
+          labelKey: "settings.admin.sites.label",
         },
         {
           key: "deviceSync",
