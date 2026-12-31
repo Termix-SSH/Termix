@@ -46,6 +46,25 @@ const comparable = (rows: Map<string, Record<string, unknown>>) =>
       .sort(([a], [b]) => a.localeCompare(b)),
   );
 
+/**
+ * A jump host its owner stopped sharing: the server still names it, while a
+ * desktop has no copy left to name and only remembers the link.
+ */
+function withoutGoneJumps(
+  hosts: Record<string, SyncRow>,
+  there: Set<unknown>,
+): Record<string, SyncRow> {
+  return Object.fromEntries(
+    Object.entries(hosts).map(([syncId, row]) => {
+      if (typeof row.jumpHosts !== "string") return [syncId, row];
+      const jumps = (
+        JSON.parse(row.jumpHosts) as Array<{ hostId: unknown }>
+      ).map(({ hostId }) => (there.has(hostId) ? hostId : null));
+      return [syncId, { ...row, jumpHosts: jumps }];
+    }),
+  );
+}
+
 async function sideState(all: Sides, side: Side) {
   return Object.fromEntries(
     [...(await wireOf(all, side))].map(([type, rows]) => [
@@ -135,10 +154,19 @@ async function checkShares(all: Sides, desktop: Desktop): Promise<void> {
 
 async function check(all: Sides): Promise<void> {
   const server = await sideState(all, all.server);
+  const there = new Set<unknown>([
+    ...Object.keys(server.hosts),
+    ...(await sharedWith(all, all.server)).map(([syncId]) => syncId),
+  ]);
+  const hosts = withoutGoneJumps(server.hosts, there);
   for (const desktop of all.desktops) {
     const link = await desktop.link();
     expect(link).toMatchObject({ status: "idle", lastError: null });
-    expect(await sideState(all, desktop)).toEqual(server);
+    const state = await sideState(all, desktop);
+    expect({
+      ...state,
+      hosts: withoutGoneJumps(state.hosts, there),
+    }).toEqual({ ...server, hosts });
     expect(
       desktop.rows(
         "SELECT entity_type, sync_id, error FROM sync_records WHERE error IS NOT NULL",
