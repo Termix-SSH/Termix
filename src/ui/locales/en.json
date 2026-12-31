@@ -8685,7 +8685,7 @@
         "restoreTitle": "Restore hosts from this backup?",
         "restoreDesc": "Hosts from the backup of {{when}} are added. Hosts you already have are left as they are.",
         "restoreDescOverwrite": "Hosts from the backup of {{when}} are added, and hosts you already have are overwritten with the backup's copy.",
-        "restored": "Restored: {{added}} added, {{updated}} updated, {{failed}} failed",
+        "restored": "Restored: {{added}} added, {{updated}} updated, {{skipped}} already here, {{failed}} failed",
         "restoreFailed": "Could not restore the backup",
         "lastGood": "Last backup {{when}}",
         "lastFailed": "Last backup failed {{when}}"

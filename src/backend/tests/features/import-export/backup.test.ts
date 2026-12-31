@@ -236,6 +236,17 @@ describe("backup routes", () => {
       passphrase: "not the one",
     });
     expect(bad.status).toBe(400);
+    expect(bad.body.error).toContain("type the passphrase it was made with");
+
+    // A broken file is named as that, not as a bucket that can't be reached.
+    const broken = "termix/termix-hosts-20200202-000000.json";
+    s3.objects.set(broken, Buffer.from("not a backup"));
+    const damaged = await request("POST", "/backup/restore", { key: broken });
+    expect(damaged).toEqual({
+      status: 400,
+      body: { error: "This is not a Termix hosts backup" },
+    });
+    s3.objects.delete(broken);
     const restored = await request("POST", "/backup/restore", {
       key: run.body.key,
     });

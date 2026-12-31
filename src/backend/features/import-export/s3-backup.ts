@@ -15,11 +15,7 @@ import {
   type Timing,
 } from "../../schedule/timing.js";
 import type { FeatureContext } from "../types.js";
-import {
-  BackupPassphraseError,
-  openBackup,
-  sealBackup,
-} from "./backup-crypto.js";
+import { openBackup, sealBackup } from "./backup-crypto.js";
 import { keepReachable, readOldLogin } from "./from-object-storage.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 
@@ -99,6 +95,52 @@ function backupFileName(now = new Date()): string {
     `termix-hosts-${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}` +
     `-${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}.json`
   );
+}
+
+/** When to back up, how much to keep and the passphrase, checked. */
+function choicesFrom(raw: Record<string, unknown>, old: BackupConfig | null) {
+  const schedule: BackupSchedule =
+    raw.schedule === "daily" || raw.schedule === "weekly"
+      ? raw.schedule
+      : "off";
+  const hour = Number(raw.hour ?? 3);
+  if (!Number.isInteger(hour) || hour < 0 || hour > 23) {
+    throw new BackupError("The hour must be from 0 to 23");
+  }
+  const zone = String(raw.zone ?? old?.zone ?? "UTC").slice(0, 64);
+  try {
+    checkTiming(daily({ hour, zone }));
+  } catch {
+    throw new BackupError("The time zone is not known");
+  }
+  const keep = Number(raw.keep ?? 14);
+  if (!Number.isInteger(keep) || keep < 1 || keep > 365) {
+    throw new BackupError("Keep from 1 to 365 backups");
+  }
+  const passphrase = typeof raw.passphrase === "string" ? raw.passphrase : "";
+  if (passphrase && passphrase.length < 8) {
+    throw new BackupError("The passphrase needs at least 8 characters");
+  }
+  if (!passphrase && !old?.passphraseSealed) {
+    throw new BackupError("Set a passphrase to lock the backups");
+  }
+  return { schedule, hour, zone, keep, passphrase };
+}
+
+/** A backup's hosts and saved logins, or why it can't be opened. */
+function openedBackup(
+  text: string,
+  passphrase: string,
+): { hosts?: unknown; credentials?: unknown } {
+  try {
+    return JSON.parse(openBackup(text, passphrase));
+  } catch (error) {
+    throw new BackupError(
+      error instanceof SyntaxError
+        ? "This backup is damaged"
+        : getErrorMessage(error),
+    );
+  }
 }
 
 /** The backups among a listing, newest first. */
@@ -209,40 +251,13 @@ export function createBackups(ctx: FeatureContext) {
 
   async function save(userId: string, raw: Record<string, unknown>) {
     const old = await read(userId);
-    const often: BackupSchedule =
-      raw.schedule === "daily" || raw.schedule === "weekly"
-        ? raw.schedule
-        : "off";
-    const hour = Number(raw.hour ?? 3);
-    if (!Number.isInteger(hour) || hour < 0 || hour > 23) {
-      throw new BackupError("The hour must be from 0 to 23");
-    }
-    const zone = String(raw.zone ?? old?.zone ?? "UTC").slice(0, 64);
-    try {
-      checkTiming(daily({ hour, zone }));
-    } catch {
-      throw new BackupError("The time zone is not known");
-    }
-    const keep = Number(raw.keep ?? 14);
-    if (!Number.isInteger(keep) || keep < 1 || keep > 365) {
-      throw new BackupError("Keep from 1 to 365 backups");
-    }
-    const passphrase = typeof raw.passphrase === "string" ? raw.passphrase : "";
-    if (passphrase && passphrase.length < 8) {
-      throw new BackupError("The passphrase needs at least 8 characters");
-    }
-    if (!passphrase && !old?.passphraseSealed) {
-      throw new BackupError("Set a passphrase to lock the backups");
-    }
+    const { passphrase, ...choices } = choicesFrom(raw, old);
     if (!raw.s3 && !old?.s3) throw new BackupError("Enter a bucket");
     const config: BackupConfig = {
       s3: raw.s3
         ? await bucketFrom(raw.s3 as Record<string, unknown>, old?.s3 ?? null)
         : old!.s3,
-      schedule: often,
-      hour,
-      zone,
-      keep,
+      ...choices,
       passphraseSealed: passphrase
         ? await ctx.secrets.seal(passphrase)
         : old!.passphraseSealed,
@@ -340,17 +355,8 @@ export function createBackups(ctx: FeatureContext) {
     const client = await open(bucket);
     const secret =
       passphrase || (await ctx.secrets.unseal(config.passphraseSealed)) || "";
-    let parsed: { hosts?: unknown; credentials?: unknown };
-    try {
-      parsed = JSON.parse(
-        openBackup(await client.getText(key, MAX_BYTES), secret),
-      );
-    } catch (error) {
-      if (error instanceof BackupPassphraseError) {
-        throw new BackupError(error.message, 400);
-      }
-      throw error;
-    }
+    const text = await client.getText(key, MAX_BYTES);
+    const parsed = openedBackup(text, secret);
     const hosts = Array.isArray(parsed.hosts)
       ? (parsed.hosts as Record<string, unknown>[])
       : [];

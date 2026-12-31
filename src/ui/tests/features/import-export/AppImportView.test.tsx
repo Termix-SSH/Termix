@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import {
+  act,
   render,
   screen,
   waitFor,
@@ -159,6 +160,34 @@ describe("AppImportView", () => {
     fireEvent.click(button("appImport.unlock"));
     await waitFor(() => expect(toast.error).toHaveBeenCalled());
     expect(document.querySelector("#app-import-password")).toBeTruthy();
+  });
+
+  it("keeps the newest preview when an older one answers late", async () => {
+    let answerFirst: (value: unknown) => void = () => {};
+    const first = new Promise((resolve) => {
+      answerFirst = resolve;
+    });
+    const second = {
+      format: "putty",
+      hosts: [host({ name: "newest", username: "a" })],
+      skipped: [],
+    };
+    const { api, pick } = setup([]);
+    api.post
+      .mockImplementationOnce(() => first as never)
+      .mockImplementationOnce(async () => ({ data: second }));
+    pick();
+    await waitFor(() => expect(api.post).toHaveBeenCalledTimes(1));
+    pick();
+    await waitFor(() => expect(text()).toContain("newest"));
+    await act(async () => {
+      answerFirst({
+        data: { ...second, hosts: [host({ name: "stale", username: "a" })] },
+      });
+      await first;
+    });
+    expect(text()).not.toContain("stale");
+    expect(text()).toContain("newest");
   });
 
   it("says when the files are too big", async () => {

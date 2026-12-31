@@ -1,23 +1,14 @@
 import { asLocalJob } from "@/jobs";
 import { useRef, useState, type ChangeEvent } from "react";
-import {
-  AlertIcon,
-  DeviceDesktopIcon,
-  FileDirectoryIcon,
-  ServerIcon,
-  SlidersIcon,
-  UploadIcon,
-} from "@/components/icons";
+import { FileDirectoryIcon, SlidersIcon, UploadIcon } from "@/components/icons";
 import { toast } from "sonner";
 import { useTranslation, type PluginApiClient } from "@/app-api";
 import { Button } from "@/components/button";
-import { List, ListRow } from "@/components/list";
 import { FormFooter, FormRow } from "@/components/form-row";
 import { InlineView } from "@/components/surface/surface-scope";
 import { Input } from "@/components/input";
 import { LoadingState } from "@/components/loading-state";
 import { SectionCard } from "@/components/section-card";
-import { Card } from "@/components/card";
 import { SelectField, SwitchRow, TextField } from "@/components/form-fields";
 import { getErrorMessage } from "@/lib/error-message";
 import {
@@ -31,10 +22,127 @@ import {
   readImportFiles,
   type AppImportResult,
   type Preview,
-  type PreviewHost,
 } from "./app-import";
+import {
+  ImportErrorsCard,
+  NotImportedCard,
+  PreviewCard,
+  WarningsCard,
+} from "./app-import-report";
 
 type Files = Array<{ name: string; content: string }>;
+
+/** Tabby and Nexterm read without their key, but with fewer logins. */
+const hasLockedVault = (warnings: ImportWarning[]) =>
+  warnings.some(
+    (w) => w.code === "secretKey" || (w.code === "vault" && w.name === "Vault"),
+  );
+
+function FileButtons({
+  files,
+  onPickFiles,
+  onPickFolder,
+}: {
+  files: Files;
+  onPickFiles: () => void;
+  onPickFolder: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex min-w-0 flex-wrap items-center gap-2">
+      <Button onClick={onPickFiles}>
+        <UploadIcon />
+        {t("appImport.pickFiles")}
+      </Button>
+      <Button onClick={onPickFolder}>
+        <FileDirectoryIcon />
+        {t("appImport.pickFolder")}
+      </Button>
+      {files.length > 0 && (
+        <span className="min-w-0 truncate text-normal text-fg-dim">
+          {files.length === 1
+            ? files[0].name
+            : t("appImport.filesPicked", { count: files.length })}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** The master password or key that opens what the file has locked. */
+function PasswordRow({
+  password,
+  onChange,
+  onUnlock,
+}: {
+  password: string;
+  onChange: (value: string) => void;
+  onUnlock: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <FormRow
+      label={t("appImport.password")}
+      htmlFor="app-import-password"
+      hint={t("appImport.passwordHint")}
+    >
+      <form
+        className="flex items-center gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (password) onUnlock();
+        }}
+      >
+        <Input
+          id="app-import-password"
+          type="password"
+          autoComplete="off"
+          value={password}
+          onChange={(e) => onChange(e.target.value)}
+        />
+        <Button type="submit" disabled={!password}>
+          {t("appImport.unlock")}
+        </Button>
+      </form>
+    </FormRow>
+  );
+}
+
+function OptionsCard({
+  missingUser,
+  defaultUsername,
+  onDefaultUsername,
+  overwrite,
+  onOverwrite,
+}: {
+  /** SSH hosts the file named no user for. */
+  missingUser: number;
+  defaultUsername: string;
+  onDefaultUsername: (value: string) => void;
+  overwrite: boolean;
+  onOverwrite: (value: boolean) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <SectionCard title={t("appImport.options")} icon={<SlidersIcon />}>
+      {missingUser > 0 && (
+        <TextField
+          label={t("appImport.defaultUsername")}
+          hint={t("appImport.defaultUsernameHint", { count: missingUser })}
+          value={defaultUsername}
+          placeholder="root"
+          onChange={onDefaultUsername}
+        />
+      )}
+      <SwitchRow
+        label={t("appImport.overwrite")}
+        description={t("appImport.overwriteHint")}
+        checked={overwrite}
+        onChange={onOverwrite}
+      />
+    </SectionCard>
+  );
+}
 
 /** Imports hosts from another app's files or an SSH config. */
 export function AppImportView({
@@ -49,6 +157,8 @@ export function AppImportView({
   const { t } = useTranslation();
   const fileInput = useRef<HTMLInputElement>(null);
   const folderInput = useRef<HTMLInputElement>(null);
+  // Only the newest preview asked for is shown.
+  const asked = useRef(0);
   const [format, setFormat] = useState<AppFormat | "auto">("auto");
   const [files, setFiles] = useState<Files>([]);
   const [password, setPassword] = useState("");
@@ -76,6 +186,7 @@ export function AppImportView({
     pass = password,
   ) {
     if (next.length === 0) return;
+    const request = ++asked.current;
     setLoading(true);
     setPreview(null);
     setErrors([]);
@@ -90,17 +201,19 @@ export function AppImportView({
           preview: true,
         },
       );
+      if (request !== asked.current) return;
       if (data.needsPassword) {
         setNeedsPassword(true);
         return;
       }
       setPreview(data);
     } catch (error) {
+      if (request !== asked.current) return;
       toast.error(getErrorMessage(error, t("appImport.readFailed")));
       // Keeps the field up so a wrong password can be typed again.
       if (pass) setNeedsPassword(true);
     } finally {
-      setLoading(false);
+      if (request === asked.current) setLoading(false);
     }
   }
 
@@ -163,44 +276,7 @@ export function AppImportView({
     preview.hosts.length > 0 &&
     (missingUser === 0 || defaultUsername.trim() !== "");
 
-  const skipped = result?.notImported ?? preview?.skipped ?? [];
   const warnings = result?.warnings ?? preview?.warnings ?? [];
-  const commands = warnings.filter((w) => w.code === "proxyCommand");
-  // Tabby and Nexterm read without their key, but with fewer logins.
-  const lockedVault = warnings.some(
-    (w) => w.code === "secretKey" || (w.code === "vault" && w.name === "Vault"),
-  );
-
-  const skipText = ({ code, detail = "" }: Preview["skipped"][number]) =>
-    code === "protocol" && /serial/i.test(detail)
-      ? t("appImport.skip.serial")
-      : t(`appImport.skip.${code}`, { detail });
-
-  const warningText = (warning: ImportWarning) =>
-    t(`appImport.warning.${warning.code}`, {
-      // Command lines are listed whole below the list.
-      detail: warning.code === "proxyCommand" ? "" : (warning.detail ?? ""),
-    });
-
-  const hostText = (host: PreviewHost) =>
-    [
-      `${host.username ? `${host.username}@` : ""}${host.ip}:${host.port}`,
-      host.connectionType.toUpperCase(),
-      host.folder.join(" / "),
-      host.via?.length
-        ? t("appImport.via", { hosts: host.via.join(", ") })
-        : "",
-      host.existing
-        ? t("appImport.existing", { name: host.existing })
-        : host.implied
-          ? t("appImport.jumpHost")
-          : "",
-      host.hasKey ? t("appImport.withKey") : "",
-      host.hasPassword ? t("appImport.withPassword") : "",
-    ]
-      .filter(Boolean)
-      .join(" | ");
-
   return (
     <InlineView
       open
@@ -249,23 +325,11 @@ export function AppImportView({
           ]}
         />
         <FormRow label={t("appImport.files")}>
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <Button onClick={() => fileInput.current?.click()}>
-              <UploadIcon />
-              {t("appImport.pickFiles")}
-            </Button>
-            <Button onClick={() => folderInput.current?.click()}>
-              <FileDirectoryIcon />
-              {t("appImport.pickFolder")}
-            </Button>
-            {files.length > 0 && (
-              <span className="min-w-0 truncate text-normal text-fg-dim">
-                {files.length === 1
-                  ? files[0].name
-                  : t("appImport.filesPicked", { count: files.length })}
-              </span>
-            )}
-          </div>
+          <FileButtons
+            files={files}
+            onPickFiles={() => fileInput.current?.click()}
+            onPickFolder={() => folderInput.current?.click()}
+          />
         </FormRow>
         <input
           ref={fileInput}
@@ -281,166 +345,33 @@ export function AppImportView({
           {...({ webkitdirectory: "" } as object)}
           onChange={(e) => void pick(e)}
         />
-        {(needsPassword || lockedVault) && !result && (
-          <FormRow
-            label={t("appImport.password")}
-            htmlFor="app-import-password"
-            hint={t("appImport.passwordHint")}
-          >
-            <form
-              className="flex items-center gap-2"
-              onSubmit={(event) => {
-                event.preventDefault();
-                if (password) void loadPreview(files);
-              }}
-            >
-              <Input
-                id="app-import-password"
-                type="password"
-                autoComplete="off"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-              <Button type="submit" disabled={!password}>
-                {t("appImport.unlock")}
-              </Button>
-            </form>
-          </FormRow>
+        {(needsPassword || hasLockedVault(warnings)) && !result && (
+          <PasswordRow
+            password={password}
+            onChange={setPassword}
+            onUnlock={() => void loadPreview(files)}
+          />
         )}
       </SectionCard>
 
       {loading && <LoadingState compact />}
 
       {preview && !result && (
-        <SectionCard title={t("appImport.options")} icon={<SlidersIcon />}>
-          {missingUser > 0 && (
-            <TextField
-              label={t("appImport.defaultUsername")}
-              hint={t("appImport.defaultUsernameHint", {
-                count: missingUser,
-              })}
-              value={defaultUsername}
-              placeholder="root"
-              onChange={setDefaultUsername}
-            />
-          )}
-          <SwitchRow
-            label={t("appImport.overwrite")}
-            description={t("appImport.overwriteHint")}
-            checked={overwrite}
-            onChange={setOverwrite}
-          />
-        </SectionCard>
+        <OptionsCard
+          missingUser={missingUser}
+          defaultUsername={defaultUsername}
+          onDefaultUsername={setDefaultUsername}
+          overwrite={overwrite}
+          onOverwrite={setOverwrite}
+        />
       )}
 
-      {preview && (
-        <Card
-          title={t("appImport.found", {
-            count: preview.hosts.length,
-            app: t(`appImport.apps.${preview.format}`),
-          })}
-          icon={<ServerIcon />}
-          as="section"
-          titleAs="h2"
-          flush
-        >
-          <List
-            empty={
-              <p className="px-3 py-2 text-normal text-fg-dim">
-                {t("hosts.importNoHosts")}
-              </p>
-            }
-          >
-            {preview.hosts.map((host, index) => (
-              <ListRow
-                key={`${host.folder.join("/")}/${host.name}/${index}`}
-                icon={
-                  host.connectionType === "rdp" ||
-                  host.connectionType === "vnc" ? (
-                    <DeviceDesktopIcon className="size-icon" />
-                  ) : (
-                    <ServerIcon className="size-icon" />
-                  )
-                }
-                title={host.name}
-                meta={hostText(host)}
-              />
-            ))}
-          </List>
-        </Card>
-      )}
-
-      {warnings.length > 0 && (
-        <Card
-          title={t("appImport.warnings", { count: warnings.length })}
-          icon={<AlertIcon />}
-          as="section"
-          titleAs="h2"
-          flush
-        >
-          <List endLine={commands.length > 0}>
-            {warnings.map((warning, index) => (
-              <ListRow
-                key={`${warning.name}/${index}`}
-                icon={<AlertIcon className="size-icon text-warn" />}
-                title={warning.name}
-                meta={warningText(warning)}
-              />
-            ))}
-          </List>
-          {commands.length > 0 && (
-            <pre
-              tabIndex={0}
-              translate="no"
-              className="max-h-side-list min-w-0 overflow-auto whitespace-pre-wrap break-all p-3 font-mono text-small text-fg-dim"
-            >
-              {commands
-                .map((w) => `${w.name}\n    ${w.detail ?? ""}`)
-                .join("\n")}
-            </pre>
-          )}
-        </Card>
-      )}
-
-      {skipped.length > 0 && (
-        <Card
-          title={t("appImport.notImported", { count: skipped.length })}
-          icon={<AlertIcon />}
-          as="section"
-          titleAs="h2"
-          flush
-        >
-          <List>
-            {skipped.map((entry, index) => (
-              <ListRow
-                key={`${entry.name}/${index}`}
-                title={entry.name}
-                meta={skipText(entry)}
-              />
-            ))}
-          </List>
-        </Card>
-      )}
-
-      {errors.length > 0 && (
-        <Card
-          title={t("appImport.errors", { count: errors.length })}
-          icon={<AlertIcon />}
-          as="section"
-          titleAs="h2"
-          flush
-        >
-          <List>
-            {errors.map((error, index) => (
-              <ListRow
-                key={index}
-                icon={<AlertIcon className="size-icon text-error" />}
-                title={error}
-              />
-            ))}
-          </List>
-        </Card>
-      )}
+      {preview && <PreviewCard preview={preview} />}
+      <WarningsCard warnings={warnings} />
+      <NotImportedCard
+        entries={result?.notImported ?? preview?.skipped ?? []}
+      />
+      <ImportErrorsCard errors={errors} />
     </InlineView>
   );
 }

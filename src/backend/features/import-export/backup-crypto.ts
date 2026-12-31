@@ -47,7 +47,7 @@ export function sealBackup(plain: string, passphrase: string): string {
   return JSON.stringify(envelope);
 }
 
-export class BackupPassphraseError extends Error {}
+class BackupPassphraseError extends Error {}
 
 export function openBackup(text: string, passphrase: string): string {
   let envelope: BackupEnvelope;
@@ -91,6 +91,8 @@ export function openBackup(text: string, passphrase: string): string {
       "utf8",
     );
   } catch {
-    throw new BackupPassphraseError("The passphrase is wrong");
+    throw new BackupPassphraseError(
+      "The passphrase is wrong. For an older backup, type the passphrase it was made with and restore again",
+    );
   }
 }

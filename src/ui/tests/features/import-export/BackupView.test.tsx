@@ -144,4 +144,22 @@ describe("BackupView", () => {
       overwrite: false,
     });
   });
+
+  it("keeps what is typed when a backup runs, and restores with it", async () => {
+    const { api, onRestored } = setup(config);
+    await screen.findByText("backup.where");
+    const passphrase = () =>
+      byPlaceholder("backup.passphraseKept") as HTMLInputElement;
+    fireEvent.change(passphrase(), { target: { value: "the old one" } });
+    fireEvent.click(screen.getByText("backup.runNow"));
+    await waitFor(() => expect(api.get).toHaveBeenCalledTimes(4));
+    expect(passphrase().value).toBe("the old one");
+    fireEvent.click(await screen.findByText("backup.restore"));
+    await waitFor(() => expect(onRestored).toHaveBeenCalled());
+    expect(api.post).toHaveBeenCalledWith("/backup/restore", {
+      key: file.key,
+      overwrite: false,
+      passphrase: "the old one",
+    });
+  });
 });

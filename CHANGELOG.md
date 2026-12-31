@@ -718,6 +718,8 @@
 - Copy on select works when you let go of the mouse outside the terminal
 - A terminal has the keyboard right after a snippet is sent to it
 - A local terminal says when its connection was lost, like after sleep, and Reconnect opens a new shell in the same tab
+- Restoring an S3 backup says when a file is damaged or not a backup instead of blaming the bucket, shows how many hosts were already there, and takes the passphrase of an older backup
+- Back up now no longer throws away changes to the backup settings that were not saved yet
 - SecureCRT imports keep the path of the key file and the session description
 - MobaXterm sessions with a space before the icon, or an icon of your own, are imported with the right protocol
 - Links that wrap over several lines in tmux and full screen programs open as a whole

@@ -72,39 +72,54 @@ async function signIn(
   return { authorization: `Bearer ${token.access_token}` };
 }
 
+/** The first public and private address across the VM's network cards. */
+function addressesOf(
+  vm: Vm,
+  nics: Map<string, Nic>,
+  ips: Map<string, PublicIp>,
+): { publicIp: string | null; privateIp: string | null } {
+  const configs = (
+    vm.properties?.networkProfile?.networkInterfaces ?? []
+  ).flatMap(
+    (ref) => nics.get(ref.id.toLowerCase())?.properties?.ipConfigurations ?? [],
+  );
+  const publicIps = configs.map((config) => {
+    const id = config.properties?.publicIPAddress?.id?.toLowerCase();
+    return id ? ips.get(id)?.properties?.ipAddress : undefined;
+  });
+  return {
+    publicIp: publicIps.find(Boolean) ?? null,
+    privateIp:
+      configs
+        .map((config) => config.properties?.privateIPAddress)
+        .find(Boolean) ?? null,
+  };
+}
+
+function powerOf(status: StatusRow | undefined): CloudInstance["state"] {
+  const power = status?.properties?.instanceView?.statuses
+    ?.map((entry) => entry.code ?? "")
+    .find((code) => code.startsWith("PowerState/"));
+  return stateOf(
+    power,
+    "PowerState/running",
+    "PowerState/deallocated",
+    "PowerState/stopped",
+  );
+}
+
 function toInstance(
   vm: Vm,
   nics: Map<string, Nic>,
   ips: Map<string, PublicIp>,
   status: StatusRow | undefined,
 ): CloudInstance {
-  let publicIp: string | null = null;
-  let privateIp: string | null = null;
-  for (const ref of vm.properties?.networkProfile?.networkInterfaces ?? []) {
-    const nic = nics.get(ref.id.toLowerCase());
-    for (const config of nic?.properties?.ipConfigurations ?? []) {
-      privateIp ??= config.properties?.privateIPAddress ?? null;
-      const ipId = config.properties?.publicIPAddress?.id;
-      if (ipId) {
-        publicIp ??= ips.get(ipId.toLowerCase())?.properties?.ipAddress ?? null;
-      }
-    }
-  }
-  const power = status?.properties?.instanceView?.statuses
-    ?.map((entry) => entry.code ?? "")
-    .find((code) => code.startsWith("PowerState/"));
   return {
     id: vm.id.toLowerCase(),
     name: vm.name,
-    publicIp,
-    privateIp,
+    ...addressesOf(vm, nics, ips),
     region: vm.location ?? "",
-    state: stateOf(
-      power,
-      "PowerState/running",
-      "PowerState/deallocated",
-      "PowerState/stopped",
-    ),
+    state: powerOf(status),
     tags: labelsToTags(vm.tags),
     user: vm.properties?.osProfile?.adminUsername,
     windows: vm.properties?.storageProfile?.osDisk?.osType === "Windows",
