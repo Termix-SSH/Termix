@@ -126,6 +126,9 @@ endpoint.handle("ssh.tcpConnection", ([id, info, tid]) => {
   return true;
 });
 
+// Disposed on purpose, so listeners for a lost connection stay quiet.
+endpoint.handle("ssh.released", ([id]) => sshClients.delete(String(id)));
+
 endpoint.handle("ssh.closed", ([id]) => {
   const client = sshClients.get(String(id));
   sshClients.delete(String(id));

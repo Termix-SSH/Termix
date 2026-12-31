@@ -18,7 +18,7 @@ import {
   promptOption,
 } from "../bridge-values.js";
 import { BridgeCore } from "../bridge-core.js";
-import { watchClient } from "./ssh.js";
+import { releaseClient, watchClient } from "./ssh.js";
 
 /** How long a prepared config's host key check stays usable. */
 const PREPARED_MS = 15 * 60 * 1000;
@@ -78,7 +78,7 @@ export function installSshTransportCalls(bridge: BridgeCore): void {
         ? chain.host
         : scrubSecrets(chain.host),
       dispose: () => {
-        bridge.refs.delete(id);
+        releaseClient(bridge, id);
         chain.dispose();
       },
     };

@@ -42,7 +42,7 @@ export function installSshCalls(bridge: BridgeCore): void {
         ? connection.host
         : scrubSecrets(connection.host),
       dispose: () => {
-        bridge.refs.delete(id);
+        releaseClient(bridge, id);
         connection.dispose();
       },
     };
@@ -58,7 +58,7 @@ export function installSshCalls(bridge: BridgeCore): void {
         try {
           return await (fn as AnyFn)({ $ssh: id });
         } finally {
-          bridge.refs.delete(id);
+          releaseClient(bridge, id);
         }
       },
     );
@@ -93,7 +93,11 @@ export function installSshCalls(bridge: BridgeCore): void {
         err ? reject(err) : resolve(s),
       ),
     );
-    return { $sftp: bridge.addRef("sftp", sftp) };
+    const ref = bridge.addRef("sftp", sftp);
+    (sftp as { once?: (e: string, fn: AnyFn) => void }).once?.("close", () =>
+      bridge.refs.delete(ref),
+    );
+    return { $sftp: ref };
   });
   endpoint.handle("ssh.forwardOut", ([id, srcIP, srcPort, dstIP, dstPort]) => {
     const client = bridge.ref<{ forwardOut: AnyFn }>(id, "client");
@@ -207,6 +211,12 @@ function watchTcp(bridge: BridgeCore, id: string, client: SshClientLike): void {
       bridge.endpoint.notify("ssh.tcpConnection", [id, plainConfig(info), tid]);
     },
   );
+}
+
+/** The plugin is done with a client, so both sides forget it. */
+export function releaseClient(bridge: BridgeCore, id: string): void {
+  bridge.refs.delete(id);
+  if (!bridge.closed) bridge.endpoint.notify("ssh.released", [id]);
 }
 
 export function watchClient(

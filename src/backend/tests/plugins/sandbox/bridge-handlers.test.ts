@@ -726,6 +726,31 @@ describe("ssh handles", () => {
     });
   });
 
+  it("tells the plugin to forget a client it disposed or finished with", async () => {
+    const h = harness();
+    const released = () =>
+      h.replies.flatMap((r) =>
+        r.t === "call" && r.m === "ssh.released" ? [r.a[0]] : [],
+      );
+    const reply = (await h.send("ssh.connect", [1, {}])) as {
+      v: { client: { $ssh: string }; dispose: { $f: string } };
+    };
+    await h.send(reply.v.dispose.$f, [], undefined, "fn");
+    expect(released()).toEqual([reply.v.client.$ssh]);
+
+    const done = h.send("ssh.withConnection", [1, {}, { $f: "c900" }]);
+    await vi.waitFor(() =>
+      expect(h.replies.some((r) => r.t === "fn" && r.f === "c900")).toBe(true),
+    );
+    const call = h.replies.find((r) => r.t === "fn" && r.f === "c900") as {
+      id: number;
+      a: [{ $ssh: string }];
+    };
+    h.deliver({ t: "ok", id: call.id, v: "out" } as Wire);
+    expect(await done).toMatchObject({ t: "ok", v: "out" });
+    expect(released()).toEqual([reply.v.client.$ssh, call.a[0].$ssh]);
+  });
+
   it("needs a callback for withConnection", async () => {
     const h = harness();
     expect(await h.send("ssh.withConnection", [1, {}, "x"])).toMatchObject({
@@ -758,6 +783,20 @@ describe("ssh handles", () => {
     });
     expect(await h.send("sftp.end", [id])).toMatchObject({ t: "ok" });
     expect(await h.send("sftp.end", [id])).toMatchObject({ t: "err" });
+  });
+
+  it("drops an SFTP handle once its channel closed", async () => {
+    const h = harness();
+    const sftp = Object.assign(new EventEmitter(), { end: vi.fn() });
+    h.sshClient.sftp = (cb) => cb(null, sftp);
+    const conn = (await h.send("ssh.connect", [1, {}])) as {
+      v: { client: { $ssh: string } };
+    };
+    const opened = (await h.send("ssh.sftp", [conn.v.client.$ssh])) as {
+      v: { $sftp: string };
+    };
+    sftp.emit("close");
+    expect(h.bridge.refs.has(opened.v.$sftp)).toBe(false);
   });
 
   it("forwards SFTP file handles and returns only the bytes read", async () => {
