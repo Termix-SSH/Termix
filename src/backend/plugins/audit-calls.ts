@@ -5,6 +5,7 @@
  */
 
 import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+import type { AuditLogParams } from "../audit/audit-hooks.js";
 import { getActor } from "./actor.js";
 
 /** Records one call: an action suffix like "ssh_connect" and its shape. */
@@ -53,24 +54,79 @@ export async function recordOwnAudit(
   entry: OwnAuditEntry,
 ): Promise<void> {
   try {
-    const { getAuditUsername, logAudit } =
-      await import("../audit/audit-logger.js");
-    const actor = getActor();
-    await logAudit({
-      ...requestMeta(entry.request),
-      userId: actor ?? null,
-      username: actor ? await getAuditUsername(actor) : "system",
-      action: entry.action,
-      resourceType: entry.resourceType ?? "plugin",
-      resourceId: entry.resourceId ?? manifest.id,
-      resourceName: entry.resourceName ?? manifest.name,
-      details: entry.details ?? `via plugin ${manifest.id}`,
-      success: entry.success,
-      errorMessage: entry.errorMessage,
-    });
+    const { logAudit } = await import("../audit/audit-logger.js");
+    await logAudit(await ownAuditLine(manifest, entry));
   } catch {
     // Auditing must never break the caller.
   }
+}
+
+/** The same for a community plugin. The line always says which one wrote it. */
+export async function recordPluginAudit(
+  manifest: PluginManifest,
+  entry: OwnAuditEntry,
+): Promise<void> {
+  try {
+    const { logAudit } = await import("../audit/audit-logger.js");
+    const line = await ownAuditLine(manifest, entry);
+    await logAudit(
+      {
+        ...line,
+        action: clip(line.action, 200),
+        resourceType: clip(line.resourceType, 200),
+        resourceId: clip(line.resourceId, 500),
+        resourceName: clip(line.resourceName, 500),
+        details: markDetails(manifest.id, entry.details),
+        userAgent: line.userAgent && clip(line.userAgent, 500),
+        ipAddress: line.ipAddress && clip(line.ipAddress, 100),
+        errorMessage: line.errorMessage && clip(line.errorMessage, 1000),
+        success: line.success === true,
+      },
+      manifest.id,
+    );
+  } catch {
+    // Auditing must never break the caller.
+  }
+}
+
+async function ownAuditLine(
+  manifest: PluginManifest,
+  entry: OwnAuditEntry,
+): Promise<AuditLogParams> {
+  const { getAuditUsername } = await import("../audit/audit-logger.js");
+  const actor = getActor();
+  return {
+    ...requestMeta(entry.request),
+    userId: actor ?? null,
+    username: actor ? await getAuditUsername(actor) : "system",
+    action: entry.action,
+    resourceType: entry.resourceType ?? "plugin",
+    resourceId: entry.resourceId ?? manifest.id,
+    resourceName: entry.resourceName ?? manifest.name,
+    details: entry.details ?? `via plugin ${manifest.id}`,
+    success: entry.success,
+    errorMessage: entry.errorMessage,
+  };
+}
+
+function clip(value: unknown, length: number): string {
+  return String(value ?? "").slice(0, length);
+}
+
+/** Details that are a JSON object stay one, with the plugin added. */
+function markDetails(pluginId: string, details: unknown): string {
+  if (details === undefined || details === null || details === "") {
+    return `via plugin ${pluginId}`;
+  }
+  const text = clip(details, 4000);
+  if (text.startsWith("{")) {
+    try {
+      return JSON.stringify({ ...JSON.parse(text), plugin: pluginId });
+    } catch {
+      // Not JSON after all.
+    }
+  }
+  return `${text} (via plugin ${pluginId})`;
 }
 
 /** IP address and user agent off an express request or upgrade request. */

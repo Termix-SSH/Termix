@@ -25,7 +25,8 @@ import { createPluginNetwork } from "./ctx-probe.js";
 import * as secretRegistry from "./secret-registry.js";
 import { assertCapability, hasCapability } from "./permissions.js";
 import { getActor } from "./actor.js";
-import { createAuditCall, recordOwnAudit } from "./audit-calls.js";
+import { createAuditCall, recordPluginAudit } from "./audit-calls.js";
+import { limitPluginAudit } from "../audit/plugin-audit-limit.js";
 import { createOwnSettings, hasOwnPermission, runAsUser } from "./own-api.js";
 import { DisposableBag } from "./disposables.js";
 import { createRbacMiddleware } from "./http.js";
@@ -74,6 +75,7 @@ export function createPluginContext(
   handle: PluginHandle,
 ): PluginContext {
   const pluginId = manifest.id;
+  limitPluginAudit(pluginId);
   const audit = createAuditCall(manifest);
   const { bag } = handle;
   // Forced: a plugin cannot log as another plugin.
@@ -211,7 +213,7 @@ export function createPluginContext(
     }),
 
     audit: {
-      record: (entry) => recordOwnAudit(manifest, entry),
+      record: (entry) => recordPluginAudit(manifest, entry),
       ...createPluginAuditReader({
         manifest,
         bag,

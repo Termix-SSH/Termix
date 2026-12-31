@@ -16,6 +16,11 @@ import {
   logAudit,
   getRequestMeta,
 } from "../../audit/audit-logger.js";
+import {
+  limitPluginAudit,
+  resetPluginAuditLimitForTests,
+} from "../../audit/plugin-audit-limit.js";
+import { recordPluginAudit } from "../../plugins/audit-calls.js";
 
 describe("logAudit", () => {
   beforeEach(() => {
@@ -237,5 +242,58 @@ describe("auditSettingChange", () => {
         success: true,
       }),
     );
+  });
+});
+
+describe("lines a community plugin writes", () => {
+  const manifest = { id: "sample", name: "Sample" } as never;
+
+  beforeEach(() => createMock.mockClear());
+
+  it("always say which plugin wrote them", async () => {
+    await recordPluginAudit(manifest, { action: "a", success: true });
+    await recordPluginAudit(manifest, {
+      action: "b",
+      details: "signed in",
+      success: true,
+    });
+    await recordPluginAudit(manifest, {
+      action: "c",
+      details: JSON.stringify({ rows: 2, plugin: "other" }),
+      success: true,
+    });
+    expect(createMock.mock.calls.map(([row]) => row.details)).toEqual([
+      "via plugin sample",
+      "signed in (via plugin sample)",
+      '{"rows":2,"plugin":"sample"}',
+    ]);
+  });
+
+  it("are cut to a sane length", async () => {
+    await recordPluginAudit(manifest, {
+      action: "a".repeat(5000),
+      details: "d".repeat(50_000),
+      success: true,
+    });
+    const [row] = createMock.mock.calls[0];
+    expect(row.action).toHaveLength(200);
+    expect(row.details).toHaveLength(4000 + " (via plugin sample)".length);
+  });
+
+  it("stop after a share of the log, with one line that says so", async () => {
+    limitPluginAudit("sample");
+    for (let i = 0; i < 700; i++) {
+      await recordPluginAudit(manifest, {
+        action: "busy",
+        details: `${i}`,
+        success: true,
+      });
+    }
+    expect(createMock).toHaveBeenCalledTimes(601);
+    expect(createMock.mock.calls[600][0]).toMatchObject({
+      username: "plugin:sample",
+      action: "plugin_audit_limited",
+    });
+    resetPluginAuditLimitForTests();
   });
 });

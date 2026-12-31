@@ -5,8 +5,11 @@ import {
   plainObject,
 } from "../bridge-values.js";
 import { BridgeCore } from "../bridge-core.js";
+import { LineBudget } from "../line-budget.js";
 import { MAX_FRAME } from "../frames.js";
 import { readBodyLimited } from "../../../utils/read-limited.js";
+
+const LOG_LINES_PER_MINUTE = 600;
 
 export function installServiceCalls(bridge: BridgeCore): void {
   const endpoint = bridge.endpoint;
@@ -92,7 +95,11 @@ export function installServiceCalls(bridge: BridgeCore): void {
     return true;
   });
 
+  const lines = new LineBudget(LOG_LINES_PER_MINUTE, (dropped) =>
+    ctx.log.error(`dropped ${dropped} log lines`, undefined),
+  );
   endpoint.handle("log", ([level, message]) => {
+    if (!lines.take()) return true;
     const text = String(message).slice(0, 4000);
     const write = (ctx.log as Record<string, AnyFn>)[String(level)];
     if (typeof write === "function" && level !== "error") write(text);

@@ -5,6 +5,7 @@ import {
   createCurrentUserRepository,
 } from "../database/repositories/factory.js";
 import { getClientIp } from "../http/request-origin.js";
+import { takePluginAuditLine } from "./plugin-audit-limit.js";
 
 /**
  * Resolves the display name to store alongside the entry. It is denormalised on
@@ -59,8 +60,43 @@ function isCoalescedRoutine(params: AuditLogParams): boolean {
   return false;
 }
 
-export async function logAudit(params: AuditLogParams): Promise<void> {
-  if (isCoalescedRoutine(params)) return;
+/** The line to store, or null when the plugin behind it used up its share. */
+function withinPluginShare(
+  params: AuditLogParams,
+  pluginId: string | undefined,
+): AuditLogParams | null {
+  if (!pluginId) return params;
+  const verdict = takePluginAuditLine(pluginId, params.action, params.success);
+  if (verdict === "write") return params;
+  if (verdict === "skip") return null;
+  return {
+    userId: null,
+    username: `plugin:${pluginId}`,
+    action: "plugin_audit_limited",
+    resourceType: "plugin",
+    resourceId: pluginId,
+    details: "wrote too many audit lines, so some are left out for a while",
+    success: false,
+  };
+}
+
+function pluginBehind(params: AuditLogParams): string | undefined {
+  return params.username.startsWith("plugin:")
+    ? params.username.slice("plugin:".length)
+    : undefined;
+}
+
+/**
+ * Stores one audit line. `pluginId` names the plugin when the line itself is
+ * under a user's name.
+ */
+export async function logAudit(
+  line: AuditLogParams,
+  pluginId: string | undefined = pluginBehind(line),
+): Promise<void> {
+  if (isCoalescedRoutine(line)) return;
+  const params = withinPluginShare(line, pluginId);
+  if (!params) return;
 
   // Hooks (plugins copying the log elsewhere) never delay or fail the
   // audited operation. They run after the insert so they get the line's hash.

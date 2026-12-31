@@ -13,6 +13,7 @@
  * registered in core is undone, and it is started again after a backoff. Too
  * many crashes in a row and the plugin is marked failed.
  */
+import { LineBudget } from "./line-budget.js";
 import { existsSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -307,9 +308,10 @@ class PluginProcess {
   private stopping = false;
   /** Turned off for good; a start still on its way must not finish. */
   private off = false;
-  private logCount = 0;
-  private logWindow = 0;
-  private dropped = 0;
+  /** Lines the plugin causes: its output, bad messages, refused queries. */
+  private readonly lines = new LineBudget(LOG_LINES_PER_MINUTE, (dropped) =>
+    this.log("warn", `dropped ${dropped} log lines`),
+  );
   readonly tokens = new SandboxTokenStore();
   /** Why it can never stop when idle, or null. */
   private readonly staticReason: string | null;
@@ -357,7 +359,7 @@ class PluginProcess {
           running: () => this.state === "ready" || this.state === "starting",
           idleMs: config.idleMs,
           touch: (reason) => this.touch(reason),
-          log: (line) => this.log("warn", line),
+          log: (line) => this.output("err", line),
         });
   }
 
@@ -536,7 +538,7 @@ class PluginProcess {
       tokens: this.tokens,
       dialect: this.dialect,
       touch: (reason) => this.touch(reason),
-      log: (line) => this.log("warn", line),
+      log: (line) => this.output("err", line),
       onAbuse: (reason) => {
         this.log("warn", `sent ${reason}, restarting it`);
         child.kill();
@@ -845,19 +847,7 @@ class PluginProcess {
   }
 
   private output(stream: "out" | "err", line: string): void {
-    const now = Date.now();
-    if (now - this.logWindow > 60_000) {
-      if (this.dropped > 0) {
-        this.log("warn", `dropped ${this.dropped} log lines`);
-      }
-      this.logWindow = now;
-      this.logCount = 0;
-      this.dropped = 0;
-    }
-    if (++this.logCount > LOG_LINES_PER_MINUTE) {
-      this.dropped++;
-      return;
-    }
+    if (!this.lines.take()) return;
     this.log(stream === "err" ? "warn" : "info", line.slice(0, 2000));
   }
 

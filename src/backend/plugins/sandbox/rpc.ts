@@ -151,8 +151,22 @@ export class StreamPort extends Duplex {
   constructor(
     readonly sid: string,
     private readonly sendFrame: (frame: Wire) => void,
+    /** Core's side: a listener that chokes on a chunk only ends this stream. */
+    private readonly guarded = false,
   ) {
     super({ objectMode: true, highWaterMark: 16 });
+  }
+
+  override emit(event: string | symbol, ...args: unknown[]): boolean {
+    if (!this.guarded || (event !== "data" && event !== "remote-end")) {
+      return super.emit(event, ...args);
+    }
+    try {
+      return super.emit(event, ...args);
+    } catch (error) {
+      this.destroy(error instanceof Error ? error : new Error(String(error)));
+      return true;
+    }
   }
 
   // The end can arrive in the same batch as the reply that hands this port
@@ -477,7 +491,11 @@ export class Endpoint {
         }
         this.remoteStreams++;
       }
-      port = new StreamPort(sid, (frame) => this.post(frame));
+      port = new StreamPort(
+        sid,
+        (frame) => this.post(frame),
+        this.options.strict,
+      );
       // A stream the other side fails must never take this process down.
       port.on("error", () => {});
       this.streams.set(sid, port);
