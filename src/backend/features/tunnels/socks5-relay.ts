@@ -1,5 +1,6 @@
 import type { Duplex } from "node:stream";
 import type { FeatureLog } from "../types.js";
+import { joinStreams } from "./ssh-primitives.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 
 function parseSocksAddress(buffer: Buffer): {
@@ -79,18 +80,22 @@ export function handleSocks5Connect(
       if (!parsed) return;
       stage = "piping";
       inbound.off("data", onData);
+      // What the client sends meanwhile waits until there is somewhere to go.
+      inbound.pause();
       const remainder = buffer.subarray(parsed.bytesRead);
       openOutbound(parsed.address, parsed.port)
         .then((outbound) => {
+          if (inbound.destroyed) {
+            outbound.destroy();
+            return;
+          }
           inbound.write(
             Buffer.from([0x05, 0x00, 0x00, 0x01, 0, 0, 0, 0, 0, 0]),
           );
           if (remainder.length > 0) {
             outbound.write(remainder);
           }
-          inbound.pipe(outbound).pipe(inbound);
-          inbound.on("error", () => outbound.destroy());
-          outbound.on("error", () => inbound.destroy());
+          joinStreams(inbound, outbound);
         })
         .catch((error: unknown) => {
           log?.warn(

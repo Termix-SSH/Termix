@@ -29,7 +29,12 @@ export function bindForwardIn(
   return new Promise((resolve, reject) => {
     client.forwardIn(bindHost, bindPort, (err, actualPort) => {
       if (err) {
-        reject(err);
+        reject(
+          new Error(
+            `Port forwarding failed: the SSH host could not listen on ${bindHost}:${bindPort}. The port may be taken there, or need root`,
+            { cause: err },
+          ),
+        );
         return;
       }
       resolve(actualPort || bindPort);
@@ -143,18 +148,31 @@ export function onSocketConnection(
   };
 }
 
+/** Joins a connection to its other end, both ways, until either is gone. */
+export function joinStreams(inbound: Duplex, outbound: Duplex): void {
+  // Closed while the other end was opening.
+  if (inbound.destroyed) {
+    outbound.destroy();
+    return;
+  }
+  inbound.pipe(outbound).pipe(inbound);
+  inbound.on("error", () => outbound.destroy());
+  outbound.on("error", () => inbound.destroy());
+  // Gone without saying it is done, as after a reset.
+  inbound.on("close", () => outbound.destroy());
+  outbound.on("close", () => inbound.end(() => inbound.destroy()));
+}
+
 export function pipeTunnelStreams(
   inbound: Duplex,
   outboundPromise: Promise<Duplex>,
   tunnelName: string,
   log?: FeatureLog,
 ): void {
+  // A reset while the channel is still opening.
+  inbound.on("error", () => inbound.destroy());
   outboundPromise
-    .then((outbound) => {
-      inbound.pipe(outbound).pipe(inbound);
-      inbound.on("error", () => outbound.destroy());
-      outbound.on("error", () => inbound.destroy());
-    })
+    .then((outbound) => joinStreams(inbound, outbound))
     .catch((error: unknown) => {
       log?.warn(
         `Tunnel ${tunnelName} could not open its outbound stream: ${getErrorMessage(

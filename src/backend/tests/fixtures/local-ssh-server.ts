@@ -297,7 +297,13 @@ function serveSftp(
  */
 export async function startLocalSshServer(
   home: string,
-  options: { privateTmp?: string; password?: string; code?: string } = {},
+  options: {
+    privateTmp?: string;
+    password?: string;
+    code?: string;
+    /** The port to listen on, to come back where a closed server was. */
+    port?: number;
+  } = {},
 ): Promise<LocalSshServer> {
   const tmp = options.privateTmp;
   hostKey ??= utils.generateKeyPairSync("ed25519").private;
@@ -409,7 +415,9 @@ export async function startLocalSshServer(
     });
   });
 
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await new Promise<void>((resolve) =>
+    server.listen(options.port ?? 0, "127.0.0.1", resolve),
+  );
   const { port } = server.address() as AddressInfo;
   return {
     port,

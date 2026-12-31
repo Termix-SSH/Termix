@@ -6,6 +6,7 @@ import {
   type TunnelStatus,
 } from "./types.js";
 import { createEstablisher, type TunnelRuntime } from "./establish.js";
+import { retryPause } from "./retry.js";
 import {
   classifyTunnelError,
   getTunnelScope,
@@ -295,7 +296,6 @@ export function createTunnelManager(ctx: FeatureContext) {
     }
 
     const maxRetries = config.maxRetries || 3;
-    const retryInterval = config.retryInterval || 5000;
     const retryCount = (retryCounters.get(name) || 0) + 1;
 
     if (retryCount > maxRetries) {
@@ -312,6 +312,7 @@ export function createTunnelManager(ctx: FeatureContext) {
     }
 
     retryCounters.set(name, retryCount);
+    const retryInterval = retryPause(config.retryInterval, retryCount);
     broadcast(name, {
       connected: false,
       status: CONNECTION_STATES.RETRYING,

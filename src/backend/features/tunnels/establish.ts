@@ -1,22 +1,17 @@
 import type { AsyncResource } from "node:async_hooks";
-import { lookup } from "node:dns";
-import {
-  createServer,
-  Socket,
-  type LookupFunction,
-  type Server,
-} from "node:net";
+import { createServer, Socket, type Server } from "node:net";
 import type { Client, ClientChannel } from "ssh2";
 import type { Duplex } from "node:stream";
 import type { HostConnection } from "../../hosts/connect/connections.js";
 import type { TunnelConfig } from "./types.js";
-import { isMetadataAddress } from "../../network/safe-outbound-fetch.js";
+import { assertTarget, dialAllowed, targetRule } from "./target-guard.js";
 import {
   bindForwardIn,
   bindSocketIn,
   forwardOut,
   forwardOutSocket,
   onSocketConnection,
+  joinStreams,
   pipeTunnelStreams,
   unbindForwardIn,
   unbindSocketIn,
@@ -32,31 +27,21 @@ import type { FeatureContext } from "../types.js";
 
 const CONNECT_TIMEOUT_MS = 60_000;
 
-/** A tunnel may end on this server, but not at the cloud's metadata service. */
-function dialHere(
-  socket: Socket,
-  port: number,
+/** Why the server could not listen, in words for the tunnel's row. */
+function listenFailure(
+  error: NodeJS.ErrnoException,
   host: string,
-  done: () => void,
-) {
-  if (isMetadataAddress(host)) {
-    socket.destroy(new Error("A tunnel can't end at that address"));
-    return;
-  }
-  const guarded: LookupFunction = (name, options, callback) =>
-    lookup(name, { ...options, all: true }, (error, answers) => {
-      const allowed = (answers ?? []).filter(
-        ({ address }) => !isMetadataAddress(address),
-      );
-      if (error || allowed.length === 0) {
-        callback(error ?? new Error("Address refused"), "", 0);
-      } else if (options.all) {
-        callback(null, allowed);
-      } else {
-        callback(null, allowed[0].address, allowed[0].family);
-      }
-    });
-  socket.connect({ port, host, lookup: guarded }, done);
+  port: number,
+): Error {
+  const message =
+    error.code === "EADDRINUSE"
+      ? `Port ${port} is already in use on the Termix server`
+      : error.code === "EACCES"
+        ? `The Termix server may not listen on port ${port}. Ports below 1024 need extra rights`
+        : error.code === "EADDRNOTAVAIL"
+          ? `${host} is not an address of the Termix server`
+          : error.message;
+  return Object.assign(new Error(message), { code: "listen-failed" });
 }
 
 /** What opening a tunnel needs from the manager that owns it. */
@@ -108,6 +93,87 @@ export function createEstablisher({
     return config.endpointHost || "127.0.0.1";
   }
 
+  /**
+   * The direct tunnel that listens on the SSH host. This server dials the
+   * address, so only one the tunnel's owner may reach is allowed.
+   */
+  async function establishReverse(
+    source: HostConnection,
+    config: TunnelConfig,
+  ): Promise<TunnelRuntime> {
+    const sourceClient = source.client;
+    const name = config.name;
+    const bindHost = getTunnelBindHost(config);
+    const targetHost = directTargetHost(config);
+    const targetPort = config.endpointPort;
+    const rule = await targetRule(config.requestingUserId);
+    await assertTarget(bindHost, rule);
+
+    const sockets = new Set<Socket>();
+    const dialFromHere = (inbound: Duplex) => {
+      const local = new Socket({ allowHalfOpen: true });
+      sockets.add(local);
+      local.on("error", (error) => {
+        log.warn(`Tunnel ${name} could not connect: ${error.message}`);
+        inbound.destroy();
+      });
+      local.on("close", () => sockets.delete(local));
+      dialAllowed(local, targetPort, bindHost, rule, () =>
+        joinStreams(inbound, local),
+      );
+    };
+    const closeSockets = () => {
+      for (const socket of sockets) socket.destroy();
+      sockets.clear();
+    };
+
+    if (config.listenSocket) {
+      const path = config.listenSocket;
+      await bindSocketIn(sourceClient, path);
+      const off = onSocketConnection(sourceClient, path, (accept) =>
+        dialFromHere(accept()),
+      );
+      return {
+        sourceClient,
+        bindHost: path,
+        bindPort: 0,
+        close: () => {
+          off();
+          unbindSocketIn(sourceClient, path, log);
+          closeSockets();
+          source.dispose();
+        },
+      };
+    }
+
+    const remoteBindPort = await bindForwardIn(
+      sourceClient,
+      targetHost,
+      config.sourcePort,
+    );
+    const onTcp = (
+      info: { destPort: number },
+      accept: () => Duplex,
+      reject: () => void,
+    ) => {
+      if (info.destPort !== remoteBindPort) reject();
+      else dialFromHere(accept());
+    };
+    sourceClient.on("tcp connection", onTcp);
+
+    return {
+      sourceClient,
+      bindHost: targetHost,
+      bindPort: remoteBindPort,
+      close: () => {
+        sourceClient.off("tcp connection", onTcp);
+        void unbindForwardIn(sourceClient, targetHost, remoteBindPort, log);
+        closeSockets();
+        source.dispose();
+      },
+    };
+  }
+
   async function establishDirect(
     source: HostConnection,
     config: TunnelConfig,
@@ -127,81 +193,15 @@ export function createEstablisher({
       throw new Error("A socket can only be on an SSH host");
     }
 
-    if (mode === "remote" && config.listenSocket) {
-      const path = config.listenSocket;
-      await bindSocketIn(sourceClient, path);
-      const sockets = new Set<Socket>();
-      const off = onSocketConnection(sourceClient, path, (accept) => {
-        const inbound = accept();
-        const local = new Socket();
-        sockets.add(local);
-        local.on("error", () => inbound.destroy());
-        local.on("close", () => sockets.delete(local));
-        dialHere(local, targetPort, bindHost, () => {
-          pipeTunnelStreams(inbound, Promise.resolve(local), name, log);
-        });
-      });
-      return {
-        sourceClient,
-        bindHost: path,
-        bindPort: 0,
-        close: () => {
-          off();
-          unbindSocketIn(sourceClient, path, log);
-          for (const socket of sockets) socket.destroy();
-          sockets.clear();
-          source.dispose();
-        },
-      };
-    }
-
     if (mode === "remote") {
-      const remoteBindPort = await bindForwardIn(
-        sourceClient,
-        targetHost,
-        config.sourcePort,
-      );
-      const sockets = new Set<Socket>();
-      const onTcp = (
-        info: { destPort: number },
-        accept: () => Duplex,
-        reject: () => void,
-      ) => {
-        if (info.destPort !== remoteBindPort) {
-          reject();
-          return;
-        }
-        const inbound = accept();
-        const local = new Socket();
-        sockets.add(local);
-        local.on("error", () => {
-          inbound.destroy();
-          sockets.delete(local);
-        });
-        local.on("close", () => sockets.delete(local));
-        dialHere(local, targetPort, bindHost, () => {
-          pipeTunnelStreams(inbound, Promise.resolve(local), name, log);
-        });
-      };
-      sourceClient.on("tcp connection", onTcp);
-
-      return {
-        sourceClient,
-        bindHost: targetHost,
-        bindPort: remoteBindPort,
-        close: () => {
-          sourceClient.off("tcp connection", onTcp);
-          void unbindForwardIn(sourceClient, targetHost, remoteBindPort, log);
-          for (const socket of sockets) socket.destroy();
-          sockets.clear();
-          source.dispose();
-        },
-      };
+      return establishReverse(source, config);
     }
 
     // Local and dynamic: listen here, forward through the source.
     const sockets = new Set<Socket>();
+    // Half open, so a client that only stops sending still gets its answer.
     const server: Server = createServer(
+      { allowHalfOpen: true },
       background.bind((socket: Socket) => {
         sockets.add(socket);
         socket.on("close", () => sockets.delete(socket));
@@ -224,22 +224,27 @@ export function createEstablisher({
           ? forwardOutSocket(sourceClient, config.targetSocket)
           : forwardOut(sourceClient, targetHost, targetPort)
         )
-          .then((outbound) =>
-            pipeTunnelStreams(socket, Promise.resolve(outbound), name, log),
-          )
+          .then((outbound) => joinStreams(socket, outbound))
           .catch(() => socket.destroy());
       }),
     );
 
     const boundPort = await new Promise<number>((resolve, reject) => {
-      server.once("error", reject);
+      const failed = (error: NodeJS.ErrnoException) =>
+        reject(listenFailure(error, bindHost, config.sourcePort));
+      server.once("error", failed);
       // listen-host-ok: a tunnel binds the address the user picked
       server.listen({ host: bindHost, port: config.sourcePort }, () => {
-        server.removeListener("error", reject);
+        server.removeListener("error", failed);
         // With port 0 the kernel picks, so report what was actually bound.
         resolve((server.address() as { port: number }).port);
       });
     });
+
+    // Out of file handles and the like, which would else stop Termix.
+    server.on("error", (error) =>
+      log.warn(`Tunnel ${name} listener error: ${error.message}`),
+    );
 
     let idleTimer: NodeJS.Timeout | undefined;
     const close = () => {

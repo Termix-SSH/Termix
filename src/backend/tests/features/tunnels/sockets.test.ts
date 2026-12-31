@@ -9,6 +9,10 @@ import { serverTunnelName } from "../../../../types/tunnels/tunnel-naming.js";
 import type { TunnelConfig } from "../../../features/tunnels/types.js";
 import { host, manifest, startServer, withHosts } from "./helpers";
 
+vi.mock("../../../rbac/permission-manager.js", () => ({
+  PermissionManager: { getInstance: () => ({ isAdmin: async () => true }) },
+}));
+
 class FakeClient extends EventEmitter {
   forwardOut = vi.fn(
     (...args: [string, number, string, number, (e?: Error) => void]) =>
@@ -183,13 +187,10 @@ describe("a remote forward that ends on this server", () => {
     target.close();
   });
 
-  it("never dials the cloud's metadata service", async () => {
-    const net = await import("node:net");
-    const dial = vi.spyOn(net.Socket.prototype, "connect");
-    const channel = await arrive("169.254.169.254", 80);
-    await vi.waitFor(() => expect(channel.destroyed).toBe(true));
-    expect(dial).not.toHaveBeenCalled();
-    dial.mockRestore();
+  it("never takes the cloud's metadata service", async () => {
+    await expect(arrive("169.254.169.254", 80)).rejects.toThrow(
+      "can't end at that address",
+    );
   });
 });
 

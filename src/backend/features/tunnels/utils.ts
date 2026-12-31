@@ -6,6 +6,9 @@ export function classifyTunnelError(
 ): TunnelErrorType {
   // Nothing saved to sign in with: trying again cannot help.
   if (code === "missing-secret") return "AUTHENTICATION_FAILED";
+  if (code === "listen-failed" || code === "target-refused") {
+    return "CONNECTION_FAILED";
+  }
   if (!errorMessage) return "UNKNOWN";
 
   const message = errorMessage.toLowerCase();

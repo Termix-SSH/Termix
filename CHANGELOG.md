@@ -444,6 +444,7 @@
 - Someone whose role lets them manage users or roles can only change accounts and roles with no more rights than their own, and can't give themselves a role
 - The audit log also names every share of a host, folder or credential that was changed or taken away, and accounts that were merged
 - Bundled libraries are updated, with security fixes for the file matching, YAML and archive ones
+- A dropped tunnel waits longer before each new try, up to a minute
 
 ### Fixed
 
@@ -832,6 +833,8 @@
 - A Termix site with more than 5,000 hosts shows all of them, and one host that can't be saved no longer marks the whole site as down
 - Two quick changes under What syncs no longer turn the first one back on
 - Sync errors name the host or other item they are about
+- A tunnel passes on a reply to a program that has already finished sending, instead of cutting it off
+- A tunnel says when its port is already in use or needs more rights
 
 ### Removed
 
