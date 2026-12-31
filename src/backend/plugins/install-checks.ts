@@ -42,7 +42,7 @@ export function isRetiredLookRecord(id: string, manifest: unknown): boolean {
 
 export const PLUGIN_ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 
-/** A plugin package that uses the id of a feature built into core. */
+/** A layout or theme plugin from before Termix had one built-in look. */
 export class RetiredLookError extends Error {
   constructor(readonly pluginId: string) {
     super(
@@ -52,6 +52,7 @@ export class RetiredLookError extends Error {
   }
 }
 
+/** A plugin package that uses the id of a feature built into core. */
 export class BuiltInFeatureIdError extends Error {
   constructor(readonly pluginId: string) {
     super(

@@ -174,11 +174,18 @@ export async function swapIn(
   const backup = path.join(backupDir, "plugin.tmxplug");
   const previousArtifact = previous?.artifact;
 
-  await unloadPlugin(pluginId);
-
-  if (previousArtifact && fs.existsSync(previousArtifact)) {
-    await fs.promises.mkdir(backupDir, { recursive: true });
-    await eachPart(previousArtifact, backup, fs.promises.copyFile);
+  // Copied before the running plugin stops, so a full disk changes nothing.
+  try {
+    await fs.promises.rm(backupDir, { recursive: true, force: true });
+    if (previousArtifact && fs.existsSync(previousArtifact)) {
+      await fs.promises.mkdir(backupDir, { recursive: true });
+      await eachPart(previousArtifact, backup, fs.promises.copyFile);
+    }
+    await unloadPlugin(pluginId);
+  } catch (error) {
+    await fs.promises.rm(backupDir, { recursive: true, force: true });
+    if (staged) await removeFile(staged);
+    throw error;
   }
 
   try {
@@ -457,7 +464,7 @@ async function setPluginStateUnlocked(
   assertNotBuiltIn(pluginId);
   if (enabled && !mayRunInSafeMode(pluginId, loader.list())) {
     throw new PluginManageError(
-      "Safe mode is on, so only layout and theme plugins can start",
+      "Safe mode is on, so only what is built into Termix can start",
       409,
       "SAFE_MODE",
     );

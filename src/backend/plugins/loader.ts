@@ -108,7 +108,6 @@ interface PluginLoaderOptions {
   startFeature?: FeatureStarter;
 }
 
-/** What can still be said about a plugin folder that failed to load. */
 /**
  * A folder carries no signature, so with signing required only a signed
  * .tmxplug can install a plugin. Bundled ones are trusted by shipping in the
@@ -130,6 +129,7 @@ function assertFolderAllowed(
   }
 }
 
+/** What can still be said about a plugin folder that failed to load. */
 function describeSkipped(
   dir: string,
   name: string,

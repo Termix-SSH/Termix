@@ -116,7 +116,7 @@ export function registerStateRoutes(router: Router): void {
    *       404:
    *         description: No such plugin.
    *       409:
-   *         description: This desktop is linked to a server, which decides whether the plugin runs (it may only turn a plugin off for itself, and back on), or safe mode is on and the plugin is not a layout or theme.
+   *         description: This desktop is linked to a server, which decides whether the plugin runs (it may only turn a plugin off for itself, and back on), or safe mode is on.
    */
   router.patch(
     "/:id/state",
@@ -252,8 +252,7 @@ export function registerStateRoutes(router: Router): void {
    *         description: No such plugin, or it is not on disk.
    *       409:
    *         description: >
-   *           The plugin is off (`PLUGIN_DISABLED`), or safe mode is on and it is
-   *           not a layout or theme.
+   *           The plugin is off (`PLUGIN_DISABLED`), or safe mode is on.
    *       500:
    *         description: The plugin failed to start again.
    */
@@ -289,7 +288,7 @@ export function registerStateRoutes(router: Router): void {
         if (!mayRunInSafeMode(pluginId, loader.list())) {
           res.status(409).json({
             error:
-              "Safe mode is on, so only layout and theme plugins can start",
+              "Safe mode is on, so only what is built into Termix can start",
             code: "SAFE_MODE",
           });
           return;

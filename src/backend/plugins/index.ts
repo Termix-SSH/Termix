@@ -76,7 +76,7 @@ export async function initializePlugins(
   const safe = safeModeOn() ? safeModePluginIds(loaded) : null;
   if (safe) {
     pluginLogger.warn(
-      "Safe mode is on (TERMIX_SAFE_MODE). Only layout and theme plugins start",
+      "Safe mode is on (TERMIX_SAFE_MODE). No plugin starts, only what is built into Termix",
       { operation: "plugin_init" },
     );
   }

@@ -471,6 +471,68 @@ describe("updates", () => {
     expect(registry.download).not.toHaveBeenCalled();
   });
 
+  /** Installs 1.0.0 and offers 1.1.0 as the next release. */
+  async function installedWithUpdate() {
+    registry.index.plugins = [registryEntry("notes", [{ version: "1.0.0" }])];
+    const loader = await boot();
+    registry.download.mockImplementation(() => stageArtifact("notes"));
+    await manage.installPlugin("notes", {
+      userId: "admin",
+      capabilities: DEFAULT_CAPS,
+    });
+    registry.index.plugins = [
+      registryEntry("notes", [{ version: "1.1.0" }, { version: "1.0.0" }]),
+    ];
+    return loader;
+  }
+  const downloads = () => path.join(data, "plugins", ".downloads");
+
+  it("goes back to the copy that ran when the new one can't be loaded", async () => {
+    const loader = await installedWithUpdate();
+    registry.download.mockImplementation(async () => {
+      const staged = await stageArtifact("notes", { version: "1.1.0" });
+      fs.writeFileSync(staged.file, "not an archive");
+      return staged;
+    });
+    await expect(
+      manage.updatePlugin("notes", { userId: "admin" }),
+    ).rejects.toMatchObject({ code: "UPDATE_FAILED" });
+    expect(loader.get("notes")).toMatchObject({
+      state: "active",
+      manifest: { version: "1.0.0" },
+    });
+    expect(db.rows.get("notes")).toMatchObject({
+      state: "enabled",
+      version: "1.0.0",
+    });
+    expect(fs.readdirSync(downloads())).toEqual([]);
+  });
+
+  it("keeps the old copy running when there is no room for the update", async () => {
+    const loader = await installedWithUpdate();
+    registry.download.mockImplementation(() =>
+      stageArtifact("notes", { version: "1.1.0" }),
+    );
+    const copy = vi
+      .spyOn(fs.promises, "copyFile")
+      .mockRejectedValue(new Error("ENOSPC: no space left on device"));
+    try {
+      await expect(
+        manage.updatePlugin("notes", { userId: "admin" }),
+      ).rejects.toMatchObject({ code: "UPDATE_FAILED" });
+    } finally {
+      copy.mockRestore();
+    }
+    expect(loader.get("notes")).toMatchObject({
+      state: "active",
+      manifest: { version: "1.0.0" },
+    });
+    expect(fs.existsSync(path.join(data, "plugins", "notes.tmxplug"))).toBe(
+      true,
+    );
+    expect(fs.readdirSync(downloads())).toEqual([]);
+  });
+
   it("lists an update and skips it in update-all when pinned", async () => {
     createFixturePlugin({ id: "container-tool", root: bundled });
     registry.index.plugins = [
@@ -704,7 +766,7 @@ describe("safe mode", () => {
     delete process.env.TERMIX_SAFE_MODE;
   });
 
-  it("refuses to start a plugin that is not a layout or theme, but still stops one", async () => {
+  it("refuses to start a plugin, but still stops one", async () => {
     createFixturePlugin({ id: "base", root: bundled });
     const loader = await boot();
     await manage.setPluginState("base", false);
