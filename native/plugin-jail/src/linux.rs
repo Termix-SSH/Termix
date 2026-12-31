@@ -6,6 +6,8 @@ use landlock::{
     ABI, Access, AccessFs, AccessNet, CompatLevel, Compatible, PathBeneath, PathFd, Ruleset,
     RulesetAttr, RulesetCreatedAttr, RulesetStatus, Scope,
 };
+#[cfg(target_arch = "x86_64")]
+use seccompiler::sock_filter;
 use seccompiler::{
     BpfProgram, SeccompAction, SeccompCmpArgLen, SeccompCmpOp, SeccompCondition, SeccompFilter,
     SeccompRule, TargetArch,
@@ -158,7 +160,37 @@ fn build_filters(policy: &Policy) -> Result<Vec<BpfProgram>, String> {
         programs.push(filter(clone3, libc::ENOSYS)?);
     }
     programs.push(filter(deny, libc::EPERM)?);
+    #[cfg(target_arch = "x86_64")]
+    programs.push(refuse_x32());
     Ok(programs)
+}
+
+/// Nothing a plugin runs uses x32 call numbers, so they are all refused.
+#[cfg(target_arch = "x86_64")]
+fn refuse_x32() -> BpfProgram {
+    const X32_CALL_BIT: u32 = 0x4000_0000;
+    let step = |code: u32, jt: u8, jf: u8, k: u32| sock_filter {
+        code: code as u16,
+        jt,
+        jf,
+        k,
+    };
+    vec![
+        step(libc::BPF_LD | libc::BPF_W | libc::BPF_ABS, 0, 0, 0),
+        step(
+            libc::BPF_JMP | libc::BPF_JGE | libc::BPF_K,
+            0,
+            1,
+            X32_CALL_BIT,
+        ),
+        step(
+            libc::BPF_RET | libc::BPF_K,
+            0,
+            0,
+            libc::SECCOMP_RET_ERRNO | libc::EPERM as u32,
+        ),
+        step(libc::BPF_RET | libc::BPF_K, 0, 0, libc::SECCOMP_RET_ALLOW),
+    ]
 }
 
 pub fn prepare(policy: &Policy, program: &str) -> Result<Prepared, String> {
@@ -276,4 +308,35 @@ pub fn resident_bytes(pid: libc::pid_t) -> Option<u64> {
     let pages: u64 = text.split_whitespace().nth(1)?.parse().ok()?;
     let page = unsafe { libc::sysconf(libc::_SC_PAGESIZE) };
     Some(pages * page.max(4096) as u64)
+}
+
+#[cfg(all(test, target_arch = "x86_64"))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn x32_calls_are_refused_and_normal_ones_work() {
+        let pid = unsafe { libc::fork() };
+        assert!(pid >= 0);
+        if pid == 0 {
+            let code = unsafe {
+                libc::prctl(libc::PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0);
+                if seccompiler::apply_filter(&refuse_x32()).is_err() {
+                    libc::_exit(2);
+                }
+                let x32 = libc::syscall(0x4000_0000 | libc::SYS_getpid);
+                let errno = *libc::__errno_location();
+                let normal = libc::syscall(libc::SYS_getpid);
+                if x32 == -1 && errno == libc::EPERM && normal > 0 {
+                    0
+                } else {
+                    1
+                }
+            };
+            unsafe { libc::_exit(code) };
+        }
+        let mut status = 0;
+        unsafe { libc::waitpid(pid, &mut status, 0) };
+        assert!(libc::WIFEXITED(status) && libc::WEXITSTATUS(status) == 0);
+    }
 }
