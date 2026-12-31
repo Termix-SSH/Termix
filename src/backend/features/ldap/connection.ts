@@ -58,6 +58,10 @@ function messageOf(error: unknown): string {
   if (typeof code === "number" && /^\s*Code:/.test(message ?? "")) {
     return `${name} (code ${code})`;
   }
+  // Node adds advice for its own command line to these.
+  if (/SELF_SIGNED|UNABLE_TO_(VERIFY|GET_ISSUER)/.test(String(code))) {
+    return "The certificate is not trusted. Add the CA certificate that signed it";
+  }
   return message || String(code || error);
 }
 

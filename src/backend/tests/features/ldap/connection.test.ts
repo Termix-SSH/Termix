@@ -56,7 +56,7 @@ describe.each([
     await serve(localhost, ldaps);
     await expect(bindOnce(config(secure))).rejects.toMatchObject({
       stage: "tls",
-      message: expect.stringMatching(/self.signed/i),
+      message: expect.stringMatching(/not trusted. Add the CA certificate/),
     });
     expect(directory.binds).toEqual([]);
   });
