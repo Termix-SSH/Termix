@@ -8,6 +8,7 @@ import {
   USERS_MANAGE,
 } from "../auth/user-admin-access.js";
 import { createCurrentUserRepository } from "../database/repositories/factory.js";
+import { AccountError, takeAdminAway } from "../auth/account-lifecycle.js";
 import { deleteUserAndRelatedData } from "./delete-user-data.js";
 import { isNonEmptyString } from "../utils/values.js";
 
@@ -33,15 +34,6 @@ export async function deleteUserAsAdmin(
   }
   if (!(await canManageAccount(userId, targetUser))) {
     return { status: 403, body: { error: "Not authorized" } };
-  }
-
-  if (targetUser.isAdmin) {
-    if ((await userRepository.countAdmins()) <= 1) {
-      return {
-        status: 403,
-        body: { error: "Cannot delete the last admin user" },
-      };
-    }
   }
 
   const targetUserId = targetUser.id;
@@ -75,7 +67,14 @@ export async function deleteUserAsAdmin(
     successorUserId = successor.id;
   }
 
-  await deleteUserAndRelatedData(targetUserId, { successorUserId });
+  try {
+    await takeAdminAway(targetUserId, "Cannot delete the last admin user", () =>
+      deleteUserAndRelatedData(targetUserId, { successorUserId }),
+    );
+  } catch (error) {
+    if (!(error instanceof AccountError)) throw error;
+    return { status: 403, body: { error: error.message } };
+  }
 
   authLogger.warn("User account deleted by admin", {
     operation: "admin_delete_user",

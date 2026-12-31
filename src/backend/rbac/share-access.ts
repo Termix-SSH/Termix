@@ -7,6 +7,7 @@ import {
   createCurrentRbacAccessRepository,
   createCurrentRoleRepository,
 } from "../database/repositories/factory.js";
+import { accessChanged } from "./access-changed.js";
 import {
   PermissionManager,
   SHARE_PERMISSION_LEVELS,
@@ -94,28 +95,68 @@ export async function canManageCredentialSharing(
   };
 }
 
+interface PassedOn {
+  id: number;
+  userId: string | null;
+  roleId: number | null;
+  grantedBy: string | null;
+  permissionLevel: string;
+  expiresAt: string | null;
+}
+
 /**
- * Drops shares handed out by someone who can no longer manage sharing on the
- * host, then repeats so shares they passed on further go too.
+ * The shares that no longer lead back to the owner: whoever gave them can't
+ * manage sharing any more. Followed from the owner down, or two people who
+ * shared with each other would keep both shares alive.
  */
+async function strayGrants<Grant extends PassedOn>(
+  grants: Grant[],
+  mayAlwaysShare: (userId: string) => Promise<boolean>,
+): Promise<Grant[]> {
+  const givers = new Map<string, number[]>();
+  const managers = new Set<string>();
+  const managerRoles = new Set<number>();
+  for (const { grantedBy } of grants) {
+    if (!grantedBy || givers.has(grantedBy)) continue;
+    givers.set(
+      grantedBy,
+      await createCurrentRoleRepository().listUserRoleIds(grantedBy),
+    );
+    if (await mayAlwaysShare(grantedBy)) managers.add(grantedBy);
+  }
+  const mayShare = (userId: string) =>
+    managers.has(userId) ||
+    (givers.get(userId) ?? []).some((roleId) => managerRoles.has(roleId));
+
+  const now = new Date().toISOString();
+  let stray = grants;
+  for (;;) {
+    const kept = stray.filter((g) => !g.grantedBy || mayShare(g.grantedBy));
+    if (kept.length === 0) return stray;
+    for (const grant of kept) {
+      if (grant.permissionLevel !== "manage") continue;
+      if (grant.expiresAt && grant.expiresAt < now) continue;
+      if (grant.userId) managers.add(grant.userId);
+      if (grant.roleId !== null) managerRoles.add(grant.roleId);
+    }
+    stray = stray.filter((grant) => !kept.includes(grant));
+  }
+}
+
+/** Drops shares handed out by someone who can no longer share the host. */
 export async function pruneHostGrants(hostId: number): Promise<number> {
   const repository = createCurrentRbacAccessRepository();
   const ownerId =
     await createCurrentHostResolutionRepository().findHostOwnerId(hostId);
-  let removed = 0;
-  for (let changed = true; changed;) {
-    changed = false;
-    for (const grant of await repository.listHostAccess(hostId)) {
-      if (!grant.grantedBy || grant.grantedBy === ownerId) continue;
-      if ((await canManageHostSharing(grant.grantedBy, hostId)).allowed) {
-        continue;
-      }
-      await repository.revokeHostAccess(grant.id, hostId);
-      removed++;
-      changed = true;
-    }
-  }
-  return removed;
+  const stray = await strayGrants(
+    await repository.listHostAccess(hostId),
+    async (userId) =>
+      userId === ownerId || permissionManager.hasAdminBypass(userId),
+  );
+  for (const grant of stray)
+    await repository.revokeHostAccess(grant.id, hostId);
+  accessChanged();
+  return stray.length;
 }
 
 /** pruneHostGrants for credential shares. */
@@ -126,23 +167,12 @@ export async function pruneCredentialGrants(
   const owner =
     await createCurrentCredentialRepository().findById(credentialId);
   if (!owner) return 0;
-  let removed = 0;
-  for (let changed = true; changed;) {
-    changed = false;
-    for (const grant of await repository.listForCredential(credentialId)) {
-      if (!grant.grantedBy || grant.grantedBy === owner.userId) continue;
-      if (
-        (await canManageCredentialSharing(grant.grantedBy, credentialId))
-          .allowed
-      ) {
-        continue;
-      }
-      await repository.revoke(grant.id, credentialId);
-      removed++;
-      changed = true;
-    }
-  }
-  return removed;
+  const stray = await strayGrants(
+    await repository.listForCredential(credentialId),
+    async (userId) => userId === owner.userId,
+  );
+  for (const grant of stray) await repository.revoke(grant.id, credentialId);
+  return stray.length;
 }
 
 /** Prunes everything these users shared, after they lost a role. */

@@ -20,6 +20,7 @@ import { logAudit } from "../audit/audit-logger.js";
 import { AuthManager } from "./auth-manager.js";
 import { PermissionManager } from "../rbac/permission-manager.js";
 import { takeRoleFromUser } from "../rbac/role-grants.js";
+import { AccountError, takeAdminAway } from "./account-lifecycle.js";
 import { afterAdminStatusChange } from "./admin-status.js";
 import {
   createCurrentRoleRepository,
@@ -97,8 +98,11 @@ export async function syncAdmin(
   isAdmin: boolean,
 ): Promise<UserRecord> {
   if (!!user.isAdmin === isAdmin) return user;
+  const save = () => createCurrentUserRepository().update(user.id, { isAdmin });
   const updated =
-    (await createCurrentUserRepository().update(user.id, { isAdmin })) ?? user;
+    (await (isAdmin
+      ? save()
+      : takeAdminAway(user.id, "Cannot remove the last admin", save))) ?? user;
   try {
     await createCurrentRoleRepository().switchUserRoleName({
       userId: user.id,
@@ -460,7 +464,15 @@ export async function findOrProvisionExternalUser(
 
     const wantsAdmin = adminFromIdentity(identity);
     if (wantsAdmin !== undefined) {
-      user = await syncAdmin(user, wantsAdmin);
+      try {
+        user = await syncAdmin(user, wantsAdmin);
+      } catch (error) {
+        if (!(error instanceof AccountError)) throw error;
+        authLogger.warn("The last admin stays one against the provider", {
+          operation: "external_admin_sync",
+          userId: user.id,
+        });
+      }
     }
   }
 

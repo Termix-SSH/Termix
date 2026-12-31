@@ -44,7 +44,7 @@ describe("admin alerts", () => {
     ["make_admin", "alice made bob an admin"],
     ["create_role", "alice created the role bob"],
     ["update_role", "alice changed the role bob"],
-    ["assign_role", "alice gave the role bob to a user (null)"],
+    ["assign_role", "alice gave the role bob to a user"],
     ["create_server_backup", "alice made a full backup of the server (bob)"],
     ["download_server_backup", "alice downloaded the server backup bob"],
     ["delete_server_backup", "alice deleted the server backup bob"],

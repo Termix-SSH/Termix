@@ -1,12 +1,8 @@
 import type { Request, Router, Response } from "express";
 import type { AuthenticatedRequest } from "../../../types/index.js";
-import {
-  getAuditUsername,
-  getRequestMeta,
-  logAudit,
-} from "../../audit/audit-logger.js";
 import { createCurrentCredentialAccessRepository } from "../../database/repositories/factory.js";
 import { databaseLogger } from "../../logging/logger.js";
+import { auditChange } from "../audit-change.js";
 import { grantCredentialShares } from "../credential-share-grants.js";
 import {
   canManageCredentialSharing,
@@ -94,18 +90,12 @@ export function registerCredentialShareRoutes(router: Router): void {
           expiresAt,
         });
 
-        const { ipAddress, userAgent } = getRequestMeta(req);
-        await logAudit({
-          userId,
-          username: await getAuditUsername(userId),
-          action: "credential_share",
-          resourceType: "credential",
-          resourceId: String(credentialId),
-          details: JSON.stringify({ targets, permissionLevel, expiresAt }),
-          ipAddress,
-          userAgent,
-          success: true,
-        });
+        await auditChange(
+          req,
+          "credential_share",
+          { type: "credential", id: credentialId },
+          { targets, permissionLevel, expiresAt },
+        );
 
         await pruneCredentialGrants(credentialId);
         res.json({ success: true, permissionLevel, expiresAt });
@@ -210,11 +200,18 @@ export function registerCredentialShareRoutes(router: Router): void {
           return res.status(403).json({ error: "Not allowed" });
         }
         const repository = createCurrentCredentialAccessRepository();
-        if (!(await repository.findById(accessId, credentialId))) {
+        const grant = await repository.findById(accessId, credentialId);
+        if (!grant) {
           return res.status(404).json({ error: "Access grant not found" });
         }
         await repository.revoke(accessId, credentialId);
         await pruneCredentialGrants(credentialId);
+        await auditChange(
+          req,
+          "credential_unshare",
+          { type: "credential", id: credentialId },
+          grant.userId ? { userId: grant.userId } : { roleId: grant.roleId },
+        );
         res.json({ success: true });
       } catch (error) {
         databaseLogger.error("Failed to revoke credential access", error, {

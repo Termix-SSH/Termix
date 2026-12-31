@@ -1,4 +1,4 @@
-import { and, eq, inArray, or } from "drizzle-orm";
+import { and, eq, inArray, lt, or } from "drizzle-orm";
 import { folderAccess, roles, users } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
 import { likePrefix } from "./like-prefix.js";
@@ -145,6 +145,12 @@ export class FolderAccessRepository {
       .where(
         and(eq(folderAccess.id, id), eq(folderAccess.ownerUserId, ownerUserId)),
       );
+  }
+
+  async deleteExpired(now = new Date().toISOString()): Promise<void> {
+    await this.context.drizzle
+      .delete(folderAccess)
+      .where(lt(folderAccess.expiresAt, now));
   }
 
   /** Follows a folder rename, including subfolders. */

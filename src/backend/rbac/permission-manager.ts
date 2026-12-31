@@ -1,11 +1,11 @@
 import type { Request, Response, NextFunction } from "express";
 import {
-  createCurrentAccessReviewRepository,
   createCurrentRbacAccessRepository,
   createCurrentRoleRepository,
   createCurrentUserRepository,
   createCurrentHostResolutionRepository,
 } from "../database/repositories/factory.js";
+import { accessChanged } from "./access-changed.js";
 import { strongerGrant } from "../database/repositories/rbac-access-repository.js";
 import { databaseLogger } from "../logging/logger.js";
 import { coreTimers } from "../schedule/timers.js";
@@ -108,10 +108,6 @@ class PermissionManager {
   private constructor() {
     this.permissionCache = new Map();
 
-    coreTimers.every(60 * 1000, () => this.cleanupExpiredAccess(), {
-      id: "host_access_cleanup",
-    });
-
     // Entries expire on read against their own timestamp, so this sweep only
     // has to drop ones nobody has come back for. Flushing the whole map on a
     // timer instead expired every active user at the same instant, so each
@@ -126,11 +122,6 @@ class PermissionManager {
     return this.instance;
   }
 
-  private async cleanupExpiredAccess(): Promise<void> {
-    await createCurrentRbacAccessRepository().deleteExpiredHostAccess();
-    await createCurrentAccessReviewRepository().deleteExpired();
-  }
-
   private evictExpiredPermissions(): void {
     const now = Date.now();
     for (const [userId, entry] of this.permissionCache) {
@@ -143,6 +134,7 @@ class PermissionManager {
   invalidateUserPermissionCache(userId: string): void {
     this.cacheEpoch++;
     this.permissionCache.delete(userId);
+    accessChanged();
   }
 
   async getUserPermissions(userId: string): Promise<string[]> {

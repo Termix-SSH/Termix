@@ -139,14 +139,6 @@ export function createPluginUsers(
     }
   }
 
-  async function lastAdminGuard(user: UserRecord, message: string) {
-    if (!user.isAdmin || user.disabledAt) return;
-    const { createCurrentUserRepository } = await repositories();
-    if ((await createCurrentUserRepository().countAdmins()) <= 1) {
-      await refuse(message, "last_admin");
-    }
-  }
-
   return {
     getLocale: async (userId) => {
       await read("users_get_locale");
@@ -265,12 +257,14 @@ export function createPluginUsers(
     delete: async (userId, options) => {
       await write("users_delete");
       const user = await target(userId);
-      await lastAdminGuard(user, "Cannot delete the last admin");
       const successorUserId = options?.successorUserId || undefined;
       if (successorUserId) await target(successorUserId);
       const { deleteUserAndRelatedData } =
         await import("../users/delete-user-data.js");
-      await deleteUserAndRelatedData(user.id, { successorUserId });
+      const { takeAdminAway } = await lifecycle();
+      await takeAdminAway(user.id, "Cannot delete the last admin", () =>
+        deleteUserAndRelatedData(user.id, { successorUserId }),
+      );
       await audit("plugin_user_delete", user, {
         successorUserId: successorUserId ?? null,
       });
@@ -292,7 +286,6 @@ export function createPluginUsers(
       await write("users_set_admin");
       const user = await target(userId);
       if (!!user.isAdmin === !!isAdmin) return;
-      if (!isAdmin) await lastAdminGuard(user, "Cannot remove the last admin");
       const { syncAdmin } = await provisioning();
       await syncAdmin(user, !!isAdmin);
       await audit(isAdmin ? "plugin_make_admin" : "plugin_remove_admin", user);

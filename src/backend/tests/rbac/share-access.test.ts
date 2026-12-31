@@ -2,14 +2,17 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 interface Grant {
   id: number;
-  userId: string;
+  userId: string | null;
   grantedBy: string;
   permissionLevel: string;
+  roleId: number | null;
+  expiresAt: string | null;
 }
 
 const state = vi.hoisted(() => ({
   hostGrants: [] as Grant[],
   credentialGrants: [] as Grant[],
+  roles: {} as Record<string, number[]>,
 }));
 
 const canManage = (grants: Grant[], userId: string) =>
@@ -33,6 +36,7 @@ vi.mock("../../rbac/permission-manager.js", () => ({
         hasAccess: canManage(state.hostGrants, userId),
         isOwner: userId === "owner",
       }),
+      hasAdminBypass: async () => false,
       requirePermission: () => vi.fn(),
       requireAdmin: () => vi.fn(),
       invalidateUserPermissionCache: vi.fn(),
@@ -55,7 +59,9 @@ vi.mock("../../database/repositories/factory.js", () => ({
   createCurrentCredentialRepository: () => ({
     findById: async () => ({ id: 5, userId: "owner" }),
   }),
-  createCurrentRoleRepository: () => ({ listUserRoleIds: async () => [] }),
+  createCurrentRoleRepository: () => ({
+    listUserRoleIds: async (id: string) => state.roles[id] ?? [],
+  }),
   createCurrentCredentialAccessRepository: () => ({
     listForCredential: async () => [...state.credentialGrants],
     findActiveGrant: async (_id: number, userId: string) =>
@@ -76,16 +82,33 @@ const {
   clampToGrantorExpiry,
 } = await import("../../rbac/share-access.js");
 
+const grant = (
+  id: number,
+  userId: string | null,
+  grantedBy: string,
+  permissionLevel: string,
+  more: Partial<Grant> = {},
+): Grant => ({
+  id,
+  userId,
+  grantedBy,
+  permissionLevel,
+  roleId: null,
+  expiresAt: null,
+  ...more,
+});
+
 const chain = (): Grant[] => [
-  { id: 2, userId: "bob", grantedBy: "alice", permissionLevel: "manage" },
-  { id: 3, userId: "carol", grantedBy: "bob", permissionLevel: "view" },
-  { id: 4, userId: "dave", grantedBy: "owner", permissionLevel: "view" },
+  grant(2, "bob", "alice", "manage"),
+  grant(3, "carol", "bob", "view"),
+  grant(4, "dave", "owner", "view"),
 ];
 
 describe("share pruning", () => {
   beforeEach(() => {
     state.hostGrants = chain();
     state.credentialGrants = chain();
+    state.roles = {};
   });
 
   it("drops host shares passed on by someone who lost manage", async () => {
@@ -94,14 +117,22 @@ describe("share pruning", () => {
   });
 
   it("keeps shares while the granter can still manage", async () => {
-    state.hostGrants.push({
-      id: 1,
-      userId: "alice",
-      grantedBy: "owner",
-      permissionLevel: "manage",
-    });
+    state.hostGrants.push(grant(1, "alice", "owner", "manage"));
     expect(await pruneHostGrants(1)).toBe(0);
     expect(state.hostGrants).toHaveLength(4);
+  });
+
+  it("counts manage that comes from a role, until it ends", async () => {
+    const viaRole = (expiresAt: string | null) => [
+      grant(1, "carol", "bob", "view"),
+      grant(2, null, "owner", "manage", { roleId: 7, expiresAt }),
+    ];
+    state.roles = { bob: [7] };
+    state.hostGrants = viaRole(null);
+    expect(await pruneHostGrants(1)).toBe(0);
+    state.hostGrants = viaRole("2020-01-01T00:00:00.000Z");
+    expect(await pruneHostGrants(1)).toBe(1);
+    expect(state.hostGrants.map((g) => g.id)).toEqual([2]);
   });
 
   it("drops credential shares the same way", async () => {

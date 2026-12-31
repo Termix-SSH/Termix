@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { hostAccess, hosts, roles, users } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
 import { rowsAffected } from "./mutation-result.js";
@@ -250,19 +250,20 @@ export class RbacAccessRepository {
       .orderBy(desc(hostAccess.createdAt));
   }
 
+  /** Resolves to the hosts that lost a share. */
   async deleteExpiredHostAccess(
     now = new Date().toISOString(),
-  ): Promise<number> {
-    const result = await this.context.drizzle
-      .delete(hostAccess)
-      .where(
-        and(
-          sql`${hostAccess.expiresAt} IS NOT NULL`,
-          sql`${hostAccess.expiresAt} <= ${now}`,
-        ),
-      );
-
-    return rowsAffected(result);
+  ): Promise<number[]> {
+    // A share without an end date never matches.
+    const expired = lt(hostAccess.expiresAt, now);
+    const rows = await this.context.drizzle
+      .selectDistinct({ hostId: hostAccess.hostId })
+      .from(hostAccess)
+      .where(expired);
+    if (rows.length > 0) {
+      await this.context.drizzle.delete(hostAccess).where(expired);
+    }
+    return rows.map((row) => row.hostId);
   }
 
   async findActiveHostAccess(

@@ -97,6 +97,12 @@ vi.mock("../../../database/repositories/factory.js", () => ({
   createCurrentRoleRepository: () => ({
     switchUserRoleName: async () => {},
     assignRoleNameToUser: async () => {},
+    listAllUserRolePermissions: async () =>
+      [...state.rolePermissions].map(([userId, permissions]) => ({
+        userId,
+        roleName: "custom",
+        permissions: JSON.stringify(permissions),
+      })),
     listUserRolePermissions: async (userId: string) => [
       {
         roleName: "custom",

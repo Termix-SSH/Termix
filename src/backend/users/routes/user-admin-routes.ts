@@ -5,7 +5,8 @@ import { authLogger } from "../../logging/logger.js";
 import { logAudit, getRequestMeta } from "../../audit/audit-logger.js";
 import { holdIfNeeded } from "../../auth/admin-holds.js";
 import { afterAdminStatusChange } from "../../auth/admin-status.js";
-import { canViewUsers } from "../../auth/user-admin-access.js";
+import { AccountError, takeAdminAway } from "../../auth/account-lifecycle.js";
+import { accountsAbove, canViewUsers } from "../../auth/user-admin-access.js";
 import { isActiveAdmin } from "../../rbac/permission-manager.js";
 import { UserKeyManager } from "../../crypto/user-keys.js";
 import {
@@ -139,6 +140,10 @@ export function registerUserAdminRoutes(
           )
         : new Set<string>();
 
+      const above = canView
+        ? await accountsAbove((req as AuthenticatedRequest).userId, pageUsers)
+        : new Set<string>();
+
       res.json({
         users: pageUsers.map((u) => ({
           userId: u.id,
@@ -152,6 +157,8 @@ export function registerUserAdminRoutes(
           disabled: !!u.disabledAt,
           ...(canView
             ? {
+                // Holds admin rights the caller lacks, so can't be changed.
+                above_caller: above.has(u.id),
                 data_unlocked: unlocked.has(u.id),
                 second_factor_enabled: secondFactorUsers.has(u.id),
                 email: u.email ?? null,
@@ -322,7 +329,9 @@ export function registerUserAdminRoutes(
         return res.status(400).json({ error: "User is not an admin" });
       }
 
-      await userRepository.update(targetUser.id, { isAdmin: false });
+      await takeAdminAway(targetUser.id, "Cannot remove the last admin", () =>
+        userRepository.update(targetUser.id, { isAdmin: false }),
+      );
 
       try {
         await createCurrentRoleRepository().switchUserRoleName({
@@ -368,6 +377,9 @@ export function registerUserAdminRoutes(
         message: `Admin status removed from ${targetUser.username}`,
       });
     } catch (err) {
+      if (err instanceof AccountError) {
+        return res.status(400).json({ error: err.message });
+      }
       authLogger.error("Failed to remove admin status", err);
       res.status(500).json({ error: "Failed to remove admin status" });
     }

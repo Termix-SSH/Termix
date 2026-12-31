@@ -3,6 +3,7 @@ import type { RequestHandler, Router } from "express";
 import { answerIfBusy, verifyPassword } from "../../auth/passwords.js";
 import { authLogger } from "../../logging/logger.js";
 import { createCurrentUserRepository } from "../../database/repositories/factory.js";
+import { AccountError, takeAdminAway } from "../../auth/account-lifecycle.js";
 import { deleteUserAndRelatedData } from "../delete-user-data.js";
 import { isNonEmptyString } from "../../utils/values.js";
 
@@ -73,19 +74,18 @@ export function registerUserDeleteAccountRoutes(
         return res.status(401).json({ error: "Incorrect password" });
       }
 
-      if (userRecord.isAdmin && (await userRepository.countAdmins()) <= 1) {
-        return res
-          .status(403)
-          .json({ error: "Cannot delete the last admin user" });
-      }
-
       // Same cleanup as an admin delete, so plugins hear user.deleted too.
-      await deleteUserAndRelatedData(userId);
+      await takeAdminAway(userId, "Cannot delete the last admin user", () =>
+        deleteUserAndRelatedData(userId),
+      );
 
       authLogger.success(`User account deleted: ${userRecord.username}`);
       res.json({ message: "Account deleted successfully" });
     } catch (err) {
       if (answerIfBusy(res, err)) return;
+      if (err instanceof AccountError) {
+        return res.status(403).json({ error: err.message });
+      }
       authLogger.error("Failed to delete user account", err);
       res.status(500).json({ error: "Failed to delete account" });
     }

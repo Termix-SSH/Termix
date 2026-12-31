@@ -1,14 +1,7 @@
 import type { Request, RequestHandler, Response, Router } from "express";
 import type { AuthenticatedRequest } from "../../../types/index.js";
-import {
-  API_KEY_SCOPES,
-  DEFAULT_KEY_DAYS,
-  DEFAULT_KEY_SCOPES,
-  FULL_ACCESS_SCOPE,
-} from "../../operations/key-scopes.js";
 import crypto from "crypto";
 import { nanoid } from "nanoid";
-import { addressListError, readAddressList } from "../../http/address-list.js";
 import { hashToken } from "../../crypto/token-hash.js";
 import { authLogger } from "../../logging/logger.js";
 import {
@@ -20,6 +13,7 @@ import {
   createCurrentApiKeyRepository,
   createCurrentUserRepository,
 } from "../../database/repositories/factory.js";
+import { ApiKeyInputError, readApiKeyInput } from "../api-key-input.js";
 
 export function registerUserApiKeyRoutes(
   router: Router,
@@ -205,100 +199,24 @@ export function registerUserApiKeyRoutes(
    */
   async function createKey(req: Request, res: Response, self: boolean) {
     try {
-      const { name, expiresAt, scopes } = req.body;
-      const { hostIds, autoApprove, allowedAddresses } = req.body;
       const targetUserId: unknown = self
         ? (req as AuthenticatedRequest).userId
         : req.body.userId;
       const apiKeyRepository = createCurrentApiKeyRepository();
       const userRepository = createCurrentUserRepository();
 
-      if (typeof name !== "string" || !name.trim()) {
-        return res.status(400).json({ error: "name is required" });
-      }
+      // Plugin pages may ask for their own keys, so those only do actions.
+      const input = readApiKeyInput(req.body, { actionsOnly: self });
       if (typeof targetUserId !== "string" || !targetUserId.trim()) {
         return res.status(400).json({ error: "userId is required" });
       }
-
       const targetUser = await userRepository.findById(targetUserId);
       if (!targetUser) {
         return res.status(404).json({ error: "Target user not found" });
       }
-
-      let expiresAtValue: string | null = null;
-      if (expiresAt === undefined) {
-        expiresAtValue = new Date(
-          Date.now() + DEFAULT_KEY_DAYS * 24 * 60 * 60 * 1000,
-        ).toISOString();
-      } else if (expiresAt !== null && expiresAt !== "never") {
-        const parsed = new Date(expiresAt);
-        if (isNaN(parsed.getTime())) {
-          return res.status(400).json({ error: "Invalid expiresAt date" });
-        }
-        if (parsed <= new Date()) {
-          return res
-            .status(400)
-            .json({ error: "expiresAt must be in the future" });
-        }
-        expiresAtValue = parsed.toISOString();
-      }
-
-      let scopesValue: string[] | null = [...DEFAULT_KEY_SCOPES];
-      if (scopes !== undefined && scopes !== null) {
-        const known = [...API_KEY_SCOPES, FULL_ACCESS_SCOPE] as string[];
-        if (
-          !Array.isArray(scopes) ||
-          scopes.some((scope) => !known.includes(String(scope)))
-        ) {
-          return res.status(400).json({ error: "Unknown API key scope" });
-        }
-        const picked = [...new Set(scopes as string[])];
-        if (picked.includes(FULL_ACCESS_SCOPE)) {
-          if (picked.length > 1) {
-            return res
-              .status(400)
-              .json({ error: "full can't be combined with other scopes" });
-          }
-          scopesValue = null;
-        } else if (picked.length > 0) {
-          scopesValue = picked;
-        }
-      }
-
-      // Only the gate checks these, so they go on keys that reach nothing else.
-      const limited = hostIds != null || autoApprove === true;
-      const actionsOnly =
-        scopesValue !== null &&
-        scopesValue.every((scope) => scope.startsWith("operations:"));
-      // Plugin pages may ask for this route, so it only makes action keys.
-      if (self && (scopes == null || !actionsOnly)) {
-        return res
-          .status(400)
-          .json({ error: "Only keys limited to actions can be made here" });
-      }
-      if (limited && !actionsOnly) {
-        return res.status(400).json({
-          error: "hostIds and autoApprove need a key limited to actions",
-        });
-      }
-      if (
-        hostIds != null &&
-        !(Array.isArray(hostIds) && hostIds.every(Number.isInteger))
-      ) {
-        return res.status(400).json({ error: "hostIds must be host ids" });
-      }
-      const hostIdsValue: number[] | null = hostIds ?? null;
-
-      const addressInput = readAddressList(allowedAddresses ?? []);
-      const addressProblem = addressListError(addressInput);
-      if (addressProblem) {
-        return res
-          .status(400)
-          .json({ error: addressProblem, code: "INVALID_ADDRESS" });
-      }
-      const addressesValue = addressInput?.addresses.length
-        ? addressInput.addresses
-        : null;
+      const { scopes, hostIds, allowedAddresses } = input;
+      const list = (value: unknown[] | null) =>
+        value ? JSON.stringify(value) : null;
 
       const rawToken = "tmx_" + crypto.randomBytes(32).toString("hex");
       const tokenPrefix = rawToken.substring(0, 12);
@@ -309,40 +227,35 @@ export function registerUserApiKeyRoutes(
       await apiKeyRepository.create({
         id: keyId,
         userId: targetUserId,
-        name: name.trim(),
+        name: input.name,
         tokenHash,
         tokenPrefix,
         createdAt: now,
-        expiresAt: expiresAtValue,
+        expiresAt: input.expiresAt,
         lastUsedAt: null,
         isActive: true,
-        scopes: scopesValue ? JSON.stringify(scopesValue) : null,
-        hostIds: hostIdsValue ? JSON.stringify(hostIdsValue) : null,
-        autoApprove: autoApprove === true,
-        allowedAddresses: addressesValue
-          ? JSON.stringify(addressesValue)
-          : null,
+        scopes: list(scopes),
+        hostIds: list(hostIds),
+        autoApprove: input.autoApprove,
+        allowedAddresses: list(allowedAddresses),
       });
 
       const actorId = (req as AuthenticatedRequest).userId;
       const { ipAddress, userAgent } = getRequestMeta(req);
-      const actorRecord = actorId
-        ? await userRepository.findById(actorId)
-        : null;
       await logAudit({
         userId: actorId,
-        username: actorRecord?.username ?? actorId,
+        username: await getAuditUsername(actorId),
         action: "create_api_key",
         resourceType: "api_key",
         resourceId: keyId,
-        resourceName: name.trim(),
+        resourceName: input.name,
         details: JSON.stringify({
           targetUserId,
           targetUsername: targetUser.username,
-          scopes: scopesValue,
-          hostIds: hostIdsValue,
-          autoApprove: autoApprove === true,
-          allowedAddresses: addressesValue,
+          scopes,
+          hostIds,
+          autoApprove: input.autoApprove,
+          allowedAddresses,
         }),
         ipAddress,
         userAgent,
@@ -350,20 +263,18 @@ export function registerUserApiKeyRoutes(
       });
 
       return res.status(201).json({
+        ...input,
         id: keyId,
-        name: name.trim(),
         userId: targetUserId,
         username: targetUser.username,
         tokenPrefix,
         createdAt: now,
-        expiresAt: expiresAtValue,
-        scopes: scopesValue,
-        hostIds: hostIdsValue,
-        autoApprove: autoApprove === true,
-        allowedAddresses: addressesValue,
         token: rawToken,
       });
     } catch (err) {
+      if (err instanceof ApiKeyInputError) {
+        return res.status(400).json({ error: err.message, code: err.code });
+      }
       authLogger.error("Failed to create API key", err);
       return res.status(500).json({ error: "Failed to create API key" });
     }

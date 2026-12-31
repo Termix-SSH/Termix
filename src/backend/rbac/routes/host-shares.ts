@@ -7,6 +7,7 @@ import {
 } from "../../database/repositories/factory.js";
 import { requireUnlockedHost } from "../../hosts/locks.js";
 import { databaseLogger } from "../../logging/logger.js";
+import { auditChange } from "../audit-change.js";
 import { grantHostShares } from "../host-share-grants.js";
 import { SHARE_PERMISSION_LEVELS } from "../permission-manager.js";
 import {
@@ -34,6 +35,9 @@ async function manageSharing(res: Response, userId: string, hostId: number) {
   res.status(403).json({ error: "You may not manage sharing on this host" });
   return null;
 }
+
+const sharedWith = (grant: { userId: string | null; roleId: number | null }) =>
+  grant.userId ? { userId: grant.userId } : { roleId: grant.roleId };
 
 export function registerHostShareRoutes(router: Router): void {
   /**
@@ -170,6 +174,12 @@ export function registerHostShareRoutes(router: Router): void {
         });
 
         await pruneHostGrants(hostId);
+        await auditChange(
+          req,
+          "host_share",
+          { type: "host", id: hostId },
+          { targets, permissionLevel, expiresAt },
+        );
         databaseLogger.success("Host shared successfully", {
           operation: "rbac_host_share_success",
           userId,
@@ -196,51 +206,6 @@ export function registerHostShareRoutes(router: Router): void {
     },
   );
 
-  /**
-   * @openapi
-   * /rbac/host/{id}/access/{accessId}:
-   *   patch:
-   *     summary: Update a host access grant
-   *     description: Changes the permission level and/or expiry of an existing host access grant. Allowed for the host owner or recipients holding the manage level.
-   *     tags:
-   *       - RBAC
-   *     parameters:
-   *       - in: path
-   *         name: id
-   *         required: true
-   *         schema:
-   *           type: integer
-   *       - in: path
-   *         name: accessId
-   *         required: true
-   *         schema:
-   *           type: integer
-   *     requestBody:
-   *       required: true
-   *       content:
-   *         application/json:
-   *           schema:
-   *             type: object
-   *             properties:
-   *               permissionLevel:
-   *                 type: string
-   *                 enum: [connect, view, edit, manage]
-   *               durationHours:
-   *                 type: number
-   *                 nullable: true
-   *                 description: Hours from now until the grant expires; null clears the expiry.
-   *     responses:
-   *       200:
-   *         description: Grant updated successfully.
-   *       400:
-   *         description: Invalid request.
-   *       403:
-   *         description: Caller may not manage sharing on this host.
-   *       404:
-   *         description: Grant not found.
-   *       500:
-   *         description: Failed to update grant.
-   */
   /**
    * @openapi
    * /rbac/host/{id}/access/{accessId}:
@@ -287,6 +252,7 @@ export function registerHostShareRoutes(router: Router): void {
   router.patch(
     "/host/:id/access/:accessId",
     authenticateJWT,
+    permissionManager.requirePermission("hosts.share"),
     requireUnlockedHost,
     async (req: Request, res: Response) => {
       const rule = shareRuleIds(req);
@@ -344,6 +310,12 @@ export function registerHostShareRoutes(router: Router): void {
         );
         await pruneHostGrants(hostId);
 
+        await auditChange(
+          req,
+          "host_share_change",
+          { type: "host", id: hostId },
+          { ...update, ...sharedWith(grant) },
+        );
         databaseLogger.info("Host access grant updated", {
           operation: "rbac_host_access_update",
           userId,
@@ -355,7 +327,8 @@ export function registerHostShareRoutes(router: Router): void {
         res.json({
           success: true,
           message: "Access updated",
-          expiresAt: update.expiresAt ?? grant.expiresAt,
+          expiresAt:
+            update.expiresAt === undefined ? grant.expiresAt : update.expiresAt,
         });
       } catch (error) {
         databaseLogger.error("Failed to update host access", error, {
@@ -410,11 +383,18 @@ export function registerHostShareRoutes(router: Router): void {
       try {
         if (!(await manageSharing(res, userId, hostId))) return;
 
-        await createCurrentRbacAccessRepository().revokeHostAccess(
-          accessId,
-          hostId,
-        );
+        const repository = createCurrentRbacAccessRepository();
+        const grant = await repository.findHostAccessById(accessId, hostId);
+        await repository.revokeHostAccess(accessId, hostId);
         await pruneHostGrants(hostId);
+        if (grant) {
+          await auditChange(
+            req,
+            "host_unshare",
+            { type: "host", id: hostId },
+            sharedWith(grant),
+          );
+        }
         databaseLogger.info("Permission revoked", {
           operation: "rbac_permission_revoke",
           adminId: userId,

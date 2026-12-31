@@ -11,6 +11,7 @@ import {
   sendHostLocked,
 } from "../../hosts/locks.js";
 import { databaseLogger } from "../../logging/logger.js";
+import { auditChange } from "../audit-change.js";
 import { grantHostShares } from "../host-share-grants.js";
 import { SHARE_PERMISSION_LEVELS } from "../permission-manager.js";
 import {
@@ -172,6 +173,12 @@ export function registerFolderShareRoutes(router: Router): void {
 
         const sharedCount = hostResults.filter((r) => r.shared).length;
 
+        await auditChange(
+          req,
+          "folder_share",
+          { type: "folder", id: folder, name: folder },
+          { targets, permissionLevel, expiresAt, hosts: sharedCount },
+        );
         databaseLogger.success("Folder shared successfully", {
           operation: "rbac_folder_share_success",
           userId,
@@ -275,38 +282,26 @@ export function registerFolderShareRoutes(router: Router): void {
       if (isNaN(ruleId)) {
         return res.status(400).json({ error: "Invalid rule ID" });
       }
+      const { userId } = req as AuthenticatedRequest;
       try {
         const repository = createCurrentFolderAccessRepository();
-        const rule = await repository.findById(
-          ruleId,
-          (req as AuthenticatedRequest).userId,
-        );
+        const rule = await repository.findById(ruleId, userId);
         if (!rule) {
           return res.status(404).json({ error: "Rule not found" });
         }
-        await repository.deleteById(
-          ruleId,
-          (req as AuthenticatedRequest).userId,
-        );
+        await repository.deleteById(ruleId, userId);
 
         let removedFromHosts = 0;
         if (req.query.fromHosts === "true") {
           const hosts =
             await createCurrentHostFolderRepository().listHostsInFolder(
-              (req as AuthenticatedRequest).userId,
+              userId,
               rule.folder,
             );
           const access = createCurrentRbacAccessRepository();
           for (const host of hosts) {
             if (hostLock(host.id)) continue;
-            if (
-              !(
-                await canManageHostSharing(
-                  (req as AuthenticatedRequest).userId,
-                  host.id,
-                )
-              ).allowed
-            )
+            if (!(await canManageHostSharing(userId, host.id)).allowed)
               continue;
             let changed = false;
             const entries = await access.listHostAccess(host.id);
@@ -318,6 +313,17 @@ export function registerFolderShareRoutes(router: Router): void {
             if (changed) await pruneHostGrants(host.id);
           }
         }
+        await auditChange(
+          req,
+          "folder_unshare",
+          { type: "folder", id: rule.folder, name: rule.folder },
+          {
+            ...(rule.userId
+              ? { userId: rule.userId }
+              : { roleId: rule.roleId }),
+            hosts: removedFromHosts,
+          },
+        );
         res.json({ success: true, removedFromHosts });
       } catch (error) {
         databaseLogger.error("Failed to delete folder access rule", error, {

@@ -868,6 +868,7 @@ describe("external identities", () => {
   });
 
   it("keeps admin in step with the provider's admin group", async () => {
+    addUser({ id: "a1", username: "root", isAdmin: true });
     addUser({
       id: "u9",
       username: "Alice",
@@ -887,6 +888,28 @@ describe("external identities", () => {
       { methodId: "oidc", rememberMe: false },
     );
     expect(h.state.users.get("u9")!.isAdmin).toBe(false);
+  });
+
+  it("never takes admin from the last one", async () => {
+    addUser({
+      id: "u9",
+      username: "Alice",
+      passwordHash: "",
+      isAdmin: true,
+    });
+    h.state.identities.push({
+      id: 1,
+      userId: "u9",
+      providerId: "3",
+      subject: "sub-1",
+      email: null,
+    });
+    await runLogin(
+      fakeRequest() as never,
+      { ...external, isAdmin: false },
+      { methodId: "oidc", rememberMe: false },
+    );
+    expect(h.state.users.get("u9")!.isAdmin).toBe(true);
   });
 
   it("follows a role map that names admin through the admin flag", async () => {

@@ -74,6 +74,7 @@ vi.mock("../../../database/repositories/factory.js", () => ({
     assignRoleToUser: async () => undefined,
     removeRoleFromUser: async () => undefined,
     listUserRoleIds: async () => [],
+    listUserRolePermissions: async () => [],
   }),
   createCurrentUserRepository: () => ({
     findById: async () => ({ id: "u2", username: "bob" }),
@@ -207,7 +208,7 @@ describe("role changes are audited", () => {
     );
     expect(lastAudit()).toMatchObject({
       action: "assign_role",
-      details: JSON.stringify({ targetUserId: "u2" }),
+      details: JSON.stringify({ targetUserId: "u2", targetUsername: "bob" }),
     });
     expect((await call("DELETE", "/users/u2/roles/7")).status).toBe(200);
     expect(lastAudit()).toMatchObject({ action: "remove_role" });

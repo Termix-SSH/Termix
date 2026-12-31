@@ -1,4 +1,5 @@
 import { PermissionManager } from "../rbac/permission-manager.js";
+import { pruneGrantsBy } from "../rbac/share-access.js";
 import { AuthManager } from "./auth-manager.js";
 
 /**
@@ -13,5 +14,7 @@ export async function afterAdminStatusChange(
   PermissionManager.getInstance().invalidateUserPermissionCache(userId);
   if (!isAdmin) {
     await AuthManager.getInstance().revokeAllUserSessions(userId);
+    // What they shared on hosts they only reached as an admin ends too.
+    await pruneGrantsBy([userId]);
   }
 }

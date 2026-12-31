@@ -470,6 +470,9 @@ for (const event of ["uncaughtException", "unhandledRejection"] as const) {
     await startPart("Connection upkeep", async () => {
       (await import("./hosts/connection-upkeep.js")).startConnectionUpkeep();
     });
+    await startPart("Expired shares", async () => {
+      (await import("./rbac/expired-access.js")).startExpiredAccessCleanup();
+    });
     await startPart("Trash expiry", async () => {
       (await import("./trash/schedule.js")).startTrashExpiry();
     });

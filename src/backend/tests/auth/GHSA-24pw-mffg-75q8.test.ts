@@ -27,9 +27,11 @@ vi.mock("../../logging/logger.js", () => {
 });
 vi.mock("../../database/repositories/factory.js", () => ({
   getCurrentSettingValue: () => null,
-  createCurrentAccessReviewRepository: () => ({ deleteExpired: async () => 0 }),
   createCurrentRbacAccessRepository: () => ({
-    deleteExpiredHostAccess: async () => 0,
+    listHostIdsGrantedBy: async () => [],
+  }),
+  createCurrentCredentialAccessRepository: () => ({
+    listCredentialIdsGrantedBy: async () => [],
   }),
   createCurrentHostResolutionRepository: () => ({}),
   createCurrentRoleRepository: () => ({

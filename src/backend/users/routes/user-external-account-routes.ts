@@ -6,6 +6,8 @@ import {
   createCurrentUserRepository,
   createCurrentUserAuthRepository,
 } from "../../database/repositories/factory.js";
+import { AccountError, takeAdminAway } from "../../auth/account-lifecycle.js";
+import { auditChange } from "../../rbac/audit-change.js";
 import { deleteUserAndRelatedData } from "../delete-user-data.js";
 import { isExternalAccount } from "../../auth/external-account.js";
 import { removeProfilePicture } from "../../auth/profile-picture.js";
@@ -113,6 +115,11 @@ export function registerUserExternalAccountRoutes(
           .status(404)
           .json({ error: "Target password user not found" });
       }
+      if (targetUser.id === externalUserId) {
+        return res
+          .status(400)
+          .json({ error: "Choose another account to merge this one into" });
+      }
       const targetLinks = await identities.listIdentitiesForUser(targetUser.id);
       if (!(await isLegacyDuplicate(externalUserId, targetLinks))) {
         if (isExternalAccount(targetUser) || !targetUser.passwordHash) {
@@ -134,9 +141,20 @@ export function registerUserExternalAccountRoutes(
         adminUserId,
       });
 
-      await identities.moveIdentities(externalUserId, targetUser.id);
-
-      await deleteUserAndRelatedData(externalUserId);
+      await takeAdminAway(
+        externalUserId,
+        "The last admin can't be merged into another account",
+        async () => {
+          await identities.moveIdentities(externalUserId, targetUser.id);
+          await deleteUserAndRelatedData(externalUserId);
+        },
+      );
+      await auditChange(
+        req,
+        "link_external_account",
+        { type: "user", id: targetUser.id, name: targetUser.username },
+        { merged: externalUser.username },
+      );
 
       authLogger.success(
         `External account ${externalUser.username} linked to password account ${targetUser.username}`,
@@ -153,6 +171,9 @@ export function registerUserExternalAccountRoutes(
         message: `${externalUser.username} has been linked to ${targetUser.username}. The password account can now sign in both ways.`,
       });
     } catch (err) {
+      if (err instanceof AccountError) {
+        return res.status(400).json({ error: err.message });
+      }
       authLogger.error("Failed to link an external account", err, {
         operation: "link_external_to_password_failed",
         externalUserId,
@@ -234,6 +255,11 @@ export function registerUserExternalAccountRoutes(
         targetUser.id,
       );
       await removeProfilePicture(targetUser.id);
+      await auditChange(req, "unlink_external_account", {
+        type: "user",
+        id: targetUser.id,
+        name: targetUser.username,
+      });
 
       authLogger.success("External sign-in removed from password account", {
         operation: "unlink_external_from_password_success",

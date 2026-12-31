@@ -4,6 +4,7 @@
  */
 import { onSessionsEnded } from "../auth/session-ended.js";
 import { pluginEvents, TOPICS } from "../plugins/events.js";
+import { onAccessChanged } from "../rbac/access-changed.js";
 import { PermissionManager } from "../rbac/permission-manager.js";
 import { coreTimers } from "../schedule/timers.js";
 import { jumpChainPool } from "./jump-chain-pool.js";
@@ -42,7 +43,29 @@ export async function endLostAccess(): Promise<number> {
   return ended;
 }
 
+let checking: Promise<unknown> | null = null;
+let checkAgain = false;
+
+/** One check at a time. A change during one is looked at right after it. */
+function checkSoon(): void {
+  if (checking) {
+    checkAgain = true;
+    return;
+  }
+  checking = endLostAccess()
+    .catch(() => {
+      // The timer tries again.
+    })
+    .finally(() => {
+      checking = null;
+      if (!checkAgain) return;
+      checkAgain = false;
+      checkSoon();
+    });
+}
+
 export function startConnectionUpkeep(): void {
+  onAccessChanged(checkSoon);
   pluginEvents.on(TOPICS.hostUpdated, hostChanged);
   pluginEvents.on(TOPICS.hostDeleted, hostDeleted);
   onSessionsEnded(({ userId }) =>

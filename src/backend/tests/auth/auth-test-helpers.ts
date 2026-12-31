@@ -109,6 +109,12 @@ export function fakeFactory(state: AuthState) {
       },
       delete: async (id: string) => state.users.delete(id),
     }),
+    createCurrentRbacAccessRepository: () => ({
+      listHostIdsGrantedBy: async () => [],
+    }),
+    createCurrentCredentialAccessRepository: () => ({
+      listCredentialIdsGrantedBy: async () => [],
+    }),
     createCurrentUserAuthRepository: () => ({
       listIdentitiesForUser: async (userId: string) =>
         state.identities.filter((row) => row.userId === userId),

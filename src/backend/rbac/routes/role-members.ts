@@ -4,15 +4,24 @@ import {
   createCurrentRoleRepository,
   createCurrentUserRepository,
 } from "../../database/repositories/factory.js";
+import {
+  canManageAccount,
+  ROLES_MANAGE,
+} from "../../auth/user-admin-access.js";
+import { auditChange } from "../audit-change.js";
 import { databaseLogger } from "../../logging/logger.js";
 import {
-  auditRoleChange,
   canGrantPermissions,
   parseRolePermissions,
   snapshotForNewRoleMember,
   takeRoleFromUser,
 } from "../role-grants.js";
 import { authenticateJWT, permissionManager } from "./guards.js";
+
+const ACCOUNT_ABOVE = {
+  error: "This account has more rights than you",
+  code: "ACCOUNT_ABOVE",
+};
 
 export function registerRoleMemberRoutes(router: Router): void {
   /**
@@ -121,6 +130,22 @@ export function registerRoleMemberRoutes(router: Router): void {
           return res.status(404).json({ error: "User not found" });
         }
 
+        // A role also carries what is shared with it.
+        if (
+          targetUserId === currentUserId &&
+          !(await permissionManager.isAdmin(currentUserId))
+        ) {
+          return res.status(403).json({
+            error: "Someone else has to give you a role",
+            code: "OWN_ACCOUNT",
+          });
+        }
+        if (
+          !(await canManageAccount(currentUserId, targetUser, ROLES_MANAGE))
+        ) {
+          return res.status(403).json(ACCOUNT_ABOVE);
+        }
+
         const role = await createCurrentRoleRepository().findRoleById(roleId);
 
         if (!role) {
@@ -164,9 +189,15 @@ export function registerRoleMemberRoutes(router: Router): void {
         await snapshotForNewRoleMember(roleId, targetUserId);
 
         permissionManager.invalidateUserPermissionCache(targetUserId);
-        await auditRoleChange(req, "assign_role", roleId, role.name, {
-          targetUserId,
-        });
+        await auditChange(
+          req,
+          "assign_role",
+          { type: "role", id: roleId, name: role.name },
+          {
+            targetUserId,
+            targetUsername: targetUser.username,
+          },
+        );
         databaseLogger.info("Role assigned to user", {
           operation: "rbac_role_assign",
           adminId: currentUserId,
@@ -247,11 +278,27 @@ export function registerRoleMemberRoutes(router: Router): void {
           });
         }
 
+        const targetUser =
+          await createCurrentUserRepository().findById(targetUserId);
+        if (!targetUser) {
+          return res.status(404).json({ error: "User not found" });
+        }
+        const actorId = (req as AuthenticatedRequest).userId;
+        if (!(await canManageAccount(actorId, targetUser, ROLES_MANAGE))) {
+          return res.status(403).json(ACCOUNT_ABOVE);
+        }
+
         await takeRoleFromUser(roleId, targetUserId);
 
-        await auditRoleChange(req, "remove_role", roleId, role.name, {
-          targetUserId,
-        });
+        await auditChange(
+          req,
+          "remove_role",
+          { type: "role", id: roleId, name: role.name },
+          {
+            targetUserId,
+            targetUsername: targetUser.username,
+          },
+        );
         databaseLogger.info("Role removed from user", {
           operation: "rbac_role_remove",
           adminId: (req as AuthenticatedRequest).userId,

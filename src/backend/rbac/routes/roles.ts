@@ -1,16 +1,13 @@
 import type { Request, Router, Response } from "express";
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import { createCurrentRoleRepository } from "../../database/repositories/factory.js";
+import { auditChange } from "../audit-change.js";
 import { databaseLogger } from "../../logging/logger.js";
 import {
   getPermissionCatalog,
   isValidPermission,
 } from "../permission-catalog.js";
-import {
-  auditRoleChange,
-  canGrantPermissions,
-  parseRolePermissions,
-} from "../role-grants.js";
+import { canGrantPermissions, parseRolePermissions } from "../role-grants.js";
 import { pruneGrantsBy } from "../share-access.js";
 import { authenticateJWT, permissionManager } from "./guards.js";
 import { isNonEmptyString } from "../../utils/values.js";
@@ -120,7 +117,11 @@ export function registerRoleRoutes(router: Router): void {
           isSystem: false,
           permissions: null,
         });
-        await auditRoleChange(req, "create_role", newRoleId, name);
+        await auditChange(req, "create_role", {
+          type: "role",
+          id: newRoleId,
+          name: name,
+        });
 
         res.status(201).json({
           success: true,
@@ -238,18 +239,20 @@ export function registerRoleRoutes(router: Router): void {
         }
 
         if (permissions !== undefined) {
-          const held = new Set(parseRolePermissions(existingRole.permissions));
-          const added = (permissions as string[]).filter(
-            (perm) => !held.has(perm),
-          );
+          const before = parseRolePermissions(existingRole.permissions);
+          const after = permissions as string[];
+          const changed = [
+            ...after.filter((perm) => !before.includes(perm)),
+            ...before.filter((perm) => !after.includes(perm)),
+          ];
           if (
             !(await canGrantPermissions(
               (req as AuthenticatedRequest).userId,
-              added,
+              changed,
             ))
           ) {
             return res.status(403).json({
-              error: "You can only grant permissions you have yourself",
+              error: "You can only change permissions you have yourself",
               code: "PERMISSION_NOT_HELD",
             });
           }
@@ -284,10 +287,15 @@ export function registerRoleRoutes(router: Router): void {
             permissionManager.invalidateUserPermissionCache(memberId);
           }
         }
-        await auditRoleChange(req, "update_role", roleId, existingRole.name, {
-          ...(permissions !== undefined ? { permissions } : {}),
-          ...(displayName ? { displayName } : {}),
-        });
+        await auditChange(
+          req,
+          "update_role",
+          { type: "role", id: roleId, name: existingRole.name },
+          {
+            ...(permissions !== undefined ? { permissions } : {}),
+            ...(displayName ? { displayName } : {}),
+          },
+        );
 
         res.json({
           success: true,
@@ -416,6 +424,18 @@ export function registerRoleRoutes(router: Router): void {
           });
         }
 
+        if (
+          !(await canGrantPermissions(
+            (req as AuthenticatedRequest).userId,
+            parseRolePermissions(role.permissions),
+          ))
+        ) {
+          return res.status(403).json({
+            error: "This role has permissions you don't have yourself",
+            code: "PERMISSION_NOT_HELD",
+          });
+        }
+
         const { deletedUserIds } =
           await createCurrentRoleRepository().deleteRole(roleId);
 
@@ -423,9 +443,14 @@ export function registerRoleRoutes(router: Router): void {
           permissionManager.invalidateUserPermissionCache(userId);
         }
         await pruneGrantsBy(deletedUserIds);
-        await auditRoleChange(req, "delete_role", roleId, role.name, {
-          members: deletedUserIds.length,
-        });
+        await auditChange(
+          req,
+          "delete_role",
+          { type: "role", id: roleId, name: role.name },
+          {
+            members: deletedUserIds.length,
+          },
+        );
 
         res.json({
           success: true,

@@ -172,6 +172,15 @@ describe("linking an external account to a password account", () => {
     expect(response.status).toBe(400);
   });
 
+  it("does not merge an account into itself", async () => {
+    const response = await post("/link-external-to-password", {
+      externalUserId: "sso",
+      targetUsername: "alice-sso",
+    });
+    expect(response.status).toBe(400);
+    expect(h.deleted).toEqual([]);
+  });
+
   it("is for admins only", async () => {
     const response = await post(
       "/link-external-to-password",

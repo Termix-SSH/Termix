@@ -1,4 +1,4 @@
-import { and, eq, gte, inArray, isNull, or, type SQL } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, lt, or, type SQL } from "drizzle-orm";
 import {
   credentialAccess,
   roles,
@@ -156,6 +156,20 @@ export class CredentialAccessRepository {
       .selectDistinct({ credentialId: credentialAccess.credentialId })
       .from(credentialAccess)
       .where(eq(credentialAccess.grantedBy, userId));
+    return rows.map((row) => row.credentialId);
+  }
+
+  /** Deletes shares that ran out. Resolves to the credentials they were on. */
+  async deleteExpired(now = new Date().toISOString()): Promise<number[]> {
+    // A share without an end date never matches.
+    const expired = lt(credentialAccess.expiresAt, now);
+    const rows = await this.context.drizzle
+      .selectDistinct({ credentialId: credentialAccess.credentialId })
+      .from(credentialAccess)
+      .where(expired);
+    if (rows.length > 0) {
+      await this.context.drizzle.delete(credentialAccess).where(expired);
+    }
     return rows.map((row) => row.credentialId);
   }
 

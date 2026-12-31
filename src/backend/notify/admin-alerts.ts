@@ -30,6 +30,12 @@ function target(entry: AuditHookEntry): string {
   return entry.resourceName || entry.resourceId || "unknown";
 }
 
+function roleHolder(entry: AuditHookEntry): string {
+  return (
+    detail(entry, "targetUsername") ?? detail(entry, "targetUserId") ?? "a user"
+  );
+}
+
 /** Whether a running or installed plugin can change how people sign in. */
 async function isSignInPlugin(pluginId: string): Promise<boolean> {
   try {
@@ -61,9 +67,9 @@ const DESCRIBE: Record<string, Describe> = {
       : `${e.username} changed the role ${target(e)}`,
   delete_role: (e) => `${e.username} deleted the role ${target(e)}`,
   assign_role: (e) =>
-    `${e.username} gave the role ${target(e)} to a user (${detail(e, "targetUserId")})`,
+    `${e.username} gave the role ${target(e)} to ${roleHolder(e)}`,
   remove_role: (e) =>
-    `${e.username} took the role ${target(e)} from a user (${detail(e, "targetUserId")})`,
+    `${e.username} took the role ${target(e)} from ${roleHolder(e)}`,
   create_server_backup: (e) =>
     `${e.username} made a full backup of the server (${target(e)})`,
   download_server_backup: (e) =>

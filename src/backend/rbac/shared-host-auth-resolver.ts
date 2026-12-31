@@ -115,90 +115,22 @@ export async function resolveRecipientSharedHostAuthentication(
     throw new Error(`No plugin declares the ${String(protocol)} protocol`);
   }
 
-  const usableCredential = async (id: number) =>
-    stored
-      ? (stored.credentials.get(id) ?? null)
-      : findUsableCredential(id, userId);
-  let overrideCredentialId: number | null = null;
-  try {
-    overrideCredentialId = stored
-      ? (stored.overrides.get(hostId)?.[protocol] ?? null)
-      : await createCurrentSharedHostAuthOverrideRepository().findCredentialId(
-          hostId,
-          userId,
-          protocol,
-        );
-  } catch {
-    // A missing/deleted override behaves like no personal credential.
-  }
-
-  if (overrideCredentialId) {
-    const credential = await usableCredential(overrideCredentialId);
-    if (credential) {
-      return {
-        source: "personal-override",
-        credentialId: overrideCredentialId,
-        credential,
-      };
-    }
-  }
-
-  try {
-    const folderOverride = stored
-      ? closestFolderLogin(stored.folders, host.folder)
-      : await createCurrentSharedFolderAuthOverrideRepository().findClosest(
-          userId,
-          host.folder,
-          protocol,
-        );
-    if (folderOverride) {
-      const credential = await usableCredential(folderOverride.credentialId);
-      if (credential) {
-        return {
-          source: "personal-override",
-          credentialId: folderOverride.credentialId,
-          credential,
-          folder: folderOverride.folder,
-        };
-      }
-    }
-  } catch {
-    // Same as a host override: an unreadable one counts as none.
-  }
+  const own = await ownLogin(host, hostId, userId, protocol, stored);
+  if (own) return own;
 
   const needsLogin = requiresPersonalHostAuthentication(host, protocol);
   if (isOwnerAuthShared(host, protocol)) {
-    if (protocol === "ssh" && host.authType === "agent") {
-      return {
-        source: "owner-shared",
-        authType: "agent",
-        secret: null,
-      };
-    }
-
-    try {
-      const secretsManager = SharedHostSecretsManager.getInstance();
-      let secret = stored
-        ? (stored.ownerSecrets.get(hostId) ?? null)
-        : await secretsManager.getSecretForUser(hostId, userId, protocol);
-      if (!secret && (needsLogin || protocol !== "ssh")) {
-        secret = await copyOwnerLogin(host.userId, hostId, userId, protocol);
-      }
-
-      if (secret) {
-        return {
-          source: "owner-shared",
-          authType: secret.authType,
-          secret,
-        };
-      }
-    } catch {
-      // An unreadable owner snapshot cannot expose the owner's auth.
-    }
+    const shared = await ownersLogin(
+      { host, hostId, userId, protocol, needsLogin },
+      stored,
+    );
+    if (shared) return shared;
   }
 
   if (protocol === "ssh" && host.credentialId) {
-    const credential = await usableCredential(host.credentialId);
+    const credential = stored
+      ? stored.credentials.get(host.credentialId)
+      : await findUsableCredential(host.credentialId, userId);
     if (credential) {
       return {
         source: "personal-override",
@@ -209,6 +141,89 @@ export async function resolveRecipientSharedHostAuthentication(
   }
 
   return { source: needsLogin ? "required" : "secretless" };
+}
+
+/** The login this person picked for the host, else for its folder. */
+async function ownLogin(
+  host: HostResolutionHostRecord,
+  hostId: number,
+  userId: string,
+  protocol: AuthOverrideProtocol,
+  stored?: SharedSshLogins,
+): Promise<RecipientSharedHostAuthResolution | null> {
+  const usable = async (credentialId: number | undefined | null) => {
+    if (!credentialId) return null;
+    const credential = stored
+      ? stored.credentials.get(credentialId)
+      : await findUsableCredential(credentialId, userId);
+    return credential
+      ? { source: "personal-override" as const, credentialId, credential }
+      : null;
+  };
+
+  try {
+    const onHost = await usable(
+      stored
+        ? stored.overrides.get(hostId)?.[protocol]
+        : await createCurrentSharedHostAuthOverrideRepository().findCredentialId(
+            hostId,
+            userId,
+            protocol,
+          ),
+    );
+    if (onHost) return onHost;
+  } catch {
+    // A missing/deleted override behaves like no personal credential.
+  }
+  try {
+    const picked = stored
+      ? closestFolderLogin(stored.folders, host.folder)
+      : await createCurrentSharedFolderAuthOverrideRepository().findClosest(
+          userId,
+          host.folder,
+          protocol,
+        );
+    const onFolder = await usable(picked?.credentialId);
+    if (picked && onFolder) return { ...onFolder, folder: picked.folder };
+  } catch {
+    // Same as a host override: an unreadable one counts as none.
+  }
+  return null;
+}
+
+/** The login the owner lets everyone on the host use. */
+async function ownersLogin(
+  wanted: {
+    host: HostResolutionHostRecord;
+    hostId: number;
+    userId: string;
+    protocol: AuthOverrideProtocol;
+    needsLogin: boolean;
+  },
+  stored?: SharedSshLogins,
+): Promise<RecipientSharedHostAuthResolution | null> {
+  const { host, hostId, userId, protocol, needsLogin } = wanted;
+  if (protocol === "ssh" && host.authType === "agent") {
+    return { source: "owner-shared", authType: "agent", secret: null };
+  }
+  try {
+    let secret = stored
+      ? (stored.ownerSecrets.get(hostId) ?? null)
+      : await SharedHostSecretsManager.getInstance().getSecretForUser(
+          hostId,
+          userId,
+          protocol,
+        );
+    if (!secret && (needsLogin || protocol !== "ssh")) {
+      secret = await copyOwnerLogin(host.userId, hostId, userId, protocol);
+    }
+    return secret
+      ? { source: "owner-shared", authType: secret.authType, secret }
+      : null;
+  } catch {
+    // An unreadable owner snapshot cannot expose the owner's auth.
+    return null;
+  }
 }
 
 /**
