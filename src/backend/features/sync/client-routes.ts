@@ -58,6 +58,25 @@ export function createClientRouter(
     await host.replica.records.deleteForUser(userId);
   }
 
+  /** What to call rows on the Sync page, one of a host by the host's name. */
+  function createNamer(userId: string): (row: SyncRow) => Promise<unknown> {
+    let hosts: Promise<Map<string, unknown>> | null = null;
+    const hostNames = async () => {
+      const loaded = await host.replica
+        .loadRows("hosts", userId, host.replica.resolvers(userId))
+        .catch(() => null);
+      return new Map(
+        [...(loaded?.rows ?? [])].map(([id, row]) => [id, nameOf(row.wire)]),
+      );
+    };
+    return async (row) => {
+      const own = nameOf(row);
+      if (own !== null || !row.hostSyncId) return own;
+      hosts ??= hostNames();
+      return (await hosts).get(String(row.hostSyncId)) ?? null;
+    };
+  }
+
   /** Signs this desktop out on the server, when it can be reached. */
   async function endSession(link: SyncLinkInfo): Promise<void> {
     await host.http
@@ -467,7 +486,7 @@ export function createClientRouter(
    * /sync/link/conflicts:
    *   get:
    *     summary: Local edits that lost to a newer edit on the server
-   *     description: Desktop only. The server's version was kept; each entry holds this device's version so it can be restored.
+   *     description: Desktop only. The server's version was kept; each entry holds this device's version so it can be restored. The name is null for data there is only one of, like the preferences.
    *     tags:
    *       - Sync
    *     responses:
@@ -478,24 +497,25 @@ export function createClientRouter(
     "/link/conflicts",
     ...guard,
     async (req: Request, res: Response) => {
-      const conflicts = await host.replica.conflicts.list(userOf(req));
-      res.json({
-        conflicts: conflicts.map((conflict) => {
-          let row: SyncRow = {};
-          try {
-            row = JSON.parse(conflict.localRow);
-          } catch {
-            row = {};
-          }
-          return {
-            id: conflict.id,
-            entityType: conflict.entityType,
-            syncId: conflict.syncId,
-            name: nameOf(row) ?? conflict.syncId,
-            createdAt: conflict.createdAt,
-          };
-        }),
-      });
+      const userId = userOf(req);
+      const nameFor = createNamer(userId);
+      const conflicts = [];
+      for (const conflict of await host.replica.conflicts.list(userId)) {
+        let row: SyncRow = {};
+        try {
+          row = JSON.parse(conflict.localRow);
+        } catch {
+          row = {};
+        }
+        conflicts.push({
+          id: conflict.id,
+          entityType: conflict.entityType,
+          syncId: conflict.syncId,
+          name: await nameFor(row),
+          createdAt: conflict.createdAt,
+        });
+      }
+      res.json({ conflicts });
     },
   );
 
@@ -634,13 +654,17 @@ export function createClientRouter(
     const { failedTypes, failedNames } = manager.engineFor(userId).state;
     const names = new Map(failedNames);
     const resolvers = host.replica.resolvers(userId);
+    const nameFor = createNamer(userId);
     for (const type of new Set(errors.map((record) => record.entityType))) {
       if (!host.entities.get(type)) continue;
       const loaded = await host.replica
         .loadRows(type, userId, resolvers)
         .catch(() => null);
       for (const [syncId, row] of loaded?.rows ?? []) {
-        names.set(host.replica.records.key(type, syncId), nameOf(row.wire));
+        names.set(
+          host.replica.records.key(type, syncId),
+          await nameFor(row.wire),
+        );
       }
     }
     res.json({

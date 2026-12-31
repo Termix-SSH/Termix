@@ -73,7 +73,7 @@ export interface EngineState {
 
 /** What to call a row on the Sync page. */
 export const nameOf = (row: SyncRow): unknown =>
-  row.name ?? row.title ?? row.label ?? row.ip ?? null;
+  row.name ?? row.title ?? row.label ?? row.key ?? row.ip ?? null;
 
 /** Reads and changes the one link an engine syncs. */
 export interface LinkAccess {

@@ -690,6 +690,32 @@ describe("desktop routes", () => {
     expect(desktop.names(DESKTOP_USER).a).toBe("local edit");
   });
 
+  it("names conflicts by what the user knows", async () => {
+    desktop.put(DESKTOP_USER, "h1", "web 1");
+    const kept = (id: number, entityType: string, row: object) => ({
+      id,
+      entityType,
+      syncId: `${entityType}:x`,
+      localRow: JSON.stringify(row),
+      createdAt: "",
+    });
+    desktop.conflicts.set(DESKTOP_USER, [
+      kept(1, "hosts", { name: "web 2" }),
+      kept(2, "hostMetricsLayouts", { hostSyncId: "h1" }),
+      kept(3, "pluginUserSettings", { key: "temperatureUnit" }),
+      kept(4, "userPreferences", { theme: "dark" }),
+    ] as never);
+    const { conflicts } = await (
+      await fetch(`${clientUrl}/sync/link/conflicts`)
+    ).json();
+    expect(conflicts.map((c: { name: unknown }) => c.name)).toEqual([
+      "web 2",
+      "web 1",
+      "temperatureUnit",
+      null,
+    ]);
+  });
+
   it("settles every conflict at once", async () => {
     server.put(SERVER_USER, "a", "one");
     server.put(SERVER_USER, "b", "one");

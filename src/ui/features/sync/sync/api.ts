@@ -101,7 +101,8 @@ export interface SyncConflictItem {
   id: number;
   entityType: string;
   syncId: string;
-  name: string;
+  /** Null for data there is only one of, like the preferences. */
+  name: string | null;
   createdAt: string;
 }
 

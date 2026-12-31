@@ -9226,6 +9226,8 @@
           "hostDefaultsAdmin": "Server host defaults",
           "aiProviders": "AI providers",
           "homepageLayouts": "Homepage layouts",
+          "hostMetricsLayouts": "Host metrics layouts",
+          "hostMetricsTemplates": "Host metrics templates",
           "accountProfile": "Account profile"
         },
         "navTitle": "Sync"

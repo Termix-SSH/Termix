@@ -10,6 +10,7 @@ import type { SyncStatus } from "@/features/sync/sync/api";
 import en from "@/locales/en.json";
 
 const status = vi.hoisted(() => ({ value: null as SyncStatus | null }));
+const confirm = vi.hoisted(() => vi.fn(async (_options: unknown) => true));
 const api = vi.hoisted(() => ({
   getSyncConflicts: vi.fn(async () => []),
   getSyncErrors: vi.fn(async () => []),
@@ -49,7 +50,7 @@ vi.mock("@/api/hosts-request-cache", async (importOriginal) => ({
 }));
 vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  useConfirm: () => async () => true,
+  useConfirm: () => confirm,
 }));
 vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -162,6 +163,25 @@ describe("SyncPanel", () => {
     await waitFor(() =>
       expect(api.settleAllSyncConflicts).toHaveBeenCalledWith("server"),
     );
+    expect(confirm).toHaveBeenCalledWith(
+      expect.objectContaining({ confirmLabel: "sync.keepAllServer" }),
+    );
+  });
+
+  it("names a conflict by its kind when it has no name", async () => {
+    status.value = { ...LINKED, conflicts: 1 };
+    api.getSyncConflicts.mockResolvedValueOnce([
+      {
+        id: 1,
+        entityType: "userPreferences",
+        syncId: "userPreferences:singleton",
+        name: null,
+        createdAt: "",
+      },
+    ] as never);
+    render(<SyncPanel />);
+    const item = await screen.findByRole("listitem");
+    expect(item.textContent).toMatch(/^sync\.entities\.userPreferences/);
   });
 
   it("asks to sign in again when the server ended the session", () => {

@@ -64,6 +64,7 @@ export function SyncConflicts({ status }: { status: SyncStatus }) {
       description: t(mine ? "sync.keepAllMineBody" : "sync.keepAllServerBody", {
         count: conflicts.length,
       }),
+      confirmLabel: t(mine ? "sync.keepAllMine" : "sync.keepAllServer"),
     });
     if (!ok) return;
     await run("all", async () => {
@@ -102,40 +103,42 @@ export function SyncConflicts({ status }: { status: SyncStatus }) {
       }
     >
       <div role="list" className="flex flex-col">
-        {conflicts.slice(0, SHOWN).map((conflict) => (
-          <div
-            key={conflict.id}
-            role="listitem"
-            className="flex min-h-row items-center justify-between gap-2"
-          >
-            <div className="flex min-w-0 flex-col">
-              <span className="truncate text-normal text-fg">
-                {conflict.name}
-              </span>
-              <span className="text-small text-fg-dim">
-                {t(`sync.entities.${conflict.entityType}`, {
-                  defaultValue: conflict.entityType,
-                })}
-                {conflict.createdAt &&
-                  ` | ${formatDateTime(conflict.createdAt)}`}
-              </span>
+        {conflicts.slice(0, SHOWN).map((conflict) => {
+          const kind = t(`sync.entities.${conflict.entityType}`, {
+            defaultValue: conflict.entityType,
+          });
+          const at = conflict.createdAt && formatDateTime(conflict.createdAt);
+          return (
+            <div
+              key={conflict.id}
+              role="listitem"
+              className="flex min-h-row items-center justify-between gap-2"
+            >
+              <div className="flex min-w-0 flex-col">
+                <span className="truncate text-normal text-fg">
+                  {conflict.name || kind}
+                </span>
+                <span className="text-small text-fg-dim">
+                  {[conflict.name && kind, at].filter(Boolean).join(" | ")}
+                </span>
+              </div>
+              <div className="flex shrink-0 gap-1">
+                <Button
+                  disabled={busy !== null}
+                  onClick={() => void settle(conflict.id, "mine")}
+                >
+                  {t("sync.keepMine")}
+                </Button>
+                <Button
+                  disabled={busy !== null}
+                  onClick={() => void settle(conflict.id, "server")}
+                >
+                  {t("sync.keepServer")}
+                </Button>
+              </div>
             </div>
-            <div className="flex shrink-0 gap-1">
-              <Button
-                disabled={busy !== null}
-                onClick={() => void settle(conflict.id, "mine")}
-              >
-                {t("sync.keepMine")}
-              </Button>
-              <Button
-                disabled={busy !== null}
-                onClick={() => void settle(conflict.id, "server")}
-              >
-                {t("sync.keepServer")}
-              </Button>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
       <NotShown count={conflicts.length} />
     </Section>
