@@ -1,4 +1,3 @@
-import type Database from "better-sqlite3";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import {
   ALICE,
@@ -6,6 +5,7 @@ import {
   TEST_USER,
   type World,
 } from "../trash/trash-world.js";
+import { countQueries } from "../fixtures/count-queries.js";
 
 type HostList = () => Promise<Array<Record<string, unknown>>>;
 
@@ -13,22 +13,10 @@ let world: World;
 let listOwn: HostList;
 let listShared: HostList;
 
-/** How many statements a call runs, and what it gave. */
+/** How many hosts a list gives, and the statements it took. */
 async function counted(list: HostList) {
-  const sqlite = world.sqlite as Database.Database & {
-    prepare: (sql: string) => Database.Statement;
-  };
-  const prepare = sqlite.prepare;
-  let queries = 0;
-  sqlite.prepare = function (this: Database.Database, sql: string) {
-    queries++;
-    return prepare.call(this, sql);
-  } as typeof prepare;
-  try {
-    return { hosts: (await list()).length, queries };
-  } finally {
-    sqlite.prepare = prepare;
-  }
+  const { result, queries } = await countQueries(world.sqlite, list);
+  return { hosts: result.length, queries };
 }
 
 /** Hosts with a login of their own each, shared with someone, some over RDP. */
