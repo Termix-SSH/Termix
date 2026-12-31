@@ -76,6 +76,16 @@ describe("the jwt cookie on a socket", () => {
     ).toBe(true);
   });
 
+  it("takes only a real loopback address for loopback", () => {
+    const from = (origin: string) =>
+      isCookieOriginAllowed(request({ host: "127.0.0.1:30001", origin }));
+    expect(from("http://127.0.0.2:5173")).toBe(true);
+    expect(from("http://[::1]:5173")).toBe(true);
+    expect(from("http://127.0.0.1.example.com")).toBe(false);
+    expect(from("http://127.example.com")).toBe(false);
+    expect(from("http://localhost.example.com")).toBe(false);
+  });
+
   it("allows the desktop app, which is not a web origin", () => {
     expect(
       isCookieOriginAllowed(

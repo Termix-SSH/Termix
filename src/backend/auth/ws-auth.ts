@@ -1,5 +1,5 @@
 import type { IncomingMessage } from "http";
-import { requestHosts } from "../http/request-origin.js";
+import { isLoopbackHostname, requestHosts } from "../http/request-origin.js";
 import { normalizeCookieHeader } from "./session-cookie.js";
 
 const JWT_PROTOCOL_PREFIX = "termix.jwt.";
@@ -28,8 +28,8 @@ export function isCookieOriginAllowed(req: IncomingMessage): boolean {
   if (hosts.includes(parsed.host.toLowerCase())) return true;
   // The Vite dev proxy rewrites Host, so loopback to loopback is allowed.
   if (
-    isLoopback(parsed.hostname) &&
-    hosts.some((host) => isLoopback(host.replace(/:\d+$/, "")))
+    isLoopbackHostname(parsed.hostname) &&
+    hosts.some((host) => isLoopbackHostname(host.replace(/:\d+$/, "")))
   ) {
     return true;
   }
@@ -38,11 +38,6 @@ export function isCookieOriginAllowed(req: IncomingMessage): boolean {
     .split(",")
     .map((value) => value.trim().toLowerCase())
     .includes(parsed.origin.toLowerCase());
-}
-
-function isLoopback(hostname: string): boolean {
-  const host = hostname.replace(/^\[|\]$/g, "").toLowerCase();
-  return host === "localhost" || host === "::1" || host.startsWith("127.");
 }
 
 export function extractWebSocketToken(

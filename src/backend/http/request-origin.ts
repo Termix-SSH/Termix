@@ -80,6 +80,12 @@ function isLoopback(address: string): boolean {
   );
 }
 
+/** This machine by name: `localhost`, or an address on loopback. */
+export function isLoopbackHostname(hostname: string): boolean {
+  const host = hostname.replace(/^\[|\]$/g, "").toLowerCase();
+  return host === "localhost" || isLoopback(host);
+}
+
 /**
  * Real client IP after Express has applied its configured proxy trust policy.
  * A socket upgrade never went through Express, so it gets the same policy
