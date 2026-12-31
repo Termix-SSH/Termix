@@ -54,22 +54,31 @@ interface FrameIndex {
 
 const indexes = new Map<string, FrameIndex>();
 
-/** Walks the frame lengths. The bodies are not read. */
-async function indexFrames(
-  file: fs.FileHandle,
-  fileSize: number,
-): Promise<FrameIndex> {
-  const buffer = Buffer.alloc(READ_CHUNK);
+/**
+ * Reads ahead in blocks, so many small frames don't cost a read each. The bytes
+ * are good until the next call, null means the file ends before.
+ */
+function blockReader(file: fs.FileHandle) {
+  let buffer = Buffer.alloc(READ_CHUNK);
   let bufferAt = 0;
   let bufferSize = 0;
-  const bytes = async (at: number, count: number): Promise<Buffer | null> => {
+  return async (at: number, count: number): Promise<Buffer | null> => {
     if (at < bufferAt || at + count > bufferAt + bufferSize) {
+      if (count > buffer.length) buffer = Buffer.alloc(count);
       bufferAt = at;
       bufferSize = (await file.read(buffer, 0, buffer.length, at)).bytesRead;
       if (bufferSize < count) return null;
     }
     return buffer.subarray(at - bufferAt, at - bufferAt + count);
   };
+}
+
+/** Walks the frame lengths. The bodies are not read. */
+async function indexFrames(
+  file: fs.FileHandle,
+  fileSize: number,
+): Promise<FrameIndex> {
+  const bytes = blockReader(file);
   // A crash right at the start leaves only part of the magic.
   const head = Math.min(MAGIC.length, fileSize);
   if (!(await bytes(0, head))?.equals(MAGIC.subarray(0, head))) {
@@ -156,11 +165,12 @@ export async function openPlain(
       }
       const file = await fs.open(path, "r");
       try {
+        const bytes = blockReader(file);
         for (let i = low; i < frames.length; i++) {
           const { at, plainAt, plainSize } = frames[i];
           if (plainAt >= end) return;
-          const sealed = Buffer.alloc(OVERHEAD + plainSize);
-          await file.read(sealed, 0, sealed.length, at);
+          const sealed = await bytes(at, OVERHEAD + plainSize);
+          if (!sealed) throw new Error("Recording is cut off");
           const plain = openFrame(key, sealed);
           yield plain.subarray(
             Math.max(0, start - plainAt),
