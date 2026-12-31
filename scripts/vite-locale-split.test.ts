@@ -123,7 +123,7 @@ describe("sorting en.json", () => {
 
   it("sends the shell's strings with it, kept under classic-layout", () => {
     expect(
-      at(sorted.features["classic-layout"], "commandPalette.links"),
+      at(sorted.features["classic-layout"], "nav.allTabs"),
     ).toBeTruthy();
   });
 

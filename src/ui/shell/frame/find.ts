@@ -16,26 +16,49 @@ import { useAppLock } from "@/lib/app-lock";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useInstalledPlugins } from "@/hooks/use-installed-plugins";
 import { usePages } from "./pages";
-import { findSections, type FindMore } from "./find-sections";
+import type { FindMore } from "./find-sections";
 import type { FindSection } from "./find-types";
 import { useClosedTabs } from "@/shell/closed-tabs";
+import { loadLaterEnglish } from "@/i18n/i18n";
+import { warmLater } from "@/lib/lazy-part";
+
+const NONE: FindSection[] = [];
+type Builder = typeof import("./find-sections").findSections;
+let builder: Builder | null = null;
+
+/** The result builder stays out of the first page load. */
+const loadBuilder = () =>
+  Promise.all([import("./find-sections"), loadLaterEnglish()]).then(
+    ([module]) => (builder = module.findSections),
+  );
+warmLater(loadBuilder);
 
 /** Settings and docs are searched by code that loads at the first search. */
-function useFindMore(searching: boolean): FindMore | null {
-  const [more, setMore] = useState<FindMore | null>(null);
+const loadMore = () => import("./find-more");
+
+/** Whether there is anything to list yet, to tell loading from no results. */
+export const findReady = () => builder !== null;
+
+/** What a loader gives, loaded once something wants it. */
+function useLoaded<T>(
+  wanted: boolean,
+  load: () => Promise<T>,
+  ready: T | null = null,
+): T | null {
+  const [value, setValue] = useState<T | null>(() => ready);
   useEffect(() => {
-    if (!searching || more) return;
+    if (!wanted || value) return;
     let live = true;
-    void import("./find-more")
-      .then((module) => {
-        if (live) setMore(module);
+    void load()
+      .then((loaded) => {
+        if (live) setValue(() => loaded);
       })
       .catch(() => {});
     return () => {
       live = false;
     };
-  }, [searching, more]);
-  return more;
+  }, [wanted, value, load]);
+  return value;
 }
 
 /**
@@ -59,7 +82,8 @@ export function useFindSections(
   >({});
   const needle = query.trim().toLowerCase();
   const searching = needle.length > 0;
-  const more = useFindMore(searching);
+  const more: FindMore | null = useLoaded(searching, loadMore);
+  const findSections = useLoaded(searching || withHosts, loadBuilder, builder);
 
   // Snippets and other plugin lists load the first time someone searches.
   useEffect(() => {
@@ -108,7 +132,7 @@ export function useFindSections(
 
   return useMemo(
     () =>
-      findSections({
+      findSections?.({
         query,
         needle,
         searching,
@@ -131,8 +155,9 @@ export function useFindSections(
         has,
         plugins,
         more,
-      }),
+      }) ?? NONE,
     [
+      findSections,
       query,
       needle,
       searching,

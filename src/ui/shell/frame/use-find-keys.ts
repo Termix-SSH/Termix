@@ -1,5 +1,4 @@
 import { useState, useEffect, type KeyboardEvent } from "react";
-import { flattenSections } from "@/shell/frame/find-sections";
 import type { FindItem, FindSection } from "@/shell/frame/find-types";
 
 export const LIST_ID = "find-results";
@@ -11,7 +10,8 @@ export function useFindKeys(
   onDone?: () => void,
   resetOn?: unknown,
 ) {
-  const items = flattenSections(sections);
+  // All items in order, for arrow key moves across sections.
+  const items = sections.flatMap((section) => section.items);
   const [index, setIndex] = useState(0);
   useEffect(() => setIndex(0), [resetOn]);
   const run = (item: FindItem | undefined) => {

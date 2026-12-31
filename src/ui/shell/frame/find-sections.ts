@@ -96,11 +96,6 @@ export function hostMatches(host: Host, query: string): boolean {
     .some((text) => String(text).toLowerCase().includes(needle));
 }
 
-/** All items in order, for arrow key moves across sections. */
-export function flattenSections(sections: FindSection[]): FindItem[] {
-  return sections.flatMap((section) => section.items);
-}
-
 /**
  * Enter runs the first item, so a page called just what was typed goes above
  * longer names that only contain it. Docs and links open another site and stay

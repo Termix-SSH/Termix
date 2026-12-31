@@ -3,7 +3,7 @@ import { useTranslation } from "@/app-api";
 import { SearchIcon } from "@/components/icons";
 import { OverlayBox, BareInput, FrameRule } from "@/components/frame-kit";
 import { useShell } from "@/shell/controller/shell-context";
-import { useFindSections } from "./find";
+import { findReady, useFindSections } from "./find";
 import { FindList } from "./FindList";
 import { useFindKeys } from "@/shell/frame/use-find-keys";
 
@@ -82,9 +82,11 @@ function FindOverlayBox({ onClose }: { onClose: () => void }) {
             onRun={keys.run}
           />
         ) : (
-          <p className="px-3 py-6 text-center text-small text-fg-dim">
-            {t("frame.find.nothing", { query })}
-          </p>
+          findReady() && (
+            <p className="px-3 py-6 text-center text-small text-fg-dim">
+              {t("frame.find.nothing", { query })}
+            </p>
+          )
         )}
       </div>
     </OverlayBox>
