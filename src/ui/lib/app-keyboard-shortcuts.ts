@@ -6,6 +6,19 @@ export function isShiftKey(event: Pick<KeyboardEvent, "key" | "code">) {
   );
 }
 
+/**
+ * The letter key, by what the layout types. A layout without Latin letters,
+ * like Russian or Greek, goes by where the key sits.
+ */
+function isLetterKey(
+  event: Pick<KeyboardEvent, "key" | "code">,
+  letter: string,
+) {
+  const typed = event.key.toLowerCase();
+  if (/^[a-z]$/.test(typed)) return typed === letter;
+  return event.code === `Key${letter.toUpperCase()}`;
+}
+
 // What the digit keys 1 to 9 type without Shift on French and Czech keyboards.
 const DIGIT_ROWS = ["123456789", "&é\"'(-è_ç", "+ěščřžýáí"];
 
@@ -23,7 +36,7 @@ export function getAltDigitShortcut(
 export function isCloseTabKey(
   event: Pick<
     KeyboardEvent,
-    "key" | "ctrlKey" | "altKey" | "shiftKey" | "metaKey"
+    "key" | "code" | "ctrlKey" | "altKey" | "shiftKey" | "metaKey"
   >,
 ) {
   return (
@@ -31,7 +44,7 @@ export function isCloseTabKey(
     !event.altKey &&
     !event.shiftKey &&
     !event.metaKey &&
-    event.key.toLowerCase() === "w"
+    isLetterKey(event, "w")
   );
 }
 
@@ -64,7 +77,7 @@ export function createCommandPaletteShortcutMatcher() {
     return (
       (event.ctrlKey || event.metaKey) &&
       !event.shiftKey &&
-      event.code === "KeyK"
+      isLetterKey(event, "k")
     );
   };
   return { matches, reset };

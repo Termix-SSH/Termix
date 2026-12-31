@@ -449,6 +449,7 @@
 - Cloning a host copies all its settings, such as the connection settings, environment variables and proxy, and says so when some could not be copied
 - Saving a change to a host that signs in with a key or a credential no longer removes the password saved on it
 - Alt+1 to 9 jumps to a tab on French and Czech keyboards
+- Ctrl+K and Ctrl+W work on Dvorak, Russian and Greek keyboard layouts
 - A dropped connection while the app loads no longer hides admin and other permitted parts until a reload
 - The host editor asks again for the sign-in methods when the first request fails
 - Checking for Docker updates no longer says all images are up to date when some could not be checked, and names the tool the host is missing

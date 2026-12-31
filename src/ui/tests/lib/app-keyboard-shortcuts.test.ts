@@ -37,6 +37,7 @@ describe("app keyboard shortcuts", () => {
   it("knows Ctrl+W alone as the close tab key", () => {
     const ctrlW = {
       key: "w",
+      code: "KeyW",
       ctrlKey: true,
       altKey: false,
       shiftKey: false,
@@ -47,6 +48,19 @@ describe("app keyboard shortcuts", () => {
     expect(isCloseTabKey({ ...ctrlW, shiftKey: true })).toBe(false);
     expect(isCloseTabKey({ ...ctrlW, altKey: true })).toBe(false);
     expect(isCloseTabKey({ ...ctrlW, key: "q" })).toBe(false);
+  });
+
+  it("takes Ctrl+W by its letter, or by its place without Latin letters", () => {
+    const ctrl = {
+      ctrlKey: true,
+      altKey: false,
+      shiftKey: false,
+      metaKey: false,
+    };
+    // Dvorak types W on the comma key, Russian types no W at all.
+    expect(isCloseTabKey({ ...ctrl, key: "w", code: "Comma" })).toBe(true);
+    expect(isCloseTabKey({ ...ctrl, key: "ц", code: "KeyW" })).toBe(true);
+    expect(isCloseTabKey({ ...ctrl, key: "z", code: "KeyW" })).toBe(false);
   });
 });
 
@@ -119,6 +133,15 @@ describe("command palette shortcut matching", () => {
       ).toBe(false);
     },
   );
+  it.each([
+    [{ key: "k", code: "KeyV" }, true],
+    [{ key: "л", code: "KeyK" }, true],
+    [{ key: "t", code: "KeyK" }, false],
+  ])("reads Ctrl+K on other layouts: %j", (typed, expected) => {
+    const { matches } = createCommandPaletteShortcutMatcher();
+    const event = new KeyboardEvent("keydown", { ...typed, ctrlKey: true });
+    expect(matches(event)).toBe(expected);
+  });
   it("leaves Ctrl+K to a focused terminal", () => {
     const { matches } = createCommandPaletteShortcutMatcher();
     const term = document.createElement("div");
