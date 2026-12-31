@@ -70,7 +70,8 @@ export function nextRun(timing: Timing, after: Date): Date | null {
 
 /** Throws a TimingError with a reason for a schedule that never runs. */
 export function checkTiming(timing: Timing, now = new Date()): void {
-  if (!("at" in timing) && !nextRun(timing, now)) {
+  const next = nextRun(timing, now);
+  if (!("at" in timing) && !next) {
     throw new TimingError("The schedule never runs");
   }
 }

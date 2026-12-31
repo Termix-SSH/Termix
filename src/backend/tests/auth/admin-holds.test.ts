@@ -233,6 +233,22 @@ describe("admin wait", () => {
     expect(row.status).toBe("failed");
   });
 
+  it("fails a change the last stop cut off", async () => {
+    await turnOn();
+    await hold();
+    const { AdminHoldRepository } =
+      await import("../../database/repositories/admin-hold-repository.js");
+    const repository = new AdminHoldRepository(h.context!);
+    const [waiting] = await repository.list();
+    await repository.transition(waiting.id, "pending", "applying");
+    await holds.failCutOffHolds();
+    expect(await repository.findById(waiting.id)).toMatchObject({
+      status: "failed",
+      error: expect.stringContaining("server stopped"),
+    });
+    expect(applied).toHaveLength(0);
+  });
+
   it("turns on at once but holds turning off", async () => {
     expect(await holds.updateHoldMinutes(60, "alice")).toEqual({
       held: false,

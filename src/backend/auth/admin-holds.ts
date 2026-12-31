@@ -276,28 +276,41 @@ export async function cancelHold(
   return "cancelled";
 }
 
+async function failHold(hold: AdminHoldRecord, error: string): Promise<false> {
+  await createCurrentAdminHoldRepository().transition(
+    hold.id,
+    "applying",
+    "failed",
+    { decidedAt: new Date().toISOString(), error },
+  );
+  await logAudit({
+    userId: hold.requestedBy ?? null,
+    username: hold.requestedByName,
+    action: "admin_hold_failed",
+    resourceType: "admin_hold",
+    resourceId: hold.id,
+    resourceName: hold.kind,
+    details: JSON.stringify({ summary: hold.summary }),
+    success: false,
+    errorMessage: error,
+  });
+  return false;
+}
+
+/** A change the last stop cut off. It may be half done, so nobody repeats it. */
+export async function failCutOffHolds(): Promise<void> {
+  for (const hold of await createCurrentAdminHoldRepository().listApplying()) {
+    await failHold(
+      hold,
+      "The server stopped while this was applied. Check it and ask again",
+    );
+  }
+}
+
 /** Applies a hold already moved to "applying". False when it failed. */
 async function applyHold(hold: AdminHoldRecord): Promise<boolean> {
   const repository = createCurrentAdminHoldRepository();
-  const decidedAt = new Date().toISOString();
-  const fail = async (error: string) => {
-    await repository.transition(hold.id, "applying", "failed", {
-      decidedAt,
-      error,
-    });
-    await logAudit({
-      userId: hold.requestedBy ?? null,
-      username: hold.requestedByName,
-      action: "admin_hold_failed",
-      resourceType: "admin_hold",
-      resourceId: hold.id,
-      resourceName: hold.kind,
-      details: JSON.stringify({ summary: hold.summary }),
-      success: false,
-      errorMessage: error,
-    });
-    return false;
-  };
+  const fail = (error: string) => failHold(hold, error);
   const applier = appliers.get(hold.kind as HoldKind);
   if (!applier) return fail("Unknown change");
   const requester = hold.requestedBy
@@ -310,7 +323,9 @@ async function applyHold(hold: AdminHoldRecord): Promise<boolean> {
   }
   try {
     await applier.apply(JSON.parse(hold.payload), requester.id);
-    await repository.transition(hold.id, "applying", "applied", { decidedAt });
+    await repository.transition(hold.id, "applying", "applied", {
+      decidedAt: new Date().toISOString(),
+    });
     return true;
   } catch (error) {
     return fail(getErrorMessage(error));
@@ -430,7 +445,8 @@ registerHoldKind("hold_minutes", {
   },
 });
 
-export function startAdminHolds(): void {
+export async function startAdminHolds(): Promise<void> {
+  await failCutOffHolds();
   coreTimers.every(RUN_EVERY_MS, () => runDueHolds(), {
     id: "admin_hold_run",
   });

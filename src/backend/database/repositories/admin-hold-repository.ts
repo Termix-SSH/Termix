@@ -42,6 +42,13 @@ export class AdminHoldRepository {
       .orderBy(adminHolds.runsAt);
   }
 
+  async listApplying(): Promise<AdminHoldRecord[]> {
+    return this.context.drizzle
+      .select()
+      .from(adminHolds)
+      .where(eq(adminHolds.status, "applying"));
+  }
+
   /**
    * Moves a hold from one status to another only if it is still in the first
    * one, so two servers or a cancel racing the runner can't both win.

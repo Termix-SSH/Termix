@@ -269,7 +269,7 @@ async function startCoreParts(): Promise<void> {
     (await import("./audit/audit-chain.js")).startAuditChainChecks();
   });
   await startPart("Admin holds", async () => {
-    (await import("./auth/admin-holds.js")).startAdminHolds();
+    await (await import("./auth/admin-holds.js")).startAdminHolds();
   });
   await startPart("Recovery requests", async () => {
     (await import("./recovery/requests.js")).startRecoveryWatch();

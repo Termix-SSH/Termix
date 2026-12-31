@@ -70,9 +70,6 @@ describe("when a schedule runs next", () => {
     ["no number", { every: Number.NaN }],
     ["no date", { at: "soon" }],
   ])("refuses %s", (_name, timing) => {
-    expect(() => {
-      checkTiming(timing);
-      nextRun(timing, new Date());
-    }).toThrow(TimingError);
+    expect(() => checkTiming(timing)).toThrow(TimingError);
   });
 });
