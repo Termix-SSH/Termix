@@ -26,6 +26,15 @@ updates:
       # has a setting for it.
       - dependency-name: mysql2
         versions: [">=3.27.0"]
+      # fontsource 6 ships other font files, so the majors wait by hand.
+      - dependency-name: "@fontsource/fira-code"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@fontsource/jetbrains-mono"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@fontsource/source-code-pro"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@fontsource-variable/jetbrains-mono"
+        update-types: ["version-update:semver-major"]
     open-pull-requests-limit: 10
     commit-message:
       prefix: chore
