@@ -837,6 +837,7 @@
 - A tunnel says when its port is already in use or needs more rights
 - A tunnel from this computer comes back by itself after the connection to the server or the SSH host drops
 - A large download through a tunnel from this computer is no longer cut off at the end
+- A tunnel down alert calls the tunnel by its name instead of an internal code
 - Wake-on-LAN also reaches hosts on the server's other network cards, and says what to try when Termix runs in a container and the host does not come up
 
 ### Removed

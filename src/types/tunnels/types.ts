@@ -52,6 +52,8 @@ export interface TunnelConnection {
 /** What POST /connect takes. Credentials are always resolved server side. */
 export interface TunnelConnectRequest {
   name: string;
+  /** What its owner called it, for messages. */
+  displayName?: string;
   sourceHostId: number;
   tunnelIndex: number;
   scope?: TunnelScope;

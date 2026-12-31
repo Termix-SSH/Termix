@@ -18,6 +18,7 @@ let manager: ReturnType<typeof createTunnelManager> | null = null;
 let ssh: LocalSshServer | null = null;
 const servers: net.Server[] = [];
 const clients: unknown[] = [];
+let notify: ReturnType<typeof vi.fn>;
 
 afterEach(async () => {
   manager?.dispose();
@@ -84,6 +85,8 @@ async function setup(): Promise<TunnelConfig> {
     return leg;
   }) as typeof mock.ctx.ssh.connect;
   manager = createTunnelManager(mock.ctx);
+  notify = vi.fn(async () => ({}));
+  mock.ctx.notify.send = notify as unknown as typeof mock.ctx.notify.send;
   return {
     name: "t",
     mode: "local",
@@ -130,6 +133,25 @@ describe("a tunnel whose SSH server restarts", () => {
     ssh = await startLocalSshServer(os.tmpdir(), { port });
     await waitFor("connected");
     expect(await exchange(config.sourcePort, "two")).toBe("got two");
+  });
+
+  it("tells its owner by the tunnel's name, not its key", async () => {
+    const config = await setup();
+    await ssh!.close();
+    for (const [displayName, title] of [
+      ["Grafana", "Tunnel Grafana is down"],
+      ["", `Tunnel on port ${config.sourcePort} is down`],
+    ]) {
+      const name = `7::0::web::${config.sourcePort}::${displayName}`;
+      await manager!.start({ ...config, name, displayName, maxRetries: 1 });
+      await vi.waitFor(
+        () =>
+          expect(notify).toHaveBeenCalledWith(
+            expect.objectContaining({ title }),
+          ),
+        { timeout: 10_000 },
+      );
+    }
   });
 
   it("waits longer before each new try", () => {

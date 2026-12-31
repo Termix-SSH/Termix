@@ -76,7 +76,8 @@ export function newDraft(place: TunnelPlace, hostId: string): TunnelDraft {
     listenSocket: null,
     sendSocket: null,
     autoStart: false,
-    maxRetries: "3",
+    // Enough, with the growing pauses, to outlast a host that reboots.
+    maxRetries: "10",
     retryInterval: "10",
   };
 }

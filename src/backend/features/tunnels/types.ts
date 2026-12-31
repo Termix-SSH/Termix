@@ -16,6 +16,8 @@ export { CONNECTION_STATES } from "../../../types/tunnels/types.js";
  */
 export interface TunnelConfig {
   name: string;
+  /** What its owner called it, for messages. */
+  displayName?: string;
   scope?: TunnelScope;
   mode?: TunnelMode;
   tunnelType?: "local" | "remote";

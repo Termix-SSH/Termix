@@ -48,6 +48,9 @@ export function buildTunnelConfig(
   const mode = getTunnelMode(request);
   return {
     name: request.name,
+    displayName: String(request.displayName ?? "")
+      .trim()
+      .slice(0, 100),
     scope: request.scope || "s2s",
     mode,
     tunnelType: request.tunnelType || (mode === "remote" ? "remote" : "local"),
@@ -78,6 +81,7 @@ export function connectionToRequest(
 ): Omit<TunnelConnectRequest, "sourceHostId"> {
   return {
     name: savedTunnelName(host, index, connection),
+    displayName: connection.displayName,
     tunnelIndex: index,
     scope: connection.scope || "s2s",
     mode: connection.mode,

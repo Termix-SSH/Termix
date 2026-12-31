@@ -68,6 +68,11 @@ export function createTunnelManager(ctx: FeatureContext) {
     }
   }
 
+  /** Its own name, or where it listens. The key in `name` is not for people. */
+  const calledBy = (config: TunnelConfig) =>
+    config.displayName ||
+    `on ${config.listenSocket || `port ${config.sourcePort}`}`;
+
   /** One alert and event when a tunnel fails for good, one when it is back. */
   function reportOutcome(name: string, status: TunnelStatus): void {
     const config = configs.get(name);
@@ -87,7 +92,7 @@ export function createTunnelManager(ctx: FeatureContext) {
         .catch(() => undefined);
       void ctx.notify
         .send({
-          title: `Tunnel ${name} is down`,
+          title: `Tunnel ${calledBy(config)} is down`,
           body: status.reason
             ? `${config.hostName}: ${status.reason}`
             : config.hostName,

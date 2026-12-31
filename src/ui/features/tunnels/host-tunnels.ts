@@ -35,6 +35,7 @@ export function connectRequestFor(
   const mode = tunnelMode(tunnel);
   return {
     name: serverTunnelName(host, index, tunnel),
+    displayName: tunnel.displayName,
     sourceHostId: Number(host.id),
     tunnelIndex: index,
     scope: tunnel.scope ?? "s2s",
