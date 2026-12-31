@@ -344,10 +344,38 @@ describe("tunnel form", () => {
       expect((api.put as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(2),
     );
     const calls = (api.put as ReturnType<typeof vi.fn>).mock.calls;
-    expect(calls[0][0]).toBe("/saved/7");
-    expect(calls[0][1].connections).toHaveLength(1);
-    expect(calls[1][0]).toBe("/saved/9");
-    expect(calls[1][1].connections[0]).toMatchObject({ endpointPort: 5432 });
+    expect(calls[0][0]).toBe("/saved/9");
+    expect(calls[0][1].connections[0]).toMatchObject({ endpointPort: 5432 });
+    expect(calls[1][0]).toBe("/saved/7");
+    expect(calls[1][1].connections).toHaveLength(1);
+  });
+
+  it("keeps the tunnel where it was when the other host refuses it", async () => {
+    const api = stubApi();
+    await open(api);
+    (api.put as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+      new Error("Access denied"),
+    );
+    await rowMenu("db:5432", locales.tunnels.edit);
+    fireEvent.click(await screen.findByLabelText(locales.screen.fieldHost));
+    fireEvent.click((await screen.findAllByRole("option", { name: "app" }))[0]);
+    fireEvent.click(screen.getByRole("button", { name: /^save$/i }));
+
+    await screen.findByText(/access denied|could not/i);
+    expect(api.put).toHaveBeenCalledOnce();
+  });
+
+  it("warns when others could use the listening port", async () => {
+    await open(stubApi());
+    await rowMenu("db:5432", locales.tunnels.edit);
+    const address = await screen.findByLabelText(locales.screen.listenAddress);
+    expect(screen.queryByTestId("listen-warning")).toBeNull();
+    fireEvent.change(address, { target: { value: "0.0.0.0" } });
+    expect(screen.getByTestId("listen-warning").textContent).toBe(
+      locales.screen.openOnServer,
+    );
+    fireEvent.change(address, { target: { value: "127.0.0.2" } });
+    expect(screen.queryByTestId("listen-warning")).toBeNull();
   });
 
   it("deletes a tunnel after asking", async () => {

@@ -555,7 +555,11 @@ export function createC2SRuntime(deps: C2SRuntimeDeps) {
     });
 
     // Starting it by hand takes over from a retry that is waiting.
-    if (runtimes.get(name)?.waiting) reconnects.cancel(name);
+    // It also tries a failed one again, from the start.
+    const existing = runtimes.get(name);
+    if (existing?.waiting || existing?.status.status === "ERROR") {
+      await stop(name);
+    }
     if (mode === "remote") return startRemoteTunnel(resolved, index);
     if (!resolved.sourceHostId) {
       return { success: false, error: "Endpoint SSH host is required" };

@@ -81,6 +81,59 @@ export function newDraft(place: TunnelPlace, hostId: string): TunnelDraft {
   };
 }
 
+/** The port at the far end, or 0 where a socket or SOCKS takes its place. */
+function endpointPortOf(
+  draft: TunnelDraft,
+  original: TunnelConnection | null,
+  socket: string | undefined,
+): number {
+  if (socket !== undefined) return 0;
+  if (draft.mode === "dynamic" && !draft.sendPort) {
+    return original?.endpointPort ?? 0;
+  }
+  return Number(draft.sendPort);
+}
+
+/** The fields a saved tunnel has wherever it runs. */
+function commonFields(draft: TunnelDraft, original: TunnelConnection | null) {
+  // SOCKS has no fixed ends, so it takes no socket.
+  const socks = draft.mode === "dynamic";
+  const listenSocket = socks ? undefined : draft.listenSocket?.trim();
+  const targetSocket = socks ? undefined : draft.sendSocket?.trim();
+  return {
+    mode: draft.mode,
+    tunnelType:
+      draft.mode === "remote" ? ("remote" as const) : ("local" as const),
+    sourcePort: listenSocket === undefined ? Number(draft.listenPort) : 0,
+    endpointPort: endpointPortOf(draft, original, targetSocket),
+    listenSocket: listenSocket || undefined,
+    targetSocket: targetSocket || undefined,
+    maxRetries: Number(draft.maxRetries) || 0,
+    retryInterval: Number(draft.retryInterval) || 0,
+    autoStart: draft.autoStart,
+    displayName: draft.name.trim() || undefined,
+  };
+}
+
+function serverTunnel(
+  original: TunnelConnection | null,
+  common: ReturnType<typeof commonFields>,
+  near: string,
+  far: string,
+): TunnelConnection {
+  const next: TunnelConnection = {
+    ...(original ?? {}),
+    ...common,
+    scope: "s2s",
+    bindHost: near,
+    endpointHost: far,
+  };
+  if (!next.displayName) delete next.displayName;
+  if (!next.listenSocket) delete next.listenSocket;
+  if (!next.targetSocket) delete next.targetSocket;
+  return next;
+}
+
 /** The saved tunnel a draft makes, keeping fields the form doesn't show. */
 export function tunnelFrom(
   draft: TunnelDraft,
@@ -90,39 +143,9 @@ export function tunnelFrom(
   const remote = draft.mode === "remote";
   const near = (remote ? draft.sendHost : draft.listenAddress).trim();
   const far = (remote ? draft.listenAddress : draft.sendHost).trim();
-  // SOCKS has no fixed ends, so it takes no socket.
-  const socks = draft.mode === "dynamic";
-  const listenSocket = socks ? undefined : draft.listenSocket?.trim();
-  const targetSocket = socks ? undefined : draft.sendSocket?.trim();
-  const common = {
-    mode: draft.mode,
-    tunnelType: remote ? ("remote" as const) : ("local" as const),
-    sourcePort: listenSocket === undefined ? Number(draft.listenPort) : 0,
-    endpointPort:
-      targetSocket !== undefined
-        ? 0
-        : draft.mode === "dynamic" && !draft.sendPort
-          ? (original?.endpointPort ?? 0)
-          : Number(draft.sendPort),
-    listenSocket: listenSocket || undefined,
-    targetSocket: targetSocket || undefined,
-    maxRetries: Number(draft.maxRetries) || 0,
-    retryInterval: Number(draft.retryInterval) || 0,
-    autoStart: draft.autoStart,
-    displayName: draft.name.trim() || undefined,
-  };
+  const common = commonFields(draft, original);
   if (draft.place === "server") {
-    const next: TunnelConnection = {
-      ...(original ?? {}),
-      ...common,
-      scope: "s2s",
-      bindHost: near,
-      endpointHost: far,
-    };
-    if (!next.displayName) delete next.displayName;
-    if (!next.listenSocket) delete next.listenSocket;
-    if (!next.targetSocket) delete next.targetSocket;
-    return next;
+    return serverTunnel(original, common, near, far);
   }
   return normalizeClientTunnel({
     ...((original ?? {}) as Partial<ClientTunnel>),
@@ -137,6 +160,22 @@ export function tunnelFrom(
     endpointHost: host?.name ?? "",
     displayName: draft.name.trim(),
   });
+}
+
+const isLoopback = (address: string) =>
+  address === "localhost" || address === "::1" || address.startsWith("127.");
+
+/** A warning key when others on the network could use the tunnel, or null. */
+export function listenWarning(draft: TunnelDraft): string | null {
+  const address = draft.listenAddress.trim();
+  const onSocket = draft.mode !== "dynamic" && draft.listenSocket !== null;
+  // Between two hosts, a server's remote tunnel names a host here.
+  const namesAHost = draft.place === "server" && draft.mode === "remote";
+  if (!address || onSocket || namesAHost || isLoopback(address)) return null;
+  if (draft.mode === "remote") return "screen.openOnSshHost";
+  return draft.place === "server"
+    ? "screen.openOnServer"
+    : "screen.openOnComputer";
 }
 
 /**
@@ -199,4 +238,27 @@ export function draftProblem(
       return "screen.remoteNeedsHost";
   }
   return null;
+}
+
+/** The problem to show under one field, as a key, or undefined. */
+export function fieldProblem(
+  draft: TunnelDraft,
+  hosts: PluginHostRecord[],
+  field: "host" | "listen" | "send",
+): string | undefined {
+  const problem = draftProblem(draft, hosts);
+  if (!problem) return undefined;
+  if (problem === "screen.hostRequired") {
+    return field === "host" ? problem : undefined;
+  }
+  if (problem === "screen.remoteNeedsHost") {
+    return field === "listen" ? problem : undefined;
+  }
+  // The same check with a good second end tells whose problem it is.
+  const listenBad = !!draftProblem(
+    { ...draft, sendSocket: null, sendPort: "1" },
+    hosts,
+  );
+  if (field === "listen") return listenBad ? problem : undefined;
+  return field === "send" && !listenBad ? problem : undefined;
 }

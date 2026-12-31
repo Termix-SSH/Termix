@@ -186,6 +186,30 @@ describe("a client tunnel from this computer", () => {
     expect(runtime.statuses().t.reason).toContain("ECONNREFUSED");
   });
 
+  it("tries again when start is pressed on one that gave up", async () => {
+    const runtime = await setup();
+    const target = await listen(answering((got) => `got ${got}`));
+    const port = await local(runtime, target, {
+      maxRetries: 1,
+      retryInterval: 0.01,
+    });
+    const sshPort = ssh.port;
+    await ssh.close();
+    await waitFor(runtime, "ERROR");
+
+    ssh = await startLocalSshServer(os.tmpdir(), { port: sshPort });
+    cleanups.push(() => ssh.close());
+    await runtime.start({
+      name: "t",
+      mode: "local",
+      sourceHostId: 7,
+      sourcePort: port,
+      endpointPort: target,
+    });
+    await waitFor(runtime, "CONNECTED");
+    expect(String(await exchange(port, "back"))).toBe("got back");
+  });
+
   it("stays stopped when stopped while waiting", async () => {
     const runtime = await setup();
     const port = await local(runtime, await listen(answering(String)), {
