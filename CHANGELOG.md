@@ -439,7 +439,9 @@
 - The Vault and OpenBao sign in error names the role and redirect address to check
 - Bundled libraries are updated, with security fixes for the HTTP and MySQL ones
 - Hosts that go offline at the same time send one alert, and a host that keeps going up and down sends one and then waits until it settles
-- When a share or role ends or a host is deleted, the SSH sessions the person still had open there close within 30 seconds
+- When a share or role ends or a host is deleted, everything the person still had open there closes: terminals, files, tunnels, remote desktops and shared sessions
+- Someone whose role lets them manage users or roles can only change accounts and roles with no more rights than their own, and can't give themselves a role
+- The audit log also names every share of a host, folder or credential that was changed or taken away, and accounts that were merged
 - Bundled libraries are updated, with security fixes for the file matching, YAML and archive ones
 
 ### Fixed
@@ -647,6 +649,10 @@
 - Hosts behind an HTTP or SOCKS proxy no longer time out now and then when the server answers right away
 - A proxy chain with a single SOCKS proxy works
 - Losing a role through single sign-on or a login proxy also takes back what the role shared, the same as when an admin removes it
+- Deleting an account and handing its hosts to someone else keeps their RDP, VNC and other extra logins
+- Deleting an account leaves nothing of it behind in the tools' own lists, and ends what was open on its hosts
+- Taking a share away also ends every share that was passed on from it
+- The last admin stays admin when single sign-on or an account merge would take that away
 - Signing in for the first time from two tabs at once makes one account, not two
 - OIDC sign in works when the clocks of the provider and Termix are a little apart
 - Signing in through a login proxy counts for the alert about a sign-in from a new device
