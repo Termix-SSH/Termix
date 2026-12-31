@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useTranslation } from "@/app-api";
 import { HostDataItems } from "@/components/data-view/DataSlot";
 import {
@@ -75,11 +76,12 @@ export function RowName({
   textSize: string;
 }) {
   const endSide = useEndSide();
+  const [hovered, setHovered] = useState(false);
   const tone = markOpen ? "text-link" : dimmed ? "text-fg-dim" : "text-fg";
   return (
     <TooltipProvider delayDuration={300}>
       {/* Hidden while the host menu is open so it never covers it. */}
-      <Tooltip open={menuOpen ? false : undefined}>
+      <Tooltip open={hovered && !menuOpen} onOpenChange={setHovered}>
         <TooltipTrigger asChild>
           <span
             data-open={markOpen || undefined}
