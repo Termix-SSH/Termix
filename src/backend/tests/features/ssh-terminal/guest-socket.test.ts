@@ -173,10 +173,10 @@ describe("a guest in a shared terminal", () => {
   it("is cut off when the session ends", async () => {
     const { sessions, visits, shared, open } = setup();
     const ws = await open();
-    expect(visits.count("share-1")).toBe(1);
+    expect(visits.viewers("share-1")).toHaveLength(1);
     sessions.destroySession(shared);
     expect(ws.closedWith).not.toBeNull();
-    expect(visits.count("share-1")).toBe(0);
+    expect(visits.viewers("share-1")).toHaveLength(0);
   });
 
   it("gets in once per ticket, and not with a made up one", async () => {
@@ -196,6 +196,6 @@ describe("a guest in a shared terminal", () => {
     const { visits, open } = setup({ protocol: "rdp" });
     const ws = await open();
     expect(ws.closedWith).toBe(1008);
-    expect(visits.count("share-1")).toBe(0);
+    expect(visits.viewers("share-1")).toHaveLength(0);
   });
 });
