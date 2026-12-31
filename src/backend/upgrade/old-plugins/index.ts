@@ -9,7 +9,11 @@ import { systemLogger } from "../../logging/logger.js";
 import { getPluginsDir, getUnpackedPluginsDir } from "../../plugins/paths.js";
 import { getBuiltInFeature } from "../../features/list.js";
 import { PROVENANCE_SUFFIX } from "../../plugins/registry-index.js";
-import { LAST_VERSION_KEY, startCopyCleanup } from "../before-upgrade.js";
+import {
+  COPY_KEEP_DAYS,
+  LAST_VERSION_KEY,
+  startCopyCleanup,
+} from "../before-upgrade.js";
 import { findOfflineFile } from "./offline.js";
 import {
   readRecord,
@@ -39,6 +43,31 @@ export function removeBuiltInCopies(ids: string[]): string[] {
     }
   }
   return removed;
+}
+
+/**
+ * The unpacked copies go at once, 26.12 makes them again. The packages stay
+ * as long as the database copy does: most 26.12 images don't carry every
+ * plugin, so someone going back needs them.
+ */
+function tidyBuiltInCopies(record: OldPluginsRecord): boolean {
+  for (const id of record.builtIn) {
+    if (!getBuiltInFeature(id)) continue;
+    fs.rmSync(path.join(getUnpackedPluginsDir(), id), {
+      recursive: true,
+      force: true,
+    });
+  }
+  const age = Date.now() - Date.parse(record.decidedAt);
+  if (age < COPY_KEEP_DAYS * 24 * 60 * 60 * 1000) return false;
+  const removed = removeBuiltInCopies(record.builtIn);
+  if (removed.length > 0) {
+    systemLogger.info(
+      `Removed plugin copies of features built into Termix now: ${removed.join(", ")}`,
+      { operation: "old_plugins_tidy" },
+    );
+  }
+  return true;
 }
 
 /**
@@ -101,24 +130,16 @@ export async function afterGoodStart(): Promise<void> {
     let record = await readRecord();
     if (!record) return;
     record = (await builtInSinceRestore(record)) ?? record;
-    if (!record.builtInFilesRemoved) {
-      const removed = removeBuiltInCopies(record.builtIn);
-      if (removed.length > 0) {
-        systemLogger.info(
-          `Removed plugin copies of features built into Termix now: ${removed.join(", ")}`,
-          { operation: "old_plugins_tidy" },
-        );
-      }
-    }
+    const tidied = record.builtInFilesRemoved || tidyBuiltInCopies(record);
     const entries = Object.values(record.plugins);
     const tellAdmins =
       !record.noticeSent &&
       !record.linked &&
       (entries.length > 0 || record.builtIn.length > 0);
     if (tellAdmins) await sendNotice(entries);
-    if (!record.builtInFilesRemoved || !record.noticeSent) {
+    if (tidied !== !!record.builtInFilesRemoved || !record.noticeSent) {
       await updateRecord((current) => {
-        current.builtInFilesRemoved = true;
+        if (tidied) current.builtInFilesRemoved = true;
         current.noticeSent = true;
       });
     }

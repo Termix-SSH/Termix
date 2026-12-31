@@ -159,6 +159,16 @@ describe("built-in features in the loader", () => {
     expect(fs.existsSync(file)).toBe(true);
   });
 
+  it("knows an old package by its name and never opens it", async () => {
+    const { userDir } = setup();
+    fs.writeFileSync(path.join(userDir, "totp.tmxplug"), "not an archive");
+    const loader = new PluginLoader({ startFeature });
+    await loader.loadAll();
+
+    expect(loader.get("totp")?.source).toBe("builtin");
+    expect(loader.skipped()).toEqual([]);
+  });
+
   it("refuses a built-in id from a folder or the shipped copy", async () => {
     const { userDir } = setup();
     const fixture = createFixturePlugin({ id: "totp", root: userDir });

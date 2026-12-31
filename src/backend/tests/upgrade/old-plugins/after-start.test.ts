@@ -46,6 +46,7 @@ vi.mock("../../../plugins/registry-index.js", () => ({
   PROVENANCE_SUFFIX: ".provenance.json",
 }));
 vi.mock("../../../upgrade/before-upgrade.js", () => ({
+  COPY_KEEP_DAYS: 30,
   LAST_VERSION_KEY: "termix_last_version",
   startCopyCleanup: (dir: string) => void h.cleanupStarted.push(dir),
 }));
@@ -191,11 +192,38 @@ describe("afterGoodStart", () => {
     expect(h.settings.has("termix_last_version")).toBe(false);
   });
 
+  it("keeps the old packages for 30 days, so going back to 26.12 has them", async () => {
+    const unpacked = path.join(pluginsDir(), ".unpacked", "snippets");
+    fs.mkdirSync(unpacked, { recursive: true });
+    fs.writeFileSync(path.join(pluginsDir(), "snippets.tmxplug"), "x");
+    const decidedAt = new Date(Date.now() - 29 * 86_400_000).toISOString();
+    await writeRecord(record({ decidedAt, builtIn: ["snippets"] }));
+    await afterGoodStart();
+    expect(fs.existsSync(path.join(pluginsDir(), "snippets.tmxplug"))).toBe(
+      true,
+    );
+    expect(fs.existsSync(unpacked)).toBe(false);
+    const after = (await readRecord())!;
+    expect(after.noticeSent).toBe(true);
+    expect(after.builtInFilesRemoved).toBeUndefined();
+
+    await updateRecord((r) => {
+      r.decidedAt = new Date(Date.now() - 31 * 86_400_000).toISOString();
+    });
+    await afterGoodStart();
+    expect(fs.existsSync(path.join(pluginsDir(), "snippets.tmxplug"))).toBe(
+      false,
+    );
+    expect((await readRecord())!.builtInFilesRemoved).toBe(true);
+    expect(h.alerts).toHaveLength(1);
+  });
+
   it("tidies, tells the admins once and starts the restore", async () => {
     fs.mkdirSync(pluginsDir(), { recursive: true });
     fs.writeFileSync(path.join(pluginsDir(), "snippets.tmxplug"), "x");
     await writeRecord(
       record({
+        decidedAt: "2026-10-01T00:00:00.000Z",
         builtIn: ["snippets"],
         plugins: {
           notes: entry("notes"),

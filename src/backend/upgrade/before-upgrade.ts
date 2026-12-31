@@ -14,7 +14,8 @@ import { publishFile } from "../utils/sync-to-disk.js";
 
 /** Written at the end of every good start. Older releases never wrote it. */
 export const LAST_VERSION_KEY = "termix_last_version";
-const COPY_KEEP_DAYS = 30;
+/** How long what an older version needs to start again is kept. */
+export const COPY_KEEP_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 // Room left over after the copy, so the database itself can still save.
 const SPARE_BYTES = 64 * 1024 * 1024;

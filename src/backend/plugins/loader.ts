@@ -389,8 +389,10 @@ export class PluginLoader {
       source === "user" && entry.isFile() && entry.name.endsWith(".tmxplug");
     if (!isArtifact && (!isFolder || entry.name.startsWith("."))) return;
     if (source === "bundled" && this.uninstalled.has(entry.name)) return;
-    if (isFolder && isBuiltInFeatureId(entry.name)) {
-      ignoreBuiltInCopy(entry.name, root);
+    // Known by its name, so an old copy is not unpacked just to be ignored.
+    const id = entry.name.replace(/(-\d[^/]*)?\.tmxplug$/, "");
+    if (isBuiltInFeatureId(id)) {
+      ignoreBuiltInCopy(id, root);
       return;
     }
 
