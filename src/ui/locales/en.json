@@ -11623,7 +11623,7 @@
           },
           "wakeOnConnect": {
             "label": "Wake before connecting",
-            "description": "When it is off, the terminal and remote desktop wake it and wait."
+            "description": "The terminal and remote desktop wake a host that is off and wait for it."
           },
           "port": {
             "label": "UDP port"
