@@ -16,7 +16,7 @@ export type Token =
   | { kind: "number" }
   | { kind: "punct"; value: string };
 
-export class SqlTokenError extends Error {}
+class SqlTokenError extends Error {}
 
 const IDENT_START = /[A-Za-z_\u0080-\uffff]/;
 const IDENT_PART = /[A-Za-z0-9_$\u0080-\uffff]/;

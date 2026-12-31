@@ -9,7 +9,7 @@ import { NO_NETWORK_ENV } from "../child/guards.js";
 
 /** Plugin users live in their own range, one per plugin id. */
 export const UID_FIRST = 61000;
-export const UID_LAST = 61999;
+const UID_LAST = 61999;
 
 export function isPluginUid(uid: unknown): uid is number {
   return (
