@@ -122,6 +122,7 @@ describe("connectionRows", () => {
           login: ["password"],
         },
         { kind: "provided", name: "", address: "", port: null, login: [] },
+        { kind: "jump", name: "", address: "", port: null, login: [] },
       ],
     });
     expect(rows.cipher.value).toBe("aes128-cbc / aes256-ctr");
@@ -134,6 +135,7 @@ describe("connectionRows", () => {
       "bastion, 10.0.0.2:2222 | connectionDetails.login.password",
     );
     expect(rows["hop-2"].value).toBe("connectionDetails.provided");
+    expect(rows["hop-3"].value).toBe("hostsPage.hiddenJump");
     expect(rows.path).toBeUndefined();
   });
 });

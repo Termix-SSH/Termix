@@ -30,6 +30,7 @@ export interface DirectionPair {
 export interface ConnectionHop {
   kind: "jump" | "proxy" | "provided";
   name: string;
+  /** Empty for a stop the user has no access to. */
   address: string;
   port: number | null;
   login: string[];

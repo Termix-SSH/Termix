@@ -131,33 +131,38 @@ function pair(
   };
 }
 
-function pathTo(client: Client): ConnectionHop[] {
+const HIDDEN = { name: "", address: "", port: null, login: [] };
+
+/**
+ * Every stop before the host. A jump host signed in to by someone else was
+ * lent by them, so it stays without details, and so does all before it.
+ */
+function pathTo(client: Client, viewerId: string): ConnectionHop[] {
   const sock = (client as unknown as ClientInternals)._sock;
   const transport = sock && transports.get(sock);
   if (!transport) return [];
-  if (transport.kind === "provided") {
-    return [{ kind: "provided", name: "", address: "", port: null, login: [] }];
-  }
+  if (transport.kind === "provided") return [{ kind: "provided", ...HIDDEN }];
   if (transport.kind === "proxy") {
     return transport.proxies.map((proxy) => ({
+      ...HIDDEN,
       kind: "proxy",
-      name: "",
       address: proxy.address,
       port: proxy.port,
-      login: [],
     }));
   }
   const hop = entries.get(transport.through);
-  if (!hop) return pathTo(transport.through);
+  const before = pathTo(transport.through, viewerId);
+  if (!hop) return before;
+  if (hop.target.userId !== viewerId) {
+    return [...before, { kind: "jump" as const }].map(({ kind }) => ({
+      kind,
+      ...HIDDEN,
+    }));
+  }
+  const { name, address, port } = hop.target;
   return [
-    ...pathTo(transport.through),
-    {
-      kind: "jump",
-      name: hop.target.name,
-      address: hop.target.address,
-      port: hop.target.port,
-      login: [...hop.login],
-    },
+    ...before,
+    { kind: "jump", name, address, port, login: [...hop.login] },
   ];
 }
 
@@ -178,7 +183,7 @@ function onHandshake(client: Client, entry: Entry, agreed: Negotiated): void {
     cipher: pair(agreed, "cipher"),
     mac: pair(agreed, "mac"),
     compression: pair(agreed, "compress"),
-    path: pathTo(client),
+    path: pathTo(client, entry.target.userId),
   };
   if (internals._protocol) watchLogin(internals._protocol, entry);
 }

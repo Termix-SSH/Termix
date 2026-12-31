@@ -88,6 +88,13 @@ async function connect(who: Who, config: ConnectConfig = {}): Promise<Client> {
   return client;
 }
 
+const forward = (jump: Client) =>
+  new Promise<net.Socket>((resolve, reject) =>
+    jump.forwardOut("127.0.0.1", 0, "127.0.0.1", target.port, (err, s) =>
+      err ? reject(err) : resolve(s as unknown as net.Socket),
+    ),
+  );
+
 async function end(client: Client): Promise<void> {
   const closed = new Promise<void>((resolve) => client.once("close", resolve));
   client.end();
@@ -166,11 +173,7 @@ describe("connection details", () => {
       "publickey",
       "password",
     ]);
-    const stream = await new Promise<net.Socket>((resolve, reject) =>
-      jump.forwardOut("127.0.0.1", 0, "127.0.0.1", target.port, (err, s) =>
-        err ? reject(err) : resolve(s as unknown as net.Socket),
-      ),
-    );
+    const stream = await forward(jump);
     noteTransport(stream, { kind: "jump", through: jump });
     const client = await connect({ port: target.port }, { sock: stream });
     expect(connectionDetailsFor(client, "alice")!.path).toEqual([
@@ -184,6 +187,24 @@ describe("connection details", () => {
     ]);
     await end(client);
     await end(jump);
+  });
+
+  it("names nothing before the host when a jump host was lent", async () => {
+    const lent = await connect({
+      userId: "owner",
+      port: target.port,
+      hostId: 2,
+      name: "bastion",
+    });
+    const second = await forward(lent);
+    noteTransport(second, { kind: "jump", through: lent });
+    const client = await connect({ port: target.port }, { sock: second });
+    const hidden = { name: "", address: "", port: null, login: [] };
+    expect(connectionDetailsFor(client, "alice")!.path).toEqual([
+      { kind: "jump", ...hidden },
+    ]);
+    await end(client);
+    await end(lent);
   });
 
   it.each([

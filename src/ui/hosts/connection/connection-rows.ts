@@ -61,6 +61,7 @@ function loginText(t: Translate, methods: string[]): string {
 
 function hopText(t: Translate, hop: ConnectionHop): string {
   if (hop.kind === "provided") return t("connectionDetails.provided");
+  if (!hop.address) return t("hostsPage.hiddenJump");
   const host = hop.address.includes(":") ? `[${hop.address}]` : hop.address;
   const address = hop.port ? `${host}:${hop.port}` : host;
   if (hop.kind === "proxy") return t("connectionDetails.proxy", { address });
