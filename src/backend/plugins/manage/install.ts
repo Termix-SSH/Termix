@@ -35,6 +35,8 @@ import {
   addedCapabilities,
   applyPin,
   assertNotBuiltIn,
+  assertOwnPrefix,
+  knownPluginIds,
   channelOf,
   forgetFrameRegistrations,
   readUninstalled,
@@ -209,6 +211,7 @@ export function installPlugin(
         "ALREADY_INSTALLED",
       );
     }
+    await assertOwnPrefix(pluginId);
 
     const channel = options.channel ?? "stable";
     const { source, release, latest } = await requireRelease(
@@ -623,7 +626,7 @@ async function uninstallPluginUnlocked(
 
   const { removePluginData } = await import("../data.js");
   const removed = await removePluginData(pluginId, {
-    knownPluginIds: loader.list().map((plugin) => plugin.id),
+    knownPluginIds: await knownPluginIds(),
   });
 
   if (live) loader.forget(pluginId);

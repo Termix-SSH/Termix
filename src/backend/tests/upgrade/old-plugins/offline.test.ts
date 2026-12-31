@@ -7,7 +7,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import * as tar from "tar";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { pluginLogger } from "../../../logging/logger.js";
 import {
   findOfflineFile,
   loadOfflinePackages,
@@ -80,11 +81,18 @@ describe("findOfflineFile and loadOfflinePackages", () => {
     expect([...loadOfflinePackages(dir)!.keys()]).toEqual(["b"]);
   });
 
-  it("answers null with no file, no folder or a broken file", () => {
+  it("answers null with no file or no folder, and says a broken file is broken", () => {
+    const warn = vi.spyOn(pluginLogger, "warn").mockImplementation(() => {});
     expect(findOfflineFile(dir)).toBeNull();
     expect(loadOfflinePackages(path.join(dir, "missing"))).toBeNull();
+    expect(warn).not.toHaveBeenCalled();
     fs.writeFileSync(path.join(dir, "termix-old-plugins.tar"), "broken");
     expect(loadOfflinePackages(dir)).toBeNull();
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining("Could not read termix-old-plugins.tar"),
+      expect.anything(),
+    );
+    warn.mockRestore();
   });
 
   it("ignores a folder with the file's name", () => {

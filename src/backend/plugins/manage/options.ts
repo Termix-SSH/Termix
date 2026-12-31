@@ -15,6 +15,7 @@ import {
   DEVELOPER_MODE_KEY,
   PluginManageError,
   assertNotBuiltIn,
+  knownPluginIds,
   channelOf,
   repos,
   serialized,
@@ -156,13 +157,11 @@ export async function getPluginDataSummary(
     throw new PluginManageError("Plugin not found", 404, "NOT_FOUND");
   }
   const { describePluginTables } = await import("../data.js");
-  const knownPluginIds = getPluginRuntime()
-    .loader.list()
-    .map((plugin) => plugin.id);
+  const known = await knownPluginIds();
 
   const [tables, kvKeys, settings, migrations, grants, filesBytes] =
     await Promise.all([
-      describePluginTables(pluginId, { knownPluginIds }),
+      describePluginTables(pluginId, { knownPluginIds: known }),
       createCurrentPluginStorageRepository().countKeys(pluginId),
       createCurrentPluginSettingsRepository().countByScope(pluginId),
       createCurrentPluginMigrationRepository().listByPlugin(pluginId),
@@ -202,7 +201,7 @@ export function deletePluginData(
     }
     const { removePluginData } = await import("../data.js");
     const removed = await removePluginData(pluginId, {
-      knownPluginIds: loader.list().map((plugin) => plugin.id),
+      knownPluginIds: await knownPluginIds(),
     });
     await fs.promises.rm(getPluginDataDir(pluginId), {
       recursive: true,

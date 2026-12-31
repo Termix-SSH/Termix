@@ -7,6 +7,7 @@ import { pluginLogger } from "../../logging/logger.js";
 import { getPluginRuntime } from "../runtime.js";
 import type { PluginLoader } from "../loader.js";
 import type { LoadedPlugin } from "../loaded.js";
+import { prefixesOverlap } from "../install-checks.js";
 import { getBundledPluginsDir, getPluginsDir } from "../paths.js";
 import { parsePluginChannel } from "../registry-index.js";
 import { loadCustomRegistryKeys } from "../registries.js";
@@ -39,6 +40,36 @@ export function assertNotBuiltIn(pluginId: string): void {
       "BUILT_IN",
     );
   }
+}
+
+/** Every plugin this server knows: loaded ones and ones it only has data of. */
+export async function knownPluginIds(): Promise<string[]> {
+  const { createCurrentPluginRepository } = await repos();
+  return [
+    ...new Set([
+      ...(await createCurrentPluginRepository().listAll()).map((row) => row.id),
+      ...getPluginRuntime()
+        .loader.list()
+        .map((plugin) => plugin.id),
+    ]),
+  ];
+}
+
+/**
+ * A new plugin's tables may not fall under the prefix of another one. The
+ * loader checks that for running plugins, this one also for plugins that are
+ * off or whose code is missing, since their data is still here.
+ */
+export async function assertOwnPrefix(pluginId: string): Promise<void> {
+  const other = (await knownPluginIds()).find((id) =>
+    prefixesOverlap(id, pluginId),
+  );
+  if (!other) return;
+  throw new PluginManageError(
+    `The id ${pluginId} is too close to ${other}, which has data on this server. Remove ${other} first`,
+    409,
+    "ID_OVERLAP",
+  );
 }
 
 let queue: Promise<unknown> = Promise.resolve();

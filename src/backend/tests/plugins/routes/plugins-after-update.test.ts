@@ -237,6 +237,20 @@ describe("POST /plugins/after-update/file", () => {
     expect(h.audits).toHaveLength(1);
   });
 
+  it("leaves no half written file behind", async () => {
+    h.record = { plugins: {} };
+    // A folder in its place, so the last step fails.
+    fs.mkdirSync(path.join(h.dataDir, "termix-old-plugins.tar", "x"), {
+      recursive: true,
+    });
+    const res = await request(app())
+      .post("/plugins/after-update/file")
+      .set("Content-Type", "application/octet-stream")
+      .send(await oldPluginsTar(["cron"]));
+    expect(res.status).toBe(500);
+    expect(fs.readdirSync(h.dataDir)).toEqual(["termix-old-plugins.tar"]);
+  });
+
   it("refuses an empty body and a file that is not one", async () => {
     const empty = await request(app())
       .post("/plugins/after-update/file")

@@ -318,6 +318,27 @@ describe("uninstall and reinstall of a bundled plugin", () => {
     expect(loader.get("container-tool")?.source).toBe("user");
   }, 20_000);
 
+  it("refuses an id that shares tables with a plugin that is off", async () => {
+    await boot();
+    db.rows.set("notes", {
+      id: "notes",
+      name: "Notes",
+      version: "1.0.0",
+      state: "disabled",
+      manifestJson: "{}",
+    });
+    registry.index.plugins = [
+      registryEntry("notes-export", [{ version: "1.0.0" }]),
+    ];
+    await expect(
+      manage.installPlugin("notes-export", {
+        userId: "admin",
+        capabilities: DEFAULT_CAPS,
+      }),
+    ).rejects.toMatchObject({ code: "ID_OVERLAP", status: 409 });
+    expect(registry.download).not.toHaveBeenCalled();
+  });
+
   it("deletes a plugin dropped in as a plain folder", async () => {
     createFixturePlugin({ id: "notes", root: path.join(data, "plugins") });
     const loader = await boot();

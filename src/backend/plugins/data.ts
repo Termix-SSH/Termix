@@ -256,12 +256,7 @@ export async function removePluginData(
     ...tables.filter((table) => !registeredOrder.includes(table)),
   ];
 
-  const { runStatement } = await import("../crypto/migration/raw-rows.js");
-  for (const table of ordered) {
-    await runStatement(
-      sql.raw(`DROP TABLE IF EXISTS ${quoteName(dialect, table)};`),
-    );
-  }
+  await dropTables(dialect, ordered);
 
   const {
     createCurrentPluginStorageRepository,
@@ -286,6 +281,35 @@ export async function removePluginData(
   );
 
   return { tables: ordered, kvKeys, migrations };
+}
+
+/**
+ * Drops the tables, going over what is left again as long as one more goes:
+ * a table another one points at can't be dropped before that one, and a
+ * plugin that did not run since the restart never said which that is.
+ */
+async function dropTables(
+  dialect: DatabaseDialect,
+  tables: string[],
+): Promise<void> {
+  const { runStatement } = await import("../crypto/migration/raw-rows.js");
+  let left = tables;
+  while (left.length > 0) {
+    const failed: string[] = [];
+    let lastError: unknown;
+    for (const table of left) {
+      try {
+        await runStatement(
+          sql.raw(`DROP TABLE IF EXISTS ${quoteName(dialect, table)};`),
+        );
+      } catch (error) {
+        failed.push(table);
+        lastError = error;
+      }
+    }
+    if (failed.length === left.length) throw lastError;
+    left = failed;
+  }
 }
 
 /** The plugin's tables in the live database, with how many rows each holds. */

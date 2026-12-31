@@ -250,6 +250,33 @@ describe("removePluginData", () => {
     expect(tables()).toEqual(["p_foo_bar_x", "p_other_notes", "users"]);
   });
 
+  it("drops tables that point at each other, in any order", async () => {
+    sqlite.pragma("foreign_keys = ON");
+    sqlite.exec(`
+      CREATE TABLE p_ref_a (id INTEGER PRIMARY KEY);
+      CREATE TABLE p_ref_b (id INTEGER PRIMARY KEY, a INTEGER REFERENCES p_ref_a (id));
+      CREATE TABLE p_ref_c (id INTEGER PRIMARY KEY, b INTEGER REFERENCES p_ref_b (id));
+      INSERT INTO p_ref_a VALUES (1);
+      INSERT INTO p_ref_b VALUES (1, 1);
+      INSERT INTO p_ref_c VALUES (1, 1);
+    `);
+    const removed = await removePluginData("ref");
+    expect(removed.tables).toHaveLength(3);
+    expect(tables().filter((name) => name.startsWith("p_ref"))).toEqual([]);
+  });
+
+  it("says so when a table of someone else still points at one", async () => {
+    sqlite.pragma("foreign_keys = ON");
+    sqlite.exec(`
+      CREATE TABLE p_ref_a (id INTEGER PRIMARY KEY);
+      CREATE TABLE outside (id INTEGER PRIMARY KEY, a INTEGER REFERENCES p_ref_a (id));
+      INSERT INTO p_ref_a VALUES (1);
+      INSERT INTO outside VALUES (1, 1);
+    `);
+    await expect(removePluginData("ref")).rejects.toThrow();
+    expect(state.deleted).toEqual([]);
+  });
+
   it("takes its settings and secrets with it", async () => {
     await removePluginData("foo", { knownPluginIds: ["foo"] });
     expect(state.deleted).toContain("settings:foo");

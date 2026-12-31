@@ -216,8 +216,13 @@ export function registerAfterUpdateRoutes(
         const { dataDir, runOldPluginRestore } =
           await import("../../upgrade/old-plugins/restore.js");
         const target = path.join(dataDir(), OFFLINE_FILE_NAME);
-        await fs.promises.writeFile(`${target}.part`, req.body);
-        await fs.promises.rename(`${target}.part`, target);
+        try {
+          await fs.promises.writeFile(`${target}.part`, req.body);
+          await fs.promises.rename(`${target}.part`, target);
+        } catch (error) {
+          await fs.promises.rm(`${target}.part`, { force: true });
+          throw error;
+        }
         const { updateRecord } =
           await import("../../upgrade/old-plugins/record.js");
         await updateRecord((record) => {

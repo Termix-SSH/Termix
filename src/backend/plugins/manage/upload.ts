@@ -30,6 +30,7 @@ import {
   PluginManageError,
   UNVERIFIED_TIER,
   assertNotBuiltIn,
+  assertOwnPrefix,
   forgetFrameRegistrations,
   isBundledOnDisk,
   repos,
@@ -177,6 +178,7 @@ async function assertReplaceable(
   pluginId: string,
   official = false,
 ): Promise<string | null> {
+  await assertOwnPrefix(pluginId);
   const { loader } = getPluginRuntime();
   if (official && !loader.get(pluginId)) return null;
   if (loader.bundledIds().has(pluginId)) {

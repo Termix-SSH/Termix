@@ -9,6 +9,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import * as tar from "tar";
+import { pluginLogger } from "../../logging/logger.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const OFFLINE_FILE_PATTERN = /^termix-old-plugins.*\.tar$/;
 export const OFFLINE_FILE_NAME = "termix-old-plugins.tar";
@@ -72,7 +74,11 @@ export function loadOfflinePackages(
   if (!file) return null;
   try {
     return readOfflineFile(fs.readFileSync(file));
-  } catch {
+  } catch (error) {
+    pluginLogger.warn(
+      `Could not read ${path.basename(file)}, put it in the data folder again: ${getErrorMessage(error)}`,
+      { operation: "old_plugins_restore" },
+    );
     return null;
   }
 }
