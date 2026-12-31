@@ -250,7 +250,7 @@ export function ShortFormLayout({
         className,
       )}
     >
-      <div className="relative my-auto flex w-form-width max-w-full flex-col gap-4 py-6">
+      <div className="relative my-auto flex w-form-width min-w-0 max-w-full flex-col gap-4 py-6">
         {header}
         <FormStackContext.Provider value>{children}</FormStackContext.Provider>
         {footer && (

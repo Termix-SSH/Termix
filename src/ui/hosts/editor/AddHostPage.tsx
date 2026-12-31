@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { HostDraft, TabProps } from "@/app-api";
 import { Button } from "@/components/button";
@@ -61,6 +61,18 @@ export function FirstHostForm({
     if (saved) onSaved(saved, connect);
   };
 
+  // Enter in a text field does what the main button does.
+  const onEnter = (event: KeyboardEvent<HTMLDivElement>) => {
+    const field = event.target;
+    if (event.key !== "Enter" || event.defaultPrevented) return;
+    if (event.nativeEvent.isComposing || state.saving) return;
+    // Lists that open over the page are not inside, though their keys arrive.
+    if (!(field instanceof HTMLInputElement)) return;
+    if (!event.currentTarget.contains(field)) return;
+    event.preventDefault();
+    void save(true);
+  };
+
   // Types other than SSH sign in through their own section.
   const on = pluginProtocols.filter((item) => protocols[item.settingKey]);
   const typeSections = ssh
@@ -101,48 +113,50 @@ export function FirstHostForm({
         </>
       }
     >
-      <HostDefaultsContext.Provider value={state.defaults}>
-        <WhereSection
-          state={state}
-          hosts={hosts.list}
-          host={null}
-          showErrors={showErrors}
-          onChange={test.clear}
-          autoFocus
-        />
-        {ssh ? (
-          <SectionCard title={t("hostEditor.signIn")} icon={<KeyIcon />}>
-            <LoginSection
-              state={state}
-              host={null}
-              credentials={credentials}
-              compact
-            />
-          </SectionCard>
-        ) : (
-          typeSections.map((section) => {
-            const Section = section.component;
-            return (
-              <Section
-                key={section.id}
-                form={form}
-                setField={
-                  state.setField as unknown as (
-                    key: string,
-                    value: unknown,
-                  ) => void
-                }
-                updateForm={state.updateForm}
+      <div className="contents" onKeyDown={onEnter}>
+        <HostDefaultsContext.Provider value={state.defaults}>
+          <WhereSection
+            state={state}
+            hosts={hosts.list}
+            host={null}
+            showErrors={showErrors}
+            onChange={test.clear}
+            autoFocus
+          />
+          {ssh ? (
+            <SectionCard title={t("hostEditor.signIn")} icon={<KeyIcon />}>
+              <LoginSection
+                state={state}
                 host={null}
                 credentials={credentials}
-                protocols={protocols}
-                mode="host"
-                advanced={false}
+                compact
               />
-            );
-          })
-        )}
-      </HostDefaultsContext.Provider>
+            </SectionCard>
+          ) : (
+            typeSections.map((section) => {
+              const Section = section.component;
+              return (
+                <Section
+                  key={section.id}
+                  form={form}
+                  setField={
+                    state.setField as unknown as (
+                      key: string,
+                      value: unknown,
+                    ) => void
+                  }
+                  updateForm={state.updateForm}
+                  host={null}
+                  credentials={credentials}
+                  protocols={protocols}
+                  mode="host"
+                  advanced={false}
+                />
+              );
+            })
+          )}
+        </HostDefaultsContext.Provider>
+      </div>
       <HostTestLine result={test.result} />
     </ShortFormLayout>
   );
