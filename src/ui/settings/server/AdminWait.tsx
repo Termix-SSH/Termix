@@ -14,9 +14,8 @@ import {
 } from "@/api/user-management-api";
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
-import { ListRow } from "@/components/list";
 import { useConfirm } from "@/components/surface/surface-hooks";
-import { Block, Muted, SettingRow } from "../parts";
+import { Block, FactsRow, Muted, SettingRow } from "../parts";
 
 const MAX_MINUTES = 7 * 24 * 60;
 
@@ -71,11 +70,10 @@ export function WaitingChanges({ userId }: { userId: string }) {
     <Block title={t("settings.security.waiting")}>
       <div className="flex flex-col gap-2">
         {holds.map((hold) => (
-          <ListRow
-            boxed
+          <FactsRow
             key={hold.id}
             title={hold.summary}
-            detail={t("settings.security.waitingMeta", {
+            facts={t("settings.security.waitingMeta", {
               name: hold.requestedByName,
               time: formatDateTime(hold.runsAt),
             })}
