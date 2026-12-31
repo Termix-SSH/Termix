@@ -58,6 +58,17 @@ export function createClientRouter(
     await host.replica.records.deleteForUser(userId);
   }
 
+  /** Signs this desktop out on the server, when it can be reached. */
+  async function endSession(link: SyncLinkInfo): Promise<void> {
+    await host.http
+      .json(link, "/sync/v2/unlink", {
+        method: "POST",
+        body: {},
+        timeoutMs: 10_000,
+      })
+      .catch(() => {});
+  }
+
   /**
    * @openapi
    * /sync/link/status:
@@ -282,6 +293,7 @@ export function createClientRouter(
           },
         });
         if (link.remoteUserId && linked.user.id !== link.remoteUserId) {
+          await endSession({ ...link, sessionToken: linked.token });
           return res.status(409).json({ error: "different_account" });
         }
         await host.links.update(
@@ -318,14 +330,7 @@ export function createClientRouter(
     const link = await host.links.get(userId);
     if (!link) return res.json(await statusBody(userId));
     try {
-      await host.http
-        .json(link, "/sync/v2/unlink", {
-          method: "POST",
-          body: {},
-          timeoutMs: 10_000,
-        })
-        .catch(() => {});
-
+      await endSession(link);
       await manager.whileStopped(userId, async () => {
         await forgetLink(userId);
         if (!keepData) await host.replica.wipe(userId);

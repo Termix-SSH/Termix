@@ -224,7 +224,8 @@ function middlewareFor(side: Side) {
   return () => (req: any, _res: unknown, next: () => void) => {
     req.userId =
       side.currentUser ?? (side.options.embedded ? DESKTOP_USER : SERVER_USER);
-    req.sessionId = "login-session";
+    const token = req.headers.authorization?.replace("Bearer ", "") ?? "";
+    req.sessionId = side.sessions.includes(token) ? token : "login-session";
     next();
   };
 }

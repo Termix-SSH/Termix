@@ -207,4 +207,33 @@ describe("two linked servers on one desktop", () => {
     expect(desktop.links.get("account-2")?.serverUrl).toBe(work.url);
     expect(desktop.links.get(DESKTOP_USER)?.serverUrl).toBe(home.url);
   });
+
+  it("only signs back in as the account it is linked to", async () => {
+    const link = desktop.links.get(DESKTOP_USER)!;
+    const signIn = async (remoteUserId: string) => {
+      desktop.links.set(DESKTOP_USER, {
+        ...link,
+        remoteUserId,
+        status: "auth_required",
+      });
+      return fetch(`${accountsUrl}/sync/link/relogin`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: "login" }),
+      });
+    };
+
+    const other = await signIn("someone-else");
+    expect(other.status).toBe(409);
+    expect(await other.json()).toEqual({ error: "different_account" });
+    expect(desktop.links.get(DESKTOP_USER)?.sessionToken).toBe("home-token");
+    const unused = home.side.sessions.at(-1);
+    expect(home.side.revoked).toContain(unused);
+
+    expect((await signIn(SERVER_USER)).status).toBe(200);
+    expect(desktop.links.get(DESKTOP_USER)?.sessionToken).toBe(
+      home.side.sessions.at(-1),
+    );
+    expect(home.side.revoked).not.toContain(home.side.sessions.at(-1));
+  });
 });
