@@ -632,6 +632,10 @@
 - Linking a desktop that already has the same host keeps its version on the Sync page when they differ
 - Unlinking with the data kept and linking the same account again no longer doubles snippets, workspaces and widgets, and saved workspaces still find their hosts
 - Two accounts on one desktop can have the same snippets, folders and layouts, and each follows its own server's host defaults
+- The first sync of thousands of hosts no longer freezes the app or the server while it runs
+- A change that was saved right before the connection dropped no longer shows as a conflict in sync
+- Hosts, sites and tunnels that connect through the linked server work behind a system proxy or HTTPS_PROXY
+- The client certificate button in the Sync proxy settings can be reached with the keyboard
 - An action no longer waits behind status checks of hosts that don't answer
 - Recent activity is saved on MySQL
 - One alert channel that doesn't answer no longer holds up the others

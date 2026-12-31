@@ -36,6 +36,7 @@ import {
   lockListenSocket,
   prepareListenSocket,
 } from "./socket-path.js";
+import { webSocketAgent } from "../../../network/proxy-socket-agent.js";
 import { socketOf } from "../../../../types/tunnels/sockets.js";
 
 /** What the desktop knows about the server it is linked to. */
@@ -194,7 +195,10 @@ export function createC2SRuntime(deps: C2SRuntimeDeps) {
     };
     const ws = deps.createWebSocket
       ? deps.createWebSocket(target.url, options)
-      : new WebSocket(target.url, options);
+      : new WebSocket(target.url, {
+          ...options,
+          agent: await webSocketAgent(target.url),
+        });
     deps.attachAuth(ws, name);
     keepSocketAlive(ws);
     return { ws, url: target.url };

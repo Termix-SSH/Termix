@@ -1,6 +1,8 @@
 import { getErrorMessage } from "../utils/error-message.js";
 import { SocksClient, type SocksClientOptions } from "socks";
+import { once } from "events";
 import net from "net";
+import tls from "tls";
 import dns from "dns/promises";
 import { sshLogger } from "../logging/logger.js";
 import { isBlockedAddress } from "./safe-outbound-fetch.js";
@@ -217,6 +219,57 @@ function createHttpConnectConnection(
       socket.once("connect", sendConnect);
     }
   });
+}
+
+/** A connection to the target through a proxy given as a URL. */
+export async function connectThroughProxy(
+  proxyUrl: string,
+  targetHost: string,
+  targetPort: number,
+): Promise<net.Socket> {
+  const proxy = new URL(proxyUrl);
+  const host = proxy.hostname.replace(/^\[|\]$/g, "");
+  const username = decodeURIComponent(proxy.username) || undefined;
+  const password = decodeURIComponent(proxy.password) || undefined;
+
+  if (proxy.protocol.startsWith("socks")) {
+    const { socket } = await SocksClient.createConnection({
+      proxy: {
+        host,
+        port: Number(proxy.port) || 1080,
+        type: /^socks4/.test(proxy.protocol) ? 4 : 5,
+        userId: username,
+        password,
+      },
+      command: "connect",
+      destination: { host: targetHost, port: targetPort },
+      timeout: PROXY_TIMEOUT_MS,
+    });
+    return socket;
+  }
+
+  const secure = proxy.protocol === "https:";
+  const port = Number(proxy.port) || (secure ? 443 : 80);
+  let toProxy: net.Socket | undefined;
+  if (secure) {
+    const servername = net.isIP(host) ? undefined : host;
+    const connecting = tls.connect({ host, port, servername });
+    connecting.setTimeout(PROXY_TIMEOUT_MS, () =>
+      connecting.destroy(new Error("The proxy did not answer in time")),
+    );
+    await once(connecting, "secureConnect");
+    connecting.setTimeout(0);
+    toProxy = connecting;
+  }
+  return createHttpConnectConnection(
+    targetHost,
+    targetPort,
+    host,
+    port,
+    username,
+    password,
+    toProxy,
+  );
 }
 
 async function createMixedProxyChainConnection(

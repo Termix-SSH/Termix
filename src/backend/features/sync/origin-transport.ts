@@ -13,6 +13,7 @@ import type {
   PluginSyncHost,
   SyncLinkInfo,
 } from "../../plugins/sdk/backend.js";
+import { webSocketAgent } from "../../network/proxy-socket-agent.js";
 import type { FeatureContext } from "../types.js";
 
 const RELAY_PATH = "/plugin-ws/core/ssh-relay";
@@ -106,8 +107,10 @@ export function createOriginTransport(options: {
         `${link.basicAuth.username}:${link.basicAuth.password ?? ""}`,
       ).toString("base64")}`;
     }
+    const url = originRelayUrl(link.serverUrl, host.syncId);
     const wsOptions: WebSocket.ClientOptions = {
       headers,
+      agent: await webSocketAgent(url),
       handshakeTimeout: 15_000,
       ...(link.allowInvalidCertificate ? { rejectUnauthorized: false } : {}),
       ...(link.clientCert
@@ -117,7 +120,6 @@ export function createOriginTransport(options: {
           }
         : {}),
     };
-    const url = originRelayUrl(link.serverUrl, host.syncId);
     const protocols = [`${JWT_PROTOCOL_PREFIX}${link.sessionToken}`];
     const socket = new WebSocket(url, protocols, wsOptions);
     await new Promise<void>((resolve, reject) => {

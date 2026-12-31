@@ -8,6 +8,7 @@
 
 import type { Duplex } from "node:stream";
 import WebSocket, { createWebSocketStream } from "ws";
+import { webSocketAgent } from "../../network/proxy-socket-agent.js";
 import type { FeatureContext } from "../types.js";
 import type { Sites } from "./sites.js";
 
@@ -27,7 +28,9 @@ export function registerSiteTransport(ctx: FeatureContext, sites: Sites): void {
       const mapping = await sites.mappingOf(host.id);
       if (!mapping) throw new Error("This host is not synced from a site");
       const { baseUrl, ticket } = await sites.socketTicket(mapping.siteId);
-      const socket = new WebSocket(relayUrl(baseUrl, mapping.remoteId), {
+      const url = relayUrl(baseUrl, mapping.remoteId);
+      const socket = new WebSocket(url, {
+        agent: await webSocketAgent(url),
         headers: { Authorization: `Bearer ${ticket}` },
         handshakeTimeout: 15_000,
       });
