@@ -1,6 +1,7 @@
 import semver from "semver";
 import { databaseLogger } from "../logging/logger.js";
 import { fetchWithProxy } from "../network/proxy-agent.js";
+import { getErrorMessage } from "../utils/error-message.js";
 import { ExpiringMap } from "../utils/expiring-map.js";
 import type { GitHubAPIResponse, GitHubRelease } from "../../types/index.js";
 
@@ -9,6 +10,21 @@ const githubCache = new ExpiringMap<{ data: unknown; at: number }>(
   CACHE_MS,
   100,
 );
+
+const TIMEOUT_MS = 10_000;
+const FAILURE_CACHE_MS = 5 * 60_000;
+// Offline servers get asked on every page load, and each try could wait for
+// the whole timeout.
+const failures = new ExpiringMap<UpdateCheckError>(FAILURE_CACHE_MS, 100);
+let reachable = true;
+
+/** GitHub could not be asked. Already logged, once until it works again. */
+export class UpdateCheckError extends Error {
+  constructor(cause: unknown) {
+    super("Could not check GitHub for releases", { cause });
+    this.name = "UpdateCheckError";
+  }
+}
 
 /**
  * A release tag or version as full semver, keeping any prerelease part:
@@ -55,6 +71,9 @@ export async function fetchGitHubAPI<T>(
     };
   }
 
+  const failed = failures.get(cacheKey);
+  if (failed) throw failed;
+
   try {
     const url = `${GITHUB_API_BASE}${endpoint}`;
     // The proxy agent comes from the undici package, so the request must go
@@ -66,6 +85,7 @@ export async function fetchGitHubAPI<T>(
         "User-Agent": "TermixUpdateChecker/1.0",
         "X-GitHub-Api-Version": "2022-11-28",
       },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     });
 
     if (!response.ok) {
@@ -76,17 +96,24 @@ export async function fetchGitHubAPI<T>(
 
     const data = (await response.json()) as T;
     githubCache.set(cacheKey, { data, at: Date.now() });
+    reachable = true;
 
     return {
       data: data,
       cached: false,
     };
   } catch (error) {
-    databaseLogger.error(`Failed to fetch from GitHub API`, error, {
-      operation: "github_api",
-      endpoint,
-    });
-    throw error;
+    const failure = new UpdateCheckError(error);
+    failures.set(cacheKey, failure);
+    if (reachable) {
+      reachable = false;
+      const { cause } = error as { cause?: unknown };
+      databaseLogger.info(
+        `Could not check GitHub for new versions: ${getErrorMessage(cause ?? error)}. This is normal without internet access`,
+        { operation: "update_check", endpoint },
+      );
+    }
+    throw failure;
   }
 }
 

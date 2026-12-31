@@ -2586,6 +2586,7 @@
       "copied": "Copied",
       "copy": "Copy",
       "copyFailed": "Could not copy",
+      "couldNotCheck": "Could not check. The server can't reach GitHub.",
       "desktopInstall": "Download the beta installer and install it over this one.",
       "dockerInstall": "Change your image to the beta tag and restart the container:",
       "downloadBeta": "Download {{version}}",

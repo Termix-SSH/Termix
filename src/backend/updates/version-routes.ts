@@ -9,6 +9,7 @@ import {
   publishedReleases,
   REPO_NAME,
   REPO_OWNER,
+  UpdateCheckError,
   updateStatus,
 } from "./latest-release.js";
 import {
@@ -174,9 +175,11 @@ export function registerVersionRoutes(
         },
       });
     } catch (err) {
-      databaseLogger.error("Version check failed", err, {
-        operation: "version_check",
-      });
+      if (!(err instanceof UpdateCheckError)) {
+        databaseLogger.error("Version check failed", err, {
+          operation: "version_check",
+        });
+      }
       res.json({ localVersion, status: "unknown" });
     }
   });
@@ -274,9 +277,9 @@ export function registerVersionRoutes(
    *       - General
    *     responses:
    *       200:
-   *         description: The releases. Either may be null.
+   *         description: The releases. Either may be null. checked is false when GitHub could not be asked, for example without internet access.
    *       500:
-   *         description: GitHub could not be reached.
+   *         description: The releases could not be read.
    */
   app.get("/version/releases", authenticateJWT, async (_req, res) => {
     try {
@@ -288,8 +291,17 @@ export function registerVersionRoutes(
         localVersion: getLocalVersion(),
         stable,
         beta: newest?.prerelease ? newest : null,
+        checked: true,
       });
     } catch (error) {
+      if (error instanceof UpdateCheckError) {
+        return res.json({
+          localVersion: getLocalVersion(),
+          stable: null,
+          beta: null,
+          checked: false,
+        });
+      }
       databaseLogger.error("Failed to read releases", error, {
         operation: "version_releases",
       });
@@ -370,9 +382,11 @@ export function registerVersionRoutes(
 
       res.json(response);
     } catch (error) {
-      databaseLogger.error("Failed to generate RSS format", error, {
-        operation: "rss_releases",
-      });
+      if (!(error instanceof UpdateCheckError)) {
+        databaseLogger.error("Failed to generate RSS format", error, {
+          operation: "rss_releases",
+        });
+      }
       res.status(500).json({
         error: "Failed to generate RSS format",
       });

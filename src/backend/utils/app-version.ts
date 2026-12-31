@@ -20,8 +20,9 @@ function readVersion(file: string): string | null {
 /** This install's version: VERSION, else the nearest package.json. */
 export function getLocalVersion(): string | null {
   if (cached !== undefined) return cached;
+  const fromEnv = process.env.VERSION;
   cached =
-    process.env.VERSION ||
+    (fromEnv !== "unknown" && fromEnv) ||
     readVersion(path.resolve(process.cwd(), "package.json")) ||
     readVersion(path.resolve("/app", "package.json")) ||
     readVersion(path.resolve(here, "../../../package.json")) ||

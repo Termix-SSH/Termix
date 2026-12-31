@@ -1,12 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   compareSemver,
+  fetchGitHubAPI,
   fetchLatestRelease,
   isPrereleaseVersion,
   normalizeVersion,
   publishedReleases,
+  UpdateCheckError,
   updateStatus,
 } from "../../updates/latest-release.js";
+import { databaseLogger } from "../../logging/logger.js";
 import { fetchWithProxy } from "../../network/proxy-agent.js";
 import type { GitHubRelease } from "../../../types/index.js";
 
@@ -49,6 +52,43 @@ describe("fetchLatestRelease", () => {
     } as unknown as Response);
     const latest = await fetchLatestRelease("beta");
     expect(latest?.version).toBe("26.11.2-beta.1");
+  });
+});
+
+describe("without internet", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.mocked(fetchWithProxy).mockReset();
+  });
+
+  it("logs it once, waits before the next try and works again after", async () => {
+    vi.useFakeTimers();
+    const info = vi.spyOn(databaseLogger, "info").mockReturnValue();
+    const error = vi.spyOn(databaseLogger, "error").mockReturnValue();
+    const ask = (key: string) => fetchGitHubAPI("/x", key);
+    vi.mocked(fetchWithProxy).mockRejectedValue(
+      new TypeError("fetch failed", {
+        cause: new Error("getaddrinfo ENOTFOUND api.github.com"),
+      }),
+    );
+    await expect(ask("offline")).rejects.toBeInstanceOf(UpdateCheckError);
+    await expect(ask("offline")).rejects.toBeInstanceOf(UpdateCheckError);
+    expect(fetchWithProxy).toHaveBeenCalledTimes(1);
+    await expect(ask("offline-2")).rejects.toBeInstanceOf(UpdateCheckError);
+    expect(info).toHaveBeenCalledTimes(1);
+    expect(info.mock.calls[0][0]).toContain("ENOTFOUND");
+    expect(error).not.toHaveBeenCalled();
+    const { signal } = vi.mocked(fetchWithProxy).mock.calls[0][1] as {
+      signal?: AbortSignal;
+    };
+    expect(signal).toBeInstanceOf(AbortSignal);
+
+    vi.setSystemTime(Date.now() + 6 * 60_000);
+    vi.mocked(fetchWithProxy).mockResolvedValue({
+      ok: true,
+      json: async () => "back",
+    } as unknown as Response);
+    expect((await ask("offline")).data).toBe("back");
   });
 });
 

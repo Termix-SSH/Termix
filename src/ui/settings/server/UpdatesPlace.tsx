@@ -57,20 +57,18 @@ function External({
 function Release({
   label,
   release,
+  empty,
 }: {
   label: string;
-  release: ReleaseInfo | null;
+  release: ReleaseInfo | null | undefined;
+  /** Shown without a release. */
+  empty: string | undefined;
 }) {
-  const { t } = useTranslation();
   return (
     <SettingRow
       id="updates.releases"
       label={label}
-      hint={
-        release
-          ? formatDate(release.publishedAt)
-          : t("settings.updates.noRelease")
-      }
+      hint={release ? formatDate(release.publishedAt) : empty}
     >
       {release && (
         <External href={release.url}>
@@ -89,6 +87,7 @@ export default function UpdatesPlace() {
   const [releases, setReleases] = React.useState<{
     stable: ReleaseInfo | null;
     beta: ReleaseInfo | null;
+    checked?: boolean;
   } | null>(null);
   const [plugins, setPlugins] = React.useState<PluginSummary[]>([]);
   const [busy, setBusy] = React.useState(false);
@@ -106,12 +105,17 @@ export default function UpdatesPlace() {
       .catch(() => setChannel(null));
     getChannelReleases()
       .then(setReleases)
-      .catch(() => setReleases({ stable: null, beta: null }));
+      .catch(() => setReleases({ stable: null, beta: null, checked: false }));
     void loadPlugins();
   }, [loadPlugins]);
 
   const betaPlugins = plugins.filter(onBeta);
   const joined = channel?.channel === "beta";
+  const noRelease =
+    releases &&
+    (releases.checked === false
+      ? t("settings.updates.couldNotCheck")
+      : t("settings.updates.noRelease"));
 
   const changeChannel = async (next: boolean) => {
     setBusy(true);
@@ -228,11 +232,13 @@ export default function UpdatesPlace() {
         </SettingRow>
         <Release
           label={t("settings.updates.newestStable")}
-          release={releases?.stable ?? null}
+          release={releases?.stable}
+          empty={noRelease ?? undefined}
         />
         <Release
           label={t("settings.updates.newestBeta")}
-          release={releases?.beta ?? null}
+          release={releases?.beta}
+          empty={noRelease ?? undefined}
         />
       </Block>
       {plugins.length > 0 && (

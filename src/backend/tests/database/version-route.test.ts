@@ -1,6 +1,7 @@
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
 import { expect, it, vi } from "vitest";
+import { UpdateCheckError } from "../../updates/latest-release.js";
 import { routeCall } from "../fixtures/route-source.js";
 
 const { ast, call: route } = routeCall("updates/version-routes.ts", "/version");
@@ -18,6 +19,7 @@ async function invoke(
       getLocalVersion: () => "2.7.1",
       databaseLogger: { warn: vi.fn(), error: vi.fn() },
       fetchLatestRelease,
+      UpdateCheckError,
       getCoreChannel: async () => channel,
       updateStatus: () => "requires_update",
     },
@@ -85,6 +87,7 @@ it("keeps the page of the release feed within bounds", async () => {
       REPO_OWNER: "o",
       REPO_NAME: "r",
       publishedReleases: () => [],
+      UpdateCheckError,
       fetchGitHubAPI: async (path: string) => {
         asked.push(path);
         return { data: [], cached: false };
@@ -95,4 +98,34 @@ it("keeps the page of the release feed within bounds", async () => {
   res.status.mockReturnValue(res);
   await handler({ query: { page: "99999", per_page: "-5" } }, res);
   expect(asked).toEqual(["/repos/o/r/releases?page=50&per_page=1"]);
+});
+
+it("answers the releases page without an error when GitHub is unreachable", async () => {
+  const { ast: file, call } = routeCall(
+    "updates/version-routes.ts",
+    "/version/releases",
+  );
+  const error = vi.fn();
+  const handler = runInNewContext(
+    ts.transpileModule(`(${call.arguments[2].getText(file)})`, {
+      compilerOptions: { target: ts.ScriptTarget.ES2022 },
+    }).outputText,
+    {
+      getLocalVersion: () => "27.1.0",
+      databaseLogger: { error },
+      UpdateCheckError,
+      fetchLatestRelease: () =>
+        Promise.reject(new UpdateCheckError(new Error("offline"))),
+    },
+  );
+  const res = { json: vi.fn(), status: vi.fn() };
+  await handler({}, res);
+  expect(res.json).toHaveBeenCalledWith({
+    localVersion: "27.1.0",
+    stable: null,
+    beta: null,
+    checked: false,
+  });
+  expect(res.status).not.toHaveBeenCalled();
+  expect(error).not.toHaveBeenCalled();
 });

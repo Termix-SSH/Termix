@@ -96,6 +96,8 @@ export async function getChannelReleases(): Promise<{
   localVersion: string | null;
   stable: ReleaseInfo | null;
   beta: ReleaseInfo | null;
+  /** False when the server could not ask GitHub, like without internet. */
+  checked?: boolean;
 }> {
   const response = await authApi.get("/version/releases");
   return response.data;

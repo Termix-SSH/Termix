@@ -294,7 +294,7 @@ export function registerListRoutes(router: Router): void {
     async (_req: Request, res: Response) => {
       try {
         const { getLocalVersion } = await import("../../utils/app-version.js");
-        const { fetchLatestRelease, updateStatus } =
+        const { fetchLatestRelease, UpdateCheckError, updateStatus } =
           await import("../../updates/latest-release.js");
         const { getCoreChannel } =
           await import("../../updates/update-channel.js");
@@ -306,10 +306,15 @@ export function registerListRoutes(router: Router): void {
           try {
             latest = await fetchLatestRelease(await getCoreChannel(local));
           } catch (error) {
-            databaseLogger.warn("Could not look up the newest Termix release", {
-              operation: "plugin_update_check",
-              error: getErrorMessage(error),
-            });
+            if (!(error instanceof UpdateCheckError)) {
+              databaseLogger.warn(
+                "Could not look up the newest Termix release",
+                {
+                  operation: "plugin_update_check",
+                  error: getErrorMessage(error),
+                },
+              );
+            }
           }
         }
         if (
