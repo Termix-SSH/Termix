@@ -40,6 +40,7 @@ import { relaySpawner, setSpawner } from "../../../plugins/sandbox/spawn.js";
 import { setParentTarget } from "../../../utils/parent-channel.js";
 import * as frames from "../../../plugins/sandbox/frames.js";
 import * as policy from "../../../plugins/sandbox/launcher/policy.js";
+import * as outputLines from "../../../plugins/sandbox/output-lines.js";
 import {
   createPluginHandle,
   disposePluginHandle,
@@ -177,6 +178,7 @@ function desktop() {
     env: winEnv(),
     loadPolicy: () => policy,
     loadFrames: () => frames,
+    loadOutput: () => outputLines,
   });
   const backend = {
     postMessage: (message: unknown, transfer: unknown[]) =>
