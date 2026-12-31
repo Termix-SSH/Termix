@@ -12,75 +12,84 @@ type Frame = "single" | "double" | "ansi" | "comment" | "paren" | "brace";
 const BARE = /^[A-Za-z0-9_@+=:,./-]+$/;
 const WORD_BREAK = /[\s;&|()<>]/;
 
+// Each reader takes the character at `i`, updates the stack and returns how
+// many of the next characters went with it, or null when it can't be judged.
+
+/** `$(` and `${` open inside double quotes too. */
+function readExpansion(text: string, i: number, stack: Frame[]): number | null {
+  const next = text[i + 1];
+  if (next === "(") {
+    if (text[i + 2] === "(") return null;
+    stack.push("paren");
+    return 1;
+  }
+  if (next === "{") {
+    stack.push("brace");
+    return 1;
+  }
+  // `$` right before the value would start $'...' or an expansion.
+  return i === text.length - 1 ? null : 0;
+}
+
+/** A character that no quote is around. */
+function readUnquoted(text: string, i: number, stack: Frame[]): number | null {
+  const char = text[i];
+  const next = text[i + 1];
+  const top = stack[stack.length - 1];
+  if (char === "'") stack.push("single");
+  else if (char === '"') stack.push("double");
+  else if (char === "$" && next === "'") {
+    stack.push("ansi");
+    return 1;
+  } else if (char === "}" && top === "brace") stack.pop();
+  else if (char === "(") {
+    if (next === "(") return null;
+    stack.push("paren");
+  } else if (char === ")" && top === "paren") stack.pop();
+  else if (char === "#" && (i === 0 || WORD_BREAK.test(text[i - 1]))) {
+    stack.push("comment");
+  } else if (char === "<" && next === "<") {
+    // A here string is fine, a here document follows its own rules.
+    return text[i + 2] === "<" ? 2 : null;
+  }
+  return 0;
+}
+
+function readChar(text: string, i: number, stack: Frame[]): number | null {
+  const char = text[i];
+  const top = stack[stack.length - 1];
+  if (top === "single" || top === "comment") {
+    if (char === (top === "single" ? "'" : "\n")) stack.pop();
+    return 0;
+  }
+  // A backslash at the very end would escape the value's first character.
+  if (char === "\\") return i === text.length - 1 ? null : 1;
+  if (top === "ansi") {
+    if (char === "'") stack.pop();
+    return 0;
+  }
+  if (char === "`") return null;
+  if (char === "$") {
+    const taken = readExpansion(text, i, stack);
+    if (taken !== 0) return taken;
+  }
+  if (top === "double") {
+    if (char === '"') stack.pop();
+    return 0;
+  }
+  return readUnquoted(text, i, stack);
+}
+
 /** What the shell is inside at the end of `text`. */
 function positionAfter(text: string): Position {
   // A case pattern closes a bracket it never opened, which would fool this.
   if (text.includes("$(") && /\bcase\b/.test(text)) return "unsafe";
   const stack: Frame[] = [];
-  let dangling = false;
   for (let i = 0; i < text.length; i++) {
-    const char = text[i];
-    const next = text[i + 1];
-    const top = stack[stack.length - 1];
-    dangling = false;
-
-    if (top === "single") {
-      if (char === "'") stack.pop();
-      continue;
-    }
-    if (top === "comment") {
-      if (char === "\n") stack.pop();
-      continue;
-    }
-    if (char === "\\") {
-      dangling = i === text.length - 1;
-      i++;
-      continue;
-    }
-    if (top === "ansi") {
-      if (char === "'") stack.pop();
-      continue;
-    }
-    if (char === "`") return "unsafe";
-    if (char === "$") {
-      if (next === "(") {
-        if (text[i + 2] === "(") return "unsafe";
-        stack.push("paren");
-        i++;
-        continue;
-      }
-      if (next === "{") {
-        stack.push("brace");
-        i++;
-        continue;
-      }
-      // `$` right before the value would start $'...' or an expansion.
-      if (i === text.length - 1) return "unsafe";
-    }
-    if (top === "double") {
-      if (char === '"') stack.pop();
-      continue;
-    }
-    if (char === "'") stack.push("single");
-    else if (char === '"') stack.push("double");
-    else if (char === "$" && next === "'") {
-      stack.push("ansi");
-      i++;
-    } else if (char === "}" && top === "brace") stack.pop();
-    else if (char === "(") {
-      if (next === "(") return "unsafe";
-      stack.push("paren");
-    } else if (char === ")" && top === "paren") stack.pop();
-    else if (char === "#" && (i === 0 || WORD_BREAK.test(text[i - 1]))) {
-      stack.push("comment");
-    } else if (char === "<" && next === "<") {
-      // A here string is fine, a here document follows its own rules.
-      if (text[i + 2] !== "<") return "unsafe";
-      i += 2;
-    }
+    const taken = readChar(text, i, stack);
+    if (taken === null) return "unsafe";
+    i += taken;
   }
-
-  if (dangling) return "unsafe";
   const top = stack[stack.length - 1];
   if (top === "brace" || top === "ansi") return "unsafe";
   if (top === "single" || top === "double") return top;

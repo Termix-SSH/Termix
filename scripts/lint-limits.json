@@ -65,7 +65,6 @@
   "src/types/command-secrets.ts > readLine: 27",
   "src/types/command-secrets.ts > toolHasSecret: 49",
   "src/types/layout-settings.ts > readValue: 27",
-  "src/types/snippets/field-quote.ts > positionAfter: 40",
   "src/ui/api/client.ts > toApiError: 32",
   "src/ui/components/card.tsx > Card: 37",
   "src/ui/components/list.tsx > ListRow: 54",
