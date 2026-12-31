@@ -15,6 +15,7 @@ import {
   REMOTE_PROTOCOLS,
 } from "./host-settings.js";
 import { createLogger } from "../shared/logger.js";
+import { trackConnection } from "../../hosts/open-connections.js";
 import { PermissionManager } from "../../rbac/permission-manager.js";
 import { PAGE_PATH } from "./moonlight/stream-page.js";
 import { registerOperations } from "./operations.js";
@@ -39,7 +40,10 @@ export async function activate(ctx: FeatureContext) {
   const engine = new BuiltinEngine({
     log,
     sessions,
-    onOpen: (hostId) => ctx.hosts.trackSession(hostId),
+    onOpen: ({ hostId, ownerUserId }, sessionId) => [
+      ctx.hosts.trackSession(hostId),
+      trackConnection(hostId, () => engine.endSession(sessionId), ownerUserId),
+    ],
   });
   ctx.disposables.add(() => engine.close());
 

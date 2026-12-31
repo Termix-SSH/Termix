@@ -87,7 +87,7 @@ interface BuiltinEngineDeps {
   log: FeatureLogger;
   sessions: RemoteSessions;
   /** Called when a primary session opens; returns what to release on close. */
-  onOpen?: (hostId: number) => () => void;
+  onOpen?: (meta: TermixGuacMeta, sessionId: string) => Array<() => void>;
   spawn?: (wasm: WebAssembly.Module) => EngineWorker;
   module?: () => Promise<WebAssembly.Module>;
 }
@@ -267,8 +267,7 @@ export class BuiltinEngine {
     recorder.onRefused = (message) => session.refuse(message);
     this.live.set(session.id, { session, userId, recorder });
     if (meta) {
-      const release = onOpen?.(meta.hostId);
-      sessions.opened(meta, session.id, release ? [release] : []);
+      sessions.opened(meta, session.id, onOpen?.(meta, session.id));
     }
     return session;
   }

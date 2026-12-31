@@ -1,4 +1,5 @@
 import type { Express, Response } from "express";
+import { trackConnection } from "../../../hosts/open-connections.js";
 import type { FeatureContext } from "../../types.js";
 import { OwnedSessions } from "../owned-sessions.js";
 import type { HostTasks } from "../tasks.js";
@@ -14,6 +15,8 @@ export interface RemoteSession {
   /** Work that runs on it. It is never closed for being idle meanwhile. */
   busy: number;
   timeout?: NodeJS.Timeout;
+  /** Stops watching whether they may still use the host. */
+  untrack?: () => void;
 }
 
 /** What the routes of one protocol share. */
@@ -75,11 +78,17 @@ export class RemoteSessions {
     if (old) this.close(old);
     const session: RemoteSession = { fs, userId, hostId, busy: 0 };
     this.held.set(id, session);
+    session.untrack = trackConnection(
+      hostId,
+      () => this.close(session),
+      userId,
+    );
     this.touch(session);
   }
 
   close(session: RemoteSession): void {
     clearTimeout(session.timeout);
+    session.untrack?.();
     this.held.drop(session);
     try {
       session.fs.close();
