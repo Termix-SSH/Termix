@@ -450,6 +450,7 @@ export function HostShareModal({
           {t("hosts.sharing.folderShareSummary", {
             shared: folderShareSummary.hostsShared,
             total: folderShareSummary.hostsTotal,
+            count: folderShareSummary.hostsTotal,
           })}
         </div>
       )}

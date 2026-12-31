@@ -116,7 +116,10 @@ export function FileManagerTrashDialog({
         help={{ core: "filesGuideTrash" }}
       >
         <p className="text-small text-fg-dim">
-          {t("fileManager.trashDescription", { days: retentionDays })}{" "}
+          {t("fileManager.trashDescription", {
+            days: retentionDays,
+            count: retentionDays,
+          })}{" "}
         </p>
         {canManageRetention && (
           <FormRow
