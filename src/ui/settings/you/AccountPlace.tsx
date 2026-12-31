@@ -296,8 +296,9 @@ function Password() {
 }
 
 /**
- * A linked desktop signs in as an account on the server, so its second factor
- * and passkeys are there. A passkey also only works on the server's address.
+ * A linked desktop signs in as an account on the server, so its second factor,
+ * passkeys, API keys and sessions are there. A passkey also only works on the
+ * server's address.
  */
 function SignInOnServer({ linked }: { linked: LinkedAccountInfo }) {
   const { t } = useTranslation();
@@ -361,7 +362,6 @@ function SignInMethods() {
 function ApiKeys({ info }: { info: UserInfo }) {
   const { t } = useTranslation();
   const confirm = useConfirm();
-  const isAdmin = info.linked ? info.linked.isAdmin : info.is_admin;
   const [keys, setKeys] = React.useState<ApiKey[] | null>(null);
   const [adding, setAdding] = React.useState(false);
 
@@ -432,7 +432,7 @@ function ApiKeys({ info }: { info: UserInfo }) {
       ) : (
         keys && <Muted>{t("settings.account.noKeys")}</Muted>
       )}
-      {isAdmin &&
+      {info.is_admin &&
         (adding ? (
           <NewApiKeyForm
             userId={info.userId}
@@ -547,14 +547,13 @@ export default function AccountPlace() {
       .then(setInfo)
       .catch(() => {});
   }, []);
-  // The desktop's own account has no password; a linked one changes it on
-  // the server.
+  // The desktop's own account has no password.
   const local = isElectron() && !info?.linked;
+  // A linked desktop asks its own backend, which knows nothing of the
+  // account's password, keys and sessions on the server.
+  const onServer = !!info && !local && !info.linked;
   const canChangePassword =
-    !!info &&
-    !local &&
-    !info.linked &&
-    (!info.is_external || info.is_dual_auth);
+    onServer && (!info.is_external || !!info.is_dual_auth);
 
   return (
     <PlaceBody>
@@ -570,9 +569,9 @@ export default function AccountPlace() {
         </Block>
       )}
       <Block title={t("settings.account.access")}>
-        {info && !local && <ApiKeys info={info} />}
+        {onServer && <ApiKeys info={info} />}
         <Advanced>
-          {info && !local && (
+          {onServer && (
             <>
               <NewDeviceAlert />
               <Sessions userId={info.userId} />
@@ -591,7 +590,7 @@ export default function AccountPlace() {
       </Block>
       <YourData />
       <PlaceFields place="account" />
-      {info && !local && !info.linked && <DeleteAccount />}
+      {onServer && <DeleteAccount />}
     </PlaceBody>
   );
 }

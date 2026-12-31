@@ -120,6 +120,10 @@ it("sends a linked desktop to the server for its keys", async () => {
     "_blank",
     "noopener,noreferrer",
   );
+  // The desktop's own backend has other keys and sessions than the server.
+  expect(getMyApiKeys).not.toHaveBeenCalled();
+  expect(screen.queryByText("settings.account.apiKeys")).toBeNull();
+  expect(screen.queryByText("alice-session")).toBeNull();
 });
 
 it.each([false, true])(
