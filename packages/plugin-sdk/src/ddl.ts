@@ -362,6 +362,17 @@ interface SqlToken {
   text?: string;
 }
 
+/** Where the quote ending a string or name is. A doubled one is a character, except in brackets. */
+function closingQuote(source: string, from: number, close: string): number {
+  let i = from;
+  while (i < source.length) {
+    if (source[i] !== close) i++;
+    else if (close !== "]" && source[i + 1] === close) i += 2;
+    else break;
+  }
+  return i;
+}
+
 /**
  * Words and identifiers in one statement, with comments and string literals
  * dropped. `"x"`, `` `x` `` and `[x]` all come out as the identifier x, so no
@@ -381,31 +392,22 @@ function tokenize(source: string): SqlToken[] {
       const end = source.indexOf("*/", i + 2);
       i = end < 0 ? source.length : end + 2;
     } else if (char === "'") {
-      const start = ++i;
-      while (i < source.length) {
-        if (source[i] === "'" && source[i + 1] === "'") i += 2;
-        else if (source[i] === "'") break;
-        else i++;
-      }
-      const text = source.slice(start, i);
-      i++;
-      tokens.push({ value: "'", kind: "punct", text });
+      const end = closingQuote(source, i + 1, "'");
+      tokens.push({
+        value: "'",
+        kind: "punct",
+        text: source.slice(i + 1, end),
+      });
+      i = end + 1;
     } else if (char === '"' || char === "`" || char === "[") {
       const close = char === "[" ? "]" : char;
-      let value = "";
-      i++;
-      while (i < source.length) {
-        if (source[i] === close && source[i + 1] === close && close !== "]") {
-          value += close;
-          i += 2;
-        } else if (source[i] === close) {
-          break;
-        } else {
-          value += source[i++];
-        }
-      }
-      i++;
-      tokens.push({ value, kind: "quoted" });
+      const end = closingQuote(source, i + 1, close);
+      const name = source.slice(i + 1, end);
+      tokens.push({
+        value: close === "]" ? name : name.replaceAll(close + close, close),
+        kind: "quoted",
+      });
+      i = end + 1;
     } else if (/[A-Za-z0-9_$]/.test(char)) {
       let value = "";
       while (i < source.length && /[A-Za-z0-9_$]/.test(source[i])) {
@@ -482,6 +484,319 @@ const CREATE_MODIFIERS = [
   "CONCURRENTLY",
 ];
 
+/** One statement as its tokens, with the lookups every check needs. */
+class Statement {
+  readonly tokens: SqlToken[];
+
+  constructor(sql: string) {
+    this.tokens = tokenize(sql);
+  }
+
+  /** The bare word at `at` in capitals, empty for anything else. */
+  upper(at: number): string {
+    const token = this.tokens[at];
+    return token?.kind === "word" ? token.value.toUpperCase() : "";
+  }
+
+  value(at: number): string | undefined {
+    return this.tokens[at]?.value;
+  }
+
+  /** The index after any of these words. */
+  skip(at: number, words: string[]): number {
+    while (words.includes(this.upper(at))) at++;
+    return at;
+  }
+
+  /** Where the word is next, or -1. */
+  find(word: string, from = 0): number {
+    for (let at = from; at < this.tokens.length; at++) {
+      if (this.upper(at) === word) return at;
+    }
+    return -1;
+  }
+}
+
+/** Checks one migration's statements and collects what is wrong with them. */
+class MigrationCheck {
+  readonly problems: string[] = [];
+
+  constructor(
+    private readonly prefix: string,
+    private readonly ownedLegacy: ReadonlySet<string>,
+    private readonly indexes: ReadonlySet<string>,
+  ) {}
+
+  /** Checks the table name at `at`, returns the index after it. */
+  private table(statement: Statement, at: number): number {
+    const name = statement.tokens[at];
+    if (!name || name.kind === "punct") {
+      this.problems.push("a statement writes to a table with no name");
+      return at + 1;
+    }
+    if (statement.value(at + 1) === ".") {
+      this.problems.push(
+        `"${name.value}.${statement.value(at + 2) ?? ""}" names a schema; a plugin may only write its own tables`,
+      );
+      return at + 3;
+    }
+    if (
+      !name.value.startsWith(this.prefix) &&
+      !this.ownedLegacy.has(name.value)
+    ) {
+      this.problems.push(
+        `writes to "${name.value}", which is not prefixed "${this.prefix}"`,
+      );
+    }
+    return at + 1;
+  }
+
+  /** A table and any more after commas: DROP TABLE a, b drops both. */
+  private tables(statement: Statement, at: number): number {
+    at = this.table(statement, at);
+    while (statement.value(at) === ",") at = this.table(statement, at + 1);
+    return at;
+  }
+
+  /**
+   * Refused functions are refused in every statement, DDL defaults and index
+   * expressions included, since those run them too.
+   */
+  private functions(statement: Statement): void {
+    statement.tokens.forEach((token, at) => {
+      if (token.kind === "punct" || statement.value(at + 1) !== "(") return;
+      const name = token.value.toUpperCase();
+      if (REFUSED_FUNCTIONS.has(name)) {
+        this.problems.push(
+          `${token.value}() is not allowed in a plugin migration`,
+        );
+      }
+      // setval can break a core table's ids, so only the plugin's own.
+      if (
+        name === "SETVAL" &&
+        !setvalTarget(statement, at + 2)?.startsWith(this.prefix)
+      ) {
+        this.problems.push(
+          "setval() may only target this plugin's own sequences",
+        );
+      }
+    });
+  }
+
+  statement(statement: Statement): void {
+    if (statement.tokens.length === 0) return;
+    this.functions(statement);
+    const first = statement.upper(0);
+    if (REFUSED_STATEMENTS.has(first)) {
+      this.problems.push(`${first} is not allowed in a plugin migration`);
+    } else if (first !== "CREATE" && statement.find("CASCADE") > 0) {
+      this.problems.push("CASCADE is not allowed in a plugin migration");
+    } else if (Object.hasOwn(this.checks, first)) {
+      this.checks[first](statement, first);
+    } else {
+      this.problems.push(
+        `"${statement.value(0)}" statements are not allowed in a plugin migration`,
+      );
+    }
+  }
+
+  /** What each allowed statement writes to, by its first word. */
+  private readonly checks: Record<
+    string,
+    (statement: Statement, first: string) => void
+  > = {
+    CREATE: (statement, first) => this.object(statement, first),
+    ALTER: (statement, first) => this.object(statement, first),
+    DROP: (statement, first) => this.object(statement, first),
+    RENAME: (statement) => this.rename(statement),
+    TRUNCATE: (statement) => {
+      this.tables(statement, statement.skip(1, ["TABLE", "ONLY"]));
+    },
+    INSERT: (statement, first) => this.insert(statement, first),
+    REPLACE: (statement, first) => this.insert(statement, first),
+    UPDATE: (statement) => this.update(statement),
+    DELETE: (statement) => this.delete(statement),
+    SELECT: (statement) => {
+      // SELECT ... INTO creates a table on Postgres and writes a file on MySQL.
+      if (statement.find("INTO") > 0) {
+        this.problems.push("SELECT INTO is not allowed in a plugin migration");
+      }
+    },
+    COMMENT: () => {},
+  };
+
+  /** CREATE, ALTER and DROP. */
+  private object(statement: Statement, first: string): void {
+    let at = statement.skip(1, CREATE_MODIFIERS);
+    const object = statement.upper(at);
+    if (object === "INDEX") {
+      this.index(statement, first, at);
+      return;
+    }
+    if (PREFIXED_OBJECTS.has(object)) {
+      const name = statement.value(
+        statement.skip(at + 1, ["IF", "NOT", "EXISTS"]),
+      );
+      if (!name?.startsWith(this.prefix)) {
+        this.problems.push(
+          `${first} ${object} "${name ?? ""}" is not prefixed "${this.prefix}"`,
+        );
+      }
+      return;
+    }
+    if (!TABLE_OBJECTS.has(object)) {
+      this.problems.push(
+        `${first} ${object || statement.value(at) || ""} is not allowed in a plugin migration`,
+      );
+      return;
+    }
+    at = statement.skip(at + 1, ["IF", "NOT", "EXISTS", "ONLY"]);
+    at =
+      first === "DROP" ? this.tables(statement, at) : this.table(statement, at);
+    // ALTER TABLE p_x RENAME TO users moves a table out of the namespace.
+    // RENAME [COLUMN] a TO b renames a column and is fine.
+    for (let rename = statement.find("RENAME", at); rename > 0;) {
+      const next = statement.upper(rename + 1);
+      if (next === "TO" || next === "AS") this.table(statement, rename + 2);
+      rename = statement.find("RENAME", rename + 1);
+    }
+  }
+
+  /** The index name is free; the table after ON is what it writes to. */
+  private index(statement: Statement, first: string, at: number): void {
+    const on = statement.find("ON", at);
+    if (on > 0) {
+      this.table(statement, statement.skip(on + 1, ["ONLY"]));
+      return;
+    }
+    if (first === "CREATE") {
+      this.problems.push("CREATE INDEX without ON is not allowed");
+      return;
+    }
+    // DROP INDEX name: only an index this plugin created.
+    const nameAt = statement.skip(at + 1, ["IF", "EXISTS", "CONCURRENTLY"]);
+    const name = statement.tokens[nameAt];
+    if (
+      !name ||
+      name.kind === "punct" ||
+      statement.value(nameAt + 1) === "." ||
+      (!name.value.startsWith(this.prefix) && !this.indexes.has(name.value))
+    ) {
+      this.problems.push(
+        `${first} INDEX "${name?.value ?? ""}" is not an index this plugin created`,
+      );
+    }
+  }
+
+  /** RENAME TABLE a TO b, c TO d */
+  private rename(statement: Statement): void {
+    let at = statement.skip(1, ["TABLE"]);
+    while (at < statement.tokens.length) {
+      at = this.table(statement, at);
+      if (statement.upper(at) !== "TO") break;
+      at = this.table(statement, at + 1);
+      if (statement.value(at) !== ",") break;
+      at++;
+    }
+  }
+
+  private insert(statement: Statement, first: string): void {
+    const into = statement.find("INTO");
+    if (into > 0) this.table(statement, into + 1);
+    else this.problems.push(`${first} without INTO is not allowed`);
+  }
+
+  private update(statement: Statement): void {
+    // MySQL writes every table before SET: UPDATE a JOIN b ... SET b.x = 1.
+    const set = statement.find("SET");
+    const end = set > 0 ? set : statement.tokens.length;
+    for (let at = 1; at < end; at++) {
+      if (statement.upper(at) === "JOIN" || statement.value(at) === ",") {
+        this.table(statement, at + 1);
+      }
+    }
+    this.table(statement, statement.skip(1, UPDATE_MODIFIERS));
+  }
+
+  private delete(statement: Statement): void {
+    const from = statement.find("FROM");
+    if (from < 0) {
+      this.problems.push("DELETE without FROM is not allowed");
+      return;
+    }
+    // MySQL: DELETE a, b FROM ... deletes from a and b.
+    let at = statement.skip(1, ["LOW_PRIORITY", "QUICK", "IGNORE"]);
+    if (at >= from) {
+      // DELETE FROM a, b USING ... deletes from both.
+      this.tables(statement, statement.skip(from + 1, ["ONLY"]));
+      return;
+    }
+    while (at < from) {
+      at = this.table(statement, at);
+      if (statement.value(at) !== ",") break;
+      at++;
+    }
+  }
+}
+
+const UPDATE_MODIFIERS = [
+  "OR",
+  "ROLLBACK",
+  "ABORT",
+  "REPLACE",
+  "FAIL",
+  "IGNORE",
+  "ONLY",
+  "LOW_PRIORITY",
+];
+
+/**
+ * The sequence or table a setval names. Only a whole plain string, cast to
+ * regclass or not, or a plain pg_get_serial_sequence call can be checked.
+ */
+function setvalTarget(statement: Statement, at: number): string | undefined {
+  const { tokens } = statement;
+  if (statement.upper(at) === "PG_GET_SERIAL_SEQUENCE") {
+    const plain =
+      statement.value(at + 1) === "(" &&
+      statement.value(at + 3) === "," &&
+      tokens[at + 4]?.text !== undefined &&
+      statement.value(at + 5) === ")" &&
+      statement.value(at + 6) === ",";
+    return plain ? tokens[at + 2]?.text : undefined;
+  }
+  const cast =
+    statement.value(at + 1) === ":" &&
+    statement.value(at + 2) === ":" &&
+    statement.upper(at + 3) === "REGCLASS";
+  return statement.value(at + (cast ? 4 : 1)) === ","
+    ? tokens[at]?.text
+    : undefined;
+}
+
+/**
+ * Writing that lets a string end somewhere else for the engine than for this
+ * check. The splitter and tokenizer follow standard quoting only, so MySQL
+ * backslash escapes, E'' strings and Postgres dollar quoting are not allowed.
+ */
+function quotingProblems(sql: string): string[] {
+  const problems: string[] = [];
+  if (sql.includes("\\")) {
+    problems.push("backslashes are not allowed in a plugin migration");
+  }
+  if (/\$[A-Za-z_0-9]*\$/.test(sql)) {
+    problems.push(
+      "dollar-quoted strings are not allowed in a plugin migration",
+    );
+  }
+  // Postgres lets U&"" names and strings pick their own escape character, so
+  // what is written is not the name the engine reads.
+  if (/\bU&["']/i.test(sql)) {
+    problems.push("U& names and strings are not allowed in a plugin migration");
+  }
+  return problems;
+}
+
 /**
  * Every problem with the tables a migration writes to.
  *
@@ -500,279 +815,20 @@ export function findUnownedTableWrites(
   ownedLegacy: ReadonlySet<string> = new Set(),
   ownedIndexes: ReadonlySet<string> = new Set(),
 ): string[] {
-  const prefix = tablePrefix(pluginId);
-  const problems: string[] = [];
-  const indexes = new Set([
-    ...ownedIndexes,
-    ...collectOwnedIndexes(pluginId, [sql], ownedLegacy),
-  ]);
-
-  // The splitter and tokenizer follow standard quoting only. MySQL backslash
-  // escapes, E'' strings and Postgres dollar quoting would let a string end
-  // somewhere else for the engine than for this check, so none are allowed.
-  if (sql.includes("\\")) {
-    problems.push("backslashes are not allowed in a plugin migration");
-  }
-  if (/\$[A-Za-z_0-9]*\$/.test(sql)) {
-    problems.push(
-      "dollar-quoted strings are not allowed in a plugin migration",
-    );
-  }
-  // Postgres lets U&"" names and strings pick their own escape character, so
-  // what is written is not the name the engine reads.
-  if (/\bU&["']/i.test(sql)) {
-    problems.push("U& names and strings are not allowed in a plugin migration");
-  }
-  if (problems.length > 0) return problems;
-
+  const quoting = quotingProblems(sql);
+  if (quoting.length > 0) return quoting;
+  const check = new MigrationCheck(
+    tablePrefix(pluginId),
+    ownedLegacy,
+    new Set([
+      ...ownedIndexes,
+      ...collectOwnedIndexes(pluginId, [sql], ownedLegacy),
+    ]),
+  );
   for (const statement of splitStatements(sql)) {
-    const tokens = tokenize(statement);
-    if (tokens.length === 0) continue;
-    const upper = (at: number) =>
-      tokens[at]?.kind === "word" ? tokens[at].value.toUpperCase() : "";
-
-    /** Checks the table name at `at`, returns the index after it. */
-    const table = (at: number): number => {
-      const name = tokens[at];
-      if (!name || name.kind === "punct") {
-        problems.push("a statement writes to a table with no name");
-        return at + 1;
-      }
-      if (tokens[at + 1]?.value === ".") {
-        problems.push(
-          `"${name.value}.${tokens[at + 2]?.value ?? ""}" names a schema; a plugin may only write its own tables`,
-        );
-        return at + 3;
-      }
-      if (!name.value.startsWith(prefix) && !ownedLegacy.has(name.value)) {
-        problems.push(
-          `writes to "${name.value}", which is not prefixed "${prefix}"`,
-        );
-      }
-      return at + 1;
-    };
-    const skip = (at: number, words: string[]) => {
-      while (words.includes(upper(at))) at++;
-      return at;
-    };
-    const find = (word: string, from = 0) => {
-      for (let at = from; at < tokens.length; at++) {
-        if (upper(at) === word) return at;
-      }
-      return -1;
-    };
-
-    // The sequence or table a setval names. Only a whole plain string, cast to
-    // regclass or not, or a plain pg_get_serial_sequence call can be checked.
-    const setvalTarget = (at: number): string | undefined => {
-      const value = (index: number) => tokens[index]?.value;
-      if (upper(at) === "PG_GET_SERIAL_SEQUENCE") {
-        const plain =
-          value(at + 1) === "(" &&
-          value(at + 3) === "," &&
-          tokens[at + 4]?.text !== undefined &&
-          value(at + 5) === ")" &&
-          value(at + 6) === ",";
-        return plain ? tokens[at + 2]?.text : undefined;
-      }
-      let after = at + 1;
-      if (
-        value(after) === ":" &&
-        value(after + 1) === ":" &&
-        upper(after + 2) === "REGCLASS"
-      ) {
-        after += 3;
-      }
-      return value(after) === "," ? tokens[at]?.text : undefined;
-    };
-
-    // Refused functions are refused in every statement, DDL defaults and
-    // index expressions included, since those run them too.
-    const checkRefusedFunctions = () => {
-      for (let at = 0; at < tokens.length; at++) {
-        const token = tokens[at];
-        if (
-          (token.kind === "word" || token.kind === "quoted") &&
-          tokens[at + 1]?.value === "("
-        ) {
-          const fnName = token.value.toUpperCase();
-          if (REFUSED_FUNCTIONS.has(fnName)) {
-            problems.push(
-              `${token.value}() is not allowed in a plugin migration`,
-            );
-          }
-          // setval can break a core table's ids, so only the plugin's own.
-          if (
-            fnName === "SETVAL" &&
-            !setvalTarget(at + 2)?.startsWith(prefix)
-          ) {
-            problems.push(
-              "setval() may only target this plugin's own sequences",
-            );
-          }
-        }
-      }
-    };
-    checkRefusedFunctions();
-
-    const first = upper(0);
-    if (REFUSED_STATEMENTS.has(first)) {
-      problems.push(`${first} is not allowed in a plugin migration`);
-      continue;
-    }
-
-    if (first !== "CREATE" && find("CASCADE") > 0) {
-      problems.push("CASCADE is not allowed in a plugin migration");
-      continue;
-    }
-
-    if (first === "CREATE" || first === "ALTER" || first === "DROP") {
-      let at = skip(1, CREATE_MODIFIERS);
-      const object = upper(at);
-      if (object === "INDEX") {
-        // The index name is free; the table after ON is what it writes to.
-        const on = find("ON", at);
-        if (on > 0) {
-          table(skip(on + 1, ["ONLY"]));
-        } else if (first === "CREATE") {
-          problems.push("CREATE INDEX without ON is not allowed");
-        } else {
-          // DROP INDEX name: only an index this plugin created.
-          const nameAt = skip(at + 1, ["IF", "EXISTS", "CONCURRENTLY"]);
-          const name = tokens[nameAt];
-          if (
-            !name ||
-            name.kind === "punct" ||
-            tokens[nameAt + 1]?.value === "." ||
-            (!name.value.startsWith(prefix) && !indexes.has(name.value))
-          ) {
-            problems.push(
-              `${first} INDEX "${name?.value ?? ""}" is not an index this plugin created`,
-            );
-          }
-        }
-        continue;
-      }
-      if (PREFIXED_OBJECTS.has(object)) {
-        const name = tokens[skip(at + 1, ["IF", "NOT", "EXISTS"])];
-        if (!name || !name.value.startsWith(prefix)) {
-          problems.push(
-            `${first} ${object} "${name?.value ?? ""}" is not prefixed "${prefix}"`,
-          );
-        }
-        continue;
-      }
-      if (!TABLE_OBJECTS.has(object)) {
-        problems.push(
-          `${first} ${object || tokens[at]?.value || ""} is not allowed in a plugin migration`.trim(),
-        );
-        continue;
-      }
-      at = table(skip(at + 1, ["IF", "NOT", "EXISTS", "ONLY"]));
-      // DROP TABLE a, b drops both.
-      while (first === "DROP" && tokens[at]?.value === ",") {
-        at = table(at + 1);
-      }
-      // ALTER TABLE p_x RENAME TO users moves a table out of the namespace.
-      // RENAME [COLUMN] a TO b renames a column and is fine.
-      for (let rename = find("RENAME", at); rename > 0;) {
-        const next = upper(rename + 1);
-        if (next === "TO" || next === "AS") table(rename + 2);
-        rename = find("RENAME", rename + 1);
-      }
-      continue;
-    }
-
-    if (first === "RENAME") {
-      // RENAME TABLE a TO b, c TO d
-      let at = skip(1, ["TABLE"]);
-      while (at < tokens.length) {
-        at = table(at);
-        if (upper(at) !== "TO") break;
-        at = table(at + 1);
-        if (tokens[at]?.value !== ",") break;
-        at++;
-      }
-      continue;
-    }
-
-    if (first === "TRUNCATE") {
-      let at = table(skip(1, ["TABLE", "ONLY"]));
-      while (tokens[at]?.value === ",") at = table(at + 1);
-      continue;
-    }
-
-    if (first === "INSERT" || first === "REPLACE") {
-      const into = find("INTO");
-      if (into > 0) table(into + 1);
-      else problems.push(`${first} without INTO is not allowed`);
-      continue;
-    }
-
-    if (first === "UPDATE") {
-      // MySQL writes every table before SET: UPDATE a JOIN b ... SET b.x = 1.
-      const set = find("SET");
-      const end = set > 0 ? set : tokens.length;
-      for (let at = 1; at < end; at++) {
-        if (upper(at) === "JOIN" || tokens[at].value === ",") {
-          table(at + 1);
-        }
-      }
-      table(
-        skip(1, [
-          "OR",
-          "ROLLBACK",
-          "ABORT",
-          "REPLACE",
-          "FAIL",
-          "IGNORE",
-          "ONLY",
-          "LOW_PRIORITY",
-        ]),
-      );
-      continue;
-    }
-
-    if (first === "DELETE") {
-      const from = find("FROM");
-      if (from < 0) {
-        problems.push("DELETE without FROM is not allowed");
-        continue;
-      }
-      // MySQL: DELETE a, b FROM ... deletes from a and b.
-      let at = skip(1, ["LOW_PRIORITY", "QUICK", "IGNORE"]);
-      if (at < from) {
-        while (at < from) {
-          at = table(at);
-          if (tokens[at]?.value !== ",") break;
-          at++;
-        }
-        continue;
-      }
-      at = table(skip(from + 1, ["ONLY"]));
-      // DELETE FROM a, b USING ... deletes from both.
-      while (tokens[at]?.value === ",") at = table(at + 1);
-      continue;
-    }
-
-    if (first === "SELECT") {
-      // SELECT ... INTO creates a table on Postgres and writes a file on
-      // MySQL.
-      if (find("INTO") > 0) {
-        problems.push("SELECT INTO is not allowed in a plugin migration");
-        continue;
-      }
-      continue;
-    }
-
-    if (first !== "COMMENT") {
-      problems.push(
-        `"${tokens[0].value}" statements are not allowed in a plugin migration`,
-      );
-    }
+    check.statement(new Statement(statement));
   }
-
-  return problems;
+  return check.problems;
 }
 
 /**
@@ -787,20 +843,17 @@ export function collectOwnedIndexes(
   const prefix = tablePrefix(pluginId);
   const owned = new Set<string>();
   for (const sql of sqls) {
-    for (const statement of splitStatements(sql)) {
-      const tokens = tokenize(statement);
-      const upper = (at: number) =>
-        tokens[at]?.kind === "word" ? tokens[at].value.toUpperCase() : "";
-      if (upper(0) !== "CREATE") continue;
-      let at = 1;
-      while (CREATE_MODIFIERS.includes(upper(at))) at++;
-      if (upper(at) !== "INDEX") continue;
-      at++;
-      while (["IF", "NOT", "EXISTS"].includes(upper(at))) at++;
+    for (const source of splitStatements(sql)) {
+      const statement = new Statement(source);
+      const { tokens } = statement;
+      if (statement.upper(0) !== "CREATE") continue;
+      let at = statement.skip(1, CREATE_MODIFIERS);
+      if (statement.upper(at) !== "INDEX") continue;
+      at = statement.skip(at + 1, ["IF", "NOT", "EXISTS"]);
       const name = tokens[at];
-      let on = at;
-      while (on < tokens.length && upper(on) !== "ON") on++;
-      if (upper(on + 1) === "ONLY") on++;
+      const found = statement.find("ON", at);
+      if (found < 0) continue;
+      const on = statement.upper(found + 1) === "ONLY" ? found + 1 : found;
       const target = tokens[on + 1];
       if (
         name &&

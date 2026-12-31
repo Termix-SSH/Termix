@@ -1,6 +1,4 @@
 [
-  "packages/plugin-sdk/src/ddl.ts > findUnownedTableWrites: 68",
-  "packages/plugin-sdk/src/ddl.ts > tokenize: 27",
   "packages/plugin-sdk/src/host-scripts/metrics.ts > parseLive: 59",
   "packages/plugin-sdk/src/manifest.ts > parseManifest: 74",
   "packages/plugin-sdk/src/manifest.ts > validateManifest: 33",
@@ -10,7 +8,6 @@
   "packages/plugin-sdk/src/operations.ts > parseOperationInput: 29",
   "packages/plugin-sdk/src/settings.ts > validateSettingValue: 40",
   "packages/plugin-sdk/src/testing/sandbox.ts > sandboxContext > check: 37",
-  "packages/plugin-sdk/src/theme-css.ts > checkUrls: 26",
   "scripts/authz/lib/client.mjs > call: 31",
   "scripts/authz/lib/inventory.mjs > scanCore > visit: 36",
   "scripts/authz/lib/matrix.mjs > runMatrix > runCell: 42",
