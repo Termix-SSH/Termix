@@ -250,13 +250,6 @@
     "clearCert": "Clear",
     "pasteOrUploadCert": "Paste or upload a -cert.pub certificate...",
     "deployCommandCopied": "Deploy command copied",
-    "sortDefault": "Default order",
-    "sortNameAsc": "Name (A → Z)",
-    "sortNameDesc": "Name (Z → A)",
-    "filterCredentials": "Filter credentials",
-    "filterClearAll": "Clear filters",
-    "filterTypePassword": "Password",
-    "filterTagsGroup": "Tags",
     "copyDeployCommand": "Copy deploy command",
     "cloneCredentialAction": "Clone credential",
     "clonedCredential": "Cloned {{name}}",
@@ -286,30 +279,14 @@
     "deleteCredentialConfirm": "Delete credential \"{{name}}\"?",
     "deletedCredential": "Deleted {{name}}",
     "noCredentialsFound": "No credentials found",
-    "addCredentialBtn": "Add credential",
-    "failedToReorder": "Failed to reorder credentials",
     "failedToMoveCredential": "Failed to move credential",
-    "sortManual": "Manual (drag to reorder)",
-    "customizeSidebarDescription": "Choose how the credential list looks and behaves.",
-    "displayDensityComfortable": "Comfortable",
-    "displayDensityCompact": "Compact",
     "showUsername": "Username",
-    "showUsernameDesc": "Show the username under the credential name.",
     "showUsageCount": "Host count",
-    "showUsageCountDesc": "Show how many hosts use the credential.",
     "showTypeBadge": "Type badge",
-    "showTypeBadgeDesc": "Show the key or password badge.",
     "showPinIcon": "Pin icon",
-    "showPinIconDesc": "Show a pin next to pinned credentials.",
     "showSharedBadge": "Shared badge",
-    "showSharedBadgeDesc": "Show a badge on credentials shared with you.",
     "actionsOnly": "Connect only, rest on click",
-    "expandActions": "Expand actions",
-    "collapseActions": "Collapse actions",
-    "targetHostLabel": "Target host",
     "failedToRenameFolder": "Failed to rename folder",
-    "arrangeUnlockedSwitchedToManual": "Switched to manual sort so your order sticks",
-    "arrangeUnlocked": "Unlock drag to rearrange",
     "allCredentials": "All credentials",
     "columnName": "Name",
     "columnKind": "Kind",
@@ -638,7 +615,6 @@
     "credential": "Credential",
     "sshPrivateKey": "SSH private key",
     "keyType": "Key type",
-    "uploadFile": "Upload file",
     "tabGeneral": "General",
     "tabSsh": "SSH",
     "tabAuthentication": "Authentication",
@@ -648,17 +624,14 @@
       "online": "Online",
       "offline": "Offline",
       "checking": "Checking",
-      "monitoringDisabled": "Status checks off",
-      "label": "Status"
+      "monitoringDisabled": "Status checks off"
     },
-    "failedToRenameFolder": "Failed to rename folder",
     "unsavedChangesDescription": "Your host changes have not been saved. Discard them?",
     "keepEditing": "Keep editing",
     "discardChanges": "Discard changes",
     "movedToFolder_one": "Moved {{count}} host to \"{{folder}}\"",
     "movedToFolder_other": "Moved {{count}} hosts to \"{{folder}}\"",
     "behavior": "Behavior",
-    "selectSnippet": "Select snippet",
     "forceKeyboardInteractive": "Force keyboard-interactive",
     "overrideCredentialUsername": "Override credential username",
     "overrideCredentialUsernameDesc": "Use the username specified above instead of the credential's username",
@@ -670,21 +643,15 @@
     "sudoPassword": "Sudo password",
     "keepaliveInterval": "Keepalive interval (ms)",
     "environmentVariables": "Environment variables",
-    "addVariable": "Add variable",
     "docker": "Docker",
-    "failedToConnect": "Failed to connect to console",
     "connect": "Connect",
     "disconnect": "Disconnect",
     "start": "Start",
-    "enableStatusCheck": "Enable status check",
-    "enableMetrics": "Enable metrics",
     "bulkUpdateFailed": "Bulk update failed",
     "selectAll": "Select All",
     "deselectAll": "Deselect All",
     "protocols": "Protocols",
-    "friendlyName": "Friendly name",
     "privateNotesPlaceholder": "Details about this server...",
-    "pinToTop": "Pin to top",
     "pinToTopDesc": "Always show this host at the top of the list",
     "portKnockingSequence": "Port knocking sequence",
     "addKnockBtn": "Add knock",
@@ -718,7 +685,6 @@
     "keyPassphraseSaved": "Passphrase saved, type to change",
     "replaceKey": "Replace key",
     "docsLink": "View docs",
-    "agentLabel": "SSH agent",
     "agentDesc": "Authenticate using an SSH agent running on the Termix server (Bitwarden, 1Password, gpg-agent, KeeAgent, ssh-agent). The agent must be running on the machine where Termix is hosted.",
     "agentSocketPathLabel": "Agent socket path",
     "agentSocketPathPlaceholder": "Leave empty to use SSH_AUTH_SOCK",
@@ -745,31 +711,20 @@
     "noEnvVars": "No environment variables configured.",
     "keepaliveIntervalLabel": "Keepalive interval (seconds)",
     "maxKeepaliveMisses": "Max keepalive misses",
-    "sameHost": "This host (direct tunnel)",
-    "statusChecksLabel": "Status checks",
     "enableStatusChecks": "Enable status checks",
     "enableStatusChecksDesc": "Check host reachability. Active sessions skip extra probes. SSH probes without an active session may trigger aggressive Fail2Ban rules; disable status checks on those hosts.",
     "useGlobalInterval": "Use global interval",
     "useGlobalIntervalDesc": "Override with the server-wide status check interval",
     "checkIntervalS": "Check interval (s)",
     "checkIntervalDesc": "Seconds between each connectivity ping",
-    "cpuUsageLabel": "CPU usage",
     "cpuUsageDesc": "CPU percent, load averages, sparkline graph",
-    "memoryLabel": "Memory usage",
     "memoryDesc": "RAM usage, swap, cached",
-    "storageLabel": "Disk usage",
     "storageDesc": "Disk usage per mount point",
-    "networkLabel": "Network interfaces",
     "networkDesc": "Interface list and bandwidth",
-    "uptimeLabel": "Uptime",
     "uptimeDesc": "System uptime and boot time",
-    "systemInfoLabel": "System info",
     "systemInfoDesc": "OS, kernel, hostname, architecture",
-    "recentLoginsLabel": "Recent logins",
     "recentLoginsDesc": "Successful and failed login events",
-    "listeningPortsLabel": "Listening ports",
     "listeningPortsDesc": "Open ports with process and state",
-    "firewallLabel": "Firewall",
     "firewallDesc": "Firewall, AppArmor, SELinux status",
     "hostSharedSuccessfully": "Host shared successfully",
     "failedToShareHost": "Failed to share host",
@@ -787,7 +742,6 @@
     "createCredentialFromHostBtn": "Create credential",
     "createCredentialFromHostDesc": "Create a reusable, shareable credential entry prefilled with this host's current username, password, and/or SSH key.",
     "pinned": "Pinned",
-    "noCredentialsFound": "No credentials found",
     "addCredentialBtn": "Add credential",
     "editCredentialAction": "Edit credential",
     "saveCredentialAsNewBtn": "Save as New",
@@ -882,7 +836,6 @@
     "showSharedBadgeDesc": "Show a badge on hosts shared with you.",
     "showBadges": "Plugin badges",
     "showBadgesDesc": "Show badges that plugins add next to the host name.",
-    "hostClickBehavior": "Clicking a host",
     "hostClickBehaviorDesc": "What happens when you click a host that already has an open tab. Ctrl/Cmd click, middle click, or \"Open in new tab\" always start a new one.",
     "hostClickNewTab": "Always open a new tab",
     "hostClickFocusExisting": "Switch to the open tab",
@@ -895,10 +848,7 @@
     "cloneHostAction": "Clone host",
     "copyAddress": "Copy address",
     "copyLink": "Copy link",
-    "deleteCredentialConfirm": "Delete credential \"{{name}}\"?",
-    "deletedCredential": "Deleted {{name}}",
     "generateKeyPairDesc": "Generate a new key pair, both private and public keys will be filled automatically.",
-    "generateLabel": "Generate {{label}}",
     "keyPassphraseOptional": "Key passphrase (optional)",
     "sshPublicKeyOptional": "SSH public key (optional)",
     "publicKeyCopied": "Public key copied",
@@ -907,10 +857,6 @@
     "enableAtLeastOneProtocol": "Enable at least one protocol above to configure authentication and connection settings.",
     "keyPassphrase": "Key passphrase",
     "selectHosts": "Select hosts",
-    "connectionLabel": "Connection",
-    "authenticationLabel": "Authentication",
-    "generateKeyPairTitle": "Generate key pair",
-    "generateKeyPairDescription": "Generate a new key pair, both private and public keys will be filled automatically.",
     "refreshBtn2": "Refresh",
     "exitSelectionTitle": "Exit selection",
     "noFolderOption": "(No folder)",
@@ -976,8 +922,6 @@
       "throughJumpHosts": "They connect through the jump hosts too, with your login. A jump host you did not share stays hidden from them.",
       "loadError": "Failed to load sharing data. Please try again.",
       "shareWithSection": "Share with",
-      "usersTab": "Users",
-      "rolesTab": "Roles",
       "searchPlaceholder": "Search users or roles",
       "noMatches": "No matches found",
       "permissionLevelLabel": "Permission level",
@@ -2907,7 +2851,6 @@
     },
     "advanced": "Advanced",
     "connections": {
-      "dashboard": "Dashboard",
       "docker": "Docker",
       "hostDefaults": "Host defaults",
       "hostDefaultsHint": "Set default connection options for hosts.",
@@ -3854,36 +3797,27 @@
         },
         "host": {
           "enableTerminalToolbar": {
-            "label": "Show toolbar",
-            "description": "A bar along the edge of the terminal with this host's tools and live stats."
+            "label": "Show toolbar"
           },
           "enableTerminalPanels": {
-            "label": "Show panel bar",
-            "description": "A bar beside the terminal that opens the files, containers and metrics panels."
+            "label": "Show panel bar"
           },
           "terminalPanelSide": {
             "label": "Side",
-            "description": "Where a panel opens first. You can still move it from the panel.",
             "right": "Right",
             "left": "Left",
             "bottom": "Bottom"
           },
           "terminalPanelButtons": {
-            "label": "Panels",
-            "description": "Turn panels on or off and change their order.",
-            "reset": "Reset",
-            "moveUp": "Move up",
-            "moveDown": "Move down"
+            "label": "Panels"
           },
           "terminalToolbarPosition": {
             "label": "Position",
-            "description": "Which edge of the terminal the toolbar sits on.",
             "bottom": "Bottom",
             "top": "Top"
           },
           "terminalToolbarShowStatus": {
-            "label": "Live stats",
-            "description": "Show live host stats on the right side of the toolbar."
+            "label": "Live stats"
           },
           "loginCheck": {
             "label": "Check the SSH login",
@@ -4031,16 +3965,11 @@
           },
           "terminalToolbarLabels": {
             "label": "Button labels",
-            "description": "Narrow terminals drop to icons on their own.",
             "labeled": "Icons and labels",
             "icons": "Icons only"
           },
           "terminalToolbarButtons": {
-            "label": "Buttons",
-            "description": "Turn buttons on or off and change their order.",
-            "reset": "Reset",
-            "moveUp": "Move up",
-            "moveDown": "Move down"
+            "label": "Buttons"
           },
           "keepOpenOnExit": {
             "label": "Keep tab open on exit"
@@ -4275,12 +4204,6 @@
         "themePreview": "Theme preview",
         "useSSHTitleDesc": "Update the tab title from the shell's window title instead of the host name",
         "useSSHTitleLabel": "Use SSH window title",
-        "proxmoxLastSyncStatus": {
-          "success": "Success"
-        },
-        "guac": {
-          "permissionLevel": "Permission level"
-        },
         "deleteGlobalThemeConfirm": "Delete the theme {{name}}?",
         "keepOpenOnExitLabel": "Keep tab open on exit",
         "keepOpenOnExitDesc": "When the shell exits or the connection closes, keep the tab and its output. Press Enter to reconnect."
@@ -4324,7 +4247,6 @@
       },
       "macros": {
         "title": "Macros",
-        "description": "Run a saved series of commands in a terminal, and react to what the server sends back.",
         "target": "Target",
         "noTerminal": "No terminal open",
         "empty": "No macros yet",
@@ -4599,8 +4521,7 @@
         "agent": "AI",
         "connected": "Connected",
         "detached": "Detached",
-        "tmux": "tmux {{name}}",
-        "refresh": "Refresh"
+        "tmux": "tmux {{name}}"
       },
       "terminalLook": {
         "fontLigatures": "Ligatures",
@@ -4775,12 +4696,8 @@
         "downloadFolderAsArchive": "Download as archive",
         "folderDownloadNeedsArchiver": "Downloading a folder needs zip or tar on the host. Install one of them, then try again.",
         "extractArchive": "Extract archive",
-        "extractingArchive": "Extracting {{name}}...",
         "archiveExtractedSuccessfully": "{{name}} extracted successfully",
         "extractFailed": "Extract failed",
-        "extractProgressCount_one": "{{count}} file",
-        "extractProgressCount_other": "{{count}} files",
-        "extractProgressOf": "{{extracted}} of {{total}} files",
         "compressFile": "Compress file",
         "compressFiles": "Compress files",
         "compressFilesDesc_one": "Compress {{count}} item into an archive",
@@ -4791,7 +4708,6 @@
         "enterArchiveName": "Enter archive name...",
         "compressionFormat": "Compression format",
         "selectedFiles": "Selected files",
-        "andMoreFiles": "and {{count}} more...",
         "compress": "Compress",
         "compressingFiles_one": "Compressing {{count}} item into {{name}}...",
         "compressingFiles_other": "Compressing {{count}} items into {{name}}...",
@@ -4808,18 +4724,9 @@
         "newFolder": "New folder",
         "rename": "Rename",
         "uploading": "Uploading...",
-        "uploadFilesDone": "{{done}} / {{total}} files",
         "fileName": "File name",
         "folderName": "Folder name",
-        "fileUploadedSuccessfully": "File \"{{name}}\" uploaded successfully",
         "failedToUploadFile": "Failed to upload file",
-        "uploadingFolderFiles_one": "Uploading {{count}} file...",
-        "uploadingFolderFiles_other": "Uploading {{count}} files...",
-        "uploadedFolderFiles_one": "Uploaded {{count}} file successfully",
-        "uploadedFolderFiles_other": "Uploaded {{count}} files successfully",
-        "uploadedFolderPartial": "Uploaded {{uploaded}} file(s), {{failed}} failed",
-        "fileDownloadedSuccessfully": "File \"{{name}}\" downloaded successfully",
-        "downloadStarted": "Downloading \"{{name}}\" in your browser",
         "failedToDownloadFile": "Failed to download file",
         "fileCreatedSuccessfully": "File \"{{name}}\" created successfully",
         "folderCreatedSuccessfully": "Folder \"{{name}}\" created successfully",
@@ -4854,18 +4761,11 @@
         "forward": "Forward",
         "up": "Up",
         "kind": "Kind",
-        "localUploadingProgress": "Uploading {{current}} of {{total}}",
-        "localDownloadingProgress": "Downloading {{current}} of {{total}}",
-        "localTransferInFlight": "{{count}} at once",
         "localPreparingDownload": "Preparing download...",
         "localTransferCancelled": "Transfer cancelled",
         "localNothingToTransfer": "Nothing to transfer",
-        "localUploadComplete": "Uploaded {{count}} file(s)",
         "localUploadFailed": "Upload failed",
-        "localUploadPartial": "Uploaded {{done}} file(s), {{failed}} failed",
-        "localDownloadComplete": "Downloaded {{count}} file(s)",
         "localDownloadFailed": "Download failed",
-        "localDownloadPartial": "Downloaded {{done}} file(s), {{failed}} failed",
         "localReplaceExistingPrompt_one": "{{count}} item already exists in this folder. Replace it?",
         "localReplaceExistingPrompt_other": "{{count}} items already exist in this folder. Replace them?",
         "localReplace": "Replace",
@@ -4957,9 +4857,7 @@
         "size": "Size",
         "modified": "Modified",
         "path": "Path",
-        "confirmDelete": "Are you sure you want to delete {{name}}?",
         "permissionDenied": "Permission denied",
-        "serverError": "Server error",
         "fileSavedSuccessfully": "File saved successfully",
         "failedToSaveFile": "Failed to save file",
         "confirmDeleteSingleItem": "Delete \"{{name}}\"?",
@@ -4971,8 +4869,6 @@
         "moveToTrashWarning": "It goes to the Termix Trash and can be restored until the retention period ends.",
         "itemsMovedToTrash_one": "{{count}} item moved to Trash",
         "itemsMovedToTrash_other": "{{count}} items moved to Trash",
-        "deletingItems": "Deleting: {{done}} / {{total}}. Wait until it finishes before pasting or uploading.",
-        "movingToTrash": "Moving to Trash: {{done}} / {{total}}. Wait until it finishes before pasting or uploading.",
         "trash": "Trash",
         "trashDescription": "Deleted items are retained for {{days}} day(s) on this host.",
         "trashDeletedAt": "Deleted at",
@@ -5084,10 +4980,7 @@
         "addShortcutFailed": "Failed to add shortcut",
         "operationCompleted_one": "{{operation}} {{count}} item",
         "operationCompleted_other": "{{operation}} {{count}} items",
-        "downloadFileSuccess": "File {{name}} downloaded successfully",
         "downloadFileFailed": "Download failed",
-        "downloadingFile": "Downloading {{name}}…",
-        "downloadProgressBytes": "{{transferred}} / {{total}}",
         "moveTo": "Move to {{name}}",
         "diffCompareWith": "Diff compare with {{name}}",
         "dragOutsideToDownload_one": "Drag outside window to download ({{count}} file)",
@@ -5165,10 +5058,7 @@
         "deleteCopiedFileFailed": "Could not delete the copy of {{name}}: {{error}}",
         "moveBackFileFailed": "Could not move {{name}} back: {{error}}",
         "terminal": "Terminal: {{host}} ({{path}})",
-        "dragFilesToDesktop_one": "Dragging {{count}} file to the desktop",
-        "dragFilesToDesktop_other": "Dragging {{count}} files to the desktop",
         "saveToDesktopFailed": "Save failed: {{error}}",
-        "desktopAppOnly": "This only works in the desktop app",
         "onlyFilesToDesktop": "Only files can be dragged to the desktop",
         "savedToDownloads": "Your browser saves it to the Downloads folder",
         "savedFile": "Saved {{name}}",
@@ -5435,10 +5325,6 @@
             "oldServer": "Folder sync needs a newer Termix on the server this host is opened through"
           }
         }
-      },
-      "hosts": {
-        "fileManager": "File manager",
-        "docsLink": "View docs"
       },
       "terminal": {
         "runTitle": "Running {{command}} | {{host}}",
@@ -6952,9 +6838,6 @@
       "errors": {
         "remoteServerRequired": "Remote server required. Connect a remote server in Settings to use this connection type."
       },
-      "hosts": {
-        "docsLink": "View docs"
-      },
       "common": {
         "remove": "Remove",
         "cancel": "Cancel",
@@ -7137,7 +7020,6 @@
       "newFolder": "New folder",
       "newSnippet": "New snippet",
       "noFolder": "No folder",
-      "noSnippetsInFolder": "No snippets in this folder",
       "noTerminalTabsOpen": "No terminal tab is open",
       "run": "Run",
       "runInAll": "Run in all sessions",
@@ -7201,7 +7083,6 @@
         "requiredFields": "Snippet name and content are required",
         "saved": "Snippet saved",
         "saveFailed": "Failed to save snippet",
-        "saving": "Saving...",
         "save": "Save"
       },
       "settingsTitle": "Snippet settings",
@@ -7211,14 +7092,10 @@
       "sharedBadge": "Shared",
       "copyToClipboard": "Copy to clipboard",
       "copyFailed": "Failed to copy to clipboard",
-      "moreOptions": "More options",
-      "moreActions": "More actions",
-      "moveToFolder": "Move to folder",
       "deleteSnippet": "Delete snippet",
       "deleteSnippetConfirm": "Delete snippet \"{{name}}\"?",
       "deleteSuccess": "Snippet deleted",
       "delete": "Delete",
-      "folderActions": "Folder actions",
       "addSnippetHere": "New snippet here",
       "deleteFolder": "Delete folder",
       "deleteFolderConfirm": "Delete folder \"{{name}}\"? Its snippets move out of the folder.",
@@ -7267,15 +7144,8 @@
       "runOnTargets": "Run on target hosts",
       "runSelected": "Run a snippet on {{count}} hosts",
       "runSelectedButton": "Run a snippet",
-      "executionResultTitle": "Results for \"{{name}}\"",
-      "executionResultDescription": "Output from each target host.",
-      "executionSuccess": "Success",
       "executionFailed": "Failed",
-      "directRunSuccess_one": "Ran \"{{name}}\" on {{count}} host",
-      "directRunSuccess_other": "Ran \"{{name}}\" on {{count}} hosts",
-      "directRunPartialFail": "\"{{name}}\" failed on some hosts",
       "reorderFailed": "Failed to reorder snippets",
-      "dropToRemoveFromFolder": "Drop here to move out of the folder",
       "shareSnippetTitle": "Share \"{{name}}\"",
       "shareFolderTitle": "Share folder \"{{name}}\"",
       "shareWith": "Share with",
@@ -7321,7 +7191,6 @@
         }
       },
       "quickActions": {
-        "running": "Executing {{name}}...",
         "succeeded": "{{name}} completed successfully",
         "failed": "{{name}} failed",
         "error": "Failed to execute {{name}}"
@@ -7337,8 +7206,7 @@
       },
       "revokeConfirm": "Remove access for {{name}}?",
       "companion": {
-        "toggle": "Snippets panel",
-        "refresh": "Refresh"
+        "toggle": "Snippets panel"
       },
       "card": {
         "title": "Snippets",
@@ -7542,23 +7410,8 @@
     },
     "tunnels": {
       "hosts": {
-        "addTunnelBtn": "Add tunnel",
-        "autoStartDesc": "Automatically connect this tunnel when the host is loaded",
-        "autoStartLabel": "Auto-start",
-        "endpointHost": "Endpoint host",
-        "endpointHostPlaceholder": "Same host, SSH host, or reachable host/IP",
-        "endpointPort": "Endpoint port",
-        "maxRetries": "Max retries",
-        "retryIntervalS": "Retry interval (s)",
-        "serverTunnelsSection": "Server tunnels",
-        "sourcePort": "Source port",
         "tabTunnels": "Tunnels",
-        "tunnelModeDynamicDesc": "Create a SOCKS5 proxy on a local port for dynamic port forwarding.",
-        "tunnelModeLocalDesc": "Forward a local port to a port on the remote server (or a host reachable from it).",
-        "tunnelModeRemoteDesc": "Forward a port on the remote server back to a local port on your machine.",
         "tunnelRequirementsText": "The SSH server needs AllowTcpForwarding yes in /etc/ssh/sshd_config. Remote tunnels that listen on an address other than localhost also need GatewayPorts yes.",
-        "tunnelType": "Tunnel type",
-        "bindHost": "Bind host",
         "docsLink": "View docs",
         "tunnelsMoved": "Add and edit this host's tunnels in the Tunnels tab.",
         "enableTunneling": "Enable tunneling",
@@ -7585,7 +7438,6 @@
         "duplicateAutoStartBind": "Only one auto-start client tunnel can use {{bind}}.",
         "endpointSshHostRequired": "Select an endpoint SSH host for each client tunnel.",
         "error": "Error",
-        "host": "Host",
         "invalidBindIp": "Local IP must be a valid IPv4 address.",
         "invalidEndpointPort": "Endpoint port must be between 1 and 65535.",
         "invalidLocalPort": "Local port must be between 1 and 65535.",
@@ -7600,7 +7452,6 @@
         "test": "Test",
         "tunnelTestFailed": "Tunnel test failed",
         "tunnelTestSucceeded": "Tunnel test succeeded",
-        "type": "Tunnel type",
         "waiting": "Waiting",
         "remoteSessionExpired": "Remote Sync session expired. Reconnect Remote Sync and try again.",
         "activeTunnels": "Active tunnels",
@@ -7611,11 +7462,9 @@
         "authAnswer": "Authentication response",
         "authContinue": "Continue",
         "edit": "Edit",
-        "editTitle": "Edit tunnel on {{name}}",
         "saveFailed": "Could not save tunnels",
         "deleteTitle": "Delete this tunnel?",
-        "deleteHint": "It stops and is removed from the host.",
-        "listPort": "Port"
+        "deleteHint": "It stops and is removed from the host."
       },
       "permissions": {
         "use": {
@@ -7902,12 +7751,10 @@
       "channels": {
         "intro": "Channels are where alerts can go outside Termix. Delivery rules pick which alerts use them.",
         "add": "Add channel",
-        "edit": "Edit channel",
         "test": "Send a test",
         "testSent": "Test alert sent",
         "testFailed": "Test failed: {{error}}",
         "deleteConfirm": "Delete the channel \"{{name}}\"?",
-        "deleted": "Channel deleted",
         "empty": "No channels yet.",
         "enabled": "Enabled",
         "needsSave": "This channel needs to be opened and saved again before it can send.",
@@ -8632,11 +8479,6 @@
       "plugin": {
         "name": "Host metrics",
         "description": "Live CPU, memory, disk, network and GPU stats, plus tools to manage your hosts."
-      },
-      "card": {
-        "title": "Busiest hosts",
-        "loading": "Loading...",
-        "empty": "No recent samples yet. Hosts show here once their metrics are collected, like while the host status card is open."
       },
       "operations": {
         "health": {
@@ -9394,19 +9236,9 @@
         },
         "navTitle": "Sync"
       },
-      "onboarding": {
-        "desktopTitle": "How do you want to use Termix?",
-        "desktopBody": "You can change this any time from Sync in the sidebar.",
-        "desktopLocalTitle": "On this device only",
-        "desktopLocalBody": "Everything is stored here. Nothing to set up.",
-        "desktopLinkTitle": "With my Termix server",
-        "desktopLinkBody": "Sign in to your server to use the same hosts and settings on every device.",
-        "desktopLinked": "Linked to {{server}}"
-      },
       "common": {
         "cancel": "Cancel",
         "save": "Save",
-        "error": "Error",
         "refresh": "Reload"
       },
       "errors": {
@@ -9468,23 +9300,10 @@
         "settings": "Settings"
       },
       "common": {
-        "logout": "Sign out",
-        "next": "Next",
-        "previous": "Previous",
-        "showPassword": "Show password",
-        "hidePassword": "Hide password"
+        "logout": "Sign out"
       },
       "desktopUpdates": {
-        "mode": "Updates",
-        "status": "Version {{version}}",
-        "statusIdle": "Not checked yet",
-        "statusChecking": "Checking for updates",
-        "statusAvailable": "Version {{version}} is available",
-        "statusDownloading": "Downloading {{version}} ({{progress}}%)",
-        "statusReady": "Version {{version}} is ready. Restart to install it.",
-        "statusUpToDate": "You have the newest version",
-        "statusError": "Could not check for updates. Try again later.",
-        "checkNow": "Check now"
+        "mode": "Updates"
       },
       "nav": {
         "theme": "Theme",
@@ -9496,8 +9315,6 @@
         "renameTab": "Rename tab",
         "enterFullscreen": "Enter fullscreen (Ctrl+Shift+F)",
         "exitFullscreen": "Exit fullscreen (Ctrl+Shift+F)",
-        "moveUp": "Move up",
-        "moveDown": "Move down",
         "allTabs": "All tabs",
         "hideTabBar": "Hide tab bar",
         "showTabBar": "Show tab bar",
@@ -9537,93 +9354,19 @@
         "forget": "End session",
         "expiringNow": "Ending now"
       },
-      "placeholders": {
-        "credentialName": "e.g. Production SSH Key",
-        "optionalDetails": "Optional details...",
-        "sshUsername": "e.g. root or deploy",
-        "hostAddress": "10.0.0.1 or example.com"
-      },
       "dashboard": {
-        "reportBug": "Report a bug",
-        "noRecentActivity": "No recent activity"
+        "reportBug": "Report a bug"
       },
       "admin": {
         "sectionUsers": "Users",
         "sectionSessions": "Sessions",
         "sectionRoles": "Roles",
-        "credentialStorageOff": "Saving passwords and keys is turned off on this server. Leave them empty and Termix asks when you connect.",
         "hostKeyTrust": "Trust new host keys without a prompt",
         "hostKeyTrustDesc": "When a plugin, schedule or the API connects to a host whose key was never checked, save that key and connect. Off, those connections are refused until someone opens a terminal to the host and trusts its key.",
         "forceHttps": "Redirect HTTP to HTTPS",
         "forceHttpsDesc": "Send plain HTTP to HTTPS and ask browsers to stay on HTTPS. Only works while Termix serves HTTPS itself",
-        "forceHttpsNoTls": "HTTPS is off in Termix, so nothing is redirected. Turn on ENABLE_SSL or redirect in your reverse proxy",
-        "searchUsers": "Search users",
-        "noUsers": "No users",
-        "noUsersMatch": "No users match your search",
-        "pageOf": "Page {{page}} of {{total}}",
-        "createUser": "Add user",
-        "roleName": "Name",
-        "roleDisplayName": "Display name",
-        "roleDescription": "Description",
-        "createRole": "Add role",
-        "authTypeDual": "Dual auth",
-        "authTypeExternal": "External",
-        "authTypeLocal": "Local",
-        "adminBadge": "Admin",
-        "systemBadge": "System",
-        "customBadge": "Custom",
-        "youBadge": "You",
-        "sessionActive": "Active: {{time}}",
-        "sessionExpires": "Exp: {{time}}",
-        "revokeAll": "All",
-        "revokeAllSessionsSuccess": "All sessions for user revoked",
-        "revokeAllSessionsFailed": "Failed to revoke sessions",
-        "revokeSessionFailed": "Failed to revoke session",
-        "deleteUser": "Delete {{username}}",
-        "deleteUserFailed": "Failed to delete user",
-        "deleteUserSuccess": "User \"{{username}}\" deleted",
-        "deleteRoleSuccess": "Role \"{{name}}\" deleted",
-        "deleteRoleFailed": "Could not delete the role",
-        "roleNamePlaceholder": "developer",
-        "roleDisplayNamePlaceholder": "Developer",
-        "linkAccountTitle": "Link accounts",
-        "unlinkAccount": "Unlink external sign-in",
-        "manageUserData": "Manage user data",
-        "deleteUserConfirm": "Permanently delete {{username}} and all of their data?",
-        "rolePermissions": {
-          "editAction": "Edit permissions",
-          "loadError": "Failed to load the permissions catalog",
-          "saved": "Role permissions saved",
-          "saveError": "Failed to save role permissions",
-          "save": "Save",
-          "pluginDisabled": "Plugin disabled"
-        },
-        "secondFactorsNone": "No second factors enrolled",
-        "secondFactorUnavailable": "Unavailable",
-        "resetSecondFactors": "Reset second factors",
-        "resetSecondFactorsConfirm": "Remove every second factor for {{username}}? They can sign in with their password or SSO and enrol again.",
-        "secondFactorsResetSuccess": "Second factors reset",
-        "secondFactorsResetFailed": "Failed to reset second factors",
         "hostTags": "Predefined host tags",
-        "hostTagsDesc": "Tags every user sees as suggestions in the host editor. Press Space or Enter to add one. Removing a tag here does not remove it from hosts.",
-        "hostTagsError": "Could not load or save host tag suggestions.",
-        "revokeAllSessionsConfirm": "Sign {{username}} out everywhere?",
-        "revokeSessionConfirm": "Sign out this session?",
-        "revokeSession": "Sign out",
-        "deleteRoleConfirm": "Delete the {{name}} role?",
-        "userStatusFilter": "Account state",
-        "userStatusAll": "All accounts",
-        "userStatusActive": "Active",
-        "userStatusDisabled": "Turned off",
-        "userStatusPending": "Waiting for approval",
-        "disabledBadge": "Off",
-        "pendingBadge": "Waiting",
-        "inviteExpiresIn_one": "Ends in {{count}} day",
-        "inviteState_active": "Active",
-        "inviteState_revoked": "Revoked",
-        "inviteState_expired": "Expired",
-        "inviteState_used": "Used up",
-        "accessCount_one": "{{count}} share"
+        "hostTagsDesc": "Tags every user sees as suggestions in the host editor. Press Space or Enter to add one. Removing a tag here does not remove it from hosts."
       },
       "newUi": {
         "sidebar": {
@@ -9809,106 +9552,42 @@
       },
       "plugins": {
         "manager": {
-          "errors": {
-            "developerMode": "Could not change developer mode: {{error}}"
-          },
           "developer": {
             "title": "Plugin developer mode",
-            "hint": "Lets admins install plugins from a .tmxplug file in the Plugins tab, without the registry checks. Use it to build and test your own plugins.",
-            "enableTitle": "Turn on developer mode?",
-            "enableBody": "Admins will be able to install plugins from files that Termix has not checked. A plugin can do anything its capabilities allow, so only turn this on while you are building or testing plugins.",
-            "enable": "Turn on",
-            "signedOnly": "TERMIX_REQUIRE_SIGNED_PLUGINS is set, so installing from a file stays blocked."
+            "hint": "Lets admins install plugins from a .tmxplug file in the Plugins tab, without the registry checks. Use it to build and test your own plugins."
           }
         }
       },
       "settings": {
-        "pluginSettingsSaved": "Settings saved",
-        "pluginSettingsInvalid": "Some settings could not be saved. Check the highlighted fields.",
         "pluginSettingsSaveFailed": "Failed to save settings",
         "pluginSettingsLoadFailed": "Failed to load settings",
-        "interface": "Interface",
-        "credentialList": "Credential list",
         "openHostList": "Host list settings",
-        "openCredentialList": "Credential list settings",
         "updates": {
-          "betaProgram": "Beta program",
-          "betaIntro": "Betas are early builds of the next Termix version. They come out on Tuesdays when there is something new to try. They can have bugs, and your feedback is what makes the stable release better.",
           "termixBetas": "Termix betas",
-          "termixBetasHint": "Tell me about new betas, not only stable releases.",
-          "runningBetaBuild": "You are running a beta build. To leave, switch back to a stable image or installer.",
-          "howToInstall": "How to get the beta",
-          "desktopInstall": "Download the beta installer and install it over this one.",
-          "downloadBeta": "Download {{version}}",
-          "dockerInstall": "Change your image to the beta tag and restart the container:",
-          "copy": "Copy",
-          "copied": "Copied",
-          "copyFailed": "Could not copy",
-          "learnMore": "Learn more about betas",
           "feedback": "Feedback",
           "feedbackHint": "Found a bug or want a feature? It goes straight to the developers with your version filled in.",
-          "sendFeedback": "Send beta feedback",
-          "releases": "Releases",
-          "thisVersion": "This version",
-          "newestStable": "Newest stable",
-          "newestBeta": "Newest beta",
-          "noRelease": "None right now",
-          "pluginBetas": "Plugin betas",
-          "pluginBetasIntro": "Each plugin can use betas on its own. To try one, open it and press Try beta.",
-          "openPlugins": "Open plugins",
-          "waitingForStable": "Back on stable. Stays on {{version}} until a stable release is newer.",
-          "backToStable": "Back to stable",
-          "allPluginsBeta": "Use betas for all plugins",
-          "allPluginsStable": "All plugins back to stable",
-          "saveFailed": "Could not save the change"
+          "thisVersion": "This version"
         },
         "user": {
           "hostRows": {
             "label": "Host row choices"
           }
         },
-        "hostForm": {
-          "label": "Add host form",
-          "description": "Simple shows the address, login, folder and tags. Full shows every option. You can switch inside the form too.",
-          "simple": "Simple",
-          "full": "Full"
-        },
         "interfaceDefaults": {
-          "intro": "Pick what people see when they first sign in. They can still change their own view unless you lock it.",
           "setFor": "Set for",
-          "everyone": "Everyone",
-          "inherits": "Uses Everyone until you change something",
-          "useEveryone": "Use Everyone",
           "look": "Starting look",
           "lookHint": "Simple shows the least. Advanced shows every button.",
-          "simple": "Simple",
-          "balanced": "Balanced",
-          "advanced": "Advanced",
           "lock": "Lock",
           "lockHint": "People with this role can't change their look or the apps on their rail.",
           "apps": "Apps on the rail",
-          "appsHint": "The rest stay in All apps and search.",
-          "appsAdvanced": "Advanced shows every app on the rail.",
-          "saved": "Interface defaults saved",
-          "saveFailed": "Couldn't save interface defaults",
           "lockedNote": "Your admin picked your look, so it can't be changed here."
-        },
-        "account": "Account"
+        }
       },
       "hostDefaults": {
         "titleAdmin": "Server host defaults",
         "titleUser": "My host defaults",
-        "descriptionAdmin": "Defaults for every host on this server. A user's own defaults, a folder's defaults or the host itself can still set a different value. Change a field to set it here, or clear it to leave it unset.",
-        "descriptionUser": "Defaults for all of your hosts, over the server's. A folder or the host itself can still set a different value. Change a field to set it here, or clear it to leave it unset.",
-        "descriptionFolder": "Defaults for the hosts in this folder and its subfolders, over your own. A host can still set a different value. Change a field to set it here, or clear it to leave it unset.",
-        "save": "Save defaults",
-        "saveFailed": "Could not save the defaults",
-        "loadFailed": "Could not load the defaults",
-        "confirmTitle": "Save defaults?",
-        "confirmNoChanges": "No existing host changes. New hosts will start with these defaults.",
         "menuMyDefaults": "My host defaults",
         "folderDefaultsAction": "Folder defaults",
-        "editServerDefaults": "Edit server defaults",
         "resetMenu": "Reset",
         "resetAll": "Everything to defaults",
         "resetCore": "Connection and SSH to defaults"
@@ -9921,9 +9600,7 @@
           "none": "None",
           "hint": "Stays on this device and is never sent to the server. It is used first, and connections start from this device.",
           "noCredentials": "Add a credential with Keep on this device only to use it here.",
-          "saved": "Device login saved",
-          "keepOnDevice": "Keep on this device only",
-          "keepOnDeviceDesc": "The password or key never syncs to the server. Use it as a device login on shared hosts."
+          "saved": "Device login saved"
         },
         "folderLogin": {
           "action": "Set personal login for shared hosts",
@@ -9939,15 +9616,8 @@
       "manage": {
         "errorAddressRequired": "An address is required.",
         "errorPortRange": "Use a port between 1 and 65535.",
-        "cannotBeUndone": "This cannot be undone.",
-        "proxyPathTarget": "target",
         "hostCopyName": "{{name}} (copy)",
-        "ipFamilyLabel": "IP version",
-        "ipFamilyPreferIpv4": "Prefer IPv4",
-        "ipFamilyPreferIpv6": "Prefer IPv6",
-        "ipFamilyIpv4": "IPv4 only",
-        "ipFamilyIpv6": "IPv6 only",
-        "ipFamilyDesc": "Which address to use when the host name has both IPv4 and IPv6 addresses. Not used through a jump host or proxy."
+        "ipFamilyLabel": "IP version"
       },
       "permissions": {
         "branding": {
@@ -9962,15 +9632,11 @@
       "hostTools": {
         "mode": "Open host tools in",
         "modeDesc": "Where Docker, Files and other tool buttons open. The host page keeps every tool for a host in one tab. With Only the host page, host rows have no connect buttons and a click opens the host's page.",
-        "modeTab": "Their own tab",
-        "modePage": "The host page",
-        "modeOnly": "Only the host page",
         "clickOpens": "Tool to open",
         "existingTabBehavior": "When a tab is already open",
         "connectFromDesktop": "Connect from (desktop)",
         "folderNestingHint": "Folder/sub",
         "clickOpensDesc": "What a click on a host runs. Pick something else for one host from its menu.",
-        "clickAuto": "The first way to connect",
         "useDefaultNamed": "Default ({{name}})",
         "moreTools": "More tools",
         "more": "More"
@@ -10081,8 +9747,7 @@
         "homepage": "Homepage"
       },
       "dashboard": {
-        "serviceLinks": "Your links",
-        "homepagePreview": "Homepage preview"
+        "serviceLinks": "Your links"
       },
       "dashboardTab": {
         "serviceLinksEmpty": "No links yet. Add the web pages you open often.",
@@ -10103,9 +9768,6 @@
       },
       "homepage": {
         "editWidget": "Edit widget",
-        "noWidgets": "Open Customize to add your first widget",
-        "openFullView": "Open full view",
-        "previewTitle": "Homepage preview",
         "cancel": "Cancel",
         "save": "Save",
         "title_label": "Title",
@@ -10130,8 +9792,6 @@
         "categoryLinks": "Links",
         "categoryInfo": "Info",
         "categorySystem": "System",
-        "copyLink": "Copy link",
-        "linkCopied": "Link copied!",
         "location": "Location",
         "temperatureUnit": "Temperature unit",
         "showForecast": "Show 3-day forecast",
@@ -10408,8 +10068,7 @@
             "description": "Historical CPU, memory, disk, or network chart for a host"
           }
         },
-        "deleteWidgetConfirm": "Delete this widget?",
-        "customize": "Customize"
+        "deleteWidgetConfirm": "Delete this widget?"
       },
       "permissions": {
         "use": {
@@ -10546,7 +10205,6 @@
       "editor": {
         "profile": "Certificate profile",
         "selectProfile": "Select a certificate profile",
-        "sharedProfile": "{{name}} (shared)",
         "certHint": "Settings come from the certificate profile. You sign in with OIDC when you connect. No secrets are stored.",
         "unknownProfile": "Profile {{id}} (not in your list)"
       },
@@ -10569,13 +10227,11 @@
         "validPrincipals": "Valid principals",
         "keyType": "Key type",
         "shareWithAll": "Share with all users",
-        "create": "Create profile",
         "created": "Certificate profile created",
         "saved": "Certificate profile saved",
         "deleted": "Certificate profile deleted",
         "saveFailed": "Failed to save the certificate profile",
         "deleteFailed": "Failed to delete the certificate profile",
-        "save": "Save profile",
         "validationError": "Name, server address and SSH signer role are required",
         "none": "No certificate profiles yet",
         "sharedBadge": "shared",
@@ -10876,8 +10532,7 @@
         "namePlaceholder": "Company directory",
         "sectionConnection": "Connection",
         "saved": "Saved",
-        "saveFailed": "Failed to save",
-        "ssoOff": "Single sign-on is off. LDAP directories still work, each has its own switch."
+        "saveFailed": "Failed to save"
       },
       "form": {
         "name": "Display name",

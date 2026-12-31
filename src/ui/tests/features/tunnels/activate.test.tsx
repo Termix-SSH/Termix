@@ -159,7 +159,7 @@ describe("host editor section", () => {
       protocols: { ssh: true },
     });
     expect(await screen.findByText(locales.hosts.tunnelsMoved)).toBeTruthy();
-    expect(screen.queryByText(locales.hosts.addTunnelBtn)).toBeNull();
+    expect(screen.queryByText("Add Tunnel")).toBeNull();
 
     fireEvent.click(screen.getByRole("switch"));
     const settings = (form.pluginSettings as Record<string, unknown>)

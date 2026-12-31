@@ -45,7 +45,10 @@ export function GatewayPrompt({
   const certificate = question.kind === "certificate";
   const changed = certificate && question.changed;
   const title = !certificate ? "consent" : changed ? "changed" : "untrusted";
-  const texts = `remoteDesktop.${certificate && question.ofHost ? "certificate" : "gateway"}`;
+  const texts =
+    certificate && question.ofHost
+      ? "remoteDesktop.certificate"
+      : "remoteDesktop.gateway";
   return (
     <PanePrompt
       open
