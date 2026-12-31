@@ -42,6 +42,13 @@ import {
   type WakeStep,
 } from "../../../features/wake-on-lan/waker.js";
 
+const who = vi.hoisted(() => ({ admin: false }));
+vi.mock("../../../rbac/permission-manager.js", async (original) => ({
+  ...(await original<object>()),
+  PermissionManager: {
+    getInstance: () => ({ isAdmin: async () => who.admin }),
+  },
+}));
 vi.mock("../../../features/session-recording/policy.js", async (original) =>
   (await import("../../fixtures/recording.js")).policyMock(await original()),
 );
@@ -224,6 +231,49 @@ describe("waking a host before it connects", () => {
     expect(Object.keys(settings).filter((k) => k.startsWith("wol"))).toEqual(
       [],
     );
+  });
+});
+
+describe("a Telnet host at the Termix server itself (GHSA-m4fv-cg55-6hxj)", () => {
+  afterEach(() => (who.admin = false));
+
+  const open = async (ip: string, jumpHosts: { hostId: number }[] = []) => {
+    const saved = target();
+    Object.assign(saved.host, { ip, jumpHosts });
+    server = await start({ protocolTargets: { "7:telnet": saved } });
+    await server.mock.ctx.settings.setHost(7, "enableTelnet", true);
+    const answer = await server.request("POST", "/connect-host/7", {
+      protocol: "telnet",
+    });
+    return {
+      ...answer,
+      settings:
+        answer.status === 200
+          ? openToken(answer.body.token)?.connection.settings
+          : undefined,
+    };
+  };
+
+  it.each(["127.0.0.1", "localhost", "::1", "0.0.0.0", "169.254.169.254"])(
+    "is refused at %s",
+    async (ip) => {
+      expect(await open(ip)).toMatchObject({
+        status: 400,
+        body: { error: expect.stringContaining("Only an admin") },
+      });
+    },
+  );
+
+  it("opens for an admin", async () => {
+    who.admin = true;
+    expect((await open("127.0.0.1")).status).toBe(200);
+  });
+
+  it("dials the address that was checked", async () => {
+    expect((await open("10.0.0.9")).settings).toMatchObject({
+      hostname: "10.0.0.9",
+      "termix-dial-address": "10.0.0.9",
+    });
   });
 });
 

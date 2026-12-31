@@ -48,19 +48,36 @@ function refusal(rule: TargetRule): Error {
   return Object.assign(new Error(rule.message), { code: "target-refused" });
 }
 
+function addressesOf(host: string): Promise<string[]> {
+  if (isIP(host)) return Promise.resolve([host]);
+  return new Promise((resolve) =>
+    lookup(host, { all: true }, (error, answers) =>
+      resolve(error ? [] : answers.map(({ address }) => address)),
+    ),
+  );
+}
+
 /** Says no before anything is bound, when the address is already known. */
 export async function assertTarget(
   host: string,
   rule: TargetRule,
 ): Promise<void> {
-  const addresses = await new Promise<string[]>((resolve) => {
-    if (isIP(host)) return resolve([host]);
-    // A name that does not resolve yet is checked when it is dialed.
-    lookup(host, { all: true }, (error, answers) =>
-      resolve(error ? [] : answers.map(({ address }) => address)),
-    );
-  });
+  // A name that does not resolve yet is checked when it is dialed.
+  const addresses = await addressesOf(host);
   if (addresses.length && addresses.every(rule.refuses)) throw refusal(rule);
+}
+
+/**
+ * The address to dial for a host, so a second lookup can't answer differently.
+ * Null when the rule refuses it, undefined when the name does not resolve.
+ */
+export async function allowedAddress(
+  host: string,
+  rule: TargetRule,
+): Promise<string | null | undefined> {
+  const addresses = await addressesOf(host);
+  if (addresses.length === 0) return undefined;
+  return addresses.find((address) => !rule.refuses(address)) ?? null;
 }
 
 /** Connects a socket, to nothing the rule refuses. */

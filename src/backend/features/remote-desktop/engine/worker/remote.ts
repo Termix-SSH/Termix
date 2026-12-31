@@ -12,7 +12,7 @@ import type {
 import type { MicrophoneFormat } from "./microphone.js";
 import type { Settings } from "./settings.js";
 
-/** The address Quick Connect checked; dialed instead of the name. */
+/** The address the server checked; dialed instead of the name. */
 export const DIAL_ADDRESS_SETTING = "termix-dial-address";
 
 /** "true" when a user typed the RustDesk servers in Quick Connect. */

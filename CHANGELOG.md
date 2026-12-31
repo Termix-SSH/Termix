@@ -448,6 +448,7 @@
 - The audit log also names every share of a host, folder or credential that was changed or taken away, and accounts that were merged
 - Bundled libraries are updated, with security fixes for the file matching, YAML and archive ones
 - A dropped tunnel waits longer before each new try, up to a minute
+- Only an admin can open a tunnel or Telnet to the Termix server itself
 - A plugin whose id would share tables with another installed plugin is refused at install, also when that one is off
 - Web pages on other addresses can't read the Termix API unless their address is in CORS_ALLOWED_ORIGINS. The apps, scripts with an API key and plugins work as before
 - Usage reports ask PostHog not to look up a location or make a person profile

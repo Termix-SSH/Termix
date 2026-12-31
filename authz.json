@@ -2226,7 +2226,8 @@
       "access": "user"
     },
     "POST /plugin-api/ssh-terminal/image-storage/test": {
-      "access": "user"
+      "access": "user",
+      "permission": "admin.plugins.manage"
     },
     "POST /plugin-api/ssh-terminal/image-upload": {
       "access": "user"

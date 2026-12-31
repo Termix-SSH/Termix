@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import type { PluginProtocolTarget } from "../../plugins/sdk/backend.js";
 import { getErrorMessage } from "../../utils/error-message.js";
+import { allowedAddress, targetRule } from "../tunnels/target-guard.js";
 import type { FeatureContext } from "../types.js";
 import { wakeOnLan, type WakeStep } from "../wake-on-lan/waker.js";
 import { ConnectProblem } from "./connect-problem.js";
@@ -20,6 +21,7 @@ import {
   REMOTE_PROTOCOLS,
 } from "./host-settings.js";
 import { hostTrust } from "./host-trust.js";
+import { DIAL_ADDRESS_SETTING } from "./engine/worker/remote.js";
 import { LOOPBACK, openJumpTunnel } from "./jump-tunnel.js";
 import { sessionLogin } from "./login-choice.js";
 import {
@@ -163,6 +165,19 @@ interface Route {
   gatewayDial: Config;
 }
 
+/** Telnet sends what the user types, so only an admin opens the server itself. */
+async function telnetAddress(userId: string, hostname: string) {
+  const bare = hostname.trim().replace(/^\[|\]$/g, "");
+  const address = await allowedAddress(bare, await targetRule(userId));
+  if (address) return { [DIAL_ADDRESS_SETTING]: address };
+  throw new ConnectProblem(
+    400,
+    address === null
+      ? "Only an admin can open Telnet to the Termix server itself."
+      : "The host's address could not be found.",
+  );
+}
+
 /** Opens the host's jump hosts, which are parked until the display opens. */
 async function throughJumpHosts(
   { ctx, log, sessions }: RouteDeps,
@@ -293,6 +308,11 @@ export async function connectSavedHost(deps: RouteDeps, host: SavedHost) {
   });
   if (wake.waking) return { waking: true };
 
+  const checked =
+    protocol === "telnet" && target.host.jumpHosts.length === 0
+      ? await telnetAddress(host.userId, direct.hostname)
+      : {};
+
   const termixConnectId = crypto.randomUUID();
   const route = await throughJumpHosts(
     deps,
@@ -303,15 +323,22 @@ export async function connectSavedHost(deps: RouteDeps, host: SavedHost) {
     gateway,
   );
   try {
-    const token = await mintToken(deps, host, login, route, config, {
-      termixConnectId,
-      hostId,
-      hostName: target.host.name || target.host.ip,
-      ownerUserId: host.userId,
-      protocol,
-      tabInstanceId:
-        typeof body.tabInstanceId === "string" ? body.tabInstanceId : null,
-    });
+    const token = await mintToken(
+      deps,
+      host,
+      login,
+      route,
+      { ...config, ...checked },
+      {
+        termixConnectId,
+        hostId,
+        hostName: target.host.name || target.host.ip,
+        ownerUserId: host.userId,
+        protocol,
+        tabInstanceId:
+          typeof body.tabInstanceId === "string" ? body.tabInstanceId : null,
+      },
+    );
     await ctx.audit.record({
       action: `${protocol}_connect`,
       resourceType: "host",
