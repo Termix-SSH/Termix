@@ -73,116 +73,103 @@ export function scanCore(coreDir) {
     );
     const imports = new Map();
     importsOf.set(file, imports);
+
+    const readImport = (node) => {
+      const spec = node.moduleSpecifier.text;
+      if (!node.importClause || !spec.startsWith(".")) return;
+      const target = slash(
+        path.resolve(path.dirname(full), spec.replace(/\.js$/, ".ts")),
+      );
+      const { name, namedBindings } = node.importClause;
+      if (name) imports.set(name.text, { file: target, name: "default" });
+      if (!namedBindings || !ts.isNamedImports(namedBindings)) return;
+      for (const element of namedBindings.elements) {
+        imports.set(element.name.text, {
+          file: target,
+          name: (element.propertyName || element.name).text,
+        });
+      }
+    };
+
+    /** A function that is handed a router and adds routes to it. */
+    const readRegisterFunction = (node) => {
+      const first = node.parameters[0];
+      const type = first?.type?.getText() ?? "";
+      if (!node.name || !/Router|Express|Application/.test(type)) return;
+      if (!ts.isIdentifier(first.name)) return;
+      regFns.set(`${file}|${node.name.text}`, { file, param: first.name.text });
+    };
+
+    const readFunctionCall = (name, args) => {
+      const first = args[0];
+      if (name === "registerCoreWsRoute" && lit(first)) {
+        sockets.push({
+          method: "WS",
+          path: `/plugin-ws/core${lit(first)}`,
+          file,
+        });
+      }
+      if (first && ts.isIdentifier(first))
+        regCalls.push({ fn: name, file, arg: first.text });
+    };
+
+    const readMount = (recv, args) => {
+      const mount = lit(args[0]);
+      if (mount === null) return;
+      for (const arg of args.slice(1).filter(ts.isIdentifier)) {
+        mounts.push({
+          fromKey: `${file}|${recv}`,
+          prefix: mount,
+          file,
+          name: arg.text,
+        });
+      }
+    };
+
+    const readRoute = (node, recv, method) => {
+      const first = node.arguments[0];
+      const paths = ts.isArrayLiteralExpression(first)
+        ? first.elements.map(lit)
+        : [lit(first)];
+      const line = sf.getLineAndCharacterOfPosition(node.getStart()).line + 1;
+      for (const p of paths) {
+        if (p?.startsWith("/"))
+          calls.push({
+            file,
+            recv,
+            method: method.toUpperCase(),
+            path: p,
+            line,
+          });
+      }
+    };
+
+    const readCall = (node) => {
+      const callee = node.expression;
+      if (ts.isIdentifier(callee))
+        return readFunctionCall(callee.text, node.arguments);
+      if (
+        !ts.isPropertyAccessExpression(callee) ||
+        !ts.isIdentifier(callee.expression)
+      )
+        return;
+      const recv = callee.expression.text;
+      const method = callee.name.text;
+      if (method === "use") readMount(recv, node.arguments);
+      else if (
+        METHODS.has(method) &&
+        !SKIP_RECV.has(recv) &&
+        node.arguments.length >= 2
+      )
+        readRoute(node, recv, method);
+    };
+
     const visit = (node) => {
-      if (
-        ts.isImportDeclaration(node) &&
-        node.importClause &&
-        ts.isStringLiteral(node.moduleSpecifier)
-      ) {
-        const spec = node.moduleSpecifier.text;
-        if (spec.startsWith(".")) {
-          const target = slash(
-            path.resolve(path.dirname(full), spec.replace(/\.js$/, ".ts")),
-          );
-          if (node.importClause.name)
-            imports.set(node.importClause.name.text, {
-              file: target,
-              name: "default",
-            });
-          const bindings = node.importClause.namedBindings;
-          if (bindings && ts.isNamedImports(bindings)) {
-            for (const element of bindings.elements) {
-              imports.set(element.name.text, {
-                file: target,
-                name: (element.propertyName || element.name).text,
-              });
-            }
-          }
-        }
-      }
-      if (ts.isExportAssignment(node) && ts.isIdentifier(node.expression)) {
+      if (ts.isImportDeclaration(node)) readImport(node);
+      else if (ts.isExportAssignment(node) && ts.isIdentifier(node.expression))
         defaultExport.set(file, node.expression.text);
-      }
-      if (
-        ts.isFunctionDeclaration(node) &&
-        node.name &&
-        node.parameters.length
-      ) {
-        const first = node.parameters[0];
-        const type = first.type ? first.type.getText() : "";
-        if (
-          /Router|Express|Application/.test(type) &&
-          ts.isIdentifier(first.name)
-        ) {
-          regFns.set(`${file}|${node.name.text}`, {
-            file,
-            param: first.name.text,
-          });
-        }
-      }
-      if (ts.isCallExpression(node)) {
-        const callee = node.expression;
-        if (
-          ts.isIdentifier(callee) &&
-          callee.text === "registerCoreWsRoute" &&
-          lit(node.arguments[0])
-        ) {
-          sockets.push({
-            method: "WS",
-            path: `/plugin-ws/core${lit(node.arguments[0])}`,
-            file,
-          });
-        }
-        if (
-          ts.isIdentifier(callee) &&
-          node.arguments.length &&
-          ts.isIdentifier(node.arguments[0])
-        ) {
-          regCalls.push({ fn: callee.text, file, arg: node.arguments[0].text });
-        }
-        if (
-          ts.isPropertyAccessExpression(callee) &&
-          ts.isIdentifier(callee.expression)
-        ) {
-          const recv = callee.expression.text;
-          const method = callee.name.text;
-          if (method === "use") {
-            const mount = lit(node.arguments[0]);
-            if (mount !== null) {
-              const routers = node.arguments.slice(1).filter(ts.isIdentifier);
-              mounts.push(
-                ...routers.map((arg) => ({
-                  fromKey: `${file}|${recv}`,
-                  prefix: mount,
-                  file,
-                  name: arg.text,
-                })),
-              );
-            }
-          } else if (
-            METHODS.has(method) &&
-            !SKIP_RECV.has(recv) &&
-            node.arguments.length >= 2
-          ) {
-            const first = node.arguments[0];
-            const paths = ts.isArrayLiteralExpression(first)
-              ? first.elements.map(lit)
-              : [lit(first)];
-            for (const p of paths) {
-              if (p !== null && p.startsWith("/")) {
-                calls.push({
-                  file,
-                  recv,
-                  method: method.toUpperCase(),
-                  path: p,
-                  line:
-                    sf.getLineAndCharacterOfPosition(node.getStart()).line + 1,
-                });
-              }
-            }
-          }
-        }
-      }
+      else if (ts.isFunctionDeclaration(node)) readRegisterFunction(node);
+      else if (ts.isCallExpression(node)) readCall(node);
       ts.forEachChild(node, visit);
     };
     visit(sf);

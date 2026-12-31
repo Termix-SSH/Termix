@@ -202,396 +202,456 @@ async function findAndRun(page, query, itemSelector, exactText) {
   await box.fill("", { timeout: 500 }).catch(() => {});
 }
 
+/** Stages the plugins and starts the compiled backend on a temp dir. */
+async function startOwnServer(opts) {
+  const uiDir = path.join(coreDir, "node_modules/hostile-ui");
+  if (!fs.existsSync(path.join(uiDir, "index.html")))
+    throw new Error(`No web UI in ${uiDir}. Run npm run hostile:ui first.`);
+  const workspace = createWorkspace();
+  const pluginsDir = path.join(workspace.workDir, "plugins");
+  const staged = stage(
+    opts.localPlugins,
+    opts.all ? null : opts.plugins,
+    pluginsDir,
+  );
+  log(`staged ${staged.length} plugins`);
+  fs.symlinkSync(uiDir, path.join(workspace.workDir, "dist"), "junction");
+  const server = await startServer({
+    coreDir,
+    pluginsDir,
+    workDir: workspace.workDir,
+    log,
+    env: { TERMIX_FRAME_DIR: path.join(uiDir, "frame") },
+  });
+  const user = "plugin-check";
+  const pass = `Check-${crypto.randomBytes(9).toString("base64url")}!`;
+  await must(server.base, {
+    method: "POST",
+    path: "/users/create",
+    body: { username: user, password: pass },
+  });
+  return { server, workspace, staged, base: server.base, user, pass };
+}
+
+function pickTargets(list, opts, staged) {
+  const targets = list
+    .filter((p) => p.source !== "builtin" && p.state !== "retired")
+    .filter((p) => (opts.all ? true : opts.plugins.includes(p.id)))
+    .filter((p) => !staged || staged.includes(p.id));
+  const absent = (opts.plugins ?? staged ?? []).filter(
+    (id) => !targets.some((plugin) => plugin.id === id),
+  );
+  if (absent.length || !targets.length) {
+    throw new Error(
+      `No installed target for ${absent.join(", ") || "this run"}`,
+    );
+  }
+  return targets;
+}
+
+async function turnOn(api, identity, targets, undo) {
+  for (const p of targets.filter((p) => !p.enabled)) {
+    const res = await call(api, {
+      method: "PATCH",
+      path: `/plugins/${p.id}/state`,
+      identity,
+      body: { enabled: true },
+    });
+    if (res.status !== 200) log(`could not turn on ${p.id}: ${res.status}`);
+    else undo.turnedOn.push(p.id);
+  }
+}
+
+const CHECK_HOST = {
+  name: "plugin-check",
+  ip: "127.0.0.1",
+  port: 22,
+  username: "check",
+  authType: "password",
+  password: "check",
+};
+
+/** The host the tools open on, made from --host or for an own server. */
+async function prepareHost(api, identity, opts, undo) {
+  if (!opts.host && !opts.start) return { host: undefined, toolMenus: {} };
+  const { toolMenus, pluginSettings, ...details } = opts.host
+    ? JSON.parse(fs.readFileSync(opts.host, "utf8"))
+    : CHECK_HOST;
+  let hostId = Number(details.id);
+  if (!details.id) {
+    const created = await must(api, {
+      method: "POST",
+      path: "/host/db/host",
+      identity,
+      body: details,
+    });
+    hostId = undo.host = created.id;
+    for (const [id, values] of Object.entries(pluginSettings ?? {})) {
+      await must(api, {
+        method: "PUT",
+        path: `/plugins/${id}/settings/host/${hostId}`,
+        identity,
+        body: values,
+      });
+    }
+  }
+  const hosts = await must(api, { path: "/host/db/host", identity });
+  const host = (Array.isArray(hosts) ? hosts : (hosts.hosts ?? [])).find(
+    (h) => Number(h.id) === Number(hostId),
+  );
+  return { host, toolMenus: toolMenus ?? {} };
+}
+
+function putDashboardGrid(api, identity, dashboardGrid) {
+  return call(api, {
+    method: "PUT",
+    path: "/ui-preferences",
+    identity,
+    body: { overrides: { "plugin:classic-layout": { dashboardGrid } } },
+  });
+}
+
+async function readDashboardGrid(api, identity) {
+  const prefs = await call(api, { path: "/ui-preferences", identity });
+  if (prefs.status !== 200)
+    throw new Error("Could not read dashboard preferences");
+  return (
+    prefs.json?.preferences?.overrides?.["plugin:classic-layout"]
+      ?.dashboardGrid ?? null
+  );
+}
+
+/** A server that was already running gets everything back as it was. */
+async function putBack(api, identity, undo) {
+  if (undo.host) {
+    await call(api, {
+      method: "DELETE",
+      path: `/host/db/host/${undo.host}`,
+      identity,
+    });
+  }
+  if (undo.grid !== undefined) await putDashboardGrid(api, identity, undo.grid);
+  for (const id of undo.turnedOn) {
+    await call(api, {
+      method: "PATCH",
+      path: `/plugins/${id}/state`,
+      identity,
+      body: { enabled: false },
+    });
+  }
+}
+
+/** One browser, and what went wrong in it while a plugin was watched. */
+class Watcher {
+  constructor(browser, base, opts, login) {
+    Object.assign(this, { browser, base, opts, login });
+    this.bucket = null;
+    this.context = null;
+    this.page = null;
+  }
+
+  watch(id) {
+    this.bucket = { id, errors: [], failed: [], core: [] };
+  }
+
+  stopWatching() {
+    const seen = this.bucket;
+    this.bucket = null;
+    return seen;
+  }
+
+  note(kind, text, url) {
+    const { bucket } = this;
+    if (!bucket || isNoise(text)) return;
+    const owner = pluginOfUrl(url) ?? pluginOfUrl(text);
+    if (owner && owner !== bucket.id) return;
+    if (!owner && !text.includes(bucket.id)) {
+      bucket.core.push(`${kind}: ${text.slice(0, 200)}`);
+      return;
+    }
+    bucket.errors.push(`${kind}: ${text.replace(/\s+/g, " ").slice(0, 200)}`);
+  }
+
+  /** A fresh context per plugin keeps one renderer from growing for hours. */
+  async openPage() {
+    await this.context?.close();
+    this.context = await this.browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      storageState: this.signedIn,
+    });
+    this.page = await this.context.newPage();
+    this.page.on("console", (m) => {
+      if (m.type() === "error")
+        this.note("console", m.text(), m.location()?.url);
+    });
+    this.page.on("pageerror", (e) =>
+      this.note("page error", String(e.message), ""),
+    );
+    this.page.on("response", (r) => {
+      if (r.status() >= 400 && pluginOfUrl(r.url()) === this.bucket?.id)
+        this.bucket.failed.push(`${r.status()} ${new URL(r.url()).pathname}`);
+    });
+  }
+
+  async load() {
+    await this.page.goto(this.base);
+    await shellReady(
+      this.page,
+      path.join(this.opts.out, "shell.png"),
+      this.login,
+    );
+  }
+
+  async signIn() {
+    await this.openPage();
+    await this.load();
+    this.signedIn = await this.context.storageState();
+    log("signed in");
+  }
+}
+
+/** What became of a view that was just opened. */
+async function readSurface(page, id, opts, { frames = true, expected = 1 }) {
+  if (!frames) {
+    await sleep(1500);
+    const crashed = await page
+      .locator("[data-testid=plugin-crash]")
+      .filter({ visible: true })
+      .count();
+    return { outcome: crashed ? "crashed" : "drew" };
+  }
+  const seen = await settle(page, id, opts.wait);
+  const empty =
+    seen.outcome === "drew" && !(await frameContent(page, id, expected));
+  return empty ? { ...seen, outcome: "empty" } : seen;
+}
+
+/** Opens one view of a plugin and adds how it went to the result. */
+async function checkSurface(watcher, result, { kind, label, open, ...what }) {
+  const { page, opts } = watcher;
+  const { id } = result;
+  await page.keyboard.press("Escape");
+  watcher.watch(id);
+  const surface = { kind, label };
+  try {
+    await open();
+    Object.assign(surface, await readSurface(page, id, opts, what));
+    await sleep(opts.settle);
+  } catch (error) {
+    surface.outcome = "skipped";
+    surface.detail = String(error?.message ?? error).split("\n")[0];
+  }
+  const shot = `${id}-${kind}-${label}`.replace(/[^a-z0-9-]+/gi, "_");
+  await page
+    .screenshot({ path: path.join(opts.out, "shots", `${shot}.png`) })
+    .catch(() => {});
+  const seen = watcher.stopWatching();
+  surface.errors = [...new Set(seen.errors)].slice(0, 5);
+  surface.failed = [...new Set(seen.failed)].slice(0, 5);
+  result.core.push(...seen.core);
+  result.surfaces.push(surface);
+  log(
+    `  ${kind} ${label}: ${surface.outcome}${surface.detail ? ` (${surface.detail})` : ""}`,
+  );
+}
+
+async function openTool(page, host, tool, labels) {
+  await findAndRun(page, host.name, `[data-host-id="${host.id}"]`);
+  await sleep(1000);
+  const tab = page
+    .locator('[data-slot="tool-tab"]')
+    .filter({ hasText: tool.label });
+  if (await tab.count()) {
+    await tab.first().click();
+    return;
+  }
+  await page.getByLabel("More tools").first().click();
+  for (const label of labels.slice(0, -1)) {
+    await page
+      .getByRole("menuitem", { name: label, exact: true })
+      .hover({ timeout: 5000 });
+  }
+  const item = page.getByRole("menuitem", {
+    name: labels.at(-1),
+    exact: true,
+  });
+  await sleep(500);
+  if (!(await item.count()))
+    throw new Error("not in the host menu for this host");
+  await item.first().click({ timeout: 5000 });
+}
+
+async function openPluginSettings(page, name) {
+  await findAndRun(page, "Settings", '[data-find-item="settings"]');
+  await page
+    .getByRole("listbox", { name: "Places" })
+    .getByText(name, { exact: true })
+    .first()
+    .click({ timeout: 5000 });
+}
+
+/** Every view of one plugin, as checkSurface takes them. */
+function viewsOf(page, plugin, surfaces, host, toolMenus) {
+  const { cards, pages, hostTools, settings } = surfaces;
+  const views = [];
+  if (cards.length) {
+    views.push({
+      kind: "cards",
+      label: cards.map((c) => c.label).join(" + "),
+      open: () =>
+        findAndRun(page, "Dashboard", '[data-find-item="page-dashboard"]'),
+      expected: cards.length,
+    });
+  }
+  for (const p of pages) {
+    views.push({
+      kind: "page",
+      label: p.label,
+      open: () =>
+        findAndRun(page, p.label, '[data-find-item^="page-"]', p.label),
+    });
+  }
+  for (const tool of host ? hostTools : []) {
+    const labels = toolMenus[plugin.id]?.[tool.id] ?? [tool.label];
+    views.push({
+      kind: "tool",
+      label: tool.label,
+      open: () => openTool(page, host, tool, labels),
+    });
+  }
+  if (settings) {
+    views.push({
+      kind: "settings",
+      label: plugin.name,
+      open: () => openPluginSettings(page, plugin.name),
+      frames: false,
+    });
+  }
+  return views;
+}
+
+async function checkPlugin(
+  watcher,
+  plugin,
+  { api, identity, host, toolMenus },
+) {
+  const { id } = plugin;
+  const surfaces = surfacesOf(plugin, await pluginLocale(api, identity, id));
+  const { cards, pages, hostTools } = surfaces;
+  const result = {
+    id,
+    name: plugin.name,
+    version: plugin.version,
+    state: plugin.state,
+    lastError: plugin.lastError ?? null,
+    needsUpdate: !!plugin.needsUpdate,
+    surfaces: [],
+    core: [],
+  };
+  log(
+    `${id}: ${pages.length} pages, ${hostTools.length} tools, ${cards.length} cards`,
+  );
+  if (plugin.state !== "active") return Object.assign(result, grade(result));
+
+  await putDashboardGrid(api, identity, cards.length ? cardGrid(cards) : null);
+  await watcher.openPage();
+  watcher.watch(id);
+  await watcher.load();
+  await sleep(1500);
+  const seen = watcher.stopWatching();
+  result.core.push(
+    ...[...seen.errors, ...seen.failed, ...seen.core].map(
+      (e) => `on load: ${e}`,
+    ),
+  );
+
+  for (const view of viewsOf(watcher.page, plugin, surfaces, host, toolMenus))
+    await checkSurface(watcher, result, view);
+  for (const tool of host ? [] : hostTools) {
+    result.surfaces.push({
+      kind: "tool",
+      label: tool.label,
+      outcome: "skipped",
+      detail: "No test host supplied",
+    });
+  }
+
+  // Late trouble: the plugin stopped while its views were open.
+  const after = (await must(api, { path: "/plugins", identity })).find(
+    (p) => p.id === id,
+  );
+  if (after && after.state !== "active") {
+    result.state = after.state;
+    result.lastError = after.lastError ?? null;
+  }
+  result.core = [...new Set(result.core)].slice(0, 10);
+  Object.assign(result, grade(result));
+  log(`${id}: ${result.verdict}`);
+  return result;
+}
+
+function writeReport(out, results) {
+  fs.writeFileSync(
+    path.join(out, "report.json"),
+    `${JSON.stringify(results, null, 2)}\n`,
+  );
+  fs.writeFileSync(path.join(out, "report.md"), toMarkdown(results));
+  const broken = results.filter((r) => r.verdict === "broken").length;
+  log(`${results.length} checked, ${broken} broken. Report in ${out}`);
+  process.exitCode = broken ? 1 : 0;
+}
+
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   fs.mkdirSync(path.join(opts.out, "shots"), { recursive: true });
 
-  let server = null;
-  let workspace = null;
-  let base = opts.url;
-  let api = opts.api ?? opts.url;
-  let user = opts.user;
-  let pass = opts.pass;
-  let staged = null;
-
-  if (opts.start) {
-    const uiDir = path.join(coreDir, "node_modules/hostile-ui");
-    if (!fs.existsSync(path.join(uiDir, "index.html")))
-      throw new Error(`No web UI in ${uiDir}. Run npm run hostile:ui first.`);
-    workspace = createWorkspace();
-    const pluginsDir = path.join(workspace.workDir, "plugins");
-    staged = stage(
-      opts.localPlugins,
-      opts.all ? null : opts.plugins,
-      pluginsDir,
-    );
-    log(`staged ${staged.length} plugins`);
-    fs.symlinkSync(uiDir, path.join(workspace.workDir, "dist"), "junction");
-    server = await startServer({
-      coreDir,
-      pluginsDir,
-      workDir: workspace.workDir,
-      log,
-      env: { TERMIX_FRAME_DIR: path.join(uiDir, "frame") },
-    });
-    base = api = server.base;
-    user = "plugin-check";
-    pass = `Check-${crypto.randomBytes(9).toString("base64url")}!`;
-    await must(api, {
-      method: "POST",
-      path: "/users/create",
-      body: { username: user, password: pass },
-    });
-  }
+  const own = opts.start ? await startOwnServer(opts) : null;
+  const { base, user, pass } = own ?? {
+    base: opts.url,
+    user: opts.user,
+    pass: opts.pass,
+  };
+  const api = own ? base : (opts.api ?? opts.url);
   if (!user || !pass) throw new Error("Pass --user and --pass");
 
   const results = [];
-  const turnedOn = [];
+  const undo = { turnedOn: [], host: undefined, grid: undefined };
   let identity = null;
   let browser;
-  let savedGrid;
-  let createdHost;
-  let toolMenus = {};
   try {
     identity = { id: user, token: (await login(api, user, pass)).token };
-    let list = await must(api, { path: "/plugins", identity });
-    const targets = list
-      .filter((p) => p.source !== "builtin" && p.state !== "retired")
-      .filter((p) => (opts.all ? true : opts.plugins.includes(p.id)))
-      .filter((p) => !staged || staged.includes(p.id));
-    const expected = opts.plugins ?? staged ?? [];
-    const absent = expected.filter(
-      (id) => !targets.some((plugin) => plugin.id === id),
+    const targets = pickTargets(
+      await must(api, { path: "/plugins", identity }),
+      opts,
+      own?.staged,
     );
-    if (absent.length || !targets.length) {
-      throw new Error(
-        `No installed target for ${absent.join(", ") || "this run"}`,
-      );
-    }
-    for (const p of targets.filter((p) => !p.enabled)) {
-      const res = await call(api, {
-        method: "PATCH",
-        path: `/plugins/${p.id}/state`,
-        identity,
-        body: { enabled: true },
-      });
-      if (res.status !== 200) log(`could not turn on ${p.id}: ${res.status}`);
-      else turnedOn.push(p.id);
-    }
-    list = await waitForPlugins(
+    await turnOn(api, identity, targets, undo);
+    const list = await waitForPlugins(
       api,
       identity,
       targets.map((p) => p.id),
     );
     log(`checking ${targets.length} plugins`);
-
-    let hostId = null;
-    if (opts.host) {
-      const body = JSON.parse(fs.readFileSync(opts.host, "utf8"));
-      const { toolMenus: menus, pluginSettings, ...details } = body;
-      toolMenus = menus ?? {};
-      if (body.id) {
-        hostId = Number(body.id);
-      } else {
-        const created = await must(api, {
-          method: "POST",
-          path: "/host/db/host",
-          identity,
-          body: details,
-        });
-        hostId = createdHost = created.id;
-        for (const [id, values] of Object.entries(pluginSettings ?? {})) {
-          await must(api, {
-            method: "PUT",
-            path: `/plugins/${id}/settings/host/${hostId}`,
-            identity,
-            body: values,
-          });
-        }
-      }
-    } else if (opts.start) {
-      hostId = (
-        await must(api, {
-          method: "POST",
-          path: "/host/db/host",
-          identity,
-          body: {
-            name: "plugin-check",
-            ip: "127.0.0.1",
-            port: 22,
-            username: "check",
-            authType: "password",
-            password: "check",
-          },
-        })
-      ).id;
-    }
-    const hosts = await must(api, { path: "/host/db/host", identity });
-    const host = (Array.isArray(hosts) ? hosts : (hosts.hosts ?? [])).find(
-      (h) => Number(h.id) === Number(hostId),
-    );
-    const prefsBefore = await call(api, { path: "/ui-preferences", identity });
-    if (prefsBefore.status !== 200)
-      throw new Error("Could not read dashboard preferences");
-    savedGrid =
-      prefsBefore.json?.preferences?.overrides?.["plugin:classic-layout"]
-        ?.dashboardGrid ?? null;
+    const { host, toolMenus } = await prepareHost(api, identity, opts, undo);
+    undo.grid = await readDashboardGrid(api, identity);
 
     const { chromium } = await import("playwright");
     browser = await chromium.launch();
-    let bucket = null;
-    const note = (kind, text, url) => {
-      if (!bucket || isNoise(text)) return;
-      const owner = pluginOfUrl(url) ?? pluginOfUrl(text);
-      if (owner && owner !== bucket.id) return;
-      if (!owner && !text.includes(bucket.id)) {
-        bucket.core.push(`${kind}: ${text.slice(0, 200)}`);
-        return;
-      }
-      bucket.errors.push(`${kind}: ${text.replace(/\s+/g, " ").slice(0, 200)}`);
-    };
-    // A fresh context per plugin keeps one renderer from growing for hours.
-    let context = null;
-    let page = null;
-    let signedIn;
-    const openPage = async () => {
-      await context?.close();
-      context = await browser.newContext({
-        viewport: { width: 1440, height: 900 },
-        storageState: signedIn,
-      });
-      page = await context.newPage();
-      page.on("console", (m) => {
-        if (m.type() === "error") note("console", m.text(), m.location()?.url);
-      });
-      page.on("pageerror", (e) => note("page error", String(e.message), ""));
-      page.on("response", (r) => {
-        if (r.status() >= 400 && pluginOfUrl(r.url()) === bucket?.id)
-          bucket.failed.push(`${r.status()} ${new URL(r.url()).pathname}`);
-      });
-    };
-
-    await openPage();
-    await page.goto(base);
-    await shellReady(page, path.join(opts.out, "shell.png"), { user, pass });
-    signedIn = await context.storageState();
-    log("signed in");
-
-    for (const summary of targets) {
-      const id = summary.id;
-      const now = list.find((p) => p.id === id) ?? summary;
-      const locale = await pluginLocale(api, identity, id);
-      const s = surfacesOf(now, locale);
-      const result = {
-        id,
-        name: now.name,
-        version: now.version,
-        state: now.state,
-        lastError: now.lastError ?? null,
-        needsUpdate: !!now.needsUpdate,
-        surfaces: [],
-        core: [],
-      };
-      log(
-        `${id}: ${s.pages.length} pages, ${s.hostTools.length} tools, ${s.cards.length} cards`,
+    const watcher = new Watcher(browser, base, opts, { user, pass });
+    await watcher.signIn();
+    for (const target of targets) {
+      const plugin = list.find((p) => p.id === target.id) ?? target;
+      results.push(
+        await checkPlugin(watcher, plugin, { api, identity, host, toolMenus }),
       );
-      if (now.state !== "active") {
-        Object.assign(result, grade(result));
-        results.push(result);
-        continue;
-      }
-      await call(api, {
-        method: "PUT",
-        path: "/ui-preferences",
-        identity,
-        body: {
-          overrides: {
-            "plugin:classic-layout": {
-              dashboardGrid: s.cards.length ? cardGrid(s.cards) : null,
-            },
-          },
-        },
-      });
-      await openPage();
-      bucket = { id, errors: [], failed: [], core: [] };
-      await page.goto(base);
-      await shellReady(page, path.join(opts.out, "shell.png"), { user, pass });
-      await sleep(1500);
-      result.core.push(
-        ...[...bucket.errors, ...bucket.failed, ...bucket.core].map(
-          (e) => `on load: ${e}`,
-        ),
-      );
-      bucket = null;
-
-      const check = async (
-        kind,
-        label,
-        open,
-        { frames = true, expected = 1 } = {},
-      ) => {
-        await page.keyboard.press("Escape");
-        bucket = { id, errors: [], failed: [], core: [] };
-        const surface = { kind, label };
-        try {
-          await open();
-          if (frames) {
-            const seen = await settle(page, id, opts.wait);
-            Object.assign(surface, seen);
-            if (
-              seen.outcome === "drew" &&
-              !(await frameContent(page, id, expected))
-            )
-              surface.outcome = "empty";
-          } else {
-            await sleep(1500);
-            const crashed = await page
-              .locator("[data-testid=plugin-crash]")
-              .filter({ visible: true })
-              .count();
-            surface.outcome = crashed ? "crashed" : "drew";
-          }
-          await sleep(opts.settle);
-        } catch (error) {
-          surface.outcome = "skipped";
-          surface.detail = String(error?.message ?? error).split("\n")[0];
-        }
-        const shot = `${id}-${kind}-${label}`.replace(/[^a-z0-9-]+/gi, "_");
-        await page
-          .screenshot({ path: path.join(opts.out, "shots", `${shot}.png`) })
-          .catch(() => {});
-        surface.errors = [...new Set(bucket.errors)].slice(0, 5);
-        surface.failed = [...new Set(bucket.failed)].slice(0, 5);
-        result.core.push(...bucket.core);
-        bucket = null;
-        result.surfaces.push(surface);
-        log(
-          `  ${kind} ${label}: ${surface.outcome}${surface.detail ? ` (${surface.detail})` : ""}`,
-        );
-      };
-
-      if (s.cards.length) {
-        await check(
-          "cards",
-          s.cards.map((c) => c.label).join(" + "),
-          () =>
-            findAndRun(page, "Dashboard", '[data-find-item="page-dashboard"]'),
-          { expected: s.cards.length },
-        );
-      }
-      for (const p of s.pages) {
-        await check("page", p.label, () =>
-          findAndRun(page, p.label, '[data-find-item^="page-"]', p.label),
-        );
-      }
-      if (host && s.hostTools.length) {
-        for (const tool of s.hostTools) {
-          await check("tool", tool.label, async () => {
-            await findAndRun(page, host.name, `[data-host-id="${host.id}"]`);
-            await sleep(1000);
-            const tab = page
-              .locator('[data-slot="tool-tab"]')
-              .filter({ hasText: tool.label });
-            if (await tab.count()) {
-              await tab.first().click();
-              return;
-            }
-            await page.getByLabel("More tools").first().click();
-            const labels = toolMenus[id]?.[tool.id] ?? [tool.label];
-            for (const label of labels.slice(0, -1)) {
-              await page
-                .getByRole("menuitem", { name: label, exact: true })
-                .hover({ timeout: 5000 });
-            }
-            const item = page.getByRole("menuitem", {
-              name: labels.at(-1),
-              exact: true,
-            });
-            await sleep(500);
-            if (!(await item.count()))
-              throw new Error("not in the host menu for this host");
-            await item.first().click({ timeout: 5000 });
-          });
-        }
-      }
-      if (!host) {
-        for (const tool of s.hostTools)
-          result.surfaces.push({
-            kind: "tool",
-            label: tool.label,
-            outcome: "skipped",
-            detail: "No test host supplied",
-          });
-      }
-      if (s.settings) {
-        await check(
-          "settings",
-          now.name,
-          async () => {
-            await findAndRun(page, "Settings", '[data-find-item="settings"]');
-            await page
-              .getByRole("listbox", { name: "Places" })
-              .getByText(now.name, { exact: true })
-              .first()
-              .click({ timeout: 5000 });
-          },
-          { frames: false },
-        );
-      }
-      // Late trouble: the plugin stopped while its views were open.
-      const after = (await must(api, { path: "/plugins", identity })).find(
-        (p) => p.id === id,
-      );
-      if (after && after.state !== "active") {
-        result.state = after.state;
-        result.lastError = after.lastError ?? null;
-      }
-      result.core = [...new Set(result.core)].slice(0, 10);
-      Object.assign(result, grade(result));
-      results.push(result);
-      log(`${id}: ${result.verdict}`);
     }
   } finally {
-    if (createdHost && !server) {
-      await call(api, {
-        method: "DELETE",
-        path: `/host/db/host/${createdHost}`,
-        identity,
-      });
-    }
-    if (savedGrid !== undefined && !server) {
-      await call(api, {
-        method: "PUT",
-        path: "/ui-preferences",
-        identity,
-        body: {
-          overrides: { "plugin:classic-layout": { dashboardGrid: savedGrid } },
-        },
-      });
-    }
+    if (!own && identity) await putBack(api, identity, undo);
     await browser?.close().catch(() => {});
-    // A server that was already running gets its plugins back as they were.
-    if (!server && identity) {
-      for (const id of turnedOn) {
-        await call(api, {
-          method: "PATCH",
-          path: `/plugins/${id}/state`,
-          identity,
-          body: { enabled: false },
-        });
-      }
-    }
-    await server?.stop();
-    if (workspace && !opts.keep) workspace.cleanup();
+    await own?.server.stop();
+    if (own && !opts.keep) own.workspace.cleanup();
   }
-  fs.writeFileSync(
-    path.join(opts.out, "report.json"),
-    `${JSON.stringify(results, null, 2)}\n`,
-  );
-  fs.writeFileSync(path.join(opts.out, "report.md"), toMarkdown(results));
-  const broken = results.filter((r) => r.verdict === "broken").length;
-  log(`${results.length} checked, ${broken} broken. Report in ${opts.out}`);
-  process.exitCode = broken ? 1 : 0;
+  writeReport(opts.out, results);
 }
 
 if (

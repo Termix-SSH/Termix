@@ -154,33 +154,30 @@ async function setPolicy(base, admin, values) {
   });
 }
 
-/**
- * Second boot: users, roles, resources, shares and every session state.
- * Returns { identities, users, fixtures }.
- */
-export async function seedWorld(base, { ssh, log }) {
-  const ids = {};
-  const users = {};
-  const fixtures = {};
-  const world = { ids, users, fixtures };
+const NAMES = {
+  owner: "authz-owner",
+  other: "authz-other",
+  "share-connect": "authz-connect",
+  "share-view": "authz-view",
+  "share-edit": "authz-edit",
+  "share-manage": "authz-manage",
+  noperm: "authz-noperm",
+  mfa: "authz-mfa",
+  "setup-admin": "authz-setup",
+};
+const SHARE_LEVELS = {
+  "share-connect": "connect",
+  "share-view": "view",
+  "share-edit": "edit",
+  "share-manage": "manage",
+};
 
+async function createUsers(base, { ids, users }) {
   const adminLogin = await login(base, "authz-admin");
-  ids.admin = { id: "admin", token: adminLogin.token };
+  const admin = { id: "admin", token: adminLogin.token };
+  ids.admin = admin;
   users.admin = adminLogin.body.userId;
-  const admin = ids.admin;
-
-  const names = {
-    owner: "authz-owner",
-    other: "authz-other",
-    "share-connect": "authz-connect",
-    "share-view": "authz-view",
-    "share-edit": "authz-edit",
-    "share-manage": "authz-manage",
-    noperm: "authz-noperm",
-    mfa: "authz-mfa",
-    "setup-admin": "authz-setup",
-  };
-  for (const [key, username] of Object.entries(names)) {
+  for (const [key, username] of Object.entries(NAMES)) {
     await must(base, {
       method: "POST",
       path: "/users/admin-create",
@@ -191,7 +188,6 @@ export async function seedWorld(base, { ssh, log }) {
     ids[key] = { id: key, token: session.token };
     users[key] = session.body.userId;
   }
-
   // The pending and setup identities are admins, so any route that lets them
   // through hands out the most.
   for (const key of ["mfa", "setup-admin"]) {
@@ -199,12 +195,18 @@ export async function seedWorld(base, { ssh, log }) {
       method: "POST",
       path: "/users/make-admin",
       identity: admin,
-      body: { username: names[key] },
+      body: { username: NAMES[key] },
     });
   }
+}
 
-  // noperm: the built in user role can't be taken away, so everyone else gets
-  // its permissions through a copy and the user role itself is emptied.
+/**
+ * noperm: the built in user role can't be taken away, so everyone else gets
+ * its permissions through a copy and the user role itself is emptied.
+ */
+async function emptyUserRole(base, world) {
+  const { users, fixtures } = world;
+  const { admin } = world.ids;
   const roles = await must(base, { path: "/rbac/roles", identity: admin });
   const userRole = (roles.roles ?? roles).find((r) => r.name === "user");
   const userPermissions = parsePermissions(userRole.permissions);
@@ -226,14 +228,7 @@ export async function seedWorld(base, { ssh, log }) {
     identity: admin,
     body: { permissions: userPermissions },
   });
-  for (const key of [
-    "owner",
-    "other",
-    "share-connect",
-    "share-view",
-    "share-edit",
-    "share-manage",
-  ]) {
+  for (const key of ["owner", "other", ...Object.keys(SHARE_LEVELS)]) {
     await must(base, {
       method: "POST",
       path: `/rbac/users/${users[key]}/roles`,
@@ -247,9 +242,11 @@ export async function seedWorld(base, { ssh, log }) {
     identity: admin,
     body: { permissions: [] },
   });
+}
 
-  // The owner's resources.
-  const owner = ids.owner;
+async function seedOwnerResources(base, world, ssh, log) {
+  const { users, fixtures } = world;
+  const { owner } = world.ids;
   const credential = await must(base, {
     method: "POST",
     path: "/credentials",
@@ -262,39 +259,31 @@ export async function seedWorld(base, { ssh, log }) {
     },
   });
   fixtures.credential = credential.id;
-  const host = await must(base, {
-    method: "POST",
-    path: "/host/db/host",
-    identity: owner,
-    body: {
-      name: `${OWNER_MARK}host`,
-      ip: "127.0.0.1",
-      port: ssh.port,
-      username: ssh.username,
-      authType: "password",
-      password: ssh.password,
-      folder: OWN_FOLDER,
-      enableTerminal: true,
-      enableFileManager: true,
-    },
+  const hostBody = {
+    name: `${OWNER_MARK}host`,
+    ip: "127.0.0.1",
+    port: ssh.port,
+    username: ssh.username,
+    authType: "password",
+    password: ssh.password,
+  };
+  const createHost = async (more) =>
+    (
+      await must(base, {
+        method: "POST",
+        path: "/host/db/host",
+        identity: owner,
+        body: { ...hostBody, ...more },
+      })
+    ).id;
+  fixtures.host = await createHost({
+    folder: OWN_FOLDER,
+    enableTerminal: true,
+    enableFileManager: true,
   });
-  fixtures.host = host.id;
   // A second host for plugins that need two, or a gate that would change
   // how the first one connects.
-  const host2 = await must(base, {
-    method: "POST",
-    path: "/host/db/host",
-    identity: owner,
-    body: {
-      name: `${OWNER_MARK}host2`,
-      ip: "127.0.0.1",
-      port: ssh.port,
-      username: ssh.username,
-      authType: "password",
-      password: ssh.password,
-    },
-  });
-  fixtures.host2 = host2.id;
+  fixtures.host2 = await createHost({ name: `${OWNER_MARK}host2` });
   fixtures.folder = OWN_FOLDER;
   for (const [key, id] of Object.entries(users)) fixtures[`user:${key}`] = id;
   await must(base, {
@@ -315,65 +304,55 @@ export async function seedWorld(base, { ssh, log }) {
   });
   const actions = catalog.actions ?? catalog;
   if (Array.isArray(actions) && actions[0]) fixtures.operation = actions[0].id;
+}
 
-  const levels = {
-    "share-connect": "connect",
-    "share-view": "view",
-    "share-edit": "edit",
-    "share-manage": "manage",
-  };
-  for (const [key, level] of Object.entries(levels)) {
+async function shareWithLevels(base, { ids, users, fixtures }) {
+  for (const [key, level] of Object.entries(SHARE_LEVELS)) {
+    const targets = [{ type: "user", id: users[key] }];
     await must(base, {
       method: "POST",
       path: `/rbac/host/${fixtures.host}/share`,
-      identity: owner,
-      body: {
-        targets: [{ type: "user", id: users[key] }],
-        permissionLevel: level,
-      },
+      identity: ids.owner,
+      body: { targets, permissionLevel: level },
     });
     await must(base, {
       method: "POST",
       path: `/rbac/credential/${fixtures.credential}/share`,
-      identity: owner,
+      identity: ids.owner,
       body: {
-        targets: [{ type: "user", id: users[key] }],
+        targets,
         permissionLevel: level === "manage" ? "manage" : "use",
       },
     });
   }
+}
 
-  // Every plugin feature on for the owner's host.
-  const plugins = await must(base, { path: "/plugins", identity: admin });
-  // Gates that change how every connect works go on the second host only.
-  const SECOND_HOST_ONLY = new Set(["privileged"]);
+// Gates that change how every connect works go on the second host only.
+const SECOND_HOST_ONLY = new Set(["privileged"]);
+
+/** The switches that turn a plugin on for a host. */
+function hostSwitches({ enableKey, fields = [] }) {
+  const values = enableKey ? { [enableKey]: true } : {};
+  for (const field of fields) {
+    if (field.type === "boolean" && /^enable/i.test(field.key))
+      values[field.key] = true;
+  }
+  return values;
+}
+
+/** Every plugin feature on for the owner's host. */
+async function turnOnHostFeatures(base, { ids, fixtures }, log) {
+  const plugins = await must(base, { path: "/plugins", identity: ids.admin });
   for (const plugin of plugins) {
     const host = plugin.contributes?.settings?.host;
     if (!host) continue;
-    if (SECOND_HOST_ONLY.has(host.enableKey)) {
-      const res = await call(base, {
-        method: "PUT",
-        path: `/plugins/${plugin.id}/settings/host/${fixtures.host2}`,
-        identity: admin,
-        body: { [host.enableKey]: true },
-      });
-      if (res.status !== 200)
-        log?.(
-          `host settings for ${plugin.id}: ${res.status} ${res.text?.slice(0, 200)}`,
-        );
-      continue;
-    }
-    const values = {};
-    if (host.enableKey) values[host.enableKey] = true;
-    for (const field of host.fields ?? []) {
-      if (field.type === "boolean" && /^enable/i.test(field.key))
-        values[field.key] = true;
-    }
+    const second = SECOND_HOST_ONLY.has(host.enableKey);
+    const values = second ? { [host.enableKey]: true } : hostSwitches(host);
     if (Object.keys(values).length === 0) continue;
     const res = await call(base, {
       method: "PUT",
-      path: `/plugins/${plugin.id}/settings/host/${fixtures.host}`,
-      identity: owner,
+      path: `/plugins/${plugin.id}/settings/host/${second ? fixtures.host2 : fixtures.host}`,
+      identity: second ? ids.admin : ids.owner,
       body: values,
     });
     if (res.status !== 200)
@@ -381,8 +360,11 @@ export async function seedWorld(base, { ssh, log }) {
         `host settings for ${plugin.id}: ${res.status} ${res.text?.slice(0, 200)}`,
       );
   }
+}
 
-  // Ids of the owner's grants, tab, session and an operation run.
+/** Ids of the owner's grants. */
+async function readGrants(base, { ids, users, fixtures }, log) {
+  const { owner } = ids;
   const hostAccess = await must(base, {
     path: `/rbac/host/${fixtures.host}/access`,
     identity: owner,
@@ -416,6 +398,11 @@ export async function seedWorld(base, { ssh, log }) {
   if (folderGrant?.id !== undefined) fixtures.folderAccess = folderGrant.id;
   else
     log?.(`no folder grant in ${JSON.stringify(folderAccess).slice(0, 300)}`);
+}
+
+/** The owner's tab, session and an operation run. */
+async function seedOwnerActivity(base, { ids, fixtures }, log) {
+  const { owner } = ids;
   await must(base, {
     method: "POST",
     path: "/open-tabs",
@@ -437,8 +424,9 @@ export async function seedWorld(base, { ssh, log }) {
   const runId = run.json?.run?.id ?? run.json?.runId ?? run.json?.id;
   if (runId) fixtures.run = runId;
   else log?.(`no run id from ${run.status} ${run.text?.slice(0, 300)}`);
+}
 
-  // Scoped API keys for the owner.
+async function createScopedKeys(base, { ids, users }) {
   for (const [key, scopes] of [
     ["key-ops-read", ["operations:read"]],
     ["key-ops-run", ["operations:run"]],
@@ -446,7 +434,7 @@ export async function seedWorld(base, { ssh, log }) {
     const created = await must(base, {
       method: "POST",
       path: "/users/api-keys",
-      identity: admin,
+      identity: ids.admin,
       body: { name: key, userId: users.owner, scopes },
     });
     ids[key] = {
@@ -454,7 +442,11 @@ export async function seedWorld(base, { ssh, log }) {
       token: created.token ?? created.key ?? created.apiKey,
     };
   }
+}
 
+/** The sessions that are only half there or gone. */
+async function seedLimitedSessions(base, { ids }) {
+  const { admin } = ids;
   // Pending: TOTP on for the mfa admin, password step only.
   const setup = await must(base, {
     method: "POST",
@@ -467,21 +459,21 @@ export async function seedWorld(base, { ssh, log }) {
     identity: ids.mfa,
     body: { totp_code: totpCode(setup.secret) },
   });
-  const pending = await login(base, names.mfa);
+  const pending = await login(base, NAMES.mfa);
   if (!pending.body.temp_token)
     throw new Error("mfa login did not stop for the second factor");
   ids.pending = { id: "pending", token: pending.body.temp_token };
 
   // Setup: a second factor is required and the setup admin has none.
   await setPolicy(base, admin, { secondFactor: "always" });
-  const restricted = await login(base, names["setup-admin"]);
+  const restricted = await login(base, NAMES["setup-admin"]);
   await setPolicy(base, admin, { secondFactor: "off" });
   if (!restricted.token) throw new Error("setup login gave no session");
   ids.setup = { id: "setup", token: restricted.token };
   await assertRefused(base, ids.setup, "setup");
 
   // Revoked: a second owner session, logged out.
-  const revoked = await login(base, names.owner);
+  const revoked = await login(base, NAMES.owner);
   await must(base, {
     method: "POST",
     path: "/users/logout",
@@ -491,16 +483,31 @@ export async function seedWorld(base, { ssh, log }) {
 
   // Expired: an owner session with a one minute idle limit, left idle.
   await setPolicy(base, admin, { idleTimeoutMinutes: 1 });
-  const expired = await login(base, names.owner);
+  const expired = await login(base, NAMES.owner);
   await setPolicy(base, admin, { idleTimeoutMinutes: 0 });
   ids.expired = {
     id: "expired",
     token: expired.token,
     readyAt: Date.now() + 70_000,
   };
+}
 
-  ids.anon = { id: "anon" };
-  log?.(`seeded ${Object.keys(ids).length} identities`);
-  world.names = names;
+/**
+ * Second boot: users, roles, resources, shares and every session state.
+ * Returns { ids, users, fixtures, memberPermissions }.
+ */
+export async function seedWorld(base, { ssh, log }) {
+  const world = { ids: {}, users: {}, fixtures: {} };
+  await createUsers(base, world);
+  await emptyUserRole(base, world);
+  await seedOwnerResources(base, world, ssh, log);
+  await shareWithLevels(base, world);
+  await turnOnHostFeatures(base, world, log);
+  await readGrants(base, world, log);
+  await seedOwnerActivity(base, world, log);
+  await createScopedKeys(base, world);
+  await seedLimitedSessions(base, world);
+  world.ids.anon = { id: "anon" };
+  log?.(`seeded ${Object.keys(world.ids).length} identities`);
   return world;
 }

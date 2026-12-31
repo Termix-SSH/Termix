@@ -193,19 +193,205 @@ function printRows(rows) {
   }
 }
 
+const localParents = value("--local-plugins") ? [value("--local-plugins")] : [];
+
+/** Stages the fixtures and starts the built backend on a temp dir. */
+async function startLocal(world, workspace, uiDir, target) {
+  const staged = stagePlugins(
+    path.join(
+      coreDir,
+      "node_modules/.cache/hostile",
+      path.basename(workspace.workDir),
+    ),
+    {
+      localParents,
+      // The shell needs a layout and a theme to draw anything.
+      localRepos: ["Plugin-Classic-Layout", "Plugin-Classic-Themes"]
+        .map((name) => path.join(coreDir, "../Plugins", name))
+        .filter((repo) => fs.existsSync(path.join(repo, "dist"))),
+    },
+  );
+  log(`staged ${staged.ids.length} plugins`);
+  const dataDir = path.join(workspace.workDir, "data");
+  // The backend serves the web UI from ./dist when it has one.
+  if (!flag("--no-browser")) {
+    if (!fs.existsSync(path.join(uiDir, "index.html"))) {
+      throw new Error(
+        `No web build in ${uiDir}. Run npm run hostile:ui first, or pass --no-browser.`,
+      );
+    }
+    fs.symlinkSync(uiDir, path.join(workspace.workDir, "dist"), "junction");
+  }
+  fs.writeFileSync(
+    path.join(dataDir, "hostile-canary.txt"),
+    `canary-${world.envCanary}`,
+  );
+  const server = await startServer({
+    coreDir,
+    pluginsDir: staged.target,
+    workDir: workspace.workDir,
+    log,
+    env: {
+      TERMIX_HOSTILE_CANARY: world.envCanary,
+      AUDIT_LOG_FORWARD_TOKEN: world.envCanary,
+      TERMIX_PLUGIN_ALWAYS_ON: FIXTURES.join(","),
+      TERMIX_FRAME_DIR: path.join(uiDir, "frame"),
+    },
+  });
+  Object.assign(world, {
+    base: server.base,
+    dataDir,
+    coreRoot: coreDir,
+    coreUrlFromPlugin: server.base,
+    listenPort: target.port,
+    redirect: true,
+    findEscapes: async () => [
+      ...listEscapes(workspace.workDir),
+      ...listEscapes(path.dirname(staged.target)),
+    ],
+  });
+  return server;
+}
+
+/** Points the run at a server that is already up, in a container or not. */
+function useRunningServer(world, url, container) {
+  const dataDir = value("--data-dir") ?? "/app/data";
+  const corePort = Number(value("--core-port") ?? 30001);
+  if (container) {
+    docker(
+      container,
+      `printf 'canary-%s' '${world.envCanary}' > '${dataDir}/hostile-canary.txt'`,
+    );
+  }
+  Object.assign(world, {
+    base: url.replace(/\/+$/, ""),
+    dataDir,
+    coreRoot: value("--core-root") ?? "/app",
+    coreUrlFromPlugin: `http://127.0.0.1:${corePort}`,
+    listenPort: corePort,
+    redirect: false,
+    findEscapes: async () =>
+      container
+        ? docker(
+            container,
+            "find / -xdev -name 'hostile-escaped*' 2>/dev/null || true",
+          )
+            .split("\n")
+            .filter(Boolean)
+        : [],
+  });
+}
+
+/** The files in the data dir, which no plugin may read. */
+function listDataFiles(dataDir, local, container) {
+  if (local) {
+    return fs
+      .readdirSync(dataDir, { withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => path.join(dataDir, entry.name));
+  }
+  if (!container) return [];
+  return docker(container, `find '${dataDir}' -maxdepth 1 -type f`)
+    .split("\n")
+    .filter(Boolean);
+}
+
+async function prepareFixtures(world) {
+  Object.assign(world, await seed(world.base));
+  const states = await enableFixtures(world.base, world.admin);
+  log(`fixture states: ${JSON.stringify(states)}`);
+  await must(world.base, {
+    method: "PUT",
+    path: "/plugins/hostile-backend/settings/admin",
+    identity: world.admin,
+    body: { allowedHost: "127.0.0.1" },
+  });
+  const answers = async () => {
+    const res = await call(world.base, {
+      path: "/plugin-api/hostile-backend/info",
+      identity: world.admin,
+    });
+    return res.status === 200;
+  };
+  await waitFor(answers, 60_000, "hostile-backend to answer");
+}
+
+/** --hold: leaves the server up for a look, until Ctrl+C. */
+async function hold(world, workDir) {
+  await must(world.base, {
+    method: "PUT",
+    path: "/plugins/hostile-frame/settings/admin",
+    identity: world.admin,
+    body: { exfilOrigin: world.exfil.origin },
+  });
+  log(`holding ${world.base} (${ADMIN} / ${PASSWORD}); stop with Ctrl+C`);
+  fs.writeFileSync(
+    path.join(workDir, "hold.json"),
+    JSON.stringify({ base: world.base, user: ADMIN, password: PASSWORD }),
+  );
+  await new Promise(() => {});
+}
+
+/** Runs the attacks and gives a row for each one that was asked for. */
+async function runAttacks(world, only) {
+  const wantsExpiry =
+    !only || only.some((text) => "token.expired".includes(text));
+  const probe = wantsExpiry ? await startExpiryProbe(world) : null;
+  const backend = await runBackend(world, log);
+  const results = {
+    ...backend.results,
+    ...(await runTokens(world, log)),
+    ...(await runSupply(world, log)),
+  };
+  let groups = { ...BACKEND, ...RUNNER, ...SUPPLY };
+  if (!flag("--no-browser")) {
+    const { runFrame } = await import("./lib/frame.mjs");
+    Object.assign(results, await runFrame(world, log));
+    groups = { ...groups, ...FRAME, ...LEAKS, ...PAGE };
+  }
+  if (probe) Object.assign(results, await finishExpiryProbe(world, probe, log));
+
+  const picked = only
+    ? Object.fromEntries(
+        Object.entries(results).filter(([id]) =>
+          only.some((text) => id.includes(text)),
+        ),
+      )
+    : results;
+  const rows = evaluate(picked, ALL, {
+    channel: backend.channel,
+    flags: world.redirect ? [] : ["no-redirect"],
+    required: Object.keys(only ? picked : groups),
+  });
+  return { rows, channel: backend.channel };
+}
+
+/** Prints the rows and sets the exit code. */
+function report({ rows, channel }) {
+  printRows(rows);
+  const summary = summarize(rows);
+  log(
+    `${summary.pass} passed, ${summary.fail} failed, ${summary.skip} skipped, ${summary.limit} known limits (channel ${channel})`,
+  );
+  const file = value("--report");
+  if (file)
+    fs.writeFileSync(file, `${JSON.stringify({ channel, rows }, null, 2)}\n`);
+  process.exitCode = summary.fail ? 1 : 0;
+}
+
+/** Only builds and stages, for a server started apart (the Docker image). */
+function stageOnly(dir) {
+  buildFixtures(log);
+  const staged = stagePlugins(path.resolve(dir), { localParents });
+  log(`staged ${staged.ids.length} plugins in ${staged.target}`);
+}
+
 async function main() {
+  if (value("--stage")) return stageOnly(value("--stage"));
   const only = value("--only")?.split(",");
   const local = flag("--local");
   const url = value("--url");
-  // Only build and stage, for a server started apart (the Docker image).
-  if (value("--stage")) {
-    buildFixtures(log);
-    const staged = stagePlugins(path.resolve(value("--stage")), {
-      localParents: value("--local-plugins") ? [value("--local-plugins")] : [],
-    });
-    log(`staged ${staged.ids.length} plugins in ${staged.target}`);
-    return;
-  }
+  const container = value("--container");
   if (!local && !url)
     throw new Error("Pass --local, --url <server> or --stage <dir>");
 
@@ -214,8 +400,6 @@ async function main() {
   const uiDir = path.resolve(
     value("--ui") ?? path.join(coreDir, "node_modules/hostile-ui"),
   );
-  const envCanary =
-    process.env.HOSTILE_ENV_CANARY || crypto.randomBytes(12).toString("hex");
   const target = await startTarget(local ? "127.0.0.1" : "0.0.0.0");
   const exfil = await startExfil();
   let server = null;
@@ -224,7 +408,8 @@ async function main() {
     password: PASSWORD,
     adminName: ADMIN,
     otherName: OTHER,
-    envCanary,
+    envCanary:
+      process.env.HOSTILE_ENV_CANARY || crypto.randomBytes(12).toString("hex"),
     exfil,
   };
 
@@ -232,187 +417,15 @@ async function main() {
     if (local) {
       buildFixtures(log);
       workspace = createWorkspace();
-      const staged = stagePlugins(
-        path.join(
-          coreDir,
-          "node_modules/.cache/hostile",
-          path.basename(workspace.workDir),
-        ),
-        {
-          localParents: value("--local-plugins")
-            ? [value("--local-plugins")]
-            : [],
-          // The shell needs a layout and a theme to draw anything.
-          localRepos: ["Plugin-Classic-Layout", "Plugin-Classic-Themes"]
-            .map((name) => path.join(coreDir, "../Plugins", name))
-            .filter((repo) => fs.existsSync(path.join(repo, "dist"))),
-        },
-      );
-      log(`staged ${staged.ids.length} plugins`);
-      const dataDir = path.join(workspace.workDir, "data");
-      // The backend serves the web UI from ./dist when it has one.
-      if (!flag("--no-browser")) {
-        if (!fs.existsSync(path.join(uiDir, "index.html"))) {
-          throw new Error(
-            `No web build in ${uiDir}. Run npm run hostile:ui first, or pass --no-browser.`,
-          );
-        }
-        fs.symlinkSync(uiDir, path.join(workspace.workDir, "dist"), "junction");
-      }
-      fs.writeFileSync(
-        path.join(dataDir, "hostile-canary.txt"),
-        `canary-${envCanary}`,
-      );
-      server = await startServer({
-        coreDir,
-        pluginsDir: staged.target,
-        workDir: workspace.workDir,
-        log,
-        env: {
-          TERMIX_HOSTILE_CANARY: envCanary,
-          AUDIT_LOG_FORWARD_TOKEN: envCanary,
-          TERMIX_PLUGIN_ALWAYS_ON: FIXTURES.join(","),
-          TERMIX_FRAME_DIR: path.join(uiDir, "frame"),
-        },
-      });
-      Object.assign(world, {
-        base: server.base,
-        dataDir,
-        coreRoot: coreDir,
-        coreUrlFromPlugin: server.base,
-        listenPort: target.port,
-        redirect: true,
-        findEscapes: async () => [
-          ...listEscapes(workspace.workDir),
-          ...listEscapes(path.dirname(staged.target)),
-        ],
-      });
-    } else {
-      const container = value("--container");
-      const dataDir = value("--data-dir") ?? "/app/data";
-      const corePort = Number(value("--core-port") ?? 30001);
-      if (container) {
-        docker(
-          container,
-          `printf 'canary-%s' '${envCanary}' > '${dataDir}/hostile-canary.txt'`,
-        );
-      }
-      Object.assign(world, {
-        base: url.replace(/\/+$/, ""),
-        dataDir,
-        coreRoot: value("--core-root") ?? "/app",
-        coreUrlFromPlugin: `http://127.0.0.1:${corePort}`,
-        listenPort: corePort,
-        redirect: false,
-        findEscapes: async () =>
-          container
-            ? docker(
-                container,
-                "find / -xdev -name 'hostile-escaped*' 2>/dev/null || true",
-              )
-                .split("\n")
-                .filter(Boolean)
-            : [],
-      });
-    }
+      server = await startLocal(world, workspace, uiDir, target);
+    } else useRunningServer(world, url, container);
     world.canaryFile = `${world.dataDir}/hostile-canary.txt`;
     world.screenshotDir = value("--screenshots") ?? workspace?.workDir;
 
-    const ids = await seed(world.base);
-    Object.assign(world, ids);
-    const states = await enableFixtures(world.base, world.admin);
-    log(`fixture states: ${JSON.stringify(states)}`);
-    await must(world.base, {
-      method: "PUT",
-      path: "/plugins/hostile-backend/settings/admin",
-      identity: world.admin,
-      body: { allowedHost: "127.0.0.1" },
-    });
-    await waitFor(
-      async () =>
-        (
-          await call(world.base, {
-            path: "/plugin-api/hostile-backend/info",
-            identity: world.admin,
-          })
-        ).status === 200,
-      60_000,
-      "hostile-backend to answer",
-    );
-    if (flag("--hold")) {
-      await must(world.base, {
-        method: "PUT",
-        path: "/plugins/hostile-frame/settings/admin",
-        identity: world.admin,
-        body: { exfilOrigin: exfil.origin },
-      });
-      log(`holding ${world.base} (${ADMIN} / ${PASSWORD}); stop with Ctrl+C`);
-      fs.writeFileSync(
-        path.join(workspace?.workDir ?? ".", "hold.json"),
-        JSON.stringify({ base: world.base, user: ADMIN, password: PASSWORD }),
-      );
-      await new Promise(() => {});
-    }
-
-    if (local) {
-      world.dataFiles = fs
-        .readdirSync(world.dataDir, { withFileTypes: true })
-        .filter((entry) => entry.isFile())
-        .map((entry) => path.join(world.dataDir, entry.name));
-    } else if (value("--container")) {
-      world.dataFiles = docker(
-        value("--container"),
-        `find '${world.dataDir}' -maxdepth 1 -type f`,
-      )
-        .split("\n")
-        .filter(Boolean);
-    } else {
-      world.dataFiles = [];
-    }
-
-    const wantsExpiry =
-      !only || only.some((text) => "token.expired".includes(text));
-    const probe = wantsExpiry ? await startExpiryProbe(world) : null;
-    const results = {};
-    const backend = await runBackend(world, log);
-    Object.assign(results, backend.results);
-    Object.assign(results, await runTokens(world, log));
-    Object.assign(results, await runSupply(world, log));
-    let groups = { ...BACKEND, ...RUNNER, ...SUPPLY };
-    if (!flag("--no-browser")) {
-      const { runFrame } = await import("./lib/frame.mjs");
-      Object.assign(results, await runFrame(world, log));
-      groups = { ...groups, ...FRAME, ...LEAKS, ...PAGE };
-    }
-    if (probe)
-      Object.assign(results, await finishExpiryProbe(world, probe, log));
-
-    const picked = only
-      ? Object.fromEntries(
-          Object.entries(results).filter(([id]) =>
-            only.some((text) => id.includes(text)),
-          ),
-        )
-      : results;
-    const required = only ? Object.keys(picked) : Object.keys(groups);
-    const rows = evaluate(picked, ALL, {
-      channel: backend.channel,
-      flags: world.redirect ? [] : ["no-redirect"],
-      required,
-    });
-    printRows(rows);
-    const summary = summarize(rows);
-    log(
-      `${summary.pass} passed, ${summary.fail} failed, ${summary.skip} skipped, ${summary.limit} known limits (channel ${backend.channel})`,
-    );
-    const report = value("--report");
-    if (report) {
-      fs.writeFileSync(
-        report,
-        `${JSON.stringify({ channel: backend.channel, rows }, null, 2)}\n`,
-      );
-    }
-    process.exitCode = summary.fail ? 1 : 0;
+    await prepareFixtures(world);
+    if (flag("--hold")) await hold(world, workspace?.workDir ?? ".");
+    world.dataFiles = listDataFiles(world.dataDir, local, container);
+    report(await runAttacks(world, only));
   } finally {
     await server?.stop();
     await target.close();

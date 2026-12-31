@@ -146,6 +146,38 @@ function parseActions(raw: unknown, errors: string[]): AnnouncementAction[] {
   return actions;
 }
 
+/** One of a fixed set of words, with an error when it is another. */
+function parseChoice<T extends string>(
+  entry: Record<string, unknown>,
+  key: string,
+  allowed: readonly T[],
+  fallback: T,
+  errors: string[],
+): T {
+  const choice = oneOf(entry[key], allowed, fallback);
+  if (!choice) errors.push(`${key} must be one of ${allowed.join(", ")}`);
+  return choice ?? fallback;
+}
+
+function parseExpires(
+  raw: unknown,
+  date: number | null,
+  errors: string[],
+): number | null {
+  // Without a date there is nothing to count from, and that has its error.
+  if (raw === undefined || raw === null || raw === "" || date === null) {
+    return null;
+  }
+  const duration = typeof raw === "string" ? parseDuration(raw) : null;
+  const expires = duration === null ? toTime(raw) : date + duration;
+  if (expires === null) {
+    errors.push("expires must be a date or a duration like 7d, 2w or 12h");
+  } else if (expires <= date) {
+    errors.push("expires must be after date");
+  }
+  return expires;
+}
+
 /**
  * Checks one announcement and fills in its defaults. `expires` may be a date
  * or a duration counted from `date`.
@@ -175,20 +207,27 @@ export function parseAnnouncement(raw: unknown): ParseResult {
   }
   const body = typeof entry.body === "string" ? entry.body.trim() : "";
 
-  const severity = oneOf(entry.severity, ANNOUNCEMENT_SEVERITIES, "info");
-  if (!severity) {
-    errors.push(
-      `severity must be one of ${ANNOUNCEMENT_SEVERITIES.join(", ")}`,
-    );
-  }
-  const audience = oneOf(entry.audience, ANNOUNCEMENT_AUDIENCES, "everyone");
-  if (!audience) {
-    errors.push(`audience must be one of ${ANNOUNCEMENT_AUDIENCES.join(", ")}`);
-  }
-  const display = oneOf(entry.display, ANNOUNCEMENT_DISPLAYS, "inbox");
-  if (!display) {
-    errors.push(`display must be one of ${ANNOUNCEMENT_DISPLAYS.join(", ")}`);
-  }
+  const severity = parseChoice(
+    entry,
+    "severity",
+    ANNOUNCEMENT_SEVERITIES,
+    "info",
+    errors,
+  );
+  const audience = parseChoice(
+    entry,
+    "audience",
+    ANNOUNCEMENT_AUDIENCES,
+    "everyone",
+    errors,
+  );
+  const display = parseChoice(
+    entry,
+    "display",
+    ANNOUNCEMENT_DISPLAYS,
+    "inbox",
+    errors,
+  );
 
   if (entry.newUsers !== undefined && typeof entry.newUsers !== "boolean") {
     errors.push("newUsers must be true or false");
@@ -197,39 +236,11 @@ export function parseAnnouncement(raw: unknown): ParseResult {
   const date = toTime(entry.date);
   if (date === null) errors.push("date must be a date like 2026-10-10");
 
-  let expires: number | null = null;
-  if (
-    entry.expires !== undefined &&
-    entry.expires !== null &&
-    entry.expires !== ""
-  ) {
-    const duration =
-      typeof entry.expires === "string" ? parseDuration(entry.expires) : null;
-    expires =
-      duration !== null
-        ? date === null
-          ? null
-          : date + duration
-        : toTime(entry.expires);
-    if (expires === null && date !== null) {
-      errors.push("expires must be a date or a duration like 7d, 2w or 12h");
-    } else if (expires !== null && date !== null && expires <= date) {
-      errors.push("expires must be after date");
-    }
-  }
-
+  const expires = parseExpires(entry.expires, date, errors);
   const actions = parseActions(entry.actions, errors);
 
-  // Each of these pushed its own error above.
-  if (
-    errors.length > 0 ||
-    !severity ||
-    !audience ||
-    !display ||
-    date === null
-  ) {
-    return { errors };
-  }
+  // A bad date pushed its own error above.
+  if (errors.length > 0 || date === null) return { errors };
   return {
     errors: [],
     announcement: {

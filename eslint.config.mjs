@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import js from "@eslint/js";
 import globals from "globals";
 import reactHooks from "eslint-plugin-react-hooks";
@@ -7,11 +6,6 @@ import unusedImports from "eslint-plugin-unused-imports";
 import tseslint from "typescript-eslint";
 import { globalIgnores } from "eslint/config";
 import a11y from "./scripts/a11y/eslint-names.mjs";
-import limits, { LIST } from "./scripts/eslint-limits.mjs";
-
-const overLimit = JSON.parse(
-  readFileSync(new URL(LIST, import.meta.url), "utf8"),
-);
 
 // Low layers never reach up. Cycles are check-import-cycles.cjs's job.
 // "@/x" or "../x": a folder beside this one, not a file named x further down.
@@ -204,15 +198,13 @@ export default tseslint.config([
     },
   },
   {
-    // The list of old cases only shrinks, see scripts/eslint-limits.mjs.
     files: [
-      "{src,electron,scripts}/**/*.{ts,tsx,js,cjs,mjs}",
-      "packages/plugin-sdk/src/**/*.{ts,tsx}",
+      "{src,electron,scripts,packaging,e2e}/**/*.{ts,tsx,js,cjs,mjs}",
+      "packages/plugin-sdk/**/*.{ts,tsx,js,cjs,mjs}",
     ],
     ignores: ["**/tests/**", "**/*.test.*", "**/wasm/**"],
-    plugins: { limits },
     rules: {
-      "limits/complexity": ["error", { max: 25, list: overLimit }],
+      complexity: ["error", 25],
       "max-depth": ["error", 5],
     },
   },

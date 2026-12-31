@@ -35,40 +35,41 @@ function plain(text) {
     .trim();
 }
 
-/** One markdown file as [title, path, [[heading, anchor]]], or null. */
-export function readPage(text, file, base) {
-  const front = /^---\n([\s\S]*?)\n---\n/.exec(text);
-  const meta = (key) =>
-    new RegExp(`^${key}:\\s*["']?(.*?)["']?\\s*$`, "m").exec(
-      front?.[1] ?? "",
-    )?.[1];
-  if (meta("draft") === "true" || meta("unlisted") === "true") return null;
-
-  let title = meta("title") ?? "";
-  const headings = [];
-  const used = new Map();
+/** The lines of a page that are not inside a code block. */
+function proseLines(text) {
   let fence = "";
-  for (const line of text.slice(front?.[0].length ?? 0).split("\n")) {
+  return text.split("\n").filter((line) => {
     const mark = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
-    if (mark) {
-      if (!fence) fence = mark;
-      else if (mark.startsWith(fence)) fence = "";
-      continue;
-    }
-    if (fence) continue;
+    if (!mark) return !fence;
+    if (!fence) fence = mark;
+    else if (mark.startsWith(fence)) fence = "";
+    return false;
+  });
+}
+
+/** Every heading with its level and the anchor it gets on the page. */
+function readHeadings(text) {
+  const used = new Map();
+  const headings = [];
+  for (const line of proseLines(text)) {
     const match = /^(#{1,6})\s+(.*)$/.exec(line);
     if (!match) continue;
     const custom = /\s*\{#([^}]+)\}\s*$/.exec(match[2]);
-    const name = plain(match[2].slice(0, custom?.index ?? match[2].length));
-    let id = custom?.[1] ?? anchor(name);
+    const name = plain(match[2].slice(0, custom?.index));
+    const id = custom?.[1] ?? anchor(name);
     const seen = used.get(id) ?? 0;
     used.set(id, seen + 1);
-    if (seen) id = `${id}-${seen}`;
-    if (match[1].length === 1) title ||= name;
-    else if (match[1].length <= 3 && name) headings.push([name, id]);
+    headings.push({
+      level: match[1].length,
+      name,
+      id: seen ? `${id}-${seen}` : id,
+    });
   }
-  if (!title) return null;
+  return headings;
+}
 
+/** Where the site serves a page, from its file and its own id or slug. */
+function routeOf(file, base, meta) {
   const parts = file.replace(/\.mdx?$/, "").split("/");
   const own = meta("id");
   if (own) parts[parts.length - 1] = own;
@@ -79,11 +80,29 @@ export function readPage(text, file, base) {
     else parts.pop();
     parts.push(slug);
   }
-  const route = [base, ...parts]
+  return [base, ...parts]
     .join("/")
     .replace(/\/+/g, "/")
     .replace(/^\/|\/$/g, "");
-  return [title, route, headings];
+}
+
+/** One markdown file as [title, path, [[heading, anchor]]], or null. */
+export function readPage(text, file, base) {
+  const front = /^---\n([\s\S]*?)\n---\n/.exec(text);
+  const meta = (key) =>
+    new RegExp(`^${key}:\\s*["']?(.*?)["']?\\s*$`, "m").exec(
+      front?.[1] ?? "",
+    )?.[1];
+  if (meta("draft") === "true" || meta("unlisted") === "true") return null;
+
+  const headings = readHeadings(text.slice(front?.[0].length ?? 0));
+  const title =
+    meta("title") || headings.find((h) => h.level === 1 && h.name)?.name;
+  if (!title) return null;
+  const listed = headings
+    .filter((h) => (h.level === 2 || h.level === 3) && h.name)
+    .map((h) => [h.name, h.id]);
+  return [title, routeOf(file, base, meta), listed];
 }
 
 export function buildIndex(docsDir) {

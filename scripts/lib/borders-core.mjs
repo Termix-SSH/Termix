@@ -4,7 +4,7 @@
  * nothing from outside its own body) and returns plain data. analyzeBoxes
  * reads that data in node and returns the faults.
  *
- * The rules are in PLAN design rules.md and src/ui/components/README.md:
+ * The rules, also in src/ui/components/README.md:
  * one line color and width, drawn once where two areas meet, two
  * backgrounds (frame and content) plus floats, no line-like shadows, round
  * corners on every boxed part, float and filled control, fields that stand
@@ -171,95 +171,100 @@ export function extractBoxes() {
     );
   };
 
-  const boxes = [];
-  const all = document.body.querySelectorAll("*");
-  for (const el of all) {
-    if (el.closest("[data-check-borders=skip], .xterm, svg, canvas")) continue;
-    if (
-      el.checkVisibility &&
-      !el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
-    )
-      continue;
-    const rect = el.getBoundingClientRect();
-    if (rect.width < 1 || rect.height < 1) continue;
-    if (covered(el, rect)) continue;
-    const style = getComputedStyle(el);
-    // Sonner draws its own toast element, so it can't carry data-area.
-    const area =
-      el.getAttribute("data-area") ??
-      (el.hasAttribute("data-sonner-toast") ? "float" : null);
+  const visible = (el) =>
+    !el.checkVisibility ||
+    el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
+
+  function bordersOf(style) {
     const borders = [];
     for (const side of ["top", "right", "bottom", "left"]) {
       const kind = style.getPropertyValue(`border-${side}-style`);
       const width = parseFloat(style.getPropertyValue(`border-${side}-width`));
       if (kind === "none" || kind === "hidden" || !(width > 0)) continue;
       const color = rgba(style.getPropertyValue(`border-${side}-color`));
-      if (color[3] === 0) continue;
-      borders.push({ side, width, color });
+      if (color[3] > 0) borders.push({ side, width, color });
     }
-    const bg = rgba(style.backgroundColor);
-    const shadow =
-      style.boxShadow && style.boxShadow !== "none" ? style.boxShadow : "";
-    if (!borders.length && !area && bg[3] === 0 && !shadow) continue;
-    const clip = clipOf(el);
-    if (
-      rect.right <= clip.left ||
-      rect.left >= clip.right ||
-      rect.bottom <= clip.top ||
-      rect.top >= clip.bottom
-    )
-      continue;
-    let areaBg = null;
-    if (area) {
-      for (let at = el; at; at = at.parentElement) {
-        const c = rgba(getComputedStyle(at).backgroundColor);
-        if (c[3] > 0) {
-          areaBg = c;
-          break;
-        }
-      }
+    return borders;
+  }
+
+  /** Chrome writes each shadow as "rgb(...) x y blur spread [inset]". */
+  function shadowsOf(text) {
+    if (!text) return [];
+    return text.split(/,(?![^(]*\))/).map((part) => {
+      const color = part.match(/(rgba?\([^)]*\)|#[0-9a-f]+|[a-z]+(?=\s))/i);
+      const sizes =
+        part.replace(/(rgba?\([^)]*\))/, "").match(/-?[\d.]+px/g) || [];
+      const [x = 0, y = 0, blur = 0, spread = 0] = sizes.map(parseFloat);
+      return {
+        color: rgba(color ? color[1] : "black"),
+        x,
+        y,
+        blur,
+        spread,
+        inset: /\binset\b/.test(part),
+      };
+    });
+  }
+
+  /** The first background with any color, from an element up. */
+  function backgroundFrom(el) {
+    for (let at = el; at; at = at.parentElement) {
+      const color = rgba(getComputedStyle(at).backgroundColor);
+      if (color[3] > 0) return color;
     }
-    const shadows = [];
-    if (shadow) {
-      // Chrome writes each as "rgb(...) x y blur spread [inset]".
-      for (const part of shadow.split(/,(?![^(]*\))/)) {
-        const color = part.match(/(rgba?\([^)]*\)|#[0-9a-f]+|[a-z]+(?=\s))/i);
-        const nums =
-          part.replace(/(rgba?\([^)]*\))/, "").match(/-?[\d.]+px/g) || [];
-        const [x, y, blur, spread] = nums.map((n) => parseFloat(n));
-        shadows.push({
-          color: rgba(color ? color[1] : "black"),
-          x: x || 0,
-          y: y || 0,
-          blur: blur || 0,
-          spread: spread || 0,
-          inset: /\binset\b/.test(part),
-        });
-      }
-    }
-    const radius = ["top-left", "top-right", "bottom-right", "bottom-left"].map(
-      (corner) =>
-        parseFloat(style.getPropertyValue(`border-${corner}-radius`)) || 0,
-    );
-    const parentRect = el.parentElement?.getBoundingClientRect();
-    // A row or band as wide as its parent is part of an edge to edge pane.
+    return null;
+  }
+
+  /** A row or band as wide as its parent is part of an edge to edge pane. */
+  function fillOf(el, rect) {
+    const parent = el.parentElement?.getBoundingClientRect();
     const fillsWidth =
-      !!parentRect &&
-      rect.left <= parentRect.left + 1 &&
-      rect.right >= parentRect.right - 1;
+      !!parent &&
+      rect.left <= parent.left + 1 &&
+      rect.right >= parent.right - 1;
     const fillsParent =
       fillsWidth &&
-      rect.top <= parentRect.top + 1 &&
-      rect.bottom >= parentRect.bottom - 1;
-    boxes.push({
-      id: boxes.length,
+      rect.top <= parent.top + 1 &&
+      rect.bottom >= parent.bottom - 1;
+    return { fillsWidth, fillsParent };
+  }
+
+  // Sonner draws its own toast element, so it can't carry data-area.
+  const areaOf = (el) =>
+    el.getAttribute("data-area") ??
+    (el.hasAttribute("data-sonner-toast") ? "float" : null);
+
+  const outside = (rect, clip) =>
+    rect.right <= clip.left ||
+    rect.left >= clip.right ||
+    rect.bottom <= clip.top ||
+    rect.top >= clip.bottom;
+
+  /** What one element draws, or null when that is nothing to check. */
+  function readBox(el) {
+    if (el.closest("[data-check-borders=skip], .xterm, svg, canvas"))
+      return null;
+    if (!visible(el)) return null;
+    const rect = el.getBoundingClientRect();
+    if (rect.width < 1 || rect.height < 1 || covered(el, rect)) return null;
+    const style = getComputedStyle(el);
+    const area = areaOf(el);
+    const borders = bordersOf(style);
+    const bg = rgba(style.backgroundColor);
+    const shadow = style.boxShadow === "none" ? "" : style.boxShadow;
+    if (!borders.length && !area && bg[3] === 0 && !shadow) return null;
+    const clip = clipOf(el);
+    if (outside(rect, clip)) return null;
+    return {
       desc: describe(el),
-      radius,
+      radius: ["top-left", "top-right", "bottom-right", "bottom-left"].map(
+        (corner) =>
+          parseFloat(style.getPropertyValue(`border-${corner}-radius`)) || 0,
+      ),
       control: el.matches(
         "button, input:not([type=checkbox]):not([type=radio]), select, textarea, [role=button], [role=combobox], [role=switch], [role=slider]",
       ),
-      fillsWidth,
-      fillsParent,
+      ...fillOf(el, rect),
       // Items of a joined button group: the group has the round ends.
       inGroup: !!el.parentElement?.matches("[data-slot=button-group]"),
       rect: {
@@ -273,37 +278,25 @@ export function extractBoxes() {
         ? "float"
         : "base",
       area,
-      areaBg,
+      areaBg: area ? backgroundFrom(el) : null,
       bg,
       borders,
-      shadows,
+      shadows: shadowsOf(shadow),
       scroll: scrollOf(el),
       stickyHead: !!el.closest("thead.sticky, [role=row].sticky"),
       skipBg: !!el.closest(
         "[data-check-bg=skip], img, video, input[type=color]",
       ),
-    });
+    };
   }
 
-  const bgUnder = (el) => {
-    for (let at = el.parentElement; at; at = at.parentElement) {
-      const c = rgba(getComputedStyle(at).backgroundColor);
-      if (c[3] > 0) return c;
-    }
-    return null;
-  };
   const shown = (el) =>
     el.getClientRects().length > 0 &&
-    (!el.checkVisibility ||
-      el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) &&
+    visible(el) &&
     !el.closest("[data-check-borders=skip], .xterm");
 
-  // A field's box is the input, or the bordered wrapper of a see-through one.
-  const fields = [];
-  for (const el of document.querySelectorAll(
-    "input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=hidden]):not([type=file]), textarea, select, [role=combobox]",
-  )) {
-    if (!shown(el)) continue;
+  /** A field's box is the input, or the bordered wrapper of a see-through one. */
+  function readField(el) {
     let target = el;
     for (let i = 0; i < 3 && target; i++) {
       const style = getComputedStyle(target);
@@ -313,36 +306,53 @@ export function extractBoxes() {
       if (rgba(style.backgroundColor)[3] > 0 || boxed) break;
       target = target.parentElement;
     }
-    if (!target) continue;
-    const bg = rgba(getComputedStyle(target).backgroundColor);
-    fields.push({
+    if (!target) return null;
+    return {
       desc: describe(target),
-      bg: bg[3] > 0 ? bg : bgUnder(target),
-      under: bgUnder(target),
-    });
+      bg: backgroundFrom(target),
+      under: backgroundFrom(target.parentElement),
+    };
   }
 
-  // Where each menu item's label starts, to see that labels line up.
-  const menus = [];
-  for (const menu of document.querySelectorAll("[role=menu]")) {
-    if (!shown(menu)) continue;
-    const starts = [];
-    const rtl = getComputedStyle(menu).direction === "rtl";
-    for (const item of menu.querySelectorAll(
-      "[role=menuitem], [role=menuitemcheckbox], [role=menuitemradio]",
-    )) {
-      if (item.closest("[role=menu]") !== menu) continue;
-      const walker = document.createTreeWalker(item, NodeFilter.SHOW_TEXT);
-      let node = walker.nextNode();
-      while (node && !node.textContent.trim()) node = walker.nextNode();
-      if (!node) continue;
-      const range = document.createRange();
-      range.selectNodeContents(node);
-      const r = range.getBoundingClientRect();
-      if (r.width > 0) starts.push(Math.round(rtl ? r.right : r.left));
-    }
-    menus.push({ desc: describe(menu), starts });
+  /** Where the text of a menu item starts, or null without any. */
+  function labelStart(item, rtl) {
+    const walker = document.createTreeWalker(item, NodeFilter.SHOW_TEXT);
+    let node = walker.nextNode();
+    while (node && !node.textContent.trim()) node = walker.nextNode();
+    if (!node) return null;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const r = range.getBoundingClientRect();
+    return r.width > 0 ? Math.round(rtl ? r.right : r.left) : null;
   }
+
+  /** Where each menu item's label starts, to see that labels line up. */
+  function readMenu(menu) {
+    const rtl = getComputedStyle(menu).direction === "rtl";
+    const items = menu.querySelectorAll(
+      "[role=menuitem], [role=menuitemcheckbox], [role=menuitemradio]",
+    );
+    const starts = [...items]
+      .filter((item) => item.closest("[role=menu]") === menu)
+      .map((item) => labelStart(item, rtl))
+      .filter((start) => start !== null);
+    return { desc: describe(menu), starts };
+  }
+
+  const boxes = [...document.body.querySelectorAll("*")]
+    .map(readBox)
+    .filter(Boolean);
+  const fields = [
+    ...document.querySelectorAll(
+      "input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=hidden]):not([type=file]), textarea, select, [role=combobox]",
+    ),
+  ]
+    .filter(shown)
+    .map(readField)
+    .filter(Boolean);
+  const menus = [...document.querySelectorAll("[role=menu]")]
+    .filter(shown)
+    .map(readMenu);
   return { tokens, boxes, viewport, fields, menus };
 }
 
@@ -450,118 +460,125 @@ function covered(from, to, spans) {
   return total;
 }
 
-/**
- * The faults in what extractBoxes read. Each fault is { kind, message }.
- * Kinds: line-color, line-width, line-shadow, shadow, double-line,
- * corner-gap, background, area-background, missing-line, float-line.
- */
-export function analyzeBoxes({ tokens, boxes, fields = [], menus = [] }) {
-  const faults = [];
-  const add = (kind, message) => faults.push({ kind, message });
-  const lineColors = [tokens.line, tokens.focus, tokens.error, tokens.accent];
-  const palette = [
-    "content",
-    "frame",
-    "hover",
-    "selected",
-    "primary",
-    "accent",
-    "error",
-    "ok",
-    "warn",
-    "fg",
-    "fg-dim",
-    "selected-fg",
-    "primary-fg",
-    "accent-fg",
-    "link",
-    "scrollbar",
-    "overlay",
-    "field",
-    "group",
-  ]
-    .map((name) => tokens[name])
-    .filter((c) => c && c[3] > 0);
-  const width = tokens.lineWidth;
+const PALETTE = [
+  "content",
+  "frame",
+  "hover",
+  "selected",
+  "primary",
+  "accent",
+  "error",
+  "ok",
+  "warn",
+  "fg",
+  "fg-dim",
+  "selected-fg",
+  "primary-fg",
+  "accent-fg",
+  "link",
+  "scrollbar",
+  "overlay",
+  "field",
+  "group",
+];
 
-  for (const box of boxes) {
-    for (const b of box.borders) {
-      if (b.color[3] < 1) {
-        add(
-          "line-color",
-          `${box.desc}: see-through ${b.side} line ${show(b.color)}`,
-        );
-      } else if (!lineColors.some((c) => sameColor(c, b.color))) {
-        add(
-          "line-color",
-          `${box.desc}: ${b.side} line is ${show(b.color)}, not the line token ${show(tokens.line)} or a state`,
-        );
-      }
-      if (!near(b.width, width, 0.5)) {
-        add(
-          "line-width",
-          `${box.desc}: ${b.side} line is ${b.width}px, the line width is ${width}px`,
-        );
-      }
+const sidesOf = (box) => new Set(box.borders.map((b) => b.side));
+
+function lineFaults(box, tokens, add) {
+  const colors = [tokens.line, tokens.focus, tokens.error, tokens.accent];
+  const width = tokens.lineWidth;
+  for (const b of box.borders) {
+    if (b.color[3] < 1) {
+      add(
+        "line-color",
+        `${box.desc}: see-through ${b.side} line ${show(b.color)}`,
+      );
+    } else if (!colors.some((c) => sameColor(c, b.color))) {
+      add(
+        "line-color",
+        `${box.desc}: ${b.side} line is ${show(b.color)}, not the line token ${show(tokens.line)} or a state`,
+      );
     }
-    for (const s of box.shadows) {
-      if (s.color[3] === 0) continue;
-      if (s.blur === 0) {
-        if (!sameColor(s.color, tokens.accent)) {
-          add(
-            "line-shadow",
-            `${box.desc}: a line drawn with a shadow (${show(s.color)})`,
-          );
-        }
-      } else if (box.layer !== "float") {
-        add("shadow", `${box.desc}: a shadow outside a menu or dialog`);
-      }
-    }
-    if (!box.skipBg && box.bg[3] > 0) {
-      if (!palette.some((c) => sameColor(c, box.bg))) {
-        add(
-          "background",
-          `${box.desc}: background ${show(box.bg)} is not a theme color`,
-        );
-      }
-    }
-    const square = box.radius && box.radius.some((r) => r < 0.5);
-    if (square && !box.fillsParent && !box.inGroup) {
-      const sides = new Set(box.borders.map((b) => b.side));
-      const closed = sides.size === 4;
-      const float = box.layer === "float" && box.area === "float";
-      const filled =
-        box.control && box.bg[3] > 0 && !box.fillsWidth && !box.skipBg;
-      if (closed || float || filled) {
-        add(
-          "square-corner",
-          `${box.desc}: ${float ? "a float" : closed ? "a boxed part" : "a control"} with square corners, use the corner tokens`,
-        );
-      }
-    }
-    if (box.area && box.areaBg) {
-      const want = box.area === "content" ? tokens.content : tokens.frame;
-      if (!sameColor(want, box.areaBg)) {
-        add(
-          "area-background",
-          `${box.desc}: a ${box.area} area drawn on ${show(box.areaBg)}, should be ${show(want)}`,
-        );
-      }
+    if (!near(b.width, width, 0.5)) {
+      add(
+        "line-width",
+        `${box.desc}: ${b.side} line is ${b.width}px, the line width is ${width}px`,
+      );
     }
   }
+}
 
-  const segs = segments(boxes);
+function shadowFaults(box, tokens, add) {
+  for (const s of box.shadows) {
+    if (s.color[3] === 0) continue;
+    if (s.blur > 0) {
+      if (box.layer !== "float")
+        add("shadow", `${box.desc}: a shadow outside a menu or dialog`);
+    } else if (!sameColor(s.color, tokens.accent)) {
+      add(
+        "line-shadow",
+        `${box.desc}: a line drawn with a shadow (${show(s.color)})`,
+      );
+    }
+  }
+}
+
+function backgroundFaults(box, tokens, add) {
+  const palette = PALETTE.map((name) => tokens[name]).filter(
+    (c) => c && c[3] > 0,
+  );
+  if (
+    !box.skipBg &&
+    box.bg[3] > 0 &&
+    !palette.some((c) => sameColor(c, box.bg))
+  ) {
+    add(
+      "background",
+      `${box.desc}: background ${show(box.bg)} is not a theme color`,
+    );
+  }
+  if (!box.area || !box.areaBg) return;
+  const want = box.area === "content" ? tokens.content : tokens.frame;
+  if (!sameColor(want, box.areaBg)) {
+    add(
+      "area-background",
+      `${box.desc}: a ${box.area} area drawn on ${show(box.areaBg)}, should be ${show(want)}`,
+    );
+  }
+}
+
+/** What a square box is when it should have round corners, or null. */
+function needsCorners(box) {
+  if (box.layer === "float" && box.area === "float") return "a float";
+  if (sidesOf(box).size === 4) return "a boxed part";
+  const filled = box.bg[3] > 0 && !box.fillsWidth && !box.skipBg;
+  return box.control && filled ? "a control" : null;
+}
+
+function cornerFaults(box, add) {
+  const square = box.radius?.some((r) => r < 0.5);
+  if (!square || box.fillsParent || box.inGroup) return;
+  const what = needsCorners(box);
+  if (what) {
+    add(
+      "square-corner",
+      `${box.desc}: ${what} with square corners, use the corner tokens`,
+    );
+  }
+}
+
+function doubleLineFaults(segs, add) {
+  const isDouble = (a, b) =>
+    a.box.layer === b.box.layer &&
+    !(a.box === b.box && a.side === b.side) &&
+    overlap(a.from, a.to, b.from, b.to) > 1 &&
+    !byChance(a, b);
   for (const o of ["h", "v"]) {
     const list = segs.filter((s) => s.o === o).sort((a, b) => a.pos - b.pos);
-    for (let i = 0; i < list.length; i++) {
-      for (let j = i + 1; j < list.length; j++) {
-        const a = list[i];
-        const b = list[j];
+    for (const [i, a] of list.entries()) {
+      for (const b of list.slice(i + 1)) {
         if (b.pos - a.pos >= 3) break;
-        if (a.box.layer !== b.box.layer) continue;
-        if (a.box === b.box && a.side === b.side) continue;
-        if (overlap(a.from, a.to, b.from, b.to) <= 1) continue;
-        if (byChance(a, b)) continue;
+        if (!isDouble(a, b)) continue;
         add(
           "double-line",
           `two lines ${(b.pos - a.pos).toFixed(1)}px apart: ${a.box.desc} ${a.side} and ${b.box.desc} ${b.side}`,
@@ -569,104 +586,107 @@ export function analyzeBoxes({ tokens, boxes, fields = [], menus = [] }) {
       }
     }
   }
+}
 
-  const hs = segs.filter((s) => s.o === "h");
-  const vs = segs.filter((s) => s.o === "v");
-  for (const v of vs) {
-    for (const h of hs) {
-      if (v.box === h.box || v.box.layer !== h.box.layer) continue;
-      // Lines in different scroll boxes only meet by chance.
-      if ((v.box.scroll?.id ?? -1) !== (h.box.scroll?.id ?? -1)) continue;
-      // So do a sticky header and what scrolls under it.
-      const s = v.box.scroll;
-      if (s?.y && !s.atStartY && !!v.box.stickyHead !== !!h.box.stickyHead)
-        continue;
-      // A vertical line that stops just short of a horizontal one.
-      if (v.pos >= h.from - 0.5 && v.pos + v.width <= h.to + 0.5) {
-        const above = v.from - (h.pos + h.width);
-        const below = h.pos - v.to;
-        for (const gap of [above, below]) {
-          if (gap > 0.5 && gap < 3) {
-            add(
-              "corner-gap",
-              `${v.box.desc} ${v.side} stops ${gap.toFixed(1)}px short of ${h.box.desc} ${h.side}`,
-            );
-          }
-        }
-      }
-      // A horizontal line that stops just short of a vertical one.
-      if (h.pos >= v.from - 0.5 && h.pos + h.width <= v.to + 0.5) {
-        const right = h.from - (v.pos + v.width);
-        const left = v.pos - h.to;
-        for (const gap of [right, left]) {
-          if (gap > 0.5 && gap < 3) {
-            add(
-              "corner-gap",
-              `${h.box.desc} ${h.side} stops ${gap.toFixed(1)}px short of ${v.box.desc} ${v.side}`,
-            );
-          }
-        }
-      }
+/** Could this pair meet at a corner that stays put while the page scrolls? */
+function canMeet(v, h) {
+  if (v.box === h.box || v.box.layer !== h.box.layer) return false;
+  // Lines in different scroll boxes only meet by chance.
+  if ((v.box.scroll?.id ?? -1) !== (h.box.scroll?.id ?? -1)) return false;
+  // So do a sticky header and what scrolls under it.
+  const s = v.box.scroll;
+  return !(s?.y && !s.atStartY && !!v.box.stickyHead !== !!h.box.stickyHead);
+}
+
+/** A line that stops just short of the one that crosses its way. */
+function stopsShort(line, cross, add) {
+  if (cross.from - 0.5 > line.pos || line.pos + line.width > cross.to + 0.5)
+    return;
+  for (const gap of [
+    line.from - (cross.pos + cross.width),
+    cross.pos - line.to,
+  ]) {
+    if (gap > 0.5 && gap < 3) {
+      add(
+        "corner-gap",
+        `${line.box.desc} ${line.side} stops ${gap.toFixed(1)}px short of ${cross.box.desc} ${cross.side}`,
+      );
     }
   }
+}
 
+function cornerGapFaults(segs, add) {
+  const across = segs.filter((s) => s.o === "h");
+  for (const v of segs.filter((s) => s.o === "v")) {
+    for (const h of across) {
+      if (!canMeet(v, h)) continue;
+      stopsShort(v, h, add);
+      stopsShort(h, v, add);
+    }
+  }
+}
+
+const inside = (a, b) =>
+  a.rect.left >= b.rect.left - 0.5 &&
+  a.rect.right <= b.rect.right + 0.5 &&
+  a.rect.top >= b.rect.top - 0.5 &&
+  a.rect.bottom <= b.rect.bottom + 0.5;
+
+const visiblePart = (box) => ({
+  left: Math.max(box.rect.left, box.clip.left),
+  top: Math.max(box.rect.top, box.clip.top),
+  right: Math.min(box.rect.right, box.clip.right),
+  bottom: Math.min(box.rect.bottom, box.clip.bottom),
+});
+
+/** Is the shared edge at `pos` covered by lines along [from, to]? */
+function isLined(segs, o, pos, from, to) {
+  const spans = segs
+    .filter(
+      (s) => s.o === o && s.pos <= pos + 1.5 && s.pos + s.width >= pos - 1.5,
+    )
+    .map((s) => [s.from, s.to]);
+  return covered(from, to, spans) >= to - from - 2;
+}
+
+/** The line that has to be between two areas side by side, a before b. */
+function edgeFaults(a, b, segs, add) {
+  const ra = visiblePart(a);
+  const rb = visiblePart(b);
+  const wide = [Math.max(ra.left, rb.left), Math.min(ra.right, rb.right)];
+  const high = [Math.max(ra.top, rb.top), Math.min(ra.bottom, rb.bottom)];
+  const shared = ([from, to]) => Math.max(0, to - from);
+  if (shared(wide) * shared(high) > 1) return;
+  const missing = (o, pos, span) =>
+    shared(span) > 4 && !isLined(segs, o, pos, ...span);
+  if (near(ra.bottom, rb.top, 1) && missing("h", rb.top, wide))
+    add("missing-line", `no line between ${a.desc} and ${b.desc} below it`);
+  if (near(ra.right, rb.left, 1) && missing("v", rb.left, high))
+    add("missing-line", `no line between ${a.desc} and ${b.desc} right of it`);
+}
+
+function missingLineFaults(boxes, segs, add) {
   const areas = boxes.filter((b) => b.area);
-  const inside = (a, b) =>
-    a.rect.left >= b.rect.left - 0.5 &&
-    a.rect.right <= b.rect.right + 0.5 &&
-    a.rect.top >= b.rect.top - 0.5 &&
-    a.rect.bottom <= b.rect.bottom + 0.5;
-  const visible = (box) => ({
-    left: Math.max(box.rect.left, box.clip.left),
-    top: Math.max(box.rect.top, box.clip.top),
-    right: Math.min(box.rect.right, box.clip.right),
-    bottom: Math.min(box.rect.bottom, box.clip.bottom),
-  });
-  /** Is the shared edge at `pos` covered by lines along [from, to]? */
-  const lined = (o, pos, from, to) => {
-    const spans = segs
-      .filter(
-        (s) => s.o === o && s.pos <= pos + 1.5 && s.pos + s.width >= pos - 1.5,
-      )
-      .map((s) => [s.from, s.to]);
-    return covered(from, to, spans) >= to - from - 2;
-  };
-  for (let i = 0; i < areas.length; i++) {
-    for (let j = 0; j < areas.length; j++) {
-      if (i === j) continue;
-      const a = areas[i];
-      const b = areas[j];
+  for (const a of areas) {
+    for (const b of areas) {
       if (a.layer !== b.layer || inside(a, b) || inside(b, a)) continue;
-      const ra = visible(a);
-      const rb = visible(b);
-      const ov =
-        Math.max(0, overlap(ra.left, ra.right, rb.left, rb.right)) *
-        Math.max(0, overlap(ra.top, ra.bottom, rb.top, rb.bottom));
-      if (ov > 1) continue;
-      // b directly below a, or directly right of a.
-      if (near(ra.bottom, rb.top, 1)) {
-        const from = Math.max(ra.left, rb.left);
-        const to = Math.min(ra.right, rb.right);
-        if (to - from > 4 && !lined("h", rb.top, from, to)) {
-          add(
-            "missing-line",
-            `no line between ${a.desc} and ${b.desc} below it`,
-          );
-        }
-      }
-      if (near(ra.right, rb.left, 1)) {
-        const from = Math.max(ra.top, rb.top);
-        const to = Math.min(ra.bottom, rb.bottom);
-        if (to - from > 4 && !lined("v", rb.left, from, to)) {
-          add(
-            "missing-line",
-            `no line between ${a.desc} and ${b.desc} right of it`,
-          );
-        }
-      }
+      edgeFaults(a, b, segs, add);
     }
   }
+}
 
+function floatFaults(boxes, add) {
+  for (const box of boxes) {
+    if (box.area !== "float") continue;
+    const sides = sidesOf(box);
+    for (const side of ["top", "right", "bottom", "left"]) {
+      if (!sides.has(side))
+        add("float-line", `${box.desc}: a float with no ${side} line`);
+    }
+  }
+}
+
+function fieldFaults(fields, add) {
   for (const field of fields) {
     if (field.bg && field.under && sameColor(field.bg, field.under)) {
       add(
@@ -675,7 +695,9 @@ export function analyzeBoxes({ tokens, boxes, fields = [], menus = [] }) {
       );
     }
   }
+}
 
+function menuFaults(menus, add) {
   for (const menu of menus) {
     if (menu.starts.length < 2) continue;
     if (Math.max(...menu.starts) - Math.min(...menu.starts) > 2) {
@@ -685,21 +707,29 @@ export function analyzeBoxes({ tokens, boxes, fields = [], menus = [] }) {
       );
     }
   }
+}
+
+/**
+ * The faults in what extractBoxes read, each one once. A fault is
+ * { kind, message }.
+ */
+export function analyzeBoxes({ tokens, boxes, fields = [], menus = [] }) {
+  const faults = new Map();
+  const add = (kind, message) =>
+    faults.set(`${kind}|${message}`, { kind, message });
 
   for (const box of boxes) {
-    if (box.area !== "float") continue;
-    const sides = new Set(box.borders.map((b) => b.side));
-    for (const side of ["top", "right", "bottom", "left"]) {
-      if (!sides.has(side))
-        add("float-line", `${box.desc}: a float with no ${side} line`);
-    }
+    lineFaults(box, tokens, add);
+    shadowFaults(box, tokens, add);
+    backgroundFaults(box, tokens, add);
+    cornerFaults(box, add);
   }
-
-  const seen = new Set();
-  return faults.filter((f) => {
-    const key = `${f.kind}|${f.message}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
+  const segs = segments(boxes);
+  doubleLineFaults(segs, add);
+  cornerGapFaults(segs, add);
+  missingLineFaults(boxes, segs, add);
+  fieldFaults(fields, add);
+  menuFaults(menus, add);
+  floatFaults(boxes, add);
+  return [...faults.values()];
 }

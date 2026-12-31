@@ -123,31 +123,35 @@ export function defaultLayout(): LayoutSettings {
   return out as unknown as LayoutSettings;
 }
 
+function readSwitch(value: unknown): boolean | undefined {
+  if (typeof value === "boolean") return value;
+  if (typeof value === "number") return value !== 0;
+  if (typeof value !== "string") return undefined;
+  const text = value.trim().toLowerCase();
+  if (TRUE.has(text)) return true;
+  return FALSE.has(text) ? false : undefined;
+}
+
+function readChoice(
+  option: ChoiceOption<string>,
+  value: unknown,
+): string | undefined {
+  const text = typeof value === "string" ? value.trim().toLowerCase() : null;
+  if (text !== null && option.choices.includes(text)) return text;
+  // Some choices were a switch once.
+  const on = option.wasSwitch && readSwitch(value);
+  if (option.wasSwitch && on !== undefined) {
+    return on ? option.wasSwitch.on : option.wasSwitch.off;
+  }
+  if (text === null || !option.old) return undefined;
+  return Object.hasOwn(option.old, text) ? option.old[text] : undefined;
+}
+
 function readValue(key: LayoutKey, value: unknown): unknown {
   const option = LAYOUT_SCHEMA[key];
-  if (option.kind === "boolean") {
-    if (typeof value === "boolean") return value;
-    if (typeof value === "number") return value !== 0;
-    if (typeof value === "string") {
-      const text = value.trim().toLowerCase();
-      if (TRUE.has(text)) return true;
-      if (FALSE.has(text)) return false;
-    }
-    return undefined;
-  }
+  if (option.kind === "boolean") return readSwitch(value);
   if (option.kind === "choice") {
-    const was = (option as ChoiceOption<string>).wasSwitch;
-    if (was && (typeof value === "boolean" || typeof value === "number"))
-      return value ? was.on : was.off;
-    if (typeof value !== "string") return undefined;
-    const text = value.trim().toLowerCase();
-    const choices = option.choices as readonly string[];
-    if (choices.includes(text)) return text;
-    if (was && TRUE.has(text)) return was.on;
-    if (was && FALSE.has(text)) return was.off;
-    return option.old && Object.hasOwn(option.old, text)
-      ? option.old[text]
-      : undefined;
+    return readChoice(option as ChoiceOption<string>, value);
   }
   if (option.kind === "number") {
     const n = typeof value === "string" ? Number(value) : value;

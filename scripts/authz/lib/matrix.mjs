@@ -1,6 +1,6 @@
 // Loads tables, checks coverage and runs every cell.
 import fs from "node:fs";
-import { call, must, openSocket } from "./client.mjs";
+import { call, openSocket } from "./client.mjs";
 import { OWNER_MARK } from "./seed.mjs";
 import {
   IDENTITIES,
@@ -191,6 +191,159 @@ async function pool(items, size, work) {
   await Promise.all(runners);
 }
 
+const isSuccess = (status) => status >= 200 && status < 300;
+const isBadRequest = (status) => status === 400 || status === 422;
+
+/** How a reply reads, with the exceptions an entry can ask for. */
+function judgeReply(entry, expected, res, world) {
+  if (expected === "refuse") {
+    // A scoped route answers a stranger with a no-op success; the owner's
+    // copy is checked after the entry instead.
+    if (entry.scoped && isSuccess(res.status)) return { ok: true };
+    // A list filtered to the caller: fine as long as nothing of the owner's
+    // is in it.
+    if (entry.filtered && isSuccess(res.status)) {
+      return leaksOwner(res.text, world)
+        ? { ok: false, why: "filtered reply holds the owner's data" }
+        : { ok: true };
+    }
+    // No such resource exists, or the body names something of the owner's
+    // and is refused for that (the entry says why).
+    if (
+      (entry.allowed === "any" || entry.refuse400) &&
+      isBadRequest(res.status)
+    )
+      return { ok: true };
+  }
+  return judgeHttp(expected, res.status);
+}
+
+/** The body and query of an entry, with the fixtures filled in. */
+function requestOf({ method, entry }, fixtures) {
+  let body = substitute(
+    entry.body ?? (method === "GET" ? undefined : {}),
+    fixtures,
+  );
+  let query = substitute(entry.query, fixtures);
+  // A resource named by a field rather than the path goes in both places.
+  const field = entry.resource?.key;
+  if (field) {
+    const value = fixtures[entry.resource.fixture ?? entry.resource.kind];
+    query = { ...query, [field]: value };
+    if (body && typeof body === "object" && !Array.isArray(body))
+      body = { [field]: value, ...body };
+  }
+  return { body, query };
+}
+
+/** Calls entries as every identity and collects what answered wrong. */
+class MatrixRun {
+  constructor(base, world, log) {
+    Object.assign(this, { base, world, log });
+    this.failures = [];
+    this.calls = 0;
+  }
+
+  fail(cell, identity, why, more) {
+    const { key, table } = cell;
+    this.failures.push({ key, identity, why, file: table.file, ...more });
+  }
+
+  /** What an identity should get, or null when it is not called. */
+  expected({ entry, method, path }, identity) {
+    const { memberPermissions, ids } = this.world;
+    const expected = expectFor(
+      entry,
+      identity,
+      method,
+      path,
+      memberPermissions,
+    );
+    if (expected === "any" || !ids[identity]) return null;
+    return expected === "refuse" || callsAllowed(entry, method)
+      ? expected
+      : null;
+  }
+
+  async trySocket(cell, identity, expected, request) {
+    const { entry } = cell;
+    const result = await openSocket(this.base, {
+      path: request.path,
+      identity: this.world.ids[identity],
+      query: request.query,
+      send: substitute(entry.send ?? [], this.world.fixtures),
+      waitMs: entry.waitMs ?? 1200,
+    });
+    const verdict = judgeSocket(
+      expected,
+      result,
+      entry.refusalCloseCodes,
+      entry.refuseReply,
+    );
+    if (!verdict.ok) this.fail(cell, identity, verdict.why);
+  }
+
+  async tryRoute(cell, identity, expected, request) {
+    const { key, method, entry } = cell;
+    const started = Date.now();
+    const res = await call(this.base, {
+      ...request,
+      method,
+      identity: this.world.ids[identity],
+      headers: entry.headers,
+    });
+    const took = Date.now() - started;
+    if (took > 10_000) {
+      this.log?.(
+        `slow: ${key} as ${identity} took ${Math.round(took / 1000)}s (${res.status})`,
+      );
+    }
+    const verdict = judgeReply(entry, expected, res, this.world);
+    if (!verdict.ok) {
+      this.fail(cell, identity, verdict.why, { body: res.text?.slice(0, 160) });
+    }
+  }
+
+  /** The owner's copy has to survive what the others tried. */
+  async checkOwnersCopy(cell) {
+    const { scoped } = cell.entry;
+    const check = await call(this.base, {
+      path: substitute(scoped.path, this.world.fixtures),
+      identity: this.world.ids[scoped.as ?? "owner"],
+    });
+    const wanted = String(substitute(scoped.contains, this.world.fixtures));
+    if (check.status !== 200 || !check.text.includes(wanted)) {
+      this.fail(
+        cell,
+        "*",
+        `owner's ${wanted} is gone after other users called it`,
+      );
+    }
+  }
+
+  async runEntry(cell) {
+    const { method, path, entry } = cell;
+    const filled = fillPath(path, entry, this.world.fixtures);
+    if (filled.missing.length) {
+      this.fail(cell, "*", `no value for ${filled.missing.join(", ")}`);
+      return;
+    }
+    const request = {
+      path: filled.path,
+      ...requestOf(cell, this.world.fixtures),
+    };
+    for (const identity of IDENTITIES) {
+      const expected = this.expected(cell, identity);
+      if (!expected) continue;
+      this.calls++;
+      if (method === "WS")
+        await this.trySocket(cell, identity, expected, request);
+      else await this.tryRoute(cell, identity, expected, request);
+    }
+    if (entry.scoped) await this.checkOwnersCopy(cell);
+  }
+}
+
 export async function runMatrix(base, tables, world, { only, log } = {}) {
   const cells = [];
   for (const table of tables) {
@@ -203,144 +356,18 @@ export async function runMatrix(base, tables, world, { only, log } = {}) {
   }
   cells.sort((a, b) => methodOrder(a.method) - methodOrder(b.method));
 
-  const failures = [];
-  let calls = 0;
-  const runCell = async ({ table, key, method, path, entry }) => {
-    const filled = fillPath(path, entry, world.fixtures);
-    if (filled.missing.length) {
-      failures.push({
-        key,
-        identity: "*",
-        why: `no value for ${filled.missing.join(", ")}`,
-        file: table.file,
-      });
-      return;
-    }
-    let body = substitute(
-      entry.body ?? (method === "GET" ? undefined : {}),
-      world.fixtures,
-    );
-    let query = substitute(entry.query, world.fixtures);
-    // A resource named by a field rather than the path goes in both places.
-    const field = entry.resource?.key;
-    if (field) {
-      const value =
-        world.fixtures[entry.resource.fixture ?? entry.resource.kind];
-      query = { ...(query ?? {}), [field]: value };
-      if (body && typeof body === "object" && !Array.isArray(body))
-        body = { [field]: value, ...body };
-    }
-    const results = {};
-    for (const identity of IDENTITIES) {
-      const expected = expectFor(
-        entry,
-        identity,
-        method,
-        path,
-        world.memberPermissions,
-      );
-      if (expected === "any") continue;
-      if (
-        (expected === "allow" || expected === "public") &&
-        !callsAllowed(entry, method)
-      )
-        continue;
-      const who = world.ids[identity];
-      if (!who) continue;
-      calls++;
-      if (method === "WS") {
-        const result = await openSocket(base, {
-          path: filled.path,
-          identity: who,
-          query,
-          send: substitute(entry.send ?? [], world.fixtures),
-          waitMs: entry.waitMs ?? 1200,
-        });
-        results[identity] = result;
-        const verdict = judgeSocket(
-          expected,
-          result,
-          entry.refusalCloseCodes,
-          entry.refuseReply,
-        );
-        if (!verdict.ok)
-          failures.push({ key, identity, why: verdict.why, file: table.file });
-        continue;
-      }
-      const started = Date.now();
-      const res = await call(base, {
-        method,
-        path: filled.path,
-        identity: who,
-        body,
-        query,
-        headers: entry.headers,
-      });
-      const took = Date.now() - started;
-      if (took > 10_000) {
-        log?.(
-          `slow: ${key} as ${identity} took ${Math.round(took / 1000)}s (${res.status})`,
-        );
-      }
-      results[identity] = res.status;
-      // A scoped route answers a stranger with a no-op success; the owner's
-      // copy is checked after the entry instead.
-      const success = res.status >= 200 && res.status < 300;
-      let verdict;
-      if (entry.scoped && expected === "refuse" && success)
-        verdict = { ok: true };
-      else if (entry.filtered && expected === "refuse" && success) {
-        // A list filtered to the caller: fine as long as nothing of the owner's is in it.
-        verdict = leaksOwner(res.text, world)
-          ? { ok: false, why: "filtered reply holds the owner's data" }
-          : { ok: true };
-      } else if (
-        (entry.allowed === "any" || entry.refuse400) &&
-        expected === "refuse" &&
-        (res.status === 400 || res.status === 422)
-      ) {
-        // No such resource exists, or the body names something of the owner's
-        // and is refused for that (the entry says why).
-        verdict = { ok: true };
-      } else verdict = judgeHttp(expected, res.status);
-      if (!verdict.ok) {
-        failures.push({
-          key,
-          identity,
-          why: verdict.why,
-          file: table.file,
-          body: res.text?.slice(0, 160),
-        });
-      }
-    }
-    if (entry.scoped) {
-      const check = await call(base, {
-        path: substitute(entry.scoped.path, world.fixtures),
-        identity: world.ids[entry.scoped.as ?? "owner"],
-      });
-      const wanted = String(substitute(entry.scoped.contains, world.fixtures));
-      if (check.status !== 200 || !check.text.includes(wanted)) {
-        failures.push({
-          key,
-          identity: "*",
-          why: `owner's ${wanted} is gone after other users called it`,
-          file: table.file,
-        });
-      }
-    }
-  };
-
-  // Reads can run side by side; writes go one at a time.
-  const reads = cells.filter((cell) => methodOrder(cell.method) <= 1);
-  const writes = cells.filter((cell) => methodOrder(cell.method) > 1);
+  const run = new MatrixRun(base, world, log);
   let done = 0;
   const step = async (cell) => {
-    await runCell(cell);
+    await run.runEntry(cell);
     done++;
     if (done % 100 === 0) log?.(`${done}/${cells.length} entries`);
   };
+  // Reads can run side by side; writes go one at a time.
+  const reads = cells.filter((cell) => methodOrder(cell.method) <= 1);
+  const writes = cells.filter((cell) => methodOrder(cell.method) > 1);
   await pool(reads, 6, step);
   for (const cell of writes) await step(cell);
-  log?.(`ran ${cells.length} entries, ${calls} calls`);
-  return failures;
+  log?.(`ran ${cells.length} entries, ${run.calls} calls`);
+  return run.failures;
 }

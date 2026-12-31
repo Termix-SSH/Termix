@@ -173,91 +173,88 @@ const PRESETS = fs
 
 /** Every look, size and open part of the gallery, plus zoom and states. */
 function galleryRuns(base) {
-  const runs = [];
-  const url = (params) => `${base.replace(/\/$/, "")}/?gallery&${params}`;
-  for (const look of ["dark", "light", "stress"]) {
-    for (const size of GALLERY_SIZES) {
-      for (const open of GALLERY_OPENS) {
-        // Open parts float over the first screen; one walk per size is
-        // enough for the rest.
-        runs.push({
-          label: `${look} ${size}${open ? ` open=${open}` : ""}`,
-          url: url(`look=${look}${open ? `&open=${open}` : ""}`),
-          size: parseSize(size),
-          scroll: !open,
-          extraWait: open === "tooltip" ? 700 : open ? 200 : 0,
-        });
-      }
-    }
-  }
-  for (const look of ["dark", "light"]) {
-    for (const zoom of [1.25, 1.5]) {
-      runs.push({
-        label: `${look} 1440x900 zoom ${zoom}`,
-        url: url(`look=${look}`),
-        size: parseSize("1440x900"),
+  const run = (label, params, size, more) => ({
+    label,
+    url: `${base.replace(/\/$/, "")}/?gallery&${params}`,
+    size: parseSize(size),
+    scroll: true,
+    ...more,
+  });
+  // Open parts float over the first screen; one walk per size is enough for
+  // the rest.
+  const withOpen = (label, params, size, open) =>
+    open
+      ? run(`${label} open=${open}`, `${params}&open=${open}`, size, {
+          scroll: false,
+          extraWait: open === "tooltip" ? 700 : 200,
+        })
+      : run(label, params, size);
+  const looks = ["dark", "light"];
+  const bothSizes = ["1440x900", "390x844"];
+
+  const parts = [...looks, "stress"].flatMap((look) =>
+    GALLERY_SIZES.flatMap((size) =>
+      GALLERY_OPENS.map((open) =>
+        withOpen(`${look} ${size}`, `look=${look}`, size, open),
+      ),
+    ),
+  );
+  const zoomed = looks.flatMap((look) =>
+    [1.25, 1.5].map((zoom) =>
+      run(`${look} 1440x900 zoom ${zoom}`, `look=${look}`, "1440x900", {
         zoom,
-        scroll: true,
-      });
-    }
-    for (const state of ["empty", "loading", "error"]) {
-      for (const size of ["1440x900", "390x844"]) {
-        runs.push({
-          label: `${look} ${size} layouts state=${state}`,
-          url: url(`look=${look}&only=layouts&state=${state}`),
-          size: parseSize(size),
-          scroll: true,
-          extraWait: state === "loading" ? 400 : 0,
-        });
-      }
-    }
-  }
-  for (const preset of PRESETS) {
-    for (const size of ["1440x900", "390x844"]) {
-      runs.push({
-        label: `preset ${preset} ${size}`,
-        url: url(`look=${preset}`),
-        size: parseSize(size),
-        scroll: true,
-      });
-    }
-  }
-  for (const density of ["compact", "roomy"]) {
-    runs.push({
-      label: `dark 1440x900 density=${density}`,
-      url: url(`look=dark&density=${density}`),
-      size: parseSize("1440x900"),
-      scroll: true,
-    });
-  }
-  // Right to left mirrors every line.
-  for (const look of ["dark", "light"]) {
-    for (const size of GALLERY_SIZES) {
-      for (const open of size === "1440x900" ? GALLERY_OPENS : [""]) {
-        runs.push({
-          label: `rtl ${look} ${size}${open ? ` open=${open}` : ""}`,
-          url: url(`look=${look}&dir=rtl${open ? `&open=${open}` : ""}`),
-          size: parseSize(size),
-          scroll: !open,
-          extraWait: open === "tooltip" ? 700 : open ? 200 : 0,
-        });
-      }
-    }
-  }
-  // Windows high contrast, dark and light.
-  for (const look of ["dark", "light"]) {
-    for (const size of ["1440x900", "390x844"]) {
-      runs.push({
-        label: `forced-colors ${look} ${size}`,
-        url: url(`look=${look}`),
-        size: parseSize(size),
+      }),
+    ),
+  );
+  const states = looks.flatMap((look) =>
+    ["empty", "loading", "error"].flatMap((state) =>
+      bothSizes.map((size) =>
+        run(
+          `${look} ${size} layouts state=${state}`,
+          `look=${look}&only=layouts&state=${state}`,
+          size,
+          { extraWait: state === "loading" ? 400 : 0 },
+        ),
+      ),
+    ),
+  );
+  const presets = PRESETS.flatMap((preset) =>
+    bothSizes.map((size) =>
+      run(`preset ${preset} ${size}`, `look=${preset}`, size),
+    ),
+  );
+  const densities = ["compact", "roomy"].map((density) =>
+    run(
+      `dark 1440x900 density=${density}`,
+      `look=dark&density=${density}`,
+      "1440x900",
+    ),
+  );
+  const rightToLeft = looks.flatMap((look) =>
+    GALLERY_SIZES.flatMap((size) =>
+      (size === "1440x900" ? GALLERY_OPENS : [""]).map((open) =>
+        withOpen(`rtl ${look} ${size}`, `look=${look}&dir=rtl`, size, open),
+      ),
+    ),
+  );
+  // Windows high contrast.
+  const forcedColors = looks.flatMap((look) =>
+    bothSizes.map((size) =>
+      run(`forced-colors ${look} ${size}`, `look=${look}`, size, {
         scheme: look,
         forced: true,
-        scroll: true,
-      });
-    }
-  }
-  return runs;
+      }),
+    ),
+  );
+  return [
+    ...parts,
+    ...zoomed,
+    ...states,
+    ...presets,
+    ...densities,
+    ...rightToLeft,
+    ...forcedColors,
+  ];
 }
 
 async function selfTest(browser) {

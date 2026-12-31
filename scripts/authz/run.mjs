@@ -132,12 +132,10 @@ function builtInRoutes(inventory, table) {
   return out;
 }
 
-async function main() {
-  const only = value("--only")?.split(",");
+/** Reads core's table and the plugins', with what is wrong in them. */
+function loadTables(problems) {
   const tables = [];
-  const problems = [];
   let core = null;
-
   if (!flag("--no-core")) {
     const table = loadTable(path.join(coreDir, "authz.json"));
     problems.push(...table.problems.map((p) => `core: ${p}`));
@@ -147,8 +145,7 @@ async function main() {
     core = { table, rows };
     tables.push(table);
   }
-  const plugins = pluginTables();
-  for (const table of plugins) {
+  for (const table of pluginTables()) {
     if (table.missing)
       problems.push(`${table.pluginId}: no authz.json at ${table.file}`);
     else {
@@ -156,135 +153,92 @@ async function main() {
       tables.push(table);
     }
   }
+  return { tables, core };
+}
 
-  const workspace = createWorkspace();
-  const source = pluginSource({
-    coreDir,
-    local: values("--local-plugins"),
-    localOne: values("--local-plugin"),
-    plugins: value("--plugins"),
-  });
-  const pluginsDir = source.dir
-    ? source.dir
-    : stageLocal(source.local, source.localOne, workspace.workDir);
-  const ssh = await startFakeSsh({ username: "authz", password: PASSWORD });
-  let server;
-  let failures = [];
-  let closeGuest = () => {};
+/**
+ * First boot with the admin, then a restart: plugins turned on after boot
+ * need one to be in the inventory. Plugins that start on first use are
+ * started now, so their sockets are listed too.
+ */
+async function startSeeded(options, tables) {
+  const first = await startServer(options);
   try {
-    server = await startServer({
-      coreDir,
-      pluginsDir,
-      workDir: workspace.workDir,
-      log,
-    });
-    await seedFirstBoot(server.base, log);
-    await server.stop();
-    // Plugins turned on after boot need a restart to be in the inventory.
-    // Plugins that start on first use are started now, so their sockets
-    // are listed too.
-    server = await startServer({
-      coreDir,
-      pluginsDir,
-      workDir: workspace.workDir,
-      log,
-      env: {
-        TERMIX_PLUGIN_ALWAYS_ON: tables
-          .map((table) => table.pluginId)
-          .filter(Boolean)
-          .join(","),
-      },
-    });
-
-    const inventory = server.inventory();
-    if (core) {
-      // Built in features build some routes and sockets at runtime, so
-      // the live list is added to the static scan.
-      const served = builtInRoutes(inventory, core.table);
-      problems.push(
-        ...coverage(core.table, [...core.rows, ...served]).map(
-          (p) => `core: ${p}`,
-        ),
-      );
-    }
-    for (const table of tables.filter((t) => t.pluginId)) {
-      const served = [...inventory.http, ...inventory.ws].filter(
-        (route) =>
-          route.path.startsWith(`/plugin-api/${table.pluginId}/`) ||
-          route.path === `/plugin-api/${table.pluginId}` ||
-          route.path.startsWith(`/plugin-ws/${table.pluginId}/`),
-      );
-      if (served.length === 0 && Object.keys(table.routes).length > 0) {
-        problems.push(
-          `${table.pluginId}: plugin serves nothing, is it staged and on?`,
-        );
-      }
-      problems.push(
-        ...coverage(table, served, { pluginId: table.pluginId }).map(
-          (p) => `${table.pluginId}: ${p}`,
-        ),
-      );
-    }
-
-    const world = await seedWorld(server.base, {
-      ssh: { port: ssh.port, username: "authz", password: PASSWORD },
-      log,
-    });
-    world.sshPort = ssh.port;
-    // The guest needs a live terminal and the share plugin.
-    const sharing =
-      inventory.ws.some(
-        (route) => route.path === "/plugin-ws/ssh-terminal/terminal",
-      ) &&
-      inventory.http.some((route) =>
-        route.path.startsWith("/plugin-api/session-sharing/"),
-      );
-    if (sharing) closeGuest = await seedGuest(server.base, world, log);
-    for (const table of tables) {
-      const where = table.pluginId ?? "core";
-      problems.push(
-        ...(await runSeed(server.base, table, world, log)).map(
-          (p) => `${where}: ${p}`,
-        ),
-      );
-    }
-
-    const wait = flag("--seed-only")
-      ? 0
-      : (world.ids.expired.readyAt ?? 0) - Date.now();
-    if (wait > 0) {
-      log(`waiting ${Math.ceil(wait / 1000)}s for the idle session to expire`);
-      await new Promise((resolve) => setTimeout(resolve, wait));
-    }
-    if (!flag("--seed-only"))
-      await assertRefused(server.base, world.ids.expired, "expired");
-
-    if (!flag("--seed-only"))
-      failures = await runMatrix(server.base, tables, world, { only, log });
-    if (sharing && !flag("--seed-only"))
-      failures.push(...(await checkGuest(server.base, world, ssh)));
+    await seedFirstBoot(first.base, log);
   } finally {
-    closeGuest();
-    await server?.stop().catch(() => {});
-    await ssh.stop().catch(() => {});
-    if (flag("--keep")) log(`kept ${workspace.workDir}`);
-    else {
-      workspace.cleanup();
-      if (!source.dir) fs.rmSync(pluginsDir, { recursive: true, force: true });
-    }
+    await first.stop();
   }
+  return startServer({
+    ...options,
+    env: {
+      TERMIX_PLUGIN_ALWAYS_ON: tables
+        .map((table) => table.pluginId)
+        .filter(Boolean)
+        .join(","),
+    },
+  });
+}
 
-  const report = value("--report");
-  if (report)
-    fs.writeFileSync(report, JSON.stringify({ problems, failures }, null, 2));
+/** Routes without an entry, and entries without a route. */
+function checkCoverage(inventory, tables, core) {
+  const problems = [];
+  if (core) {
+    // Built in features build some routes and sockets at runtime, so
+    // the live list is added to the static scan.
+    const served = builtInRoutes(inventory, core.table);
+    problems.push(
+      ...coverage(core.table, [...core.rows, ...served]).map(
+        (p) => `core: ${p}`,
+      ),
+    );
+  }
+  for (const table of tables.filter((t) => t.pluginId)) {
+    const served = [...inventory.http, ...inventory.ws].filter(
+      (route) =>
+        route.path.startsWith(`/plugin-api/${table.pluginId}/`) ||
+        route.path === `/plugin-api/${table.pluginId}` ||
+        route.path.startsWith(`/plugin-ws/${table.pluginId}/`),
+    );
+    if (served.length === 0 && Object.keys(table.routes).length > 0) {
+      problems.push(
+        `${table.pluginId}: plugin serves nothing, is it staged and on?`,
+      );
+    }
+    problems.push(
+      ...coverage(table, served, { pluginId: table.pluginId }).map(
+        (p) => `${table.pluginId}: ${p}`,
+      ),
+    );
+  }
+  return problems;
+}
+
+/** The guest needs a live terminal and session sharing. */
+const canShare = (inventory) =>
+  inventory.ws.some(
+    (route) => route.path === "/plugin-ws/ssh-terminal/terminal",
+  ) &&
+  inventory.http.some((route) =>
+    route.path.startsWith("/plugin-api/session-sharing/"),
+  );
+
+async function waitForExpiry(base, expired) {
+  const wait = (expired.readyAt ?? 0) - Date.now();
+  if (wait > 0) {
+    log(`waiting ${Math.ceil(wait / 1000)}s for the idle session to expire`);
+    await new Promise((resolve) => setTimeout(resolve, wait));
+  }
+  await assertRefused(base, expired, "expired");
+}
+
+/** Prints what is wrong and sets the exit code. */
+function report(problems, failures) {
+  const file = value("--report");
+  if (file)
+    fs.writeFileSync(file, JSON.stringify({ problems, failures }, null, 2));
 
   for (const problem of problems) console.log(`MISSING  ${problem}`);
-  const byKey = new Map();
-  for (const failure of failures) {
-    const list = byKey.get(failure.key) ?? [];
-    list.push(failure);
-    byKey.set(failure.key, list);
-  }
+  const byKey = Map.groupBy(failures, (failure) => failure.key);
   for (const [key, list] of byKey) {
     console.log(`FAIL     ${key}`);
     for (const failure of list)
@@ -297,6 +251,65 @@ async function main() {
       : `${problems.length} coverage problem(s), ${failures.length} failing cell(s) in ${byKey.size} entr(ies)`,
   );
   process.exitCode = total === 0 ? 0 : 1;
+}
+
+async function main() {
+  const problems = [];
+  const { tables, core } = loadTables(problems);
+  const workspace = createWorkspace();
+  const source = pluginSource({
+    coreDir,
+    local: values("--local-plugins"),
+    localOne: values("--local-plugin"),
+    plugins: value("--plugins"),
+  });
+  const pluginsDir = source.dir
+    ? source.dir
+    : stageLocal(source.local, source.localOne, workspace.workDir);
+  const ssh = await startFakeSsh({ username: "authz", password: PASSWORD });
+  let server;
+  const failures = [];
+  let closeGuest = () => {};
+  try {
+    server = await startSeeded(
+      { coreDir, pluginsDir, workDir: workspace.workDir, log },
+      tables,
+    );
+    const inventory = server.inventory();
+    problems.push(...checkCoverage(inventory, tables, core));
+
+    const world = await seedWorld(server.base, {
+      ssh: { port: ssh.port, username: "authz", password: PASSWORD },
+      log,
+    });
+    world.sshPort = ssh.port;
+    const sharing = canShare(inventory);
+    if (sharing) closeGuest = await seedGuest(server.base, world, log);
+    for (const table of tables) {
+      const found = await runSeed(server.base, table, world, log);
+      problems.push(...found.map((p) => `${table.pluginId ?? "core"}: ${p}`));
+    }
+
+    if (!flag("--seed-only")) {
+      await waitForExpiry(server.base, world.ids.expired);
+      const only = value("--only")?.split(",");
+      failures.push(
+        ...(await runMatrix(server.base, tables, world, { only, log })),
+      );
+      if (sharing)
+        failures.push(...(await checkGuest(server.base, world, ssh)));
+    }
+  } finally {
+    closeGuest();
+    await server?.stop().catch(() => {});
+    await ssh.stop().catch(() => {});
+    if (flag("--keep")) log(`kept ${workspace.workDir}`);
+    else {
+      workspace.cleanup();
+      if (!source.dir) fs.rmSync(pluginsDir, { recursive: true, force: true });
+    }
+  }
+  report(problems, failures);
 }
 
 main().catch((error) => {

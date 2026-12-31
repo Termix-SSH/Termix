@@ -90,40 +90,39 @@ export function expectFor(
 }
 
 function baseExpect(entry, identity, method, path, memberPermissions) {
-  const access = entry.access;
-  const allowList = new Set(entry.allow ?? []);
-  if (entry.expect && entry.expect[identity]) return entry.expect[identity];
-  if (access === "public") return identity === "anon" ? "public" : "any";
-  if (identity === "anon" || identity === "expired" || identity === "revoked")
-    return "refuse";
-  if (identity === "pending" || identity === "setup" || identity === "guest") {
-    return allowList.has(identity) ? "allow" : "refuse";
+  if (entry.expect?.[identity]) return entry.expect[identity];
+  if (entry.access === "public") return identity === "anon" ? "public" : "any";
+  if (["anon", "expired", "revoked"].includes(identity)) return "refuse";
+  if (["pending", "setup", "guest"].includes(identity)) {
+    return entry.allow?.includes(identity) ? "allow" : "refuse";
   }
   if (identity in KEY_SCOPES) {
     if (!keyScopeAllows(KEY_SCOPES[identity], method, path)) return "refuse";
     // A key acts as the owner it belongs to.
     return baseExpect(entry, "owner", method, path, memberPermissions);
   }
-  if (identity === "admin") {
-    if (entry.resource && entry.resource.admin === undefined) return "any";
-    if (entry.resource) return entry.resource.admin ? "allow" : "refuse";
-    return "allow";
-  }
+  if (identity === "admin") return adminExpect(entry);
+  return memberExpect(entry, identity, memberPermissions);
+}
+
+function adminExpect({ resource }) {
+  if (!resource) return "allow";
+  if (resource.admin === undefined) return "any";
+  return resource.admin ? "allow" : "refuse";
+}
+
+/** A signed in user who is not an admin. */
+function memberExpect(entry, identity, memberPermissions) {
+  const { access, permission, resource } = entry;
   if (access === "admin") return "refuse";
-  const needed = [entry.permission ?? []].flat();
-  if (needed.some((permission) => !grants(memberPermissions, permission)))
-    return "refuse";
-  if (identity === "noperm") {
-    if (entry.permission) return "refuse";
-    return entry.resource ? "refuse" : "allow";
-  }
-  if (!entry.resource) return "allow";
-  if (identity === "owner") return "allow";
-  if (identity === "other") return "refuse";
+  const needed = [permission ?? []].flat();
+  if (needed.some((name) => !grants(memberPermissions, name))) return "refuse";
+  if (identity === "noperm") return permission || resource ? "refuse" : "allow";
+  if (!resource || identity === "owner") return "allow";
+  // Only the share users have a level.
   const level = SHARE_LEVEL[identity];
-  const shareable = SHAREABLE[entry.resource.kind];
-  if (!shareable) return "refuse";
-  return shareable(level, entry.resource.min) ? "allow" : "refuse";
+  if (!level) return "refuse";
+  return SHAREABLE[resource.kind]?.(level, resource.min) ? "allow" : "refuse";
 }
 
 export const REFUSED = new Set([401, 403, 404]);

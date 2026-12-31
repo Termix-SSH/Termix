@@ -67,77 +67,102 @@ function readFilledIn(
 }
 
 /** Splits a line the way a shell would, close enough to find the values. */
-function readLine(line: string): Part[] {
-  const parts: Part[] = [{ piped: false, words: [] }];
-  let word: Word | null = null;
-  const add = (text: string) => {
-    word ??= { text: "", inner: [] };
-    word.text += text;
-  };
-  const endWord = () => {
-    if (word) parts[parts.length - 1].words.push(word);
-    word = null;
-  };
-  let i = 0;
-  const fillIn = (): boolean => {
-    const read = readFilledIn(line, i);
-    if (!read) return false;
-    add(read.keep ?? FILLED_IN);
-    if (read.inner) word!.inner.push(read.inner);
-    i = read.end;
-    return true;
-  };
+class LineReader {
+  private readonly parts: Part[] = [{ piped: false, words: [] }];
+  private word: Word | null = null;
+  private at = 0;
 
-  while (i < line.length) {
-    const char = line[i];
-    if (char === "'") {
-      const end = line.indexOf("'", i + 1);
-      const text = line.slice(i + 1, end < 0 ? undefined : end);
-      add(text);
-      if (/\s/.test(text)) word!.inner.push(text);
-      i = end < 0 ? line.length : end + 1;
-    } else if (char === '"') {
-      i++;
-      add("");
-      const from = word!.text.length;
-      while (i < line.length && line[i] !== '"') {
-        if (line[i] === "\\" && i + 1 < line.length) {
-          add(line[i + 1]);
-          i += 2;
-        } else if (!((line[i] === "$" || line[i] === "`") && fillIn())) {
-          add(line[i]);
-          i++;
-        }
-      }
-      i++;
-      const text = word!.text.slice(from);
-      if (/\s/.test(text)) word!.inner.push(text);
-    } else if (char === "\\" && i + 1 < line.length) {
-      add(line[i + 1]);
-      i += 2;
-    } else if ((char === "$" || char === "`") && fillIn()) {
-      // Taken.
-    } else if (/\s/.test(char)) {
-      endWord();
-      i++;
+  constructor(private readonly line: string) {}
+
+  read(): Part[] {
+    while (this.at < this.line.length) this.readNext();
+    this.endWord();
+    return this.parts;
+  }
+
+  /** Adds to the word being read, or starts one. */
+  private add(text: string): Word {
+    this.word ??= { text: "", inner: [] };
+    this.word.text += text;
+    return this.word;
+  }
+
+  private endWord() {
+    if (this.word) this.parts[this.parts.length - 1].words.push(this.word);
+    this.word = null;
+  }
+
+  private readNext() {
+    const char = this.line[this.at];
+    if (char === "'") this.readSingleQuotes();
+    else if (char === '"') this.readDoubleQuotes();
+    else if (this.readEscape() || this.fillIn()) return;
+    else if (/\s/.test(char)) {
+      this.endWord();
+      this.at++;
     } else if (char === "|" || char === ";" || char === "&") {
-      // "&" inside a word is a web address without quotes.
-      endWord();
-      const twice = line[i + 1] === char;
-      parts.push({ piped: char === "|" && !twice, words: [] });
-      i += twice ? 2 : 1;
-    } else if (line.startsWith("<<<", i)) {
-      endWord();
-      add("<<<");
-      endWord();
-      i += 3;
+      this.startPart(char);
+    } else if (this.line.startsWith("<<<", this.at)) {
+      this.endWord();
+      this.add("<<<");
+      this.endWord();
+      this.at += 3;
     } else {
-      add(char);
-      i++;
+      this.add(char);
+      this.at++;
     }
   }
-  endWord();
-  return parts;
+
+  private readSingleQuotes() {
+    const end = this.line.indexOf("'", this.at + 1);
+    const text = this.line.slice(this.at + 1, end < 0 ? undefined : end);
+    const word = this.add(text);
+    if (/\s/.test(text)) word.inner.push(text);
+    this.at = end < 0 ? this.line.length : end + 1;
+  }
+
+  private readDoubleQuotes() {
+    this.at++;
+    const word = this.add("");
+    const from = word.text.length;
+    while (this.at < this.line.length && this.line[this.at] !== '"') {
+      if (this.readEscape() || this.fillIn()) continue;
+      this.add(this.line[this.at]);
+      this.at++;
+    }
+    this.at++;
+    const text = word.text.slice(from);
+    if (/\s/.test(text)) word.inner.push(text);
+  }
+
+  private readEscape(): boolean {
+    if (this.line[this.at] !== "\\" || this.at + 1 >= this.line.length) {
+      return false;
+    }
+    this.add(this.line[this.at + 1]);
+    this.at += 2;
+    return true;
+  }
+
+  /** Takes a variable or the output of a command. */
+  private fillIn(): boolean {
+    const char = this.line[this.at];
+    if (char !== "$" && char !== "`") return false;
+    const read = readFilledIn(this.line, this.at);
+    if (!read) return false;
+    const word = this.add(read.keep ?? FILLED_IN);
+    if (read.inner) word.inner.push(read.inner);
+    this.at = read.end;
+    return true;
+  }
+
+  /** "&" inside a word is a web address without quotes. */
+  private startPart(char: string) {
+    this.endWord();
+    const twice = this.line[this.at + 1] === char;
+    this.parts.push({ piped: char === "|" && !twice, words: [] });
+    this.at += twice ? 2 : 1;
+  }
 }
 
 const NO_VALUE =
@@ -389,99 +414,122 @@ function hasSecretOption(words: string[]): boolean {
   });
 }
 
-function toolHasSecret(tool: string, args: string[]): boolean {
-  for (const rule of SHORT_OPTIONS) {
-    if (!rule.tools.has(tool)) continue;
+/** "-psecret", or "-p secret" for the tools that take it apart. */
+function hasShortOption(tool: string, args: string[]): boolean {
+  return SHORT_OPTIONS.some((rule) => {
+    if (!rule.tools.has(tool)) return false;
     const from = rule.after ? args.indexOf(rule.after) + 1 : 0;
-    if (rule.after && from === 0) continue;
-    for (let i = from; i < args.length; i++) {
-      const attached = args[i].startsWith(rule.option)
-        ? args[i].slice(rule.option.length)
-        : null;
-      if (attached === null) continue;
-      if (attached ? isValue(attached) : rule.apart && isValue(args[i + 1])) {
-        return true;
-      }
-    }
-  }
-
-  for (const [tools, option, between] of LOGIN_OPTIONS) {
-    if (!tools.has(tool)) continue;
-    const found = args.some((arg, i) => {
-      const equals = arg.indexOf("=");
-      const value =
-        arg.startsWith("--") && equals > 0 && option.test(arg.slice(0, equals))
-          ? arg.slice(equals + 1)
-          : option.test(arg)
-            ? args[i + 1]
-            : /^-[uUa][^:%]+[:%]/.test(arg)
-              ? arg.slice(2)
-              : undefined;
-      const at = value?.indexOf(between) ?? -1;
-      return at >= 0 && isValue(value!.slice(at + 1));
+    if (rule.after && from === 0) return false;
+    return args.some((arg, i) => {
+      if (i < from || !arg.startsWith(rule.option)) return false;
+      const attached = arg.slice(rule.option.length);
+      return attached ? isValue(attached) : rule.apart && isValue(args[i + 1]);
     });
-    if (found) return true;
-  }
+  });
+}
 
-  const plain = args.filter((arg) => !arg.startsWith("-"));
-  switch (tool) {
-    case "htpasswd":
-      return args.some((arg) => /^-[a-zA-Z]*b/.test(arg)) && plain.length > 1;
-    case "openssl":
-      return plain[0] === "passwd" && isValue(plain[1]);
-    case "mkpasswd":
-      return args.some(
+/** What a login option is given: --user=x, --user x or -ux. */
+function loginValue(
+  args: string[],
+  i: number,
+  option: RegExp,
+): string | undefined {
+  const arg = args[i];
+  const equals = arg.indexOf("=");
+  if (arg.startsWith("--") && equals > 0 && option.test(arg.slice(0, equals))) {
+    return arg.slice(equals + 1);
+  }
+  if (option.test(arg)) return args[i + 1];
+  return /^-[uUa][^:%]+[:%]/.test(arg) ? arg.slice(2) : undefined;
+}
+
+function hasLoginOption(tool: string, args: string[]): boolean {
+  return LOGIN_OPTIONS.some(
+    ([tools, option, between]) =>
+      tools.has(tool) &&
+      args.some((_arg, i) => {
+        const value = loginValue(args, i, option);
+        const at = value?.indexOf(between) ?? -1;
+        return value !== undefined && at >= 0 && isValue(value.slice(at + 1));
+      }),
+  );
+}
+
+/** Is there a value right behind the first word that matches? */
+function valueAfter(args: string[], word: RegExp): boolean {
+  const at = args.findIndex((arg) => word.test(arg));
+  return at >= 0 && isValue(args[at + 1]);
+}
+
+/** Does a word hold a value where the pattern has its group? */
+const valueIn = (args: string[], pattern: RegExp): boolean =>
+  args.some((arg) => isValue(pattern.exec(arg)?.[1]));
+
+/** Gets every word after the tool, and those that are not options. */
+type ToolRule = (args: string[], plain: string[]) => boolean;
+
+const redisLogin: ToolRule = (args) => valueAfter(args, /^auth$/i);
+const remoteDesktopLogin: ToolRule = (args) =>
+  valueIn(args, /^\/(?:p|pass|password|gp):(.+)$/i);
+
+/** Tools with their own way to be given a secret. */
+const TOOL_RULES = new Map<string, ToolRule>([
+  [
+    "htpasswd",
+    (args, plain) =>
+      args.some((arg) => /^-[a-zA-Z]*b/.test(arg)) && plain.length > 1,
+  ],
+  ["openssl", (_args, plain) => plain[0] === "passwd" && isValue(plain[1])],
+  [
+    "mkpasswd",
+    (args) =>
+      args.some(
         (arg, i) =>
           !arg.startsWith("-") && !/^-[mSR]$/.test(args[i - 1]) && isValue(arg),
-      );
-    case "wpa_passphrase":
-      return isValue(plain[1]);
-    case "nmcli": {
-      const at = args.indexOf("password");
-      return at >= 0 && isValue(args[at + 1]);
-    }
-    case "rabbitmqctl":
-      return (
-        /^(?:add_user|change_password|authenticate_user)$/.test(plain[0]) &&
-        isValue(plain[2])
-      );
-    case "net":
-      return (
-        plain[0]?.toLowerCase() === "user" &&
-        !!plain[2] &&
-        !/^[/*]/.test(plain[2]) &&
-        isValue(plain[2])
-      );
-    case "redis-cli":
-    case "valkey-cli": {
-      const at = args.findIndex((arg) => /^auth$/i.test(arg));
-      return at >= 0 && isValue(args[at + 1]);
-    }
-    case "gh": {
-      const at = args.findIndex((arg) => /^(?:-b|--body)$/.test(arg));
-      return (
-        plain[0] === "secret" &&
-        plain[1] === "set" &&
-        ((at >= 0 && isValue(args[at + 1])) ||
-          args.some((arg) => isValue(/^--body=(.+)$/.exec(arg)?.[1])))
-      );
-    }
-    case "vault":
-      return (
-        (plain[0] === "login" && plain[1] !== undefined && isLogin(plain[1])) ||
-        (/^(?:write|put)$/.test(plain[plain[0] === "kv" ? 1 : 0] ?? "") &&
-          args.some((arg) => isValue(/^[\w.-]+=(.+)$/.exec(arg)?.[1])))
-      );
-    case "xfreerdp":
-    case "xfreerdp3":
-    case "wfreerdp":
-    case "cmdkey":
-      return args.some((arg) =>
-        isValue(/^\/(?:p|pass|password|gp):(.+)$/i.exec(arg)?.[1]),
-      );
-    default:
-      return false;
-  }
+      ),
+  ],
+  ["wpa_passphrase", (_args, plain) => isValue(plain[1])],
+  ["nmcli", (args) => valueAfter(args, /^password$/)],
+  [
+    "rabbitmqctl",
+    (_args, plain) =>
+      /^(?:add_user|change_password|authenticate_user)$/.test(plain[0]) &&
+      isValue(plain[2]),
+  ],
+  [
+    "net",
+    (_args, plain) =>
+      plain[0]?.toLowerCase() === "user" &&
+      !!plain[2] &&
+      !/^[/*]/.test(plain[2]) &&
+      isValue(plain[2]),
+  ],
+  ["redis-cli", redisLogin],
+  ["valkey-cli", redisLogin],
+  [
+    "gh",
+    (args, plain) =>
+      plain[0] === "secret" &&
+      plain[1] === "set" &&
+      (valueAfter(args, /^(?:-b|--body)$/) || valueIn(args, /^--body=(.+)$/)),
+  ],
+  [
+    "vault",
+    (args, plain) =>
+      (plain[0] === "login" && plain[1] !== undefined && isLogin(plain[1])) ||
+      (/^(?:write|put)$/.test(plain[plain[0] === "kv" ? 1 : 0] ?? "") &&
+        valueIn(args, /^[\w.-]+=(.+)$/)),
+  ],
+  ["xfreerdp", remoteDesktopLogin],
+  ["xfreerdp3", remoteDesktopLogin],
+  ["wfreerdp", remoteDesktopLogin],
+  ["cmdkey", remoteDesktopLogin],
+]);
+
+function toolHasSecret(tool: string, args: string[]): boolean {
+  if (hasShortOption(tool, args) || hasLoginOption(tool, args)) return true;
+  const plain = args.filter((arg) => !arg.startsWith("-"));
+  return TOOL_RULES.get(tool)?.(args, plain) ?? false;
 }
 
 const isLogin = (arg: string) => isValue(arg) && !arg.includes("=");
@@ -543,7 +591,7 @@ function isMessage(words: string[], i: number): boolean {
 }
 
 function hasSecret(line: string, depth: number): boolean {
-  const parts = readLine(line);
+  const parts = new LineReader(line).read();
   if (TOKEN_SHAPES.some((shape) => shape.test(line))) return true;
   // Typed at a database prompt, where the quotes are part of the line.
   const first = parts[0].words[0]?.text ?? "";

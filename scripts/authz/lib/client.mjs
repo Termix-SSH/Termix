@@ -17,63 +17,69 @@ function withQuery(url, query) {
   return target.toString();
 }
 
+async function readAnswer(res) {
+  // An event stream never ends by itself, and its status is the answer.
+  const streams = res.headers
+    .get("content-type")
+    ?.startsWith("text/event-stream");
+  if (streams) await res.body?.cancel().catch(() => {});
+  const text = streams ? "" : await res.text().catch(() => "");
+  let json;
+  try {
+    json = text ? JSON.parse(text) : undefined;
+  } catch {
+    json = undefined;
+  }
+  return {
+    status: res.status,
+    json,
+    text: text.slice(0, 2000),
+    setCookie: res.headers.getSetCookie?.() ?? [],
+  };
+}
+
+/** Rate limits are not an answer about access: wait and ask again. */
+async function fetchPatiently(url, init) {
+  let waited = 0;
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(url, {
+      ...init,
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (res.status !== 429 || attempt >= 6 || waited >= 60) return res;
+    await res.arrayBuffer().catch(() => {});
+    const asked = Number(res.headers.get("retry-after")) || 2 ** attempt * 2;
+    const wait = Math.min(asked, 60 - waited, 30);
+    waited += wait;
+    await new Promise((resolve) => setTimeout(resolve, wait * 1000));
+  }
+}
+
 export async function call(
   base,
   { method = "GET", path, identity, body, query, headers },
 ) {
   await identity?.renew?.(path);
-  const url = withQuery(`${base}${path}`, {
-    ...(identity?.query ?? {}),
-    ...(query ?? {}),
-  });
+  const url = withQuery(`${base}${path}`, { ...identity?.query, ...query });
   const init = {
     method: method === "ALL" ? "GET" : method,
-    headers: { ...authHeaders(identity), ...(headers ?? {}) },
+    headers: { ...authHeaders(identity), ...headers },
     redirect: "manual",
   };
   if (body !== undefined && init.method !== "GET" && init.method !== "HEAD") {
     init.headers["content-type"] = "application/json";
     init.body = JSON.stringify(body);
   }
-  let waited = 0;
-  for (let attempt = 0; ; attempt++) {
-    let res;
-    try {
-      res = await fetch(url, { ...init, signal: AbortSignal.timeout(30_000) });
-    } catch (error) {
-      return {
-        status: 0,
-        error: String(error?.cause?.code ?? error?.name ?? error),
-      };
-    }
-    // Rate limits are not an answer about access; wait and ask again.
-    if (res.status === 429 && attempt < 6 && waited < 60) {
-      await res.arrayBuffer().catch(() => {});
-      const asked = Number(res.headers.get("retry-after")) || 2 ** attempt * 2;
-      const wait = Math.min(asked, 60 - waited, 30);
-      waited += wait;
-      await new Promise((resolve) => setTimeout(resolve, wait * 1000));
-      continue;
-    }
-    // An event stream never ends by itself, and its status is the answer.
-    const streams = res.headers
-      .get("content-type")
-      ?.startsWith("text/event-stream");
-    if (streams) await res.body?.cancel().catch(() => {});
-    const text = streams ? "" : await res.text().catch(() => "");
-    let json;
-    try {
-      json = text ? JSON.parse(text) : undefined;
-    } catch {
-      json = undefined;
-    }
+  let res;
+  try {
+    res = await fetchPatiently(url, init);
+  } catch (error) {
     return {
-      status: res.status,
-      json,
-      text: text.slice(0, 2000),
-      setCookie: res.headers.getSetCookie?.() ?? [],
+      status: 0,
+      error: String(error?.cause?.code ?? error?.name ?? error),
     };
   }
+  return readAnswer(res);
 }
 
 /** Calls and throws unless the status is 2xx. For seeding. */
