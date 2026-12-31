@@ -160,6 +160,28 @@ function resuming(conn: MysqlConnectionLike): MysqlConnectionLike {
   });
 }
 
+/**
+ * A new table takes the text order of the database. With another one than the
+ * tables from before, such as after loading a dump into a new database, its
+ * foreign keys are refused.
+ */
+async function matchTableCollation(conn: MysqlConnectionLike): Promise<void> {
+  const [rows] = (await conn.query(
+    "SELECT t.TABLE_COLLATION AS wanted FROM information_schema.TABLES t JOIN information_schema.SCHEMATA s ON s.SCHEMA_NAME = t.TABLE_SCHEMA WHERE t.TABLE_SCHEMA = DATABASE() AND t.TABLE_NAME = 'users' AND t.TABLE_COLLATION <> s.DEFAULT_COLLATION_NAME",
+  )) as [Array<{ wanted: string }> | undefined];
+  const wanted = rows?.[0]?.wanted;
+  if (!wanted || !/^\w+$/.test(wanted)) return;
+  const statement = `ALTER DATABASE CHARACTER SET ${wanted.split("_")[0]} COLLATE ${wanted}`;
+  try {
+    await conn.query(statement);
+  } catch (error) {
+    databaseLogger.warn(
+      `The database and its tables sort text differently. If the start fails, run ${statement}`,
+      { operation: "schema_migration", error },
+    );
+  }
+}
+
 async function runWithMysqlLock(
   db: PortableDatabase,
   folder: string,
@@ -177,6 +199,7 @@ async function runWithMysqlLock(
       ]);
       assertMysqlLockAcquired(result);
       locked = true;
+      await matchTableCollation(conn);
       const { drizzle } = await import("drizzle-orm/mysql2");
       await migrate(drizzle({ client: resuming(conn) as never }), {
         migrationsFolder: folder,

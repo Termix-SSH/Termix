@@ -151,11 +151,44 @@ describe("runRemoteMigrations", () => {
 
     expect(events).toEqual([
       `SELECT GET_LOCK(?, ?) AS locked:["${MYSQL_MIGRATION_LOCK_NAME}",${MYSQL_MIGRATION_LOCK_TIMEOUT_SEC}]`,
+      expect.stringContaining("DEFAULT_COLLATION_NAME"),
       "migrate",
       `SELECT RELEASE_LOCK(?):["${MYSQL_MIGRATION_LOCK_NAME}"]`,
       "release",
     ]);
   });
+
+  it.each([
+    [
+      "utf8mb4_0900_ai_ci",
+      ["ALTER DATABASE CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci"],
+    ],
+    [undefined, []],
+  ])(
+    "gives new MySQL tables the text order of the old ones (%s)",
+    async (wanted, expected) => {
+      const conn = {
+        query: vi.fn(async (text: string) => {
+          if (/^SELECT GET_LOCK/.test(text)) return [[{ locked: 1 }]];
+          if (/^ALTER/.test(text)) throw new Error("no right to do that");
+          return [wanted ? [{ wanted }] : []];
+        }),
+        release: vi.fn(),
+      };
+      await runRemoteMigrations(
+        "mysql",
+        {
+          $client: { promise: () => ({ getConnection: async () => conn }) },
+        } as never,
+        {},
+      );
+      const altered = conn.query.mock.calls
+        .map(([text]) => text)
+        .filter((text) => /^ALTER/.test(text));
+      expect(altered).toEqual(expected);
+      expect(migratorMocks.mysqlMigrate).toHaveBeenCalledOnce();
+    },
+  );
 
   describe("after a MySQL start that was cut off in a migration", () => {
     const failing = (errno: number, message = "") =>
