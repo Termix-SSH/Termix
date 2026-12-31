@@ -553,6 +553,13 @@ function consumePendingLogin(token: string): boolean {
   return pendingLogins.delete(pendingKey(token));
 }
 
+/** The half done login ran out or was used, so it has to start again. */
+export function sendStepExpired(res: Response): Response {
+  return res
+    .status(401)
+    .json({ error: "Invalid temporary token", code: "login_step_expired" });
+}
+
 /**
  * Finishes a login that stopped for a second factor. The pending token comes
  * from the body, or from the cookie a redirect method set. Without a factor
@@ -565,7 +572,7 @@ export async function verifySecondFactorAndRespond(
 ): Promise<Response> {
   const lookup = await readPendingLogin(req);
   if (!lookup) {
-    return res.status(401).json({ error: "Invalid temporary token" });
+    return sendStepExpired(res);
   }
 
   const user = await createCurrentUserRepository().findById(lookup.userId);
@@ -644,7 +651,7 @@ export async function verifySecondFactorAndRespond(
     });
   }
   if (!consumePendingLogin(lookup.token)) {
-    return res.status(401).json({ error: "Invalid temporary token" });
+    return sendStepExpired(res);
   }
   loginRateLimiter.resetTOTPAttempts(user.id);
 

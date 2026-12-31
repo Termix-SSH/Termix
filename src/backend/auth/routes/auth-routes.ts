@@ -11,6 +11,7 @@ import {
   readPendingLogin,
   respondWithLogin,
   sendLoginError,
+  sendStepExpired,
   verifySecondFactorAndRespond,
   evaluateSecondFactors,
 } from "../login-pipeline.js";
@@ -387,7 +388,7 @@ export function registerAuthRoutes(router: Router): void {
     try {
       const lookup = await readPendingLogin(req);
       if (!lookup) {
-        return res.status(401).json({ error: "Invalid temporary token" });
+        return sendStepExpired(res);
       }
       const { required } = await evaluateSecondFactors(lookup.userId);
       const factor = required.find(

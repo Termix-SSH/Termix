@@ -18,6 +18,7 @@ interface ErrorShape {
 
 const CODE_KEYS: Record<string, string> = {
   SESSION_EXPIRED: "auth.errors.stepExpired",
+  login_step_expired: "auth.errors.stepExpired",
   second_factor_unavailable: "auth.secondFactorUnavailable",
   external_login_required: "auth.externalLoginRequired",
   account_disabled: "auth.accountDisabled",

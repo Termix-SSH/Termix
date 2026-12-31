@@ -421,6 +421,48 @@ describe("password sign in", () => {
     await waitFor(() => expect(onLogin).toHaveBeenCalled());
   });
 
+  it("says a wrong code is the code, and when the step took too long", async () => {
+    methodsApi.getPublicSecondFactors.mockResolvedValue([
+      {
+        id: "totp",
+        pluginId: "totp",
+        labelKey: "title",
+        prompt: { kind: "code", field: "totp_code", length: 6 },
+      },
+    ]);
+    authApi.loginUser.mockResolvedValue({
+      success: true,
+      requires_totp: true,
+      temp_token: "pending-9",
+      second_factors: [{ id: "totp", pluginId: "totp", labelKey: "title" }],
+    });
+    methodsApi.verifySecondFactor
+      .mockRejectedValueOnce(apiError(401, { error: "Invalid TOTP code" }))
+      .mockRejectedValueOnce(
+        apiError(401, { error: "x", code: "login_step_expired" }),
+      );
+    renderLogin();
+    await typeLogin("alice", "pw");
+    await screen.findByText("auth.twoFactorAuth");
+    const type = async (value: string) => {
+      const button = await waitFor(() => {
+        const found = screen
+          .getByText("auth.pluginLogin.verify")
+          .closest("button")!;
+        expect(found.disabled).toBe(false);
+        return found;
+      });
+      fireEvent.change(document.querySelector("form input")!, {
+        target: { value },
+      });
+      fireEvent.click(button);
+    };
+    await type("000000");
+    await toasted("auth.errors.wrongCode");
+    await type("111111");
+    await toasted("auth.errors.stepExpired");
+  });
+
   it("says why the page shows after the session ended", async () => {
     markSessionEnded();
     renderLogin();

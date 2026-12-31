@@ -124,8 +124,8 @@ function ServerLogin({ onLogin }: LoginPageProps) {
   const remember = facts.rememberAllowed && rememberMe;
 
   const showError = useCallback(
-    (err: unknown, fallbackKey: string) =>
-      setError(loginErrorText(err, t, fallbackKey)),
+    (err: unknown, fallbackKey: string, wrongKey?: string) =>
+      setError(loginErrorText(err, t, fallbackKey, wrongKey)),
     [t],
   );
 
@@ -183,13 +183,17 @@ function ServerLogin({ onLogin }: LoginPageProps) {
   useProxyLogin(signedIn);
   useReturnedLogin(handlers, handlersRef, setError, setBusy);
 
-  async function run(work: () => Promise<void>, fallbackKey: string) {
+  async function run(
+    work: () => Promise<void>,
+    fallbackKey: string,
+    wrongKey?: string,
+  ) {
     setBusy(true);
     setError(null);
     try {
       await work();
     } catch (err) {
-      showError(err, fallbackKey);
+      showError(err, fallbackKey, wrongKey);
     } finally {
       setBusy(false);
     }
@@ -277,19 +281,23 @@ function ServerLogin({ onLogin }: LoginPageProps) {
   };
 
   const verify = (factorId: string, body: Record<string, unknown>) =>
-    run(async () => {
-      const res = await verifySecondFactor(factorId, {
-        ...body,
-        rememberMe: remember,
-        ...(pendingToken ? { temp_token: pendingToken } : {}),
-      });
-      await finishLogin(
-        res,
-        "second_factor_auth_component",
-        handlers,
-        username,
-      );
-    }, "auth.errors.wrongCode");
+    run(
+      async () => {
+        const res = await verifySecondFactor(factorId, {
+          ...body,
+          rememberMe: remember,
+          ...(pendingToken ? { temp_token: pendingToken } : {}),
+        });
+        await finishLogin(
+          res,
+          "second_factor_auth_component",
+          handlers,
+          username,
+        );
+      },
+      "errors.loginFailed",
+      "auth.errors.wrongCode",
+    );
 
   const go = (next: LoginView) => {
     setError(null);

@@ -62,6 +62,7 @@ export function ClientSection({
                 value={form.fields.issuer_url}
                 onChange={(event) => form.set("issuer_url", event.target.value)}
                 placeholder="https://provider"
+                aria-invalid={!!form.errorOf("issuer_url")}
               />
               <Button
                 className="shrink-0"
