@@ -16,21 +16,43 @@ interface HttpLikeError {
   };
 }
 
+/** How a failed request speaks about the backend, if it says anything. */
+function healthSign(
+  message: string,
+  code: string | undefined,
+  answered: boolean,
+): "down" | "slow" | null {
+  const text = message.toLowerCase();
+  // A cancel is on purpose and says nothing about the backend.
+  if (code === "ERR_CANCELED" || text === "canceled") return null;
+  if (
+    ["database", "sqlite", "drizzle"].some((word) => text.includes(word)) ||
+    code === "DATABASE_ERROR" ||
+    code === "DB_CONNECTION_FAILED"
+  )
+    return "down";
+  if (
+    code === "ERR_NETWORK" ||
+    code === "ECONNREFUSED" ||
+    code === "ECONNRESET" ||
+    (text.includes("network error") && !answered)
+  )
+    return "down";
+  if (
+    code === "ECONNABORTED" ||
+    code === "ETIMEDOUT" ||
+    text.includes("request aborted") ||
+    text.includes("timeout")
+  )
+    return "slow";
+  return null;
+}
+
 class DatabaseHealthMonitor {
-  private static instance: DatabaseHealthMonitor;
   private listeners: Map<string, EventListener[]> = new Map();
   private degradedActive: boolean = false;
   private probe: (() => Promise<boolean>) | null = null;
   private probing: Promise<void> | null = null;
-
-  private constructor() {}
-
-  static getInstance(): DatabaseHealthMonitor {
-    if (!DatabaseHealthMonitor.instance) {
-      DatabaseHealthMonitor.instance = new DatabaseHealthMonitor();
-    }
-    return DatabaseHealthMonitor.instance;
-  }
 
   on(event: string, listener: EventListener): void {
     if (!this.listeners.has(event)) {
@@ -61,53 +83,25 @@ class DatabaseHealthMonitor {
   }
 
   reportDatabaseError(error: unknown) {
-    const errorLike = error as HttpLikeError;
-    const errorMessage =
-      errorLike.response?.data?.error || errorLike.message || "";
-    const errorCode = errorLike.response?.data?.code || errorLike.code;
-    const lowerMessage = errorMessage.toLowerCase();
-
-    const isDatabaseError =
-      lowerMessage.includes("database") ||
-      lowerMessage.includes("sqlite") ||
-      lowerMessage.includes("drizzle") ||
-      errorCode === "DATABASE_ERROR" ||
-      errorCode === "DB_CONNECTION_FAILED";
-
-    // A cancel is on purpose and says nothing about the backend.
-    if (errorCode === "ERR_CANCELED" || lowerMessage === "canceled") return;
-
-    const isBackendUnreachable =
-      errorCode === "ERR_NETWORK" ||
-      errorCode === "ECONNREFUSED" ||
-      errorCode === "ECONNRESET" ||
-      (lowerMessage.includes("network error") &&
-        errorLike.response === undefined);
-
+    const { response, message, code } = error as HttpLikeError;
+    const errorMessage = response?.data?.error || message || "";
+    const errorCode = response?.data?.code || code;
+    const sign = healthSign(errorMessage, errorCode, response !== undefined);
+    if (!sign) return;
     // One slow request (like a plugin waiting on an SSH host) is not a lost
     // backend, so a timeout only counts when a quick check fails too.
-    const isTimeout =
-      errorCode === "ECONNABORTED" ||
-      errorCode === "ETIMEDOUT" ||
-      lowerMessage.includes("request aborted") ||
-      lowerMessage.includes("timeout");
-
-    if (isDatabaseError || isBackendUnreachable) {
+    if (sign === "down" || !this.probe) {
       this.markDegraded(errorMessage, errorCode);
-    } else if (isTimeout) {
-      if (!this.probe) {
-        this.markDegraded(errorMessage, errorCode);
-        return;
-      }
-      this.probing ??= this.probe()
-        .catch(() => false)
-        .then((reachable) => {
-          if (!reachable) this.markDegraded(errorMessage, errorCode);
-        })
-        .finally(() => {
-          this.probing = null;
-        });
+      return;
     }
+    this.probing ??= this.probe()
+      .catch(() => false)
+      .then((reachable) => {
+        if (!reachable) this.markDegraded(errorMessage, errorCode);
+      })
+      .finally(() => {
+        this.probing = null;
+      });
   }
 
   /** Sets the quick check used after a request times out. */
@@ -144,4 +138,4 @@ class DatabaseHealthMonitor {
   }
 }
 
-export const dbHealthMonitor = DatabaseHealthMonitor.getInstance();
+export const dbHealthMonitor = new DatabaseHealthMonitor();

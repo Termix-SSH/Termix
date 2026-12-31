@@ -390,11 +390,46 @@ const STATUS_ERRORS: Record<number, [message: string, code: string]> = {
   ],
 };
 
+type ErrorAnswer =
+  { message?: string; error?: string; code?: string } | undefined;
+
+/** An answer whose status says enough, so the text is ours. */
+function knownStatusError(
+  error: AxiosError,
+  status: number,
+  [message, code]: [message: string, code: string],
+): ApiError {
+  const { response, config } = error;
+  const data = response?.data as ErrorAnswer;
+  const ownMessage = data?.message || data?.error || error.message;
+  const ownCode = data?.code || data?.error;
+  if (status === 401) {
+    return new ApiError(
+      isLoginRequestUrl(config?.url) ? ownMessage : message,
+      status,
+      ownCode || code,
+    );
+  }
+  if (status === 403) {
+    return new ApiError(
+      ownCode === "TOTP_REQUIRED" ? ownMessage : message,
+      status,
+      ownCode || code,
+      response,
+    );
+  }
+  // The form needs what the record looks like now.
+  if (status === 409 && ownCode === "EDIT_CONFLICT")
+    return new ApiError(ownMessage, status, ownCode, response);
+  if (status === 409 && ownCode === "LOGIN_CHANGING")
+    return new ApiError(ownMessage, status, ownCode);
+  return new ApiError(message, status, code);
+}
+
 /** Turns an axios error into the ApiError the UI shows. */
 function toApiError(error: AxiosError, operation: string): ApiError {
   const { response, config } = error;
-  const data = response?.data as
-    { message?: string; error?: string; code?: string } | undefined;
+  const data = response?.data as ErrorAnswer;
   const status = response?.status;
   const ownMessage = data?.message || data?.error || error.message;
   const ownCode = data?.code || data?.error;
@@ -419,7 +454,7 @@ function toApiError(error: AxiosError, operation: string): ApiError {
     );
   }
   const known = status === undefined ? undefined : STATUS_ERRORS[status];
-  if (!known) {
+  if (status === undefined || !known) {
     apiLogger.error(line, error, context);
     // Login forms read remainingTime from a 429.
     return new ApiError(
@@ -432,34 +467,7 @@ function toApiError(error: AxiosError, operation: string): ApiError {
 
   const logger = status === 401 || status === 403 ? authLogger : apiLogger;
   logger.warn(line, context);
-  const [message, code] = known;
-  switch (status) {
-    case 401:
-      return new ApiError(
-        isLoginRequestUrl(config?.url) ? ownMessage : message,
-        status,
-        ownCode || code,
-      );
-    case 403:
-      return new ApiError(
-        ownCode === "TOTP_REQUIRED" ? ownMessage : message,
-        status,
-        ownCode || code,
-        response,
-      );
-    case 409: {
-      const edited = ownCode === "EDIT_CONFLICT";
-      if (!edited && ownCode !== "LOGIN_CHANGING") break;
-      // The form needs what the record looks like now.
-      return new ApiError(
-        ownMessage,
-        status,
-        ownCode,
-        edited ? response : undefined,
-      );
-    }
-  }
-  return new ApiError(message, status, code);
+  return knownStatusError(error, status, known);
 }
 
 export function handleApiError(error: unknown, operation: string): never {

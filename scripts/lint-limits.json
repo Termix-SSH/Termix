@@ -15,10 +15,8 @@
   "src/types/command-secrets.ts > readLine: 27",
   "src/types/command-secrets.ts > toolHasSecret: 49",
   "src/types/layout-settings.ts > readValue: 27",
-  "src/ui/api/client.ts > toApiError: 32",
   "src/ui/diagnostics/build-report.ts > buildReport: 40",
   "src/ui/diagnostics/rules.ts > findProblems: 43",
-  "src/ui/lib/db-health-monitor.ts > DatabaseHealthMonitor > reportDatabaseError: 26",
   "src/ui/settings/FeatureFields.tsx > FeatureFields: 26",
   "src/ui/settings/server/AutoCertificate.tsx > AutoCertificate: 38",
   "src/ui/settings/server/Tls.tsx > Tls: 36"
