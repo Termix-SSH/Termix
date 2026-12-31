@@ -76,7 +76,6 @@ import { SplitHandle } from "@/components/split-handle";
 import { Switch } from "@/components/switch";
 import { UnreadDot } from "@/components/status";
 import { Table, type TableColumn } from "@/components/table";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/tabs";
 import { Textarea } from "@/components/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
 import { useConfirm } from "@/components/surface/surface-hooks";
@@ -431,25 +430,6 @@ export function TabsSection() {
           </IconButton>
           <span className="ms-auto text-small text-fg-dim">3 selected</span>
         </ToolRow>
-        <Tabs defaultValue="general">
-          <TabsList className="line-t">
-            <TabsTrigger value="general">General</TabsTrigger>
-            <TabsTrigger value="auth">Auth</TabsTrigger>
-            <TabsTrigger value="tunnels">Tunnels</TabsTrigger>
-            <TabsTrigger value="off" disabled>
-              Off
-            </TabsTrigger>
-          </TabsList>
-          <TabsContent value="general" className="p-3">
-            General settings go here.
-          </TabsContent>
-          <TabsContent value="auth" className="p-3">
-            Auth settings go here.
-          </TabsContent>
-          <TabsContent value="tunnels" className="p-3">
-            Tunnels go here.
-          </TabsContent>
-        </Tabs>
         <StatusBar>
           <StatusBarItem>
             <ServerIcon />

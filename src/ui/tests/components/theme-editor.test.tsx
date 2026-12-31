@@ -32,8 +32,18 @@ vi.mock("@/components/select", () => ({
 }));
 
 import { ThemeEditor } from "@/components/theme-editor";
-import { EMPTY_THEME } from "@/components/empty-theme";
-import { serializeThemeFile, type ThemeFile } from "@/theme/theme-file";
+import {
+  THEME_FORMAT,
+  serializeThemeFile,
+  type ThemeFile,
+} from "@/theme/theme-file";
+
+const EMPTY_THEME: ThemeFile = {
+  format: THEME_FORMAT,
+  name: "",
+  base: "dark",
+  tokens: {},
+};
 
 const onChange = vi.fn();
 
