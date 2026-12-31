@@ -195,6 +195,12 @@ const HostLine = memo(function HostLine({
   const [seen, setSeen] = useState(
     () => typeof IntersectionObserver === "undefined",
   );
+  // A row already on screen draws its stats before the first paint.
+  useLayoutEffect(() => {
+    const box = identity.current?.getBoundingClientRect();
+    if (showSlots && box && box.height > 0 && box.top < window.innerHeight)
+      setSeen(true);
+  }, [showSlots]);
   useEffect(() => {
     if (seen || !showSlots || !identity.current) return;
     const observer = new IntersectionObserver((entries) => {

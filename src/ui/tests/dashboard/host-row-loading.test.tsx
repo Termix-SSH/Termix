@@ -46,6 +46,29 @@ it("loads row metrics after the host scrolls into view", () => {
   expect(queryByText("dashboard.hostRowBadge")).toBeTruthy();
 });
 
+it("draws stats at once for a row already on screen", () => {
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+  const box = vi
+    .spyOn(Element.prototype, "getBoundingClientRect")
+    .mockReturnValue({ top: 100, height: 30 } as DOMRect);
+  const { queryByText } = render(
+    <HostsCard
+      hosts={[{ id: "1", name: "Test" } as Host]}
+      activity={[]}
+      show="all"
+      onOpenTab={vi.fn()}
+    />,
+  );
+  expect(queryByText("dashboard.hostRow")).toBeTruthy();
+  box.mockRestore();
+});
+
 it("draws a long host list in parts as it scrolls", () => {
   const ends: Array<(entries: { isIntersecting: boolean }[]) => void> = [];
   vi.stubGlobal(
