@@ -10,6 +10,7 @@ import { describe, expect, it } from "vitest";
 import {
   allocateUid,
   buildJailPolicy,
+  isPassableEnv,
   JAIL_MEMORY_MIN_MB,
   UID_FIRST,
   validateSpawn,
@@ -197,6 +198,14 @@ describe("launcher spawn policy", () => {
     ["a made up firewall rule", { firewall: "open" }],
   ])("refuses %s", (_name, overrides) => {
     expect(validateSpawn(request(overrides), expected).ok).toBe(false);
+  });
+
+  it.each([
+    "AUDIT_LOG_FORWARD_TOKEN",
+    "OIDC_CLIENT_SECRET",
+    "TERMIX_DESKTOP_LAUNCH_SECRET",
+  ])("never hands %s to a plugin that lists it", (name) => {
+    expect(isPassableEnv(name)).toBe(false);
   });
 
   it("gives each plugin its own stable user", () => {

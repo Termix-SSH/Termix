@@ -75,7 +75,8 @@ const forkSpawner: Spawner = {
     readLines(child.stderr, (line) => output.emit("line", "err", line));
     await new Promise<void>((resolve, reject) => {
       child.once("spawn", () => resolve());
-      child.once("error", reject);
+      // Stays on: a later error, like a failed kill, must not reach core.
+      child.on("error", reject);
     });
     preferOomKill(child.pid);
     return {
