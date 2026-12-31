@@ -361,7 +361,7 @@ export function registerRoutes(
    * /plugin-api/session-sharing/active:
    *   get:
    *     summary: List the caller's shares
-   *     description: Shares of sessions that are still open, newest first, each with how many people are watching.
+   *     description: Shares of sessions that are still open, newest first, each with how many people are watching (watching) and their names, or a guest's address (viewers).
    *     tags:
    *       - Session Sharing
    *     responses:

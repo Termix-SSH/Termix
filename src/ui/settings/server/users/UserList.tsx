@@ -15,7 +15,7 @@ import { useConfirm } from "@/components/surface/surface-hooks";
 import { adminCreateUser } from "@/api/auth-api";
 import { deleteUser, getUserList } from "@/api/user-management-api";
 import { type UserStatusFilter } from "@/api/user-lifecycle-api";
-import { Muted, SettingRow } from "../../parts";
+import { LoadFailed, Muted, PlaceLoading, SettingRow } from "../../parts";
 import { Pager, type AdminUser } from "./shared";
 import { toAdminUser } from "@/settings/server/users/admin-user";
 import { apiErrorMessage } from "@/lib/error-message";
@@ -105,7 +105,8 @@ export function UserList({
 }) {
   const { t } = useTranslation();
   const confirm = useConfirm();
-  const [users, setUsers] = React.useState<AdminUser[]>([]);
+  const [users, setUsers] = React.useState<AdminUser[] | null>(null);
+  const [failed, setFailed] = React.useState(false);
   const [total, setTotal] = React.useState(0);
   const [search, setSearch] = React.useState("");
   const [status, setStatus] = React.useState<string>(ALL);
@@ -128,10 +129,13 @@ export function UserList({
         } as Parameters<typeof getUserList>[0])
           .then(({ users: list, total: count }) => {
             if (mine !== request.current) return;
+            setFailed(false);
             setUsers(list.map(toAdminUser));
             setTotal(count ?? list.length);
           })
-          .catch(() => {});
+          .catch(() => {
+            if (mine === request.current) setFailed(true);
+          });
       },
       search ? 250 : 0,
     );
@@ -148,7 +152,8 @@ export function UserList({
     if (!ok) return;
     try {
       await deleteUser(user.username);
-      setUsers((list) => list.filter((entry) => entry.id !== user.id));
+      // The next page moves up by one.
+      reload();
       toast.success(t("admin.deleteUserSuccess", { username: user.username }));
     } catch (error) {
       toast.error(apiErrorMessage(error, t("admin.deleteUserFailed")));
@@ -159,7 +164,7 @@ export function UserList({
     <SettingRow
       id="users.list"
       label={t("admin.sectionUsers")}
-      hint={t("admin.usersCount", { count: total })}
+      hint={users ? t("admin.usersCount", { count: total }) : undefined}
       wide
     >
       <div className="flex flex-wrap items-center gap-2">
@@ -200,11 +205,17 @@ export function UserList({
           }}
         />
       )}
-      {users.length === 0 && (
-        <Muted>{search ? t("admin.noUsersMatch") : t("admin.noUsers")}</Muted>
+      {failed && <LoadFailed onRetry={reload} />}
+      {!failed && !users && <PlaceLoading />}
+      {!failed && users?.length === 0 && (
+        <Muted>
+          {search || status !== ALL
+            ? t("admin.noUsersMatch")
+            : t("admin.noUsers")}
+        </Muted>
       )}
       <div className="flex flex-col gap-2">
-        {users.map((user) => (
+        {users?.map((user) => (
           <ListRow
             boxed
             key={user.id}
@@ -234,7 +245,7 @@ export function UserList({
                 icon: <GearIcon />,
                 onSelect: () => onOpen(user),
               },
-              ...(canManage && !user.isAdmin
+              ...(canManage && !user.isAdmin && !user.aboveCaller
                 ? [
                     {
                       id: "delete",

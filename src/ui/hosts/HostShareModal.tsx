@@ -1,4 +1,3 @@
-import { formatDateTime } from "@/lib/format";
 import { useState, useEffect, useCallback } from "react";
 import {
   getFolderAccess,
@@ -12,21 +11,16 @@ import {
   updateHostAccess,
   revokeHostAccess,
 } from "@/api/rbac-api";
-import { UserAvatar } from "@/components/user-avatar";
 import { SectionCard } from "@/components/section-card";
 import { ListCard } from "@/components/list";
 import { ShareRecipients } from "./ShareRecipients";
+import { HostAccessList } from "./HostAccessList";
+import { PERMISSION_LEVELS } from "./share-levels";
 import { toggleTarget } from "@/hosts/toggle-target";
 import { InlineView } from "@/components/surface/surface-scope";
 import { useConfirm } from "@/components/surface/surface-hooks";
 import { Button, IconButton } from "@/components/button";
 import { Input } from "@/components/input";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/dropdown-menu";
 import { getUserList } from "@/api/user-management-api";
 import { getUserInfo } from "@/api/auth-api";
 import type { AccessRecord } from "@/api/types";
@@ -35,7 +29,6 @@ import { Select } from "@/components/select";
 import { roleLabel } from "@/lib/role-label";
 import { useTranslation } from "@/app-api";
 import {
-  CheckIcon,
   ChecklistIcon,
   PeopleIcon,
   ShareAndroidIcon,
@@ -43,14 +36,10 @@ import {
   XIcon,
 } from "@/components/icons";
 import { toast } from "sonner";
+import { apiErrorMessage } from "@/lib/error-message";
+import { usePermissions } from "@/hooks/use-permissions";
 
 import { kit } from "@/components/kit-looks";
-const PERMISSION_LEVELS: SharePermissionLevel[] = [
-  "connect",
-  "view",
-  "edit",
-  "manage",
-];
 
 const EXPIRY_PRESETS = [
   { key: "never", hours: null },
@@ -100,6 +89,9 @@ export function HostShareModal({
   >([]);
   const [sharingLoaded, setSharingLoaded] = useState(false);
   const [sharingLoadError, setSharingLoadError] = useState(false);
+  const [ready, setReady] = useState(false);
+  const { has, loaded: rightsLoaded } = usePermissions();
+  const mayShare = !rightsLoaded || has("hosts.share");
   const [submitting, setSubmitting] = useState(false);
   const [folderShareSummary, setFolderShareSummary] = useState<{
     hostsShared: number;
@@ -138,6 +130,7 @@ export function HostShareModal({
               displayName: r.displayName,
             })),
         );
+        setReady(true);
       })
       .catch(() => setSharingLoadError(true));
   }, [open, host, folder, sharingLoaded, bulk]);
@@ -146,6 +139,7 @@ export function HostShareModal({
   useEffect(() => {
     setSharingLoaded(false);
     setSharingLoadError(false);
+    setReady(false);
     setAccessList([]);
     setSearch("");
     setSelectedUserIds(new Set());
@@ -237,11 +231,14 @@ export function HostShareModal({
         setSelectedRoleIds(new Set());
         toast.success(t("hosts.hostSharedSuccessfully"));
       }
-    } catch {
+    } catch (error) {
       toast.error(
-        isFolderShare
-          ? t("hosts.failedToShareFolder")
-          : t("hosts.failedToShareHost"),
+        apiErrorMessage(
+          error,
+          isFolderShare
+            ? t("hosts.failedToShareFolder")
+            : t("hosts.failedToShareHost"),
+        ),
       );
     } finally {
       setSubmitting(false);
@@ -268,8 +265,32 @@ export function HostShareModal({
         ),
       );
       toast.success(t("hosts.sharing.accessUpdated"));
-    } catch {
-      toast.error(t("hosts.sharing.accessUpdateFailed"));
+    } catch (error) {
+      toast.error(
+        apiErrorMessage(error, t("hosts.sharing.accessUpdateFailed")),
+      );
+    }
+  }
+
+  async function handleRevoke(record: AccessRecord) {
+    if (!host) return;
+    const ok = await confirm({
+      title: t("sharing.revokeConfirm", {
+        name:
+          record.username ??
+          roleLabel(t, record.roleDisplayName) ??
+          record.roleName ??
+          "",
+      }),
+      confirmLabel: t("sharing.revoke"),
+    });
+    if (!ok) return;
+    try {
+      await revokeHostAccess(Number(host.id), record.id, host.syncId);
+      setAccessList((prev) => prev.filter((entry) => entry.id !== record.id));
+      toast.success(t("hosts.accessRevoked"));
+    } catch (error) {
+      toast.error(apiErrorMessage(error, t("hosts.failedToRevokeAccess")));
     }
   }
 
@@ -297,100 +318,107 @@ export function HostShareModal({
         </div>
       )}
 
-      <SectionCard
-        title={t("hosts.sharing.shareWithSection")}
-        icon={<PeopleIcon />}
-        help={{ core: "sharing" }}
-      >
-        <ShareRecipients
-          users={shareUsers}
-          roles={shareRoles.map((role) => ({
-            ...role,
-            label: roleLabel(t, role.displayName || role.name),
-          }))}
-          selectedUsers={selectedUserIds}
-          selectedRoles={selectedRoleIds}
-          search={search}
-          onSearch={setSearch}
-          onUserToggle={(id) =>
-            setSelectedUserIds((previous) => toggleTarget(previous, id))
-          }
-          onRoleToggle={(id) =>
-            setSelectedRoleIds((previous) => toggleTarget(previous, id))
-          }
-        />
-
-        <div className="flex flex-wrap items-end gap-2">
-          <div className="flex flex-col gap-1 basis-full min-w-0">
-            <span className="text-small font-strong text-fg-dim">
-              {t("hosts.sharing.permissionLevelLabel")}
-            </span>
-            <Select
-              aria-label={t("hosts.sharing.permissionLevelLabel")}
-              value={permissionLevel}
-              onChange={(e) =>
-                setPermissionLevel(e.target.value as SharePermissionLevel)
-              }
-              className="w-full"
-            >
-              {PERMISSION_LEVELS.map((level) => (
-                <option key={level} value={level}>
-                  {t(`hosts.sharing.levels.${level}.label`)}
-                </option>
-              ))}
-            </Select>
-          </div>
-
-          <div className="flex flex-col gap-1 shrink-0">
-            <span className="text-small text-fg-dim">
-              {t("hosts.sharing.expiryLabel")}
-            </span>
-            <Select
-              aria-label={t("hosts.sharing.expiryLabel")}
-              value={expiryPreset}
-              onValueChange={(next) =>
-                setExpiryPreset(next as typeof expiryPreset)
-              }
-              options={EXPIRY_PRESETS.map((preset) => ({
-                value: preset.key,
-                label: t(`hosts.sharing.expiry.${preset.key}`),
-              }))}
-            />
-          </div>
-
-          <Button
-            variant="primary"
-            busy={submitting}
-            disabled={
-              selectedCount === 0 ||
-              submitting ||
-              (expiryPreset === "custom" && !durationHours)
-            }
-            onClick={handleShare}
-          >
-            <ShareAndroidIcon className="size-icon me-1" />
-            {selectedCount > 0
-              ? t("hosts.sharing.shareWithCount", { count: selectedCount })
-              : t("hosts.sharing.shareButton")}
-          </Button>
-        </div>
-
-        <p className="text-small text-fg-dim">
-          {t(`hosts.sharing.levels.${permissionLevel}.description`)}
+      {!mayShare && (
+        <p className="px-3 text-normal text-fg-dim">
+          {t("hosts.sharing.noRight")}
         </p>
-
-        {expiryPreset === "custom" && (
-          <Input
-            aria-label={t("hosts.sharing.customHoursPlaceholder")}
-            type="number"
-            autoFocus
-            placeholder={t("hosts.sharing.customHoursPlaceholder")}
-            value={customHours}
-            onChange={(e) => setCustomHours(e.target.value)}
-            className="number-plain [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+      )}
+      {mayShare && (
+        <SectionCard
+          title={t("hosts.sharing.shareWithSection")}
+          icon={<PeopleIcon />}
+          help={{ core: "sharing" }}
+        >
+          <ShareRecipients
+            users={shareUsers}
+            roles={shareRoles.map((role) => ({
+              ...role,
+              label: roleLabel(t, role.displayName || role.name),
+            }))}
+            selectedUsers={selectedUserIds}
+            selectedRoles={selectedRoleIds}
+            search={search}
+            onSearch={setSearch}
+            onUserToggle={(id) =>
+              setSelectedUserIds((previous) => toggleTarget(previous, id))
+            }
+            onRoleToggle={(id) =>
+              setSelectedRoleIds((previous) => toggleTarget(previous, id))
+            }
           />
-        )}
-      </SectionCard>
+
+          <div className="flex flex-wrap items-end gap-2">
+            <div className="flex flex-col gap-1 basis-full min-w-0">
+              <span className="text-small font-strong text-fg-dim">
+                {t("hosts.sharing.permissionLevelLabel")}
+              </span>
+              <Select
+                aria-label={t("hosts.sharing.permissionLevelLabel")}
+                value={permissionLevel}
+                onChange={(e) =>
+                  setPermissionLevel(e.target.value as SharePermissionLevel)
+                }
+                className="w-full"
+              >
+                {PERMISSION_LEVELS.map((level) => (
+                  <option key={level} value={level}>
+                    {t(`hosts.sharing.levels.${level}.label`)}
+                  </option>
+                ))}
+              </Select>
+            </div>
+
+            <div className="flex flex-col gap-1 shrink-0">
+              <span className="text-small text-fg-dim">
+                {t("hosts.sharing.expiryLabel")}
+              </span>
+              <Select
+                aria-label={t("hosts.sharing.expiryLabel")}
+                value={expiryPreset}
+                onValueChange={(next) =>
+                  setExpiryPreset(next as typeof expiryPreset)
+                }
+                options={EXPIRY_PRESETS.map((preset) => ({
+                  value: preset.key,
+                  label: t(`hosts.sharing.expiry.${preset.key}`),
+                }))}
+              />
+            </div>
+
+            <Button
+              variant="primary"
+              busy={submitting}
+              disabled={
+                selectedCount === 0 ||
+                submitting ||
+                (expiryPreset === "custom" && !durationHours)
+              }
+              onClick={handleShare}
+            >
+              <ShareAndroidIcon className="size-icon me-1" />
+              {selectedCount > 0
+                ? t("hosts.sharing.shareWithCount", { count: selectedCount })
+                : t("hosts.sharing.shareButton")}
+            </Button>
+          </div>
+
+          <p className="text-small text-fg-dim">
+            {t(`hosts.sharing.levels.${permissionLevel}.description`)}
+          </p>
+
+          {expiryPreset === "custom" && (
+            <Input
+              aria-label={t("hosts.sharing.customHoursPlaceholder")}
+              type="number"
+              autoFocus
+              placeholder={t("hosts.sharing.customHoursPlaceholder")}
+              value={customHours}
+              onChange={(e) => setCustomHours(e.target.value)}
+              className="number-plain [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+            />
+          )}
+        </SectionCard>
+      )}
 
       {/* Folder share summary */}
       {isFolderShare && folderShareSummary && (
@@ -472,134 +500,15 @@ export function HostShareModal({
         </SectionCard>
       )}
 
-      {/* Current access: takes remaining space, scrolls independently */}
       {!isFolderShare && !bulk && (
-        <SectionCard
-          title={t("hosts.sharing.currentAccess")}
-          icon={<ChecklistIcon />}
-        >
-          <div className="flex flex-col gap-2">
-            {accessList.length === 0 && (
-              <div className="px-3 py-6 text-small text-fg-dim text-center">
-                {t("hosts.sharing.noAccessEntries")}
-              </div>
-            )}
-            {accessList.map((record) => {
-              const expired =
-                record.expiresAt && new Date(record.expiresAt) < new Date();
-              return (
-                <ListCard
-                  key={record.id}
-                  className="flex flex-col gap-1 px-3 py-2 text-small"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1 min-w-0">
-                      {record.targetType === "user" ? (
-                        <UserAvatar
-                          userId={record.userId}
-                          className="size-3 text-fg-dim shrink-0"
-                        />
-                      ) : (
-                        <ShieldIcon className="size-3 text-fg-dim shrink-0" />
-                      )}
-                      <span className="font-strong truncate">
-                        {record.username ??
-                          roleLabel(t, record.roleDisplayName) ??
-                          record.roleName ??
-                          record.userId ??
-                          record.roleId}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1 shrink-0">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button size="sm">
-                            {t(
-                              `hosts.sharing.levels.${record.permissionLevel ?? "connect"}.label`,
-                            )}
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="text-small">
-                          {PERMISSION_LEVELS.map((level) => (
-                            <DropdownMenuItem
-                              key={level}
-                              onClick={() => handleLevelChange(record, level)}
-                            >
-                              {record.permissionLevel === level ? (
-                                <CheckIcon className="size-3 me-1" />
-                              ) : (
-                                <span className="size-3 me-1" />
-                              )}
-                              {t(`hosts.sharing.levels.${level}.label`)}
-                            </DropdownMenuItem>
-                          ))}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="text-error"
-                        onClick={async () => {
-                          const ok = await confirm({
-                            title: t("sharing.revokeConfirm", {
-                              name:
-                                record.username ??
-                                roleLabel(t, record.roleDisplayName) ??
-                                record.roleName ??
-                                "",
-                            }),
-                            confirmLabel: t("sharing.revoke"),
-                          });
-                          if (!ok) return;
-                          try {
-                            await revokeHostAccess(
-                              Number(host!.id),
-                              record.id,
-                              host!.syncId,
-                            );
-                            setAccessList((prev) =>
-                              prev.filter((entry) => entry.id !== record.id),
-                            );
-                            toast.success(t("hosts.accessRevoked"));
-                          } catch {
-                            toast.error(t("hosts.failedToRevokeAccess"));
-                          }
-                        }}
-                      >
-                        {t("hosts.sharing.revoke")}
-                      </Button>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-3 text-small text-fg-dim ps-4">
-                    <span>
-                      {t("hosts.sharing.grantedBy")}:{" "}
-                      <span className="text-fg">
-                        {record.grantedByUsername ?? "?"}
-                      </span>
-                    </span>
-                    <span className={expired ? "text-error" : ""}>
-                      {t("hosts.sharing.expires")}:{" "}
-                      {expired ? (
-                        <span className="inline-flex items-center gap-1 text-error">
-                          <XIcon className="size-3" />
-                          {t("hosts.sharing.expired")}
-                        </span>
-                      ) : record.expiresAt ? (
-                        <span className="text-fg">
-                          {formatDateTime(record.expiresAt)}
-                        </span>
-                      ) : (
-                        <span className="text-fg">
-                          {t("hosts.sharing.never")}
-                        </span>
-                      )}
-                    </span>
-                  </div>
-                </ListCard>
-              );
-            })}
-          </div>
-        </SectionCard>
+        <HostAccessList
+          records={accessList}
+          loading={!ready && !sharingLoadError}
+          loaded={ready}
+          mayShare={mayShare}
+          onLevel={(record, level) => void handleLevelChange(record, level)}
+          onRevoke={handleRevoke}
+        />
       )}
     </InlineView>
   );

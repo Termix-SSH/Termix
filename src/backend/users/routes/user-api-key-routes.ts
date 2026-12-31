@@ -28,6 +28,12 @@ export function registerUserApiKeyRoutes(
    *     description: Returns the keys made for the signed in user, with when each was last used. Token hashes are never returned.
    *     tags:
    *       - API Keys
+   *     parameters:
+   *       - in: query
+   *         name: userId
+   *         schema:
+   *           type: string
+   *         description: Only this account's keys.
    *     responses:
    *       200:
    *         description: Your API keys.
@@ -357,9 +363,12 @@ export function registerUserApiKeyRoutes(
    *       500:
    *         description: Failed to fetch API keys.
    */
-  router.get("/api-keys", requireAdmin, async (_req, res) => {
+  router.get("/api-keys", requireAdmin, async (req, res) => {
     try {
-      const keys = await createCurrentApiKeyRepository().list();
+      const { userId } = req.query;
+      const keys = await createCurrentApiKeyRepository().list(
+        typeof userId === "string" ? userId : undefined,
+      );
 
       return res.json({ apiKeys: keys });
     } catch (err) {

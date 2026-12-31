@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   cleanup,
   fireEvent,
@@ -79,10 +79,38 @@ vi.mock("@/api/rbac-api", async (importOriginal) => ({
 }));
 
 import { SurfaceScope } from "@/components/surface/surface-scope";
+import { setPermissionsForTesting } from "@/hooks/use-permissions";
 import { HostShareModal } from "@/hosts/HostShareModal";
 import { type Host } from "@/types/ui-types";
 
+beforeEach(() => setPermissionsForTesting([], true));
 afterEach(cleanup);
+
+it("only lets someone whose role may not share take access away", async () => {
+  setPermissionsForTesting(["hosts.view"]);
+  const { getHostAccess } = await import("@/api/rbac-api");
+  vi.mocked(getHostAccess).mockResolvedValueOnce({
+    accessList: [
+      { id: 4, targetType: "user", username: "bob", permissionLevel: "view" },
+    ],
+  } as never);
+  render(
+    <SurfaceScope>
+      <HostShareModal
+        open
+        onClose={() => {}}
+        host={{ id: 1, name: "web" } as unknown as Host}
+      />
+    </SurfaceScope>,
+  );
+  expect(await screen.findByText("bob")).toBeTruthy();
+  expect(screen.getByText("hosts.sharing.noRight")).toBeTruthy();
+  expect(screen.queryByText("hosts.sharing.shareButton")).toBeNull();
+  const level = screen.getByText("hosts.sharing.levels.view.label");
+  expect(level.closest("button")?.disabled).toBe(true);
+  const remove = screen.getByText("hosts.sharing.revoke");
+  expect(remove.closest("button")?.disabled).toBe(false);
+});
 
 describe("HostShareModal", () => {
   it("does not offer the current user as someone to share with", async () => {

@@ -971,6 +971,7 @@
     "folderSharedSuccessfully_other": "Shared {{count}} hosts in folder",
     "failedToShareFolder": "Failed to share folder",
     "sharing": {
+      "noRight": "Your role does not let you share. You can still remove access.",
       "loadError": "Failed to load sharing data. Please try again.",
       "shareWithSection": "Share with",
       "usersTab": "Users",
@@ -1420,6 +1421,7 @@
         "network": "Network"
       },
       "editAction": "Edit permissions",
+      "notYours": "You don't have this right yourself, so you can't change it.",
       "loadError": "Failed to load the permissions catalog",
       "pluginDisabled": "Plugin disabled",
       "save": "Save",
@@ -1517,6 +1519,9 @@
     "deleteSuccessorMe": "Me (the deleting admin)",
     "deleteSuccessorNone": "Nobody, delete them",
     "deleteUser": "Delete {{username}}",
+    "accountAbove": "{{username}} has more admin rights than you, so only an admin can change this account.",
+    "ownRoles": "Someone else has to give you a role.",
+    "addRole": "Give a role",
     "deleteUserAdminBlocked": "Remove admin status before deleting this user.",
     "deleteUserConfirm": "Permanently delete {{username}} and all of their data?",
     "deleteUserDangerDesc": "Permanently delete {{username}} and all of their data (hosts, credentials, snippets, history). This cannot be undone.",
@@ -1616,7 +1621,7 @@
     "resetPasswordTitle": "Reset password",
     "resetSecondFactors": "Reset second factors",
     "resetSecondFactorsConfirm": "Remove every second factor for {{username}}? They can sign in with their password or SSO and enrol again.",
-    "revokeAll": "All",
+    "revokeAll": "Sign out everywhere",
     "revokeAllSessionsConfirm": "Sign {{username}} out everywhere?",
     "revokeAllSessionsFailed": "Failed to revoke sessions",
     "revokeAllSessionsSuccess": "All sessions for user revoked",
@@ -2534,6 +2539,8 @@
     "unreachable": "Community themes can't be reached."
   },
   "settings": {
+    "loadFailed": "This could not be loaded.",
+    "tryAgain": "Try again",
     "secretSet": "Set",
     "secretNotSet": "Not set",
     "secretReplace": "Replace",

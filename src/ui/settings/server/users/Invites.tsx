@@ -18,7 +18,7 @@ import {
   revokeUserInvite,
   type UserInvite,
 } from "@/api/user-lifecycle-api";
-import { Muted, SettingRow } from "../../parts";
+import { LoadFailed, Muted, SettingRow } from "../../parts";
 import { apiErrorMessage } from "@/lib/error-message";
 
 const EXPIRY_HOURS = ["24", "72", "168", "720"];
@@ -142,13 +142,15 @@ export function Invites({
   const { t } = useTranslation();
   const confirm = useConfirm();
   const [invites, setInvites] = React.useState<UserInvite[]>([]);
+  const [failed, setFailed] = React.useState(false);
   const [creating, setCreating] = React.useState(false);
   const [link, setLink] = React.useState<string | null>(null);
 
   const load = React.useCallback(() => {
+    setFailed(false);
     listUserInvites()
       .then(setInvites)
-      .catch(() => {});
+      .catch(() => setFailed(true));
   }, []);
   React.useEffect(load, [load]);
 
@@ -216,6 +218,7 @@ export function Invites({
           </div>
         </div>
       )}
+      {failed && <LoadFailed onRetry={load} />}
       <div className="flex flex-col gap-2">
         {invites.map((invite) => (
           <ListRow

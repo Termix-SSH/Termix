@@ -11,6 +11,7 @@ export function toAdminUser(user: UserInfo): AdminUser {
     disabled?: boolean;
     disabled_reason?: string | null;
     last_login_at?: string | null;
+    above_caller?: boolean;
   };
   return {
     id: user.userId,
@@ -25,6 +26,7 @@ export function toAdminUser(user: UserInfo): AdminUser {
     disabled: !!extra.disabled,
     disabledReason: extra.disabled_reason ?? null,
     lastLoginAt: extra.last_login_at ?? null,
+    aboveCaller: !!extra.above_caller,
   };
 }
 

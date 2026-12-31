@@ -7,7 +7,10 @@ import { Input } from "@/components/input";
 import { KeyIcon, PeopleIcon, TrashIcon } from "@/components/icons";
 import { ListCard, ListRow } from "@/components/list";
 import { useConfirm } from "@/components/surface/surface-hooks";
-import { notifyPermissionsChanged } from "@/hooks/use-permissions";
+import {
+  notifyPermissionsChanged,
+  usePermissions,
+} from "@/hooks/use-permissions";
 import {
   createRole,
   deleteRole,
@@ -102,6 +105,7 @@ export function Roles({
   const { t } = useTranslation();
   const confirm = useConfirm();
   const plugins = useInstalledPlugins();
+  const { has } = usePermissions();
   const [creating, setCreating] = React.useState(false);
   const [catalog, setCatalog] = React.useState<PermissionCatalogEntry[]>([]);
   const [editing, setEditing] = React.useState<number | null>(null);
@@ -116,8 +120,8 @@ export function Roles({
       if (!catalog.length)
         setCatalog((await getPermissionsCatalog()).catalog ?? []);
       setEditing(role.id);
-    } catch {
-      toast.error(t("admin.rolePermissions.loadError"));
+    } catch (error) {
+      toast.error(apiErrorMessage(error, t("admin.rolePermissions.loadError")));
     }
   };
 
@@ -135,8 +139,8 @@ export function Roles({
       );
       setEditing(null);
       toast.success(t("admin.rolePermissions.saved"));
-    } catch {
-      toast.error(t("admin.rolePermissions.saveError"));
+    } catch (error) {
+      toast.error(apiErrorMessage(error, t("admin.rolePermissions.saveError")));
     } finally {
       setSaving(false);
     }
@@ -182,13 +186,16 @@ export function Roles({
       <div className="flex flex-col gap-2">
         {roles.map((role) => {
           const permissions = rolePermissions(role);
+          // The admin role always has every right.
+          const editable = role.name !== "admin";
+          const deletable = !role.isSystem && permissions.every(has);
           return (
             <ListCard key={role.id}>
               <ListRow
                 icon={<PeopleIcon />}
                 title={roleLabel(t, role.displayName)}
                 selected={editing === role.id}
-                onSelect={() => void edit(role)}
+                onSelect={editable ? () => void edit(role) : undefined}
                 end={
                   <>
                     {permissions.length > 0 && (
@@ -206,13 +213,17 @@ export function Roles({
                   </>
                 }
                 menu={[
-                  {
-                    id: "permissions",
-                    label: t("admin.rolePermissions.editAction"),
-                    icon: <KeyIcon />,
-                    onSelect: () => void edit(role),
-                  },
-                  ...(role.isSystem
+                  ...(editable
+                    ? [
+                        {
+                          id: "permissions",
+                          label: t("admin.rolePermissions.editAction"),
+                          icon: <KeyIcon />,
+                          onSelect: () => void edit(role),
+                        },
+                      ]
+                    : []),
+                  ...(!deletable
                     ? []
                     : [
                         {
@@ -231,6 +242,7 @@ export function Roles({
                   plugins={plugins}
                   initial={permissions}
                   saving={saving}
+                  has={has}
                   onSave={(next) => void save(role, next)}
                   onCancel={() => setEditing(null)}
                 />

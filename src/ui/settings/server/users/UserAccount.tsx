@@ -11,7 +11,7 @@ import { Input } from "@/components/input";
 import { ListRow } from "@/components/list";
 import { PasswordInput } from "@/components/password-input";
 import { Switch } from "@/components/switch";
-import { KeyIcon, PlusIcon, TrashIcon } from "@/components/icons";
+import { KeyIcon, TrashIcon } from "@/components/icons";
 import { useConfirm } from "@/components/surface/surface-hooks";
 import {
   adminExportUserData,
@@ -42,10 +42,13 @@ import {
   enableUser,
 } from "@/api/user-lifecycle-api";
 import { NewApiKeyForm } from "../../you/NewApiKeyForm";
-import { Block, Muted } from "../../parts";
+import { ToolbarSelect } from "@/components/panel-layout";
+import { Block, LoadFailed, Muted } from "../../parts";
 import { LinkedLogin } from "./LinkedLogin";
 import { type AdminUser } from "./shared";
 import { saveBlob } from "@/settings/server/users/admin-user";
+import { rolePermissions } from "@/settings/server/users/role-permissions";
+import { useSettings } from "../../context";
 import { apiErrorMessage } from "@/lib/error-message";
 
 interface Props {
@@ -57,7 +60,7 @@ interface Props {
   onGone?: () => void;
 }
 
-function Status({ user, isAdmin, onChange }: Props) {
+function Status({ user, onChange }: Props) {
   const { t } = useTranslation();
   const confirm = useConfirm();
   const [saving, setSaving] = React.useState(false);
@@ -90,7 +93,6 @@ function Status({ user, isAdmin, onChange }: Props) {
     }
   };
 
-  const locked = saving || (user.isAdmin && !isAdmin);
   return (
     <FormRow
       label={t("admin.accountStatusTitle")}
@@ -111,13 +113,13 @@ function Status({ user, isAdmin, onChange }: Props) {
             : t("admin.accountStatusActive")}
         </span>
         {user.disabled ? (
-          <Button disabled={locked} onClick={() => void set(false)}>
+          <Button disabled={saving} onClick={() => void set(false)}>
             {pending ? t("admin.approveUser") : t("admin.enableUser")}
           </Button>
         ) : (
           <Button
             variant="danger"
-            disabled={locked}
+            disabled={saving}
             onClick={() => void set(true)}
           >
             {t("admin.disableUser")}
@@ -128,7 +130,7 @@ function Status({ user, isAdmin, onChange }: Props) {
   );
 }
 
-function Profile({ user, isAdmin, onChange }: Props) {
+function Profile({ user, onChange }: Props) {
   const { t } = useTranslation();
   const [name, setName] = React.useState(user.displayName ?? "");
   const [email, setEmail] = React.useState(user.email ?? "");
@@ -170,11 +172,7 @@ function Profile({ user, isAdmin, onChange }: Props) {
             placeholder={t("admin.emailPlaceholder")}
             onChange={(event) => setEmail(event.target.value)}
           />
-          <Button
-            busy={saving}
-            disabled={user.isAdmin && !isAdmin}
-            onClick={() => void save()}
-          >
+          <Button busy={saving} onClick={() => void save()}>
             {t("common.save")}
           </Button>
         </div>
@@ -254,11 +252,15 @@ export function SecondFactors({
 }: Pick<Props, "user" | "onChange"> & { canManage: boolean }) {
   const { t } = useTranslation();
   const confirm = useConfirm();
-  const [factors, setFactors] = React.useState<UserSecondFactorSummary[]>([]);
+  const [factors, setFactors] = React.useState<
+    UserSecondFactorSummary[] | null
+  >(null);
+  const [failed, setFailed] = React.useState(false);
   const load = React.useCallback(() => {
+    setFailed(false);
     getUserSecondFactors(user.id)
       .then(setFactors)
-      .catch(() => setFactors([]));
+      .catch(() => setFailed(true));
   }, [user.id]);
   React.useEffect(load, [load]);
   const reset = async () => {
@@ -271,8 +273,8 @@ export function SecondFactors({
       toast.success(t("admin.secondFactorsResetSuccess"));
       onChange({ secondFactorEnabled: false });
       load();
-    } catch {
-      toast.error(t("admin.secondFactorsResetFailed"));
+    } catch (error) {
+      toast.error(apiErrorMessage(error, t("admin.secondFactorsResetFailed")));
     }
   };
   const label = (factor: UserSecondFactorSummary) =>
@@ -287,8 +289,11 @@ export function SecondFactors({
   return (
     <FormRow label={t("admin.secondFactorsSectionTitle")}>
       <div className="flex flex-wrap items-center gap-2">
-        {factors.length === 0 && <Muted>{t("admin.secondFactorsNone")}</Muted>}
-        {factors.map((factor) => (
+        {failed && <LoadFailed onRetry={load} />}
+        {!failed && factors?.length === 0 && (
+          <Muted>{t("admin.secondFactorsNone")}</Muted>
+        )}
+        {factors?.map((factor) => (
           <Badge
             key={`${factor.pluginId}:${factor.factorId}`}
             variant={factor.available ? "neutral" : "warn"}
@@ -299,7 +304,7 @@ export function SecondFactors({
             {label(factor)}
           </Badge>
         ))}
-        {canManage && factors.length > 0 && (
+        {canManage && !!factors?.length && (
           <Button variant="danger" onClick={() => void reset()}>
             {t("admin.resetSecondFactors")}
           </Button>
@@ -317,12 +322,17 @@ function Roles({
   canManage,
 }: Props & { canManage: boolean }) {
   const { t } = useTranslation();
+  const { username: me } = useSettings();
+  const { has } = usePermissions();
   const [mine, setMine] = React.useState<UserRole[]>([]);
-  React.useEffect(() => {
+  const [failed, setFailed] = React.useState(false);
+  const load = React.useCallback(() => {
+    setFailed(false);
     getUserRoles(user.id)
       .then(({ roles: list }) => setMine(list))
-      .catch(() => {});
+      .catch(() => setFailed(true));
   }, [user.id]);
+  React.useEffect(load, [load]);
 
   const toggleAdmin = async (on: boolean) => {
     try {
@@ -335,8 +345,8 @@ function Roles({
         }
       }
       onChange({ isAdmin: on });
-    } catch {
-      toast.error(t("admin.updateAdminStatusFailed"));
+    } catch (error) {
+      toast.error(apiErrorMessage(error, t("admin.updateAdminStatusFailed")));
     }
   };
 
@@ -355,21 +365,28 @@ function Roles({
           grantedAt: new Date().toISOString(),
         },
       ]);
-    } catch {
-      toast.error(t("admin.assignRoleFailed"));
+    } catch (error) {
+      toast.error(apiErrorMessage(error, t("admin.assignRoleFailed")));
     }
   };
   const remove = async (roleId: number) => {
     try {
       await removeRoleFromUser(user.id, roleId);
       setMine((list) => list.filter((entry) => entry.roleId !== roleId));
-    } catch {
-      toast.error(t("admin.removeRoleFailed"));
+    } catch (error) {
+      toast.error(apiErrorMessage(error, t("admin.removeRoleFailed")));
     }
   };
-  const free = roles.filter(
-    (role) => !role.isSystem && !mine.some((entry) => entry.roleId === role.id),
-  );
+  // Nobody but an admin gives themselves a role, or one with rights they lack.
+  const ownAccount = !isAdmin && user.username === me;
+  const free = ownAccount
+    ? []
+    : roles.filter(
+        (role) =>
+          !role.isSystem &&
+          !mine.some((entry) => entry.roleId === role.id) &&
+          rolePermissions(role).every(has),
+      );
 
   return (
     <>
@@ -385,7 +402,10 @@ function Roles({
           />
         </FormRow>
       )}
-      <FormRow label={t("admin.userRoles")}>
+      <FormRow
+        label={t("admin.userRoles")}
+        hint={canManage && ownAccount ? t("admin.ownRoles") : undefined}
+      >
         <div className="flex flex-wrap items-center gap-2">
           {mine.map((entry) => {
             const system =
@@ -407,18 +427,25 @@ function Roles({
               </Badge>
             );
           })}
-          {canManage &&
-            free.map((role) => (
-              <Button
-                key={role.id}
-                variant="ghost"
-                onClick={() => void add(role)}
-              >
-                <PlusIcon />
-                {roleLabel(t, role.displayName)}
-              </Button>
-            ))}
-          {!mine.length && (!canManage || !free.length) && (
+          {failed && <LoadFailed onRetry={load} />}
+          {canManage && !failed && free.length > 0 && (
+            <ToolbarSelect<string>
+              label={t("admin.addRole")}
+              value=""
+              onChange={(id) => {
+                const role = free.find((entry) => String(entry.id) === id);
+                if (role) void add(role);
+              }}
+              options={[
+                { value: "", label: t("admin.addRole") },
+                ...free.map((role) => ({
+                  value: String(role.id),
+                  label: roleLabel(t, role.displayName),
+                })),
+              ]}
+            />
+          )}
+          {!failed && !mine.length && (!canManage || !free.length) && (
             <Muted>{t("admin.noCustomRoles")}</Muted>
           )}
         </div>
@@ -429,22 +456,31 @@ function Roles({
 
 function Keys({ user }: { user: AdminUser }) {
   const { t } = useTranslation();
-  const [keys, setKeys] = React.useState<ApiKey[]>([]);
+  const confirm = useConfirm();
+  const [keys, setKeys] = React.useState<ApiKey[] | null>(null);
+  const [failed, setFailed] = React.useState(false);
   const [adding, setAdding] = React.useState(false);
   const load = React.useCallback(() => {
-    getApiKeys()
+    setFailed(false);
+    getApiKeys(user.id)
       .then(({ apiKeys }) =>
+        // An older linked server answers with everyone's.
         setKeys(apiKeys.filter((key) => key.userId === user.id)),
       )
-      .catch(() => {});
+      .catch(() => setFailed(true));
   }, [user.id]);
   React.useEffect(load, [load]);
   const revoke = async (key: ApiKey) => {
+    const ok = await confirm({
+      title: t("admin.revokeKeyConfirm", { name: key.name }),
+      confirmLabel: t("admin.revokeKey"),
+    });
+    if (!ok) return;
     try {
       await deleteApiKey(key.id);
-      setKeys((list) => list.filter((entry) => entry.id !== key.id));
-    } catch {
-      toast.error(t("admin.apiKeyDeleteFailed"));
+      setKeys((list) => list?.filter((entry) => entry.id !== key.id) ?? null);
+    } catch (error) {
+      toast.error(apiErrorMessage(error, t("admin.apiKeyDeleteFailed")));
     }
   };
   return (
@@ -462,9 +498,12 @@ function Keys({ user }: { user: AdminUser }) {
           label={t("admin.createKey")}
         />
       )}
-      {keys.length === 0 && <Muted>{t("admin.noApiKeysForUser")}</Muted>}
+      {failed && <LoadFailed onRetry={load} />}
+      {!failed && keys?.length === 0 && (
+        <Muted>{t("admin.noApiKeysForUser")}</Muted>
+      )}
       <div className="flex flex-col gap-2">
-        {keys.map((key) => (
+        {keys?.map((key) => (
           <ListRow
             boxed
             key={key.id}
@@ -526,18 +565,21 @@ function Export({ user }: { user: AdminUser }) {
 export function UserAccount(props: Props) {
   const { t } = useTranslation();
   const { has } = usePermissions();
-  const canManage = props.isAdmin || has("admin.users.manage");
-  const canManageRoles = props.isAdmin || has("admin.roles.manage");
+  const above = !!props.user.aboveCaller;
+  const canManage = props.isAdmin || (has("admin.users.manage") && !above);
+  const canManageRoles = props.isAdmin || (has("admin.roles.manage") && !above);
   return (
     <>
       <Block title={t("admin.manageTabAccount")}>
+        {above && (
+          <Muted>
+            {t("admin.accountAbove", { username: props.user.username })}
+          </Muted>
+        )}
         {canManage && <Status {...props} />}
         {canManage && <Profile {...props} />}
         {canManage && <ResetPassword user={props.user} />}
-        <SecondFactors
-          {...props}
-          canManage={canManage && (props.isAdmin || !props.user.isAdmin)}
-        />
+        <SecondFactors {...props} canManage={canManage} />
         {props.isAdmin && <LinkedLogin {...props} onMerged={props.onGone} />}
       </Block>
       <Block title={t("admin.userRoles")}>

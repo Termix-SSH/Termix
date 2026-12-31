@@ -22,7 +22,7 @@ import {
 } from "@/api/user-management-api";
 import type { Role } from "@/api/types";
 import type { Host } from "@/types/ui-types";
-import { Block, Muted, PlaceBody } from "../../parts";
+import { Block, LoadFailed, Muted, PlaceBody, PlaceLoading } from "../../parts";
 import { LoginHistory } from "../LoginHistory";
 import { sessionDevice } from "../session-device";
 import { AccessReview } from "./AccessReview";
@@ -35,44 +35,58 @@ type Session = Awaited<ReturnType<typeof getSessions>>["sessions"][number];
 
 function UserSessions({ user }: { user: AdminUser }) {
   const { t } = useTranslation();
+  const confirm = useConfirm();
   const [sessions, setSessions] = React.useState<Session[] | null>(null);
+  const [failed, setFailed] = React.useState(false);
   const load = React.useCallback(() => {
-    getSessions()
+    setFailed(false);
+    getSessions(user.id)
       .then(({ sessions: list }) =>
+        // An older linked server answers with everyone's.
         setSessions(list.filter((session) => session.userId === user.id)),
       )
-      .catch(() => setSessions([]));
+      .catch(() => setFailed(true));
   }, [user.id]);
   React.useEffect(load, [load]);
+  const mayRevoke = !user.aboveCaller;
 
   const revokeAll = async () => {
+    const ok = await confirm({
+      title: t("admin.revokeAllSessionsConfirm", { username: user.username }),
+      confirmLabel: t("admin.revokeAll"),
+    });
+    if (!ok) return;
     try {
       await revokeAllUserSessions(user.id);
       setSessions([]);
       toast.success(t("admin.allSessionsRevoked"));
-    } catch {
-      toast.error(t("admin.revokeSessionsFailed"));
+    } catch (error) {
+      toast.error(apiErrorMessage(error, t("admin.revokeSessionsFailed")));
     }
   };
   const revokeOne = async (session: Session) => {
     try {
       await revokeSession(session.id);
       setSessions((list) => list?.filter((s) => s.id !== session.id) ?? null);
-    } catch {
-      toast.error(t("admin.revokeSessionFailed"));
+    } catch (error) {
+      toast.error(apiErrorMessage(error, t("admin.revokeSessionFailed")));
     }
   };
 
   return (
     <Block
       title={t("admin.manageTabSessions")}
-      description={t("admin.sessionsActive", { count: sessions?.length ?? 0 })}
+      description={
+        sessions
+          ? t("admin.sessionsActive", { count: sessions.length })
+          : undefined
+      }
       actions={
         <>
           <IconButton label={t("common.refresh")} onClick={load}>
             <SyncIcon />
           </IconButton>
-          {!!sessions?.length && (
+          {mayRevoke && !!sessions?.length && (
             <Button onClick={() => void revokeAll()}>
               {t("admin.revokeAll")}
             </Button>
@@ -80,6 +94,8 @@ function UserSessions({ user }: { user: AdminUser }) {
         </>
       }
     >
+      {failed && <LoadFailed onRetry={load} />}
+      {!failed && !sessions && <PlaceLoading />}
       {sessions?.length === 0 && <Muted>{t("admin.noSessionsForUser")}</Muted>}
       <div className="flex flex-col gap-2">
         {sessions?.map((session) => (
@@ -91,15 +107,19 @@ function UserSessions({ user }: { user: AdminUser }) {
             detail={t("admin.sessionActive", {
               time: formatDateTime(session.lastActiveAt),
             })}
-            menu={[
-              {
-                id: "revoke",
-                label: t("admin.revokeSession"),
-                icon: <TrashIcon />,
-                danger: true,
-                onSelect: () => void revokeOne(session),
-              },
-            ]}
+            menu={
+              mayRevoke
+                ? [
+                    {
+                      id: "revoke",
+                      label: t("admin.revokeSession"),
+                      icon: <TrashIcon />,
+                      danger: true,
+                      onSelect: () => void revokeOne(session),
+                    },
+                  ]
+                : undefined
+            }
           />
         ))}
       </div>
@@ -124,7 +144,7 @@ function DeleteUser({
   );
   const [busy, setBusy] = React.useState(false);
   React.useEffect(() => {
-    getUserList({ limit: 200 })
+    getUserList()
       .then(({ users }) =>
         setOthers(
           users
@@ -214,7 +234,7 @@ export function UserPage({
 }) {
   const { t } = useTranslation();
   const { has } = usePermissions();
-  const canManage = isAdmin || has("admin.users.manage");
+  const canManage = isAdmin || (has("admin.users.manage") && !user.aboveCaller);
   const canManageSessions = isAdmin || has("admin.sessions.manage");
   const [tab, setTab] = React.useState("account");
 

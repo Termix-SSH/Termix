@@ -16,6 +16,8 @@ export interface AdminUser {
   /** "admin" or "pending_approval". */
   disabledReason?: string | null;
   lastLoginAt?: string | null;
+  /** Holds admin rights the signed in person lacks, so only an admin may change it. */
+  aboveCaller?: boolean;
 }
 
 /** Previous and next under a paged list. Zero based pages. */

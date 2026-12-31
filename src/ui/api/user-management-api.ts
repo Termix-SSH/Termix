@@ -33,7 +33,8 @@ export async function getUserList(
   }
 }
 
-export async function getSessions(): Promise<{
+/** Everyone's sessions, or one account's. */
+export async function getSessions(userId?: string): Promise<{
   sessions: {
     id: string;
     userId: string;
@@ -48,7 +49,9 @@ export async function getSessions(): Promise<{
   }[];
 }> {
   try {
-    const response = await authApi.get("/users/sessions");
+    const response = await authApi.get("/users/sessions", {
+      params: userId ? { userId } : {},
+    });
     return response.data;
   } catch (error) {
     handleApiError(error, "fetch sessions");
@@ -174,9 +177,14 @@ export async function createApiKey(
   }
 }
 
-export async function getApiKeys(): Promise<{ apiKeys: ApiKey[] }> {
+/** Every key on the server, or one account's. */
+export async function getApiKeys(
+  userId?: string,
+): Promise<{ apiKeys: ApiKey[] }> {
   try {
-    const response = await authApi.get("/users/api-keys");
+    const response = await authApi.get("/users/api-keys", {
+      params: userId ? { userId } : {},
+    });
     return response.data;
   } catch (error) {
     handleApiError(error, "fetch API keys");

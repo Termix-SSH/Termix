@@ -136,7 +136,7 @@ export function AuditLog() {
     getAuditLogActions()
       .then((answer) => setActions(answer.actions))
       .catch(() => {});
-    getUserList({ limit: 200 })
+    getUserList()
       .then(({ users: list }) =>
         setUsers(
           list.map((user) => ({ id: user.userId, name: user.username })),

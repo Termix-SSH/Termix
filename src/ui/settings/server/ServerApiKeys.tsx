@@ -36,7 +36,7 @@ export function ServerApiKeys({ userId }: { userId: string }) {
   React.useEffect(load, [load]);
 
   const startNew = () => {
-    getUserList({ limit: 200 })
+    getUserList()
       .then(({ users: list }) =>
         setUsers(
           list.map((user) => ({ id: user.userId, username: user.username })),

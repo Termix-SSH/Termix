@@ -20,6 +20,7 @@ import { PasswordInput } from "@/components/password-input";
 import { Select } from "@/components/select";
 import { getBasePath } from "@/lib/base-path";
 import { copyToClipboard } from "@/lib/clipboard";
+import { apiErrorMessage } from "@/lib/error-message";
 import { isElectron } from "@/lib/electron";
 import { getLinkedServerUrl } from "@/api/linked-server";
 import type {
@@ -110,8 +111,8 @@ export function ShareDialog({
       if (made.linkToken) setLink(await guestLink(made.linkToken, publicUrl));
       else toast.success(tr("dialog.shared"));
       await refreshShares();
-    } catch {
-      setError(tr("dialog.failed"));
+    } catch (error) {
+      setError(apiErrorMessage(error, tr("dialog.failed")));
     } finally {
       setBusy(false);
     }

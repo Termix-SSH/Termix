@@ -15,6 +15,7 @@ import { Roles } from "@/settings/server/users/Roles";
 vi.mock("@/hooks/use-installed-plugins", () => ({
   useInstalledPlugins: () => [],
 }));
+import { setPermissionsForTesting } from "@/hooks/use-permissions";
 import type { PermissionCatalogEntry } from "@/api/rbac-api";
 import type { Role } from "@/api/types";
 
@@ -151,6 +152,7 @@ async function openEditor(role: Role) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  setPermissionsForTesting([], true);
   api.getPermissionsCatalog.mockResolvedValue({ catalog: CATALOG });
 });
 
@@ -257,5 +259,40 @@ describe("built-in roles", () => {
     expect(
       screen.getByRole("menuitem", { name: "common.delete" }),
     ).toBeTruthy();
+  });
+});
+
+describe("someone who runs roles but is no admin", () => {
+  beforeEach(() =>
+    setPermissionsForTesting(["admin.roles.manage", "hosts.view"]),
+  );
+
+  it("changes only the rights they have themselves", async () => {
+    await openEditor(makeRole([]));
+    const box = (name: string) =>
+      screen
+        .getByText(name)
+        .closest("label")!
+        .querySelector("button, input") as HTMLButtonElement;
+    expect(box("settings.users.perm.hostsView").disabled).toBe(false);
+    expect(box("settings.users.perm.hostsCreate").disabled).toBe(true);
+    expect(box("admin.rolePermissions.groups.hosts").disabled).toBe(true);
+  });
+
+  it("can't delete a role that can do more than they can", async () => {
+    renderSection(makeRole(["hosts.view", "hosts.create"]));
+    await userEvent.click(
+      screen.getByRole("button", { name: "common.moreActions" }),
+    );
+    expect(
+      screen.queryByRole("menuitem", { name: "common.delete" }),
+    ).toBeNull();
+  });
+
+  it("can't open the admin role, which always has every right", () => {
+    renderSection({ ...makeRole([]), name: "admin", isSystem: true });
+    expect(
+      screen.queryByRole("button", { name: "common.moreActions" }),
+    ).toBeNull();
   });
 });

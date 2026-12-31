@@ -143,4 +143,20 @@ describe("AccessReview", () => {
     );
     expect(screen.queryByLabelText("admin.accessUser")).toBeNull();
   });
+
+  it("says when the shares could not be loaded, and tries again", async () => {
+    api.getAccessReview.mockRejectedValueOnce(new Error("offline"));
+    render(
+      <SurfaceScope>
+        <AccessReview roles={[]} />
+      </SurfaceScope>,
+    );
+    expect(await screen.findByText("settings.loadFailed")).toBeTruthy();
+    expect(screen.queryByText("admin.accessEmpty")).toBeNull();
+    await userEvent.click(screen.getByText("settings.tryAgain"));
+    expect(await screen.findByText("web-1")).toBeTruthy();
+    expect(screen.queryByText("settings.loadFailed")).toBeNull();
+    // The level in words, not the stored name.
+    expect(screen.getByText("hosts.sharing.levels.view.label")).toBeTruthy();
+  });
 });

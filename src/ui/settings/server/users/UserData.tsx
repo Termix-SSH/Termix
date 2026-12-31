@@ -24,7 +24,7 @@ import { mapCredentials, sshHostToHost } from "@/sidebar/HostManagerData";
 import { CredentialForm } from "@/credential/CredentialForm";
 import { HostEditView } from "@/hosts/editor/HostEditView";
 import { askDeleteForUser } from "@/trash/delete";
-import { Muted } from "../../parts";
+import { LoadFailed, Muted, PlaceLoading } from "../../parts";
 import { type AdminUser } from "./shared";
 import { apiErrorMessage } from "@/lib/error-message";
 
@@ -48,30 +48,30 @@ export function UserData({
   const [hosts, setHosts] = React.useState<Host[]>([]);
   const [credentials, setCredentials] = React.useState<Credential[]>([]);
   const [loaded, setLoaded] = React.useState(false);
+  const [failed, setFailed] = React.useState(false);
   const [editor, setEditor] = React.useState<Editor>(null);
 
   const loadHosts = React.useCallback(
     () =>
-      adminGetUserHosts(user.id)
-        .then((raw) =>
-          setHosts(raw.map((h) => sshHostToHost(h as SSHHostWithStatus))),
-        )
-        .catch(() => {}),
+      adminGetUserHosts(user.id).then((raw) =>
+        setHosts(raw.map((h) => sshHostToHost(h as SSHHostWithStatus))),
+      ),
     [user.id],
   );
   const loadCredentials = React.useCallback(
     () =>
-      adminGetUserCredentials(user.id)
-        .then((answer) => setCredentials(mapCredentials(answer)))
-        .catch(() => {}),
+      adminGetUserCredentials(user.id).then((answer) =>
+        setCredentials(mapCredentials(answer)),
+      ),
     [user.id],
   );
   const reload = React.useCallback(() => {
     // The credential form lists hosts too, so both load either way.
-    void Promise.allSettled([loadHosts(), loadCredentials()]).then(() =>
-      setLoaded(true),
-    );
-  }, [loadHosts, loadCredentials]);
+    void Promise.allSettled([loadHosts(), loadCredentials()]).then((all) => {
+      setLoaded(true);
+      setFailed(all[kind === "hosts" ? 0 : 1].status === "rejected");
+    });
+  }, [loadHosts, loadCredentials, kind]);
   React.useEffect(reload, [reload]);
 
   if (editor) {
@@ -88,7 +88,7 @@ export function UserData({
             adminTargetUserId={user.id}
             onSaved={() => {
               close();
-              void loadHosts();
+              reload();
             }}
             onCancel={close}
           />
@@ -109,7 +109,7 @@ export function UserData({
             adminTargetUserId={user.id}
             onDone={(saved) => {
               close();
-              if (saved) void loadCredentials();
+              if (saved) reload();
             }}
           />
         )}
@@ -187,10 +187,12 @@ export function UserData({
           <SyncIcon />
         </IconButton>
       </div>
-      {loaded && isHosts && hosts.length === 0 && (
+      {failed && <LoadFailed onRetry={reload} />}
+      {!loaded && <PlaceLoading />}
+      {loaded && !failed && isHosts && hosts.length === 0 && (
         <Muted>{t("admin.noHostsForUser")}</Muted>
       )}
-      {loaded && !isHosts && credentials.length === 0 && (
+      {loaded && !failed && !isHosts && credentials.length === 0 && (
         <Muted>{t("admin.noCredentialsForUser")}</Muted>
       )}
       <div className="flex flex-col gap-2">

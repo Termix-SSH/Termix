@@ -51,11 +51,13 @@ vi.mock("@/api/user-management-api", async (importOriginal) => ({
   }),
 }));
 
+import { setPermissionsForTesting } from "@/hooks/use-permissions";
 import { CredentialShareModal } from "@/credential/CredentialShareModal";
 
 const credential = { id: "12", name: "Deployment key" } as Credential;
 
 beforeEach(() => {
+  setPermissionsForTesting([], true);
   api.access.mockReset().mockResolvedValue({ access: [] });
   api.share.mockReset().mockResolvedValue({ success: true });
   api.revoke.mockReset().mockResolvedValue(undefined);
@@ -146,4 +148,16 @@ describe("CredentialShareModal", () => {
     expect(screen.getByText("hosts.sharing.loadError")).toBeTruthy();
     expect(screen.queryByText("credentials.share.noAccessEntries")).toBeNull();
   });
+});
+
+it("only lets someone whose role may not share take access away", async () => {
+  setPermissionsForTesting(["credentials.view"]);
+  api.access.mockResolvedValue({
+    access: [{ id: 3, targetType: "user", username: "Alex" }],
+  });
+  render(<CredentialShareModal credential={credential} onClose={() => {}} />);
+  expect(await screen.findByText("Alex")).toBeTruthy();
+  expect(screen.getByText("hosts.sharing.noRight")).toBeTruthy();
+  expect(screen.queryByText("hosts.sharing.shareButton")).toBeNull();
+  expect(screen.getByText("hosts.sharing.revoke")).toBeTruthy();
 });

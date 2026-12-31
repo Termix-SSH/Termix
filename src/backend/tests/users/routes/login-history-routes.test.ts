@@ -19,6 +19,7 @@ vi.mock("../../../database/repositories/factory.js", () => ({
   createCurrentUserRepository: () => ({
     findById: async (id: string) =>
       ["viewer", "alice"].includes(id) ? { id, username: id } : null,
+    listByIds: async (ids: string[]) => ids.map((id) => ({ id, username: id })),
   }),
   createCurrentLoginHistoryRepository: () => ({
     listByUserId: async (userId: string) => [
@@ -42,7 +43,13 @@ beforeEach(async () => {
   const router = express.Router();
   registerUserSessionRoutes(router, {
     authenticateJWT: signedIn,
-    authManager: {} as never,
+    authManager: {
+      getAllSessions: async () => [
+        { id: "s1", userId: "alice" },
+        { id: "s2", userId: "viewer" },
+      ],
+      getUserSessions: async (userId: string) => [{ id: "one", userId }],
+    } as never,
   });
   const app = express().use("/users", router);
   server = await new Promise((done) => {
@@ -70,5 +77,25 @@ describe("login history routes", () => {
     expect((await res.json()).entries[0].ipAddress).toBe("ip-of-alice");
     const missing = await fetch(`${base}/admin/nobody/login-history`);
     expect(missing.status).toBe(404);
+  });
+});
+
+describe("the session list", () => {
+  const owners = async (query = "") => {
+    const res = await fetch(`${base}/sessions${query}`);
+    return (await res.json()).sessions.map(
+      (session: { userId: string }) => session.userId,
+    );
+  };
+
+  it("gives a session admin everyone's, or one account's", async () => {
+    state.canManageSessions = true;
+    expect(await owners()).toEqual(["alice", "viewer"]);
+    expect(await owners("?userId=alice")).toEqual(["alice"]);
+  });
+
+  it("gives anyone else only their own, whoever they ask for", async () => {
+    expect(await owners()).toEqual(["viewer"]);
+    expect(await owners("?userId=alice")).toEqual(["viewer"]);
   });
 });

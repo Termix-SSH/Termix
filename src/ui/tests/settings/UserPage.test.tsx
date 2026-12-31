@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 
 import { UserPage } from "@/settings/server/users/UserPage";
 import { SurfaceScope } from "@/components/surface/surface-scope";
+import type { Role } from "@/api/types";
 import type { AdminUser } from "@/settings/server/users/shared";
 
 const api = vi.hoisted(() => ({
@@ -143,12 +144,13 @@ function makeUser(overrides: Partial<AdminUser> = {}): AdminUser {
 function renderPanel(
   user: AdminUser,
   callbacks: Partial<Record<string, () => void>> = {},
+  roles: Role[] = [],
 ) {
   return render(
     <SurfaceScope>
       <UserPage
         user={user}
-        roles={[]}
+        roles={roles}
         onBack={callbacks.onBack ?? vi.fn()}
         onOpenHostTab={callbacks.onOpenHostTab as never}
         isAdmin={api.usePermissions().isAdmin}
@@ -360,5 +362,102 @@ describe("UserPage", () => {
       .closest("button") as HTMLButtonElement;
     expect(deleteBtn.disabled).toBe(true);
     expect(screen.getByText("admin.deleteUserAdminBlocked")).toBeTruthy();
+  });
+
+  it("asks only for this account's sessions and keys, and says when that failed", async () => {
+    api.getSessions.mockRejectedValueOnce(new Error("offline"));
+    api.getApiKeys.mockRejectedValueOnce(new Error("offline"));
+    renderPanel(makeUser());
+    expect(await screen.findByText("settings.loadFailed")).toBeTruthy();
+    expect(screen.queryByText("admin.noApiKeysForUser")).toBeNull();
+    expect(api.getApiKeys).toHaveBeenCalledWith("u2");
+    await userEvent.click(screen.getByText("settings.tryAgain"));
+    expect(await screen.findByText("admin.noApiKeysForUser")).toBeTruthy();
+
+    await userEvent.click(screen.getByText("admin.manageTabSessions"));
+    expect(api.getSessions).toHaveBeenCalledWith("u2");
+    expect(await screen.findByText("settings.loadFailed")).toBeTruthy();
+    expect(screen.queryByText("admin.noSessionsForUser")).toBeNull();
+  });
+
+  it("offers every account to take over the data of a deleted one", async () => {
+    renderPanel(makeUser());
+    await userEvent.click(screen.getByText("admin.manageTabDanger"));
+    expect(api.getUserList).toHaveBeenCalledWith();
+  });
+
+  describe("for someone who helps with accounts but is no admin", () => {
+    const rights = [
+      "admin.users.view",
+      "admin.users.manage",
+      "admin.roles.manage",
+      "admin.sessions.manage",
+      "hosts.view",
+    ];
+    beforeEach(() =>
+      api.usePermissions.mockReturnValue({
+        permissions: rights,
+        isAdmin: false,
+        loaded: true,
+        has: (permission: string) => rights.includes(permission),
+      }),
+    );
+    afterEach(() =>
+      api.usePermissions.mockReturnValue({
+        permissions: ["*"],
+        isAdmin: true,
+        loaded: true,
+        has: (_permission: string): boolean => true,
+      }),
+    );
+    const role = (id: number, permissions: string[]) =>
+      ({ id, name: `r${id}`, displayName: `Role ${id}`, permissions }) as Role;
+
+    it("shows an account above them read only", async () => {
+      api.getSessions.mockResolvedValueOnce({
+        sessions: [
+          {
+            id: "s1",
+            userId: "u2",
+            deviceInfo: "Firefox",
+            lastActiveAt: "2026-12-23T05:28:12.825Z",
+          },
+        ],
+      });
+      renderPanel(makeUser({ aboveCaller: true }), {}, [role(1, [])]);
+      expect(screen.getByText("admin.accountAbove")).toBeTruthy();
+      expect(screen.queryByText("admin.disableUser")).toBeNull();
+      expect(screen.queryByText("admin.resetPasswordBtn")).toBeNull();
+      expect(screen.queryByText("common.save")).toBeNull();
+      expect(screen.queryByLabelText("admin.addRole")).toBeNull();
+      expect(screen.queryByText("admin.manageTabDanger")).toBeNull();
+      await userEvent.click(screen.getByText("admin.manageTabSessions"));
+      expect(await screen.findByText("Firefox")).toBeTruthy();
+      expect(screen.queryByText("admin.revokeAll")).toBeNull();
+      expect(
+        screen.queryByRole("button", { name: "common.moreActions" }),
+      ).toBeNull();
+    });
+
+    it("offers only roles they could give", async () => {
+      renderPanel(makeUser(), {}, [
+        role(1, ["hosts.view"]),
+        role(2, ["hosts.create"]),
+      ]);
+      screen.getByLabelText("admin.addRole").focus();
+      await userEvent.keyboard("{ArrowDown}");
+      expect(
+        await screen.findByRole("option", { name: "Role 1" }),
+      ).toBeTruthy();
+      expect(screen.queryByRole("option", { name: "Role 2" })).toBeNull();
+      await userEvent.click(screen.getByRole("option", { name: "Role 1" }));
+      expect(api.assignRoleToUser).toHaveBeenCalledWith("u2", 1);
+    });
+
+    it("does not offer them a role for their own account", () => {
+      renderPanel(makeUser({ username: "" }), {}, [role(1, [])]);
+      expect(screen.queryByLabelText("admin.addRole")).toBeNull();
+      expect(screen.getByText("admin.ownRoles")).toBeTruthy();
+    });
   });
 });

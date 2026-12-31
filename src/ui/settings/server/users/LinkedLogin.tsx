@@ -45,7 +45,7 @@ export function LinkedLogin({
     try {
       await unlinkExternalFromPasswordAccount(user.id);
       toast.success(t("admin.unlinkAccountSuccess"));
-      onChange({ isExternal: false, passwordHash: undefined });
+      onChange({ isExternal: false });
     } catch (error) {
       toast.error(apiErrorMessage(error, t("admin.unlinkAccountFailed")));
     } finally {

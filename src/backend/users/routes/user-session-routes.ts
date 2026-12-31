@@ -92,9 +92,15 @@ export function registerUserSessionRoutes(
    * /users/sessions:
    *   get:
    *     summary: Get sessions
-   *     description: Retrieves all sessions for authenticated user (or all sessions for admins).
+   *     description: Your own sessions, or everyone's when you may manage sessions.
    *     tags:
    *       - Users
+   *     parameters:
+   *       - in: query
+   *         name: userId
+   *         schema:
+   *           type: string
+   *         description: Only this account's sessions. Ignored without the right to manage sessions.
    *     responses:
    *       200:
    *         description: Sessions list returned.
@@ -116,9 +122,11 @@ export function registerUserSessionRoutes(
       }
 
       const all = await actorHas(userId, SESSIONS_MANAGE);
-      const sessions = all
-        ? await authManager.getAllSessions()
-        : await authManager.getUserSessions(userId);
+      const { userId: only } = req.query;
+      const sessions =
+        all && typeof only !== "string"
+          ? await authManager.getAllSessions()
+          : await authManager.getUserSessions(all ? String(only) : userId);
       const usernames = new Map(
         all
           ? (

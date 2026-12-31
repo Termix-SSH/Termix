@@ -15,13 +15,29 @@ import {
   type AccessReviewFilter,
   type AccessReviewRow,
 } from "@/api/user-lifecycle-api";
-import { Muted, PlaceLoading, SettingRow } from "../../parts";
+import { LoadFailed, Muted, PlaceLoading, SettingRow } from "../../parts";
 import { shortDate } from "@/lib/format";
 import { Pager } from "./shared";
 import { saveBlob } from "@/settings/server/users/admin-user";
+import { apiErrorMessage } from "@/lib/error-message";
 
 const PAGE_SIZE = 50;
 const ANY = "any";
+
+function levelName(
+  t: (key: string, options?: Record<string, unknown>) => string,
+  row: AccessReviewRow,
+): string {
+  if (row.kind === "credential")
+    return t(
+      row.permissionLevel === "manage"
+        ? "credentials.share.levelManage"
+        : "credentials.share.levelUse",
+    );
+  return t(`hosts.sharing.levels.${row.permissionLevel}.label`, {
+    defaultValue: row.permissionLevel,
+  });
+}
 
 /**
  * Every share on the server: who can reach which host, folder or
@@ -41,13 +57,14 @@ export function AccessReview({
   const [page, setPage] = React.useState(0);
   const [rows, setRows] = React.useState<AccessReviewRow[]>([]);
   const [total, setTotal] = React.useState(0);
-  const [loading, setLoading] = React.useState(false);
+  const [loading, setLoading] = React.useState(true);
+  const [failed, setFailed] = React.useState(false);
   const [users, setUsers] = React.useState<{ id: string; label: string }[]>([]);
   const request = React.useRef(0);
 
   React.useEffect(() => {
     if (fixedUser) return;
-    getUserList({ limit: 200 })
+    getUserList()
       .then(({ users: list }) =>
         setUsers(
           list.map((user) => ({
@@ -81,11 +98,14 @@ export function AccessReview({
       })
         .then((answer) => {
           if (mine !== request.current) return;
+          setFailed(false);
           setRows(answer.shares);
           setTotal(answer.total);
           setPage(at);
         })
-        .catch(() => {})
+        .catch(() => {
+          if (mine === request.current) setFailed(true);
+        })
         .finally(() => {
           if (mine === request.current) setLoading(false);
         });
@@ -100,8 +120,8 @@ export function AccessReview({
         await downloadAccessReviewCsv(filter),
         "termix-access-review.csv",
       );
-    } catch {
-      toast.error(t("admin.accessExportFailed"));
+    } catch (error) {
+      toast.error(apiErrorMessage(error, t("admin.accessExportFailed")));
     }
   };
 
@@ -109,7 +129,11 @@ export function AccessReview({
     <SettingRow
       id="users.accessReview"
       label={t("admin.sectionAccess")}
-      hint={t("admin.accessCount", { count: total })}
+      hint={
+        loading && rows.length === 0
+          ? undefined
+          : t("admin.accessCount", { count: total })
+      }
       wide
     >
       <div className="flex flex-wrap items-center gap-2">
@@ -156,10 +180,11 @@ export function AccessReview({
           <SyncIcon />
         </IconButton>
       </div>
+      {failed && <LoadFailed onRetry={() => load(page)} />}
       {loading && rows.length === 0 ? (
         <PlaceLoading />
       ) : rows.length === 0 ? (
-        <Muted>{t("admin.accessEmpty")}</Muted>
+        !failed && <Muted>{t("admin.accessEmpty")}</Muted>
       ) : (
         <div className="flex flex-col gap-2">
           {rows.map((row) => (
@@ -170,7 +195,7 @@ export function AccessReview({
               detail={
                 <Facts>
                   {t(`admin.accessKind_${row.kind}`)}
-                  {row.permissionLevel}
+                  {levelName(t, row)}
                   {row.granteeUsername
                     ? t("admin.accessToUser", { name: row.granteeUsername })
                     : row.granteeRoleName

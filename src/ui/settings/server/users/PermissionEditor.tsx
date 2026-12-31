@@ -16,19 +16,30 @@ function Group({
   chosen,
   toggle,
   plugin,
+  has,
 }: {
   entry: PermissionCatalogEntry;
   chosen: Set<string>;
   toggle: (permission: string) => void;
   plugin: boolean;
+  has: (permission: string) => boolean;
 }) {
   const { t } = useTranslation();
   const all = `${entry.group}.*`;
   const allOn = chosen.has(all);
+  const notMine = (permission: string) =>
+    has(permission) ? undefined : t("admin.rolePermissions.notYours");
   return (
     <fieldset className="flex flex-col gap-1">
-      <label className="flex items-center gap-2 text-normal font-strong">
-        <Checkbox checked={allOn} onCheckedChange={() => toggle(all)} />
+      <label
+        title={notMine(all)}
+        className="flex items-center gap-2 text-normal font-strong"
+      >
+        <Checkbox
+          checked={allOn}
+          disabled={!has(all)}
+          onCheckedChange={() => toggle(all)}
+        />
         {groupName(t, entry)}
         {plugin && entry.enabled === false && (
           <Badge>{t("admin.rolePermissions.pluginDisabled")}</Badge>
@@ -38,12 +49,12 @@ function Group({
         {entry.permissions.map((permission) => (
           <label
             key={permission}
-            title={permission}
+            title={notMine(permission) ?? permission}
             className="flex items-center gap-2 text-normal"
           >
             <Checkbox
               checked={allOn || chosen.has(permission)}
-              disabled={allOn}
+              disabled={allOn || !has(permission)}
               onCheckedChange={() => toggle(permission)}
             />
             {permissionName(t, entry, permission)}
@@ -60,6 +71,7 @@ export function PermissionEditor({
   plugins,
   initial,
   saving,
+  has,
   onSave,
   onCancel,
 }: {
@@ -67,6 +79,8 @@ export function PermissionEditor({
   plugins: Pick<PluginSummary, "id" | "builtIn">[];
   initial: string[];
   saving: boolean;
+  /** Nobody gives or takes a right they do not hold themselves. */
+  has: (permission: string) => boolean;
   onSave: (permissions: string[]) => void;
   onCancel: () => void;
 }) {
@@ -97,6 +111,7 @@ export function PermissionEditor({
                 chosen={chosen}
                 toggle={toggle}
                 plugin={section === "plugins"}
+                has={has}
               />
             ))}
           </div>

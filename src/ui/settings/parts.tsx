@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { FormRow, SectionHeading } from "@/components/form-row";
+import { ErrorLine, FormRow, SectionHeading } from "@/components/form-row";
+import { Button } from "@/components/button";
 import { Switch } from "@/components/switch";
 import { RowLabelContext } from "@/components/row-label";
 import { useInCard } from "@/components/card-context";
@@ -170,6 +171,17 @@ export function PlaceLoading() {
     >
       <Skeleton className="h-control w-form-label max-w-full rounded-control" />
       <Skeleton className="h-control w-form-width max-w-full rounded-control" />
+    </div>
+  );
+}
+
+/** A list the server could not give, with a way to ask again. */
+export function LoadFailed({ onRetry }: { onRetry: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <ErrorLine>{t("settings.loadFailed")}</ErrorLine>
+      <Button onClick={onRetry}>{t("settings.tryAgain")}</Button>
     </div>
   );
 }

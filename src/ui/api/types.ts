@@ -77,6 +77,7 @@ export interface UserInfo {
   display_name?: string | null;
   disabled?: boolean;
   /** Admin user list only, from here down. */
+  above_caller?: boolean;
   email?: string | null;
   disabled_at?: string | null;
   /** "admin" or "pending_approval". */

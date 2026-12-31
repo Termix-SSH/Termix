@@ -28,6 +28,7 @@ import { getErrorMessage } from "@/lib/error-message";
 import { roleLabel } from "@/lib/role-label";
 import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
+import { usePermissions } from "@/hooks/use-permissions";
 import {
   ChecklistIcon,
   PeopleIcon,
@@ -93,6 +94,8 @@ export function CredentialShareModal({
   const [expiryPreset, setExpiryPreset] = useState<ExpiryPresetKey>("never");
   const [customHours, setCustomHours] = useState("");
   const [accessList, setAccessList] = useState<AccessRecord[]>([]);
+  const { has, loaded: rightsLoaded } = usePermissions();
+  const mayShare = !rightsLoaded || has("credentials.share");
   const [loadState, setLoadState] = useState<"loading" | "ready" | "error">(
     "loading",
   );
@@ -262,87 +265,96 @@ export function CredentialShareModal({
       )}
       {loadState === "ready" && (
         <>
-          <SectionCard
-            title={t("hosts.sharing.shareWithSection")}
-            icon={<PeopleIcon />}
-            help={{ core: "sharing" }}
-          >
-            <p className="text-small text-fg-dim">
-              {t("credentials.share.description")}
+          {!mayShare && (
+            <p className="px-3 text-normal text-fg-dim">
+              {t("hosts.sharing.noRight")}
             </p>
-            <ShareRecipients
-              users={shareUsers}
-              roles={shareRoles.map((role) => ({
-                ...role,
-                label: roleLabel(t, role.displayName || role.name),
-              }))}
-              selectedUsers={selectedUserIds}
-              selectedRoles={selectedRoleIds}
-              search={search}
-              onSearch={setSearch}
-              onUserToggle={(id) =>
-                setSelectedUserIds((previous) => toggleTarget(previous, id))
-              }
-              onRoleToggle={(id) =>
-                setSelectedRoleIds((previous) => toggleTarget(previous, id))
-              }
-            />
-            <FormRow
-              label={t("hosts.sharing.permissionLevelLabel")}
-              hint={t(LEVEL_KEYS[permissionLevel].description)}
+          )}
+          {mayShare && (
+            <SectionCard
+              title={t("hosts.sharing.shareWithSection")}
+              icon={<PeopleIcon />}
+              help={{ core: "sharing" }}
             >
-              <Select
-                aria-label={t("hosts.sharing.permissionLevelLabel")}
-                value={permissionLevel}
-                options={permissionOptions}
-                onValueChange={(value) =>
-                  setPermissionLevel(value as CredentialPermissionLevel)
-                }
-              />
-            </FormRow>
-            <FormRow label={t("hosts.sharing.expiryLabel")}>
-              <Select
-                aria-label={t("hosts.sharing.expiryLabel")}
-                value={expiryPreset}
-                onValueChange={(value) =>
-                  setExpiryPreset(value as ExpiryPresetKey)
-                }
-                options={EXPIRY_PRESETS.map(({ key }) => ({
-                  value: key,
-                  label: t(`hosts.sharing.expiry.${key}`),
+              <p className="text-small text-fg-dim">
+                {t("credentials.share.description")}
+              </p>
+              <ShareRecipients
+                users={shareUsers}
+                roles={shareRoles.map((role) => ({
+                  ...role,
+                  label: roleLabel(t, role.displayName || role.name),
                 }))}
+                selectedUsers={selectedUserIds}
+                selectedRoles={selectedRoleIds}
+                search={search}
+                onSearch={setSearch}
+                onUserToggle={(id) =>
+                  setSelectedUserIds((previous) => toggleTarget(previous, id))
+                }
+                onRoleToggle={(id) =>
+                  setSelectedRoleIds((previous) => toggleTarget(previous, id))
+                }
               />
-            </FormRow>
-            {expiryPreset === "custom" && (
-              <FormRow label={t("hosts.sharing.customHoursPlaceholder")}>
-                <Input
-                  type="number"
-                  min={0}
-                  step="any"
-                  autoFocus
-                  value={customHours}
-                  onChange={(event) => setCustomHours(event.target.value)}
+              <FormRow
+                label={t("hosts.sharing.permissionLevelLabel")}
+                hint={t(LEVEL_KEYS[permissionLevel].description)}
+              >
+                <Select
+                  aria-label={t("hosts.sharing.permissionLevelLabel")}
+                  value={permissionLevel}
+                  options={permissionOptions}
+                  onValueChange={(value) =>
+                    setPermissionLevel(value as CredentialPermissionLevel)
+                  }
                 />
               </FormRow>
-            )}
-            <FormActions>
-              <Button
-                variant="primary"
-                busy={submitting}
-                disabled={
-                  selectedCount === 0 ||
-                  submitting ||
-                  (expiryPreset === "custom" && !durationHours)
-                }
-                onClick={() => void handleShare()}
-              >
-                <ShareAndroidIcon />
-                {selectedCount > 0
-                  ? t("hosts.sharing.shareWithCount", { count: selectedCount })
-                  : t("hosts.sharing.shareButton")}
-              </Button>
-            </FormActions>
-          </SectionCard>
+              <FormRow label={t("hosts.sharing.expiryLabel")}>
+                <Select
+                  aria-label={t("hosts.sharing.expiryLabel")}
+                  value={expiryPreset}
+                  onValueChange={(value) =>
+                    setExpiryPreset(value as ExpiryPresetKey)
+                  }
+                  options={EXPIRY_PRESETS.map(({ key }) => ({
+                    value: key,
+                    label: t(`hosts.sharing.expiry.${key}`),
+                  }))}
+                />
+              </FormRow>
+              {expiryPreset === "custom" && (
+                <FormRow label={t("hosts.sharing.customHoursPlaceholder")}>
+                  <Input
+                    type="number"
+                    min={0}
+                    step="any"
+                    autoFocus
+                    value={customHours}
+                    onChange={(event) => setCustomHours(event.target.value)}
+                  />
+                </FormRow>
+              )}
+              <FormActions>
+                <Button
+                  variant="primary"
+                  busy={submitting}
+                  disabled={
+                    selectedCount === 0 ||
+                    submitting ||
+                    (expiryPreset === "custom" && !durationHours)
+                  }
+                  onClick={() => void handleShare()}
+                >
+                  <ShareAndroidIcon />
+                  {selectedCount > 0
+                    ? t("hosts.sharing.shareWithCount", {
+                        count: selectedCount,
+                      })
+                    : t("hosts.sharing.shareButton")}
+                </Button>
+              </FormActions>
+            </SectionCard>
+          )}
 
           <SectionCard
             title={t("hosts.sharing.currentAccess")}
@@ -382,6 +394,7 @@ export function CredentialShareModal({
                           <Select
                             aria-label={t("hosts.sharing.permissionLevelLabel")}
                             value={levelOf(record)}
+                            disabled={!mayShare}
                             options={permissionOptions}
                             onValueChange={(value) =>
                               void handleLevelChange(
