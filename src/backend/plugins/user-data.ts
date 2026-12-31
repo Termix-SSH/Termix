@@ -34,7 +34,7 @@ const TO_SEAL = "psplain:v1:";
  * Rows that never come in from a file: they give access, sign someone in or
  * describe something running on the server the file came from.
  */
-export const NOT_IMPORTED = new Set([
+const NOT_IMPORTED = new Set([
   "p_snippets_snippet_access",
   "p_session_sharing_shares",
   "p_file_manager_uploads",

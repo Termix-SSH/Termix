@@ -18,10 +18,7 @@ export interface ExportPayload {
  * What each optional group carries. Every other key belongs to the connection
  * and always goes, so a new host field is never left out by accident.
  */
-const FIELD_GROUP_KEYS: Record<
-  Exclude<FieldGroup, "connection">,
-  string[]
-> = {
+const FIELD_GROUP_KEYS: Record<Exclude<FieldGroup, "connection">, string[]> = {
   notes: ["notes", "customFields"],
   tags: ["tags", "pin", "color", "icon", "careful"],
   proxy: [
@@ -186,10 +183,7 @@ function maskLogins(logins: unknown): unknown {
     if (copy.fields && typeof copy.fields === "object") {
       copy.fields = Object.fromEntries(
         Object.entries(copy.fields as Record<string, unknown>).map(
-          ([key, value]) => [
-            key,
-            SECRET_NAME.test(key) ? hide(value) : value,
-          ],
+          ([key, value]) => [key, SECRET_NAME.test(key) ? hide(value) : value],
         ),
       );
     }
