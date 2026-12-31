@@ -885,6 +885,7 @@
 - Uploading a certificate says when the certificates in the file are in the wrong order or did not sign yours
 - The server log in the diagnostics page shows new lines on a server that just started, and goes on after a restart
 - The audit log says when it can't be loaded instead of looking empty
+- The desktop app only finishes a browser sign in with the answer to that sign in, and a stray request no longer ends it
 
 ### Removed
 

@@ -583,10 +583,19 @@ export function generatePkceCodeChallenge(verifier: string): string {
   return crypto.createHash("sha256").update(verifier).digest("base64url");
 }
 
-/** The desktop app's loopback listener for a callback port it sent. */
-export function getDesktopCallbackUrl(value: unknown): string | null {
+/**
+ * The desktop app's loopback listener for a callback port it sent. Its state
+ * goes back with the answer, so the app knows the login is its own.
+ */
+export function getDesktopCallbackUrl(
+  value: unknown,
+  state?: unknown,
+): string | null {
   if (typeof value !== "string" || !/^\d+$/.test(value)) return null;
   const port = Number(value);
   if (!Number.isInteger(port) || port < 1 || port > 65535) return null;
-  return `http://localhost:${port}/oidc-callback`;
+  const url = `http://localhost:${port}/oidc-callback`;
+  if (state === undefined || state === "") return url;
+  if (typeof state !== "string" || !/^[\w-]{22,128}$/.test(state)) return null;
+  return `${url}?state=${state}`;
 }

@@ -125,8 +125,13 @@ const electronAPI = {
   // leaves the app running in the tray.
   setTrayNoticeText: (text) => ipcRenderer.send("set-tray-notice-text", text),
 
-  externalBrowserLogin: (authUrl, callbackPort) =>
-    ipcRenderer.invoke("external-browser-login", authUrl, callbackPort),
+  externalBrowserLogin: (authUrl, callbackPort, callbackState) =>
+    ipcRenderer.invoke(
+      "external-browser-login",
+      authUrl,
+      callbackPort,
+      callbackState,
+    ),
 
   // The server the sign in panel is about to show, null when it closes.
   setSignInServer: (serverUrl) =>

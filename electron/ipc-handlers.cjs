@@ -16,6 +16,7 @@ const {
 } = require("./main-window.cjs");
 const { signInThroughProxy } = require("./proxy-login.cjs");
 const {
+  isCallbackState,
   isExternalLoginUrl,
   isCallbackPort,
   waitForExternalLogin,
@@ -231,15 +232,19 @@ function registerLogins({
   // External login through the system browser (RFC 8252).
   ipc.handle(
     "external-browser-login",
-    async (_event, authUrl, callbackPort) => {
+    async (_event, authUrl, callbackPort, callbackState) => {
       if (!isExternalLoginUrl(authUrl)) {
         return { success: false, error: "Invalid authentication URL" };
       }
       if (!isCallbackPort(callbackPort)) {
         return { success: false, error: "Invalid callback port" };
       }
+      if (callbackState !== undefined && !isCallbackState(callbackState)) {
+        return { success: false, error: "Invalid callback state" };
+      }
       return waitForExternalLogin({
         port: callbackPort,
+        state: callbackState,
         openBrowser: () => shell.openExternal(authUrl),
         log,
       });

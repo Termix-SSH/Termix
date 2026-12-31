@@ -81,9 +81,12 @@ const IPC_ARGS = {
   ],
   "set-title-bar-overlay": (colors) => [v.titleBarColors(colors)],
   // The handler answers a bad URL or port itself, so only types are checked.
-  "external-browser-login": (authUrl, callbackPort) => [
+  "external-browser-login": (authUrl, callbackPort, callbackState) => [
     v.string(authUrl, { min: 1, max: 8192, name: "authUrl" }),
     Number.isInteger(callbackPort) ? callbackPort : -1,
+    ...(callbackState === undefined
+      ? []
+      : [v.string(callbackState, { min: 1, max: 128, name: "callbackState" })]),
   ],
   "set-sign-in-server": (serverUrl) => [
     serverUrl === null

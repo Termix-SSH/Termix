@@ -21,6 +21,14 @@ function isCallbackPort(value) {
   return Number.isInteger(value) && value >= 1024 && value <= 65535;
 }
 
+/**
+ * The random text a login page makes for one login.
+ * @param {unknown} value
+ */
+function isCallbackState(value) {
+  return typeof value === "string" && /^[A-Za-z0-9_-]{22,128}$/.test(value);
+}
+
 /** @typedef {import("../src/types/desktop-bridge.js").ExternalLoginResult} LoginResult */
 
 const CALLBACK_PATH = "/oidc-callback";
@@ -49,12 +57,13 @@ function resultPage(title) {
 }
 
 /**
+ * What the server sent back, or null when this is no answer to a login.
  * @param {URL} url
- * @returns {LoginResult}
+ * @returns {LoginResult | null}
  */
 function readCallback(url) {
-  const secondFactor = url.searchParams.get("second_factor") === "1";
-  if (secondFactor) {
+  if (url.searchParams.get("second_factor") === "1") {
+    if (!url.searchParams.get("temp_token")) return null;
     return {
       success: false,
       secondFactor: true,
@@ -63,12 +72,11 @@ function readCallback(url) {
     };
   }
   if (url.searchParams.get("success") === "true") {
-    return { success: true, token: url.searchParams.get("token") };
+    const token = url.searchParams.get("token");
+    return token ? { success: true, token } : null;
   }
-  return {
-    success: false,
-    error: url.searchParams.get("error") || "Authentication failed",
-  };
+  const error = url.searchParams.get("error");
+  return error ? { success: false, error } : null;
 }
 
 /** @type {{ cancel: (reason: string) => void } | null} */
@@ -78,10 +86,12 @@ let current = null;
  * Waits for the identity provider to send the browser back to
  * http://localhost:<port>/oidc-callback. Listens on 127.0.0.1 and ::1, since
  * a browser may send localhost to either one. A new login stops the one
- * before it. Resolves once with the result.
+ * before it. Resolves once with the result. Only an answer with this login's
+ * state counts. The sign in page of a server before 27.1 gives none.
  * @param {{
  *   http?: Pick<typeof import("http"), "createServer">,
  *   port: number,
+ *   state?: string,
  *   openBrowser: () => unknown,
  *   timeoutMs?: number,
  *   graceMs?: number,
@@ -92,6 +102,7 @@ let current = null;
 function waitForExternalLogin({
   http = require("http"),
   port,
+  state,
   openBrowser,
   timeoutMs = TIMEOUT_MS,
   graceMs = GRACE_MS,
@@ -139,7 +150,11 @@ function waitForExternalLogin({
       // The browser comes back as a page of its own. A request another page
       // makes in the background is not the login.
       const dest = req.headers["sec-fetch-dest"];
-      if (url.pathname !== CALLBACK_PATH || (dest && dest !== "document")) {
+      const isPage =
+        url.pathname === CALLBACK_PATH && (!dest || dest === "document");
+      const isOurs = !state || url.searchParams.get("state") === state;
+      const result = isOurs ? readCallback(url) : null;
+      if (!isPage || (!settled && !result)) {
         res.writeHead(404, { "Content-Type": "text/plain" });
         res.end("Not found");
         return;
@@ -149,11 +164,10 @@ function waitForExternalLogin({
         "Cache-Control": "no-store",
         "Referrer-Policy": "no-referrer",
       });
-      if (settled) {
+      if (settled || !result) {
         res.end(resultPage(resultTitle));
         return;
       }
-      const result = readCallback(url);
       res.end(
         resultPage(
           result.success || result.secondFactor
@@ -219,6 +233,7 @@ function waitForExternalLogin({
 module.exports = {
   isExternalLoginUrl,
   isCallbackPort,
+  isCallbackState,
   waitForExternalLogin,
   CALLBACK_PATH,
 };

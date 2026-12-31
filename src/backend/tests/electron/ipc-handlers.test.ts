@@ -217,13 +217,14 @@ describe("logins", () => {
   });
 
   it("only sends the browser to web addresses, on the login's own ports", async () => {
-    for (const [url, port] of [
+    for (const [url, port, state] of [
       ["file:///etc/passwd", 17832],
       ["https://sso.example/", 22],
+      ["https://sso.example/", 17832, "short"],
     ]) {
-      expect(await h.call("external-browser-login", url, port)).toMatchObject({
-        success: false,
-      });
+      expect(
+        await h.call("external-browser-login", url, port, state),
+      ).toMatchObject({ success: false });
     }
     expect(h.electron.shell.openExternal).not.toHaveBeenCalled();
   });

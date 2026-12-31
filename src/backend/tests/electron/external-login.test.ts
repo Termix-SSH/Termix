@@ -67,10 +67,15 @@ describe("waitForExternalLogin", () => {
     const port = await freePort();
     await waitForExternalLogin({
       port,
-      openBrowser: () => get("127.0.0.1", port, "/oidc-callback?success=true"),
+      openBrowser: () =>
+        get("127.0.0.1", port, "/oidc-callback?success=true&token=a"),
       graceMs: 2000,
     });
-    const again = await get("127.0.0.1", port, "/oidc-callback?success=true");
+    const again = await get(
+      "127.0.0.1",
+      port,
+      "/oidc-callback?success=true&token=a",
+    );
     expect(again.status).toBe(200);
     expect(again.body).toContain("Authentication successful!");
   });

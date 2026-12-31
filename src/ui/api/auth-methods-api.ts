@@ -186,6 +186,7 @@ export async function startLoginRedirect(
     instanceId?: string;
     rememberMe?: boolean;
     desktopCallbackPort?: number;
+    desktopCallbackState?: string;
     /** The mobile app's address, so the login goes straight back to it. */
     appCallbackUrl?: string;
   },
@@ -198,6 +199,7 @@ export async function startLoginRedirect(
           instance: params.instanceId,
           rememberMe: params.rememberMe,
           desktopCallbackPort: params.desktopCallbackPort,
+          desktopCallbackState: params.desktopCallbackState,
           appCallbackUrl: params.appCallbackUrl,
         },
       },

@@ -352,6 +352,8 @@ export interface DesktopBridge {
   externalBrowserLogin: (
     authUrl: string,
     callbackPort: number,
+    /** Comes back with the answer, so no other answer counts. */
+    callbackState?: string,
   ) => Promise<ExternalLoginResult>;
   /** Signs in to a login proxy in front of a server. */
   /** The server the sign in panel shows, so its frame headers are dropped. */

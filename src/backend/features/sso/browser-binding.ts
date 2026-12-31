@@ -89,11 +89,15 @@ export function loginReturnFor(
   request: PluginLoginRequest,
   baseUrl: string,
 ): { returnTo: string; sameBrowser: boolean } {
-  const { desktopCallbackPort, appCallbackUrl } = request.query;
+  const { desktopCallbackPort, desktopCallbackState, appCallbackUrl } =
+    request.query;
   if (desktopCallbackPort !== undefined && desktopCallbackPort !== "") {
-    const url = getDesktopCallbackUrl(desktopCallbackPort);
+    const url = getDesktopCallbackUrl(
+      desktopCallbackPort,
+      desktopCallbackState,
+    );
     if (!url) {
-      throw new LoginMethodError("Invalid desktop callback port", 400);
+      throw new LoginMethodError("Invalid desktop callback", 400);
     }
     return { returnTo: url, sameBrowser: false };
   }

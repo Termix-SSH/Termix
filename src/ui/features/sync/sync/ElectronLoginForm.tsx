@@ -100,6 +100,7 @@ export function ElectronLoginForm({
           token,
           authUrl,
           callbackPort,
+          callbackState,
           providerId,
         } = event.data;
 
@@ -143,6 +144,7 @@ export function ElectronLoginForm({
           const result = await bridge.externalBrowserLogin(
             authUrl,
             callbackPort,
+            callbackState,
           );
           if (result.success && result.token) {
             await handleAuthSuccess(result.token);
