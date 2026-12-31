@@ -376,6 +376,7 @@
 - Plugin screens run on their own frozen set of parts, so changes to the app's own screens don't change how they look or work
 - The app has one built-in layout: the sidebar, tabs, settings and dashboard. People who picked the Original, Host, Terminal, Simple or Wall Display layout get it on their next login. Their saved dashboard, host row settings, open folders and sidebar width come with them
 - A new look: Dark and Light themes that follow the system, the system font, GitHub's icons and one clear line wherever two areas meet. The 13 older themes (Catppuccin, Dracula, Gruvbox, Nord, One Dark, Solarized, Tokyo Night, high contrast, colorblind and the original look) are presets on the new look, a saved choice keeps its theme, and the terminal takes the theme's colors unless you picked a scheme
+- A server updated from an older version stays dark for anyone who never picked a theme. Admins can change the default in Look
 - Menus, dialogs, tabs, tooltips and hover colors show at once, with no animations. Spinners only show when something takes longer than a moment
 - New logo colors to match the new look
 - The Homepage is part of the dashboard: one page and one grid with the dashboard cards and the Homepage widgets. Saved Homepage widgets show under the saved dashboard cards, and plugin widgets and cards keep working
