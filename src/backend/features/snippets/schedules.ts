@@ -310,7 +310,10 @@ export function createSnippetSchedules(deps: {
     const hosts = await hostsFor(row);
     if (hosts.length === 0) return { error: REASONS.noHosts };
 
-    const runHost = async (hostId: number): Promise<ExecOutcome> => {
+    const runHost = async (
+      hostId: number,
+      stopped: AbortSignal,
+    ): Promise<ExecOutcome> => {
       if (!(await ctx.hosts.checkAccess(hostId, "edit")).hasAccess) {
         return refused(REASONS.access);
       }
@@ -334,7 +337,7 @@ export function createSnippetSchedules(deps: {
       return withLimits({ hostId }, () =>
         execute(ctx, userId, content, hostId, inputValues, secretValues, {
           timeoutMs: row.timeLimit * 60_000,
-          signal,
+          signal: AbortSignal.any([signal, stopped]),
         }),
       );
     };

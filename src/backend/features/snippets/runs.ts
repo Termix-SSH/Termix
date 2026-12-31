@@ -2,11 +2,15 @@ import { randomUUID } from "node:crypto";
 import { jobs } from "../../jobs/jobs.js";
 import type { FeatureContext } from "../types.js";
 import { executeOnHost, type ExecOutcome } from "./execute-routes.js";
+import { keepTail } from "./output.js";
 
 export const KEEP_RUNS = 20;
 const RUN_CONCURRENCY = 4;
 export const MAX_RUN_HOSTS = 200;
-const MAX_OUTPUT = 64 * 1024;
+/** What a run keeps of each stream, shared between its hosts. */
+const RUN_OUTPUT = 1024 * 1024;
+const MOST_PER_HOST = 64 * 1024;
+const LEAST_PER_HOST = 4 * 1024;
 
 type HostRunState = "waiting" | "running" | "ok" | "failed" | "skipped";
 
@@ -35,27 +39,26 @@ export interface SnippetRun {
   error?: string;
 }
 
-function clip(text: unknown): string {
-  const value = typeof text === "string" ? text : "";
-  return value.length > MAX_OUTPUT ? value.slice(-MAX_OUTPUT) : value;
-}
+const outputPerHost = (hosts: number) =>
+  Math.max(
+    LEAST_PER_HOST,
+    Math.min(MOST_PER_HOST, Math.floor(RUN_OUTPUT / hosts)),
+  );
 
 /** What one host's answer means for the results table. */
-export function hostResult(outcome: ExecOutcome): Partial<HostRun> {
+export function hostResult(outcome: ExecOutcome, hosts = 1): Partial<HostRun> {
   const body = outcome.body;
+  const max = outputPerHost(hosts);
+  const clip = (text: unknown) =>
+    typeof text === "string" ? keepTail(text, max) : "";
   const exitCode = typeof body.exitCode === "number" ? body.exitCode : null;
   const ok = outcome.status === 200 && body.success === true;
-  const error =
-    typeof body.error === "string" && body.error
-      ? body.error
-      : typeof body.errorOutput === "string" && body.errorOutput
-        ? body.errorOutput
-        : null;
+  const error = clip(body.error) || clip(body.errorOutput) || null;
   return {
-    state: ok ? "ok" : "failed",
+    state: body.stopped ? "skipped" : ok ? "ok" : "failed",
     exitCode,
     output: clip(body.output),
-    error: error ? clip(error) : null,
+    error,
   };
 }
 
@@ -144,10 +147,11 @@ export function createRunStore(
         secretValues: Record<string, string>;
         scheduleId?: number;
         /** How one host is run, when a schedule adds its own checks. */
-        runHost?: (hostId: number) => Promise<ExecOutcome>;
+        runHost?: (hostId: number, stop: AbortSignal) => Promise<ExecOutcome>;
       },
     ): { run: SnippetRun; done: Promise<void> } {
-      let stopped = false;
+      const stopping = new AbortController();
+      const { signal } = stopping;
       const entry: SnippetRun = {
         id: randomUUID(),
         jobId: "",
@@ -184,32 +188,41 @@ export function createRunStore(
         hostIds: input.hosts.map((host) => host.id),
         link: { tabType: "snippets", data: { runId: entry.id } },
         persist: true,
-        stop: () => {
-          stopped = true;
-        },
+        stop: () => stopping.abort(),
       });
       entry.jobId = job.id;
       remember(input.userId, entry);
       job.update({ progress: { done: 0, total, unit: "items" } });
 
-      let finished = 0;
-      let next = 0;
-      const worker = async () => {
-        while (next < total && !stopped) {
-          const host = entry.hosts[next++];
-          host.state = "running";
-          const began = Date.now();
-          const outcome = input.runHost
-            ? await input.runHost(host.hostId)
-            : await run(
+      /** A host that throws fails on its own and the others go on. */
+      const outcomeOf = async (hostId: number): Promise<ExecOutcome> => {
+        try {
+          return await (input.runHost
+            ? input.runHost(hostId, signal)
+            : run(
                 ctx,
                 input.userId,
                 input.snippet.content,
-                host.hostId,
+                hostId,
                 input.inputValues,
                 input.secretValues,
-              );
-          Object.assign(host, hostResult(outcome), {
+                { signal },
+              ));
+        } catch (error) {
+          ctx.log.error("A snippet run failed on a host", error);
+          return { status: 500, body: { error: "Failed to run on this host" } };
+        }
+      };
+
+      let finished = 0;
+      let next = 0;
+      const worker = async () => {
+        while (next < total && !signal.aborted) {
+          const host = entry.hosts[next++];
+          host.state = "running";
+          const began = Date.now();
+          const outcome = await outcomeOf(host.hostId);
+          Object.assign(host, hostResult(outcome, total), {
             durationMs: Date.now() - began,
           });
           finished++;
@@ -225,7 +238,7 @@ export function createRunStore(
         }
         entry.endedAt = new Date().toISOString();
         const failed = entry.hosts.filter((h) => h.state === "failed").length;
-        if (stopped) {
+        if (signal.aborted) {
           entry.state = "stopped";
           job.stopped();
         } else {

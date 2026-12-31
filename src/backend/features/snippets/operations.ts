@@ -107,10 +107,14 @@ export function registerOperations(ctx: FeatureContext, deps: Deps): void {
         (client) => execCommand(client as Client, command, TIMEOUT_MS),
       );
       // Saved secrets never reach run history.
-      const output = maskSecrets(
+      const all = maskSecrets(
         [stdout, stderr].filter(Boolean).join("\n"),
         secrets,
-      ).slice(0, MAX_OUTPUT);
+      );
+      const output =
+        all.length > MAX_OUTPUT
+          ? `${all.slice(0, MAX_OUTPUT)}\n[Rest of output cut]`
+          : all;
       if (code !== 0)
         throw new Error(`Exited with code ${code}: ${output.slice(0, 500)}`);
       return {

@@ -1,16 +1,14 @@
 import type { Request, Response, Router } from "express";
 import type { FeatureContext } from "../types.js";
 import type { SnippetRepository } from "./repository.js";
-import type { ClientChannel } from "ssh2";
 import {
   createSnippetExecutionResult,
-  endsWithSudoPrompt,
   getSnippetExecutionTimeoutMs,
-  maskSecrets,
-  MAX_SUDO_ANSWERS,
   usesSudo,
   resolveSnippetCommand,
 } from "./execution.js";
+import { OutputTail } from "./output.js";
+import { RunStoppedError, runRemoteCommand } from "./remote-command.js";
 import { classifySshError, CommandTimeoutError } from "./ssh-errors.js";
 import type { SecretStore } from "./secrets.js";
 import {
@@ -35,6 +33,53 @@ export interface ExecOutcome {
   body: Record<string, unknown>;
 }
 
+/** What the run gives back when somebody stopped it. */
+function stopped(output: string, errorOutput: string): ExecOutcome {
+  return {
+    status: 200,
+    body: {
+      success: false,
+      stopped: true,
+      exitCode: null,
+      output,
+      ...(errorOutput ? { error: errorOutput } : {}),
+    },
+  };
+}
+
+/** The status and body for a command that did not come to an end. */
+async function failedRun(
+  ctx: FeatureContext,
+  targetId: number,
+  err: unknown,
+): Promise<ExecOutcome> {
+  // The command ran but outlived the limit: not an internal error, and
+  // what it printed so far is still worth returning.
+  if (err instanceof CommandTimeoutError) {
+    return {
+      status: 504,
+      body: {
+        error: `Command timed out after ${err.timeoutMs / 1000}s`,
+        code: "COMMAND_TIMEOUT",
+        output: err.output,
+        errorOutput: err.errorOutput,
+      },
+    };
+  }
+  const host = await ctx.ssh.resolveHost(targetId).catch(() => null);
+  const target = host ? `${host.username}@${host.ip}` : `host ${targetId}`;
+  const failure = classifySshError(err, target);
+  if (failure) {
+    ctx.log.warn(`Snippet execution failed: ${failure.error}`);
+    return {
+      status: failure.status,
+      body: { error: failure.error, code: failure.code },
+    };
+  }
+  logError(ctx, "Failed to execute snippet", err, "snippet_execute_failed");
+  return { status: 500, body: { error: "Failed to execute snippet" } };
+}
+
 /**
  * Runs a resolved snippet on one host the user may edit and says what to
  * answer: the result, or the error status and body. Never throws.
@@ -49,7 +94,7 @@ export async function executeOnHost(
   limits: { timeoutMs?: number; signal?: AbortSignal } = {},
 ): Promise<ExecOutcome> {
   let connection: Awaited<ReturnType<typeof ctx.ssh.connect>> | undefined;
-  const mask = (text: string) => maskSecrets(text, secretValues);
+  let streams: { stdout: OutputTail; stderr: OutputTail } | undefined;
   try {
     connection = await ctx.ssh.connect(targetId, {
       purpose: "plugin",
@@ -75,10 +120,6 @@ export async function executeOnHost(
       secretValues,
     );
 
-    const client = connection.client as import("ssh2").Client;
-    let output = "";
-    let errorOutput = "";
-
     // Opt in: answer sudo's prompt with the host's sudo password, as the
     // terminal does. sudo only prompts on a pty.
     const sudoPassword =
@@ -86,100 +127,49 @@ export async function executeOnHost(
       (await ctx.settings.getUser<boolean>(userId, "fillSudoPassword")) === true
         ? await hostSudoPassword(ctx, targetId)
         : undefined;
-    let sudoAnswers = 0;
 
-    const result = await new Promise<
-      ReturnType<typeof createSnippetExecutionResult>
-    >((resolve, reject) => {
-      // The server wide limit and the caller's own, whichever is shorter.
-      const caps = [getSnippetExecutionTimeoutMs(), limits.timeoutMs].filter(
-        (value): value is number => !!value,
-      );
-      const timeoutMs = caps.length ? Math.min(...caps) : undefined;
-      let timeout: NodeJS.Timeout | undefined;
+    const hidden = sudoPassword
+      ? { ...secretValues, "sudo password": sudoPassword }
+      : secretValues;
+    streams = {
+      stdout: new OutputTail(hidden),
+      stderr: new OutputTail(hidden),
+    };
 
-      client.on("error", (err) => {
-        clearTimeout(timeout);
-        reject(err);
-      });
-
-      const onExec = (err: Error | undefined, stream: ClientChannel) => {
-        if (err) return reject(err);
-
-        limits.signal?.addEventListener(
-          "abort",
-          () => {
-            stream.close();
-            reject(new Error("The run was stopped"));
-          },
-          { once: true },
-        );
-
-        if (timeoutMs) {
-          timeout = setTimeout(() => {
-            stream.close();
-            reject(new CommandTimeoutError(timeoutMs, output, errorOutput));
-          }, timeoutMs);
-        }
-
-        stream.on("close", (exitCode: number | null) => {
-          clearTimeout(timeout);
-          resolve(createSnippetExecutionResult(exitCode, output, errorOutput));
-        });
-        stream.on("data", (data: Buffer) => {
-          output += data.toString();
-          if (
-            sudoPassword &&
-            sudoAnswers < MAX_SUDO_ANSWERS &&
-            endsWithSudoPrompt(output)
-          ) {
-            sudoAnswers++;
-            stream.write(`${sudoPassword}\n`);
-          }
-        });
-        stream.stderr.on("data", (data: Buffer) => {
-          errorOutput += data.toString();
-        });
-      };
-
-      if (sudoPassword) client.exec(resolvedCommand, { pty: true }, onExec);
-      else client.exec(resolvedCommand, onExec);
-    });
+    // The server wide limit and the caller's own, whichever is shorter.
+    const caps = [getSnippetExecutionTimeoutMs(), limits.timeoutMs].filter(
+      (value): value is number => !!value,
+    );
+    const exit = await runRemoteCommand(
+      connection.client as import("ssh2").Client,
+      resolvedCommand,
+      {
+        ...streams,
+        sudoPassword,
+        timeoutMs: caps.length ? Math.min(...caps) : undefined,
+        signal: limits.signal,
+      },
+    );
 
     return {
       status: 200,
       body: {
-        ...result,
-        output: mask(result.output),
-        ...(result.error ? { error: mask(result.error) } : {}),
+        ...createSnippetExecutionResult(
+          exit.exitCode,
+          streams.stdout.text(),
+          streams.stderr.text(),
+          exit.signal,
+        ),
       },
     };
   } catch (err) {
-    // The command ran but outlived the limit: not an internal error, and
-    // what it printed so far is still worth returning.
-    if (err instanceof CommandTimeoutError) {
-      return {
-        status: 504,
-        body: {
-          error: `Command timed out after ${err.timeoutMs / 1000}s`,
-          code: "COMMAND_TIMEOUT",
-          output: mask(err.output),
-          errorOutput: mask(err.errorOutput),
-        },
-      };
+    if (err instanceof RunStoppedError) {
+      return stopped(
+        streams?.stdout.text() ?? "",
+        streams?.stderr.text() ?? "",
+      );
     }
-    const host = await ctx.ssh.resolveHost(targetId).catch(() => null);
-    const target = host ? `${host.username}@${host.ip}` : `host ${targetId}`;
-    const failure = classifySshError(err, target);
-    if (failure) {
-      ctx.log.warn(`Snippet execution failed: ${failure.error}`);
-      return {
-        status: failure.status,
-        body: { error: failure.error, code: failure.code },
-      };
-    }
-    logError(ctx, "Failed to execute snippet", err, "snippet_execute_failed");
-    return { status: 500, body: { error: "Failed to execute snippet" } };
+    return failedRun(ctx, targetId, err);
   } finally {
     connection?.dispose();
   }
