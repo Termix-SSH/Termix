@@ -226,6 +226,8 @@ export function registerExecuteRoutes(
    *           output/error carry what the command printed.
    *       400:
    *         description: Snippet ID and host ID are required, or the snippet is a note.
+   *       403:
+   *         description: No edit access to the host.
    *       404:
    *         description: Snippet or host not found.
    *       409:

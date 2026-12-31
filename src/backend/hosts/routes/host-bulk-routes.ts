@@ -116,6 +116,8 @@ export function registerHostBulkRoutes(
    *         description: Bulk update completed.
    *       400:
    *         description: Invalid request body.
+   *       404:
+   *         description: None of the hosts can be changed by the caller.
    */
   router.patch(
     "/bulk-update",

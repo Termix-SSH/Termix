@@ -463,9 +463,13 @@
       "access": "user",
       "resource": {
         "kind": "host",
-        "min": "edit"
+        "min": "manage"
       },
-      "destructive": true
+      "destructive": true,
+      "expect": {
+        "share-manage": "refuse"
+      },
+      "note": "Only the owner deletes a host"
     },
     "GET /host/db/host/:id": {
       "access": "user",
@@ -1527,6 +1531,7 @@
     },
     "PATCH /rbac/host/:id/access/:accessId": {
       "access": "user",
+      "permission": "hosts.share",
       "resource": {
         "kind": "host",
         "min": "manage"
@@ -1544,7 +1549,7 @@
       "permission": "hosts.share",
       "resource": {
         "kind": "host",
-        "min": "edit"
+        "min": "manage"
       },
       "body": {
         "targets": [
@@ -2211,7 +2216,7 @@
       "access": "user",
       "resource": {
         "kind": "host",
-        "min": "connect"
+        "min": "edit"
       },
       "body": {
         "enabled": true
@@ -4241,7 +4246,7 @@
       "permission": "tunnels.use",
       "resource": {
         "kind": "host",
-        "min": "connect"
+        "min": "edit"
       },
       "destructive": true,
       "body": {
@@ -4254,7 +4259,7 @@
       "permission": "tunnels.use",
       "resource": {
         "kind": "host",
-        "min": "connect",
+        "min": "edit",
         "key": "hostId"
       },
       "body": {
@@ -4268,7 +4273,7 @@
       "permission": "tunnels.use",
       "resource": {
         "kind": "host",
-        "min": "connect"
+        "min": "edit"
       },
       "destructive": true,
       "body": {
@@ -4325,7 +4330,7 @@
       "permission": "tunnels.use",
       "resource": {
         "kind": "host",
-        "min": "connect"
+        "min": "edit"
       },
       "body": {
         "connections": []
