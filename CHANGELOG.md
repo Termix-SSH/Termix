@@ -653,6 +653,7 @@
 - Two accounts on one desktop can have the same snippets, folders and layouts, and each follows its own server's host defaults
 - The first sync of thousands of hosts no longer freezes the app or the server while it runs
 - A change that was saved right before the connection dropped no longer shows as a conflict in sync
+- A linked desktop gets the same details of a host shared with you as the host list shows
 - Hosts, sites and tunnels that connect through the linked server work behind a system proxy or HTTPS_PROXY
 - The client certificate button in the Sync proxy settings can be reached with the keyboard
 - An action no longer waits behind status checks of hosts that don't answer

@@ -56,6 +56,11 @@ import {
   writeAdminDefaults,
   writeHostDefault,
 } from "./host-defaults.js";
+import {
+  connectLevelSees,
+  withoutOwnerPrivateOptions,
+} from "../hosts/host-normalizers.js";
+import { parseSshOptions } from "../hosts/ssh-options.js";
 import { decodeSetup } from "../hosts/templates/setup.js";
 import { templateFromWire, templateToWire } from "./host-templates.js";
 import { getErrorMessage } from "../utils/error-message.js";
@@ -744,12 +749,32 @@ function storedForm(field: string, value: unknown): unknown {
   return value;
 }
 
+/** SSH options name files on the owner's side, which stay with the owner. */
+function withoutOwnerPaths(field: string, value: unknown): unknown {
+  if (field !== "sshOptions" || !value) return value;
+  return withoutOwnerPrivateOptions(parseSshOptions(value));
+}
+
 /** The columns of a shared host, without its secrets when they stay here. */
-function sharedHostColumns(host: SyncRow, withheld: boolean): SyncRow {
+function sharedHostColumns(
+  host: SyncRow,
+  withheld: boolean,
+  level: string,
+): SyncRow {
+  const columns = getTableColumns(hosts) as Record<
+    string,
+    { notNull: boolean } | undefined
+  >;
   const wire: SyncRow = {};
   for (const [field, value] of Object.entries(host)) {
     if (SHARED_HOST_DROP.includes(field) || field === "loginRequired") continue;
-    wire[field] = storedForm(field, value);
+    const seen =
+      level !== "connect" ||
+      connectLevelSees(field) ||
+      field.startsWith("hostKey");
+    if (seen) wire[field] = storedForm(field, withoutOwnerPaths(field, value));
+    // Sent empty, so an older copy does not keep it.
+    else if (columns[field]?.notNull === false) wire[field] = null;
   }
   // Always sent, so a copy never keeps a login the share no longer has.
   for (const field of SHARED_HOST_SECRETS) {
@@ -819,7 +844,7 @@ async function loadSharedHosts(userId: string): Promise<SyncRow[]> {
       // Connect and view recipients reach the host through the server, so
       // their copy carries no login.
       const withheld = loginRequired || !SECRET_LEVELS.has(permissionLevel);
-      const wire = sharedHostColumns(host, withheld);
+      const wire = sharedHostColumns(host, withheld, permissionLevel);
       wire.jumpHosts = await jumpHostsToSyncIds(host.jumpHosts);
       wire.pluginSettings = pluginSettings.get(hostId) ?? {};
       const protocolAuth = await exportSharedProtocolLogins(

@@ -430,6 +430,19 @@ const CONNECT_LEVEL_FIELDS = new Set([
   "updatedAt",
 ]);
 
+export function withoutOwnerPrivateOptions(
+  options: object,
+): Record<string, unknown> {
+  const copy = { ...(options as Record<string, unknown>) };
+  for (const key of OWNER_PRIVATE_SSH_OPTION_FIELDS) delete copy[key];
+  return copy;
+}
+
+/** Whether someone with only the connect level may see this field of a host. */
+export function connectLevelSees(field: string): boolean {
+  return CONNECT_LEVEL_FIELDS.has(field);
+}
+
 /**
  * Shapes a shared host row for its recipient. Secrets are always stripped
  * (all levels); connect-level recipients are additionally reduced to
@@ -451,9 +464,7 @@ export function sanitizeHostForRecipient(
   for (const field of ["terminalConfig", "sshOptions"] as const) {
     const value = stripped[field];
     if (value && typeof value === "object" && !Array.isArray(value)) {
-      const copy = { ...(value as Record<string, unknown>) };
-      for (const key of OWNER_PRIVATE_SSH_OPTION_FIELDS) delete copy[key];
-      stripped[field] = copy;
+      stripped[field] = withoutOwnerPrivateOptions(value);
     }
   }
   const authOverrides =
@@ -487,7 +498,7 @@ export function sanitizeHostForRecipient(
 
   const reduced: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(stripped)) {
-    if (CONNECT_LEVEL_FIELDS.has(key)) {
+    if (connectLevelSees(key)) {
       reduced[key] = value;
     }
   }
