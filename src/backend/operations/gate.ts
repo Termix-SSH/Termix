@@ -18,6 +18,7 @@ import {
   parseOperationInput,
   redactFields,
   type OperationAction,
+  type OperationResult,
   type OperationRisk,
 } from "../plugins/sdk/operations.js";
 import { MAX_EVENT_DEPTH } from "./constants.js";
@@ -322,14 +323,13 @@ function auditRun(
   }).catch(() => {});
 }
 
-async function execute(
+/** Starts the handler inside its limits, with a time limit and a way to stop. */
+function startHandler(
   prepared: Prepared,
   request: OperationRequest,
   runId: string | null,
-  username: string,
-): Promise<OperationOutcome> {
-  const { action, registration, input, host } = prepared;
-  const repository = createCurrentOperationRepository();
+) {
+  const { action, registration, input } = prepared;
   const controller = new AbortController();
   const dryRun = request.dryRun === true;
   const timeoutMs =
@@ -395,109 +395,137 @@ async function execute(
         depth: (request.depth ?? 0) + 1,
       }),
   );
+  // Handled by the caller; this stops a fast failure counting as unhandled.
+  running.catch(() => {});
+  return { controller, running, stopped, timer };
+}
+
+/** Saves what the handler answered. */
+async function saveSuccess(
+  action: OperationAction,
+  runId: string | null,
+  result: OperationResult,
+): Promise<OperationOutcome> {
+  const data = redactFields(action.outputs, result.data);
   if (runId) {
-    active.set(runId, {
-      pluginId: registration.pluginId,
-      controller,
-      done: stopped,
+    await createCurrentOperationRepository().updateRunFrom(runId, "running", {
+      status: "success",
+      summary: capText(result.summary ?? "", 2000),
+      changed: result.changed ?? null,
+      output:
+        data === undefined ? null : capText(JSON.stringify(data), MAX_OUTPUT),
+      undoInput: result.undoInput ? JSON.stringify(result.undoInput) : null,
+      sealedInput: null,
+      finishedAt: now(),
     });
   }
-  // Handled below; this stops a fast failure counting as unhandled meanwhile.
-  running.catch(() => {});
+  return {
+    runId,
+    status: "success",
+    summary: result.summary,
+    changed: result.changed,
+    data,
+  };
+}
+
+async function saveFailure(
+  pluginId: string,
+  runId: string | null,
+  error: unknown,
+): Promise<OperationOutcome> {
+  const outcome: OperationOutcome = {
+    runId,
+    status: "failed",
+    error: capText(errorText(error), 2000),
+  };
+  if ((error as { code?: unknown } | null)?.code === "NEEDS_INTERACTION") {
+    outcome.status = "needs_interaction";
+    outcome.errorCode = "NEEDS_INTERACTION";
+  } else if (draining.has(pluginId)) {
+    outcome.status = "interrupted";
+  }
+  if (draining.has(pluginId)) {
+    outcome.error = "The plugin stopped during this run. Check the host.";
+  }
+  if (runId) {
+    await createCurrentOperationRepository().updateRunFrom(runId, "running", {
+      status: outcome.status,
+      error: outcome.error,
+      errorCode: outcome.errorCode ?? null,
+      sealedInput: null,
+      finishedAt: now(),
+    });
+  }
+  return outcome;
+}
+
+/** Audit, events and stale reads, for a run that could change something. */
+function announceRun(
+  prepared: Prepared,
+  request: OperationRequest,
+  username: string,
+  outcome: OperationOutcome,
+): void {
+  const { action, host, registration } = prepared;
+  const ok = outcome.status === "success";
+  if (ok) {
+    if (request.hostId !== undefined) dropResourceCache(request.hostId);
+    else dropServerSignals();
+  }
+  auditRun(request, username, action, host, ok, outcome.error);
+  void emitOperationEvent({
+    eventId: ok ? "operation.succeeded" : "operation.failed",
+    pluginId: registration.pluginId,
+    hostId: request.hostId,
+    severity: ok ? "info" : "warning",
+    payload: {
+      actionId: action.id,
+      summary: outcome.summary,
+      error: outcome.error,
+      origin: request.origin,
+    },
+    runId: outcome.runId ?? undefined,
+    depth: (request.depth ?? 0) + 1,
+  });
+}
+
+async function execute(
+  prepared: Prepared,
+  request: OperationRequest,
+  runId: string | null,
+  username: string,
+): Promise<OperationOutcome> {
+  const { action, registration } = prepared;
+  const { pluginId } = registration;
+  const changes = action.risk !== "read" && request.dryRun !== true;
+  const { controller, running, stopped, timer } = startHandler(
+    prepared,
+    request,
+    runId,
+  );
+  if (runId) active.set(runId, { pluginId, controller, done: stopped });
   const job =
-    runId && action.risk !== "read" && !dryRun
-      ? await startJobFor(runId, request, registration.pluginId, action, () =>
+    runId && changes
+      ? await startJobFor(runId, request, pluginId, action, () =>
           controller.abort(),
         )
       : null;
 
   let outcome: OperationOutcome;
   try {
-    const result = await running;
-    const data = redactFields(action.outputs, result.data);
-    outcome = {
-      runId,
-      status: "success",
-      summary: result.summary,
-      changed: result.changed,
-      data,
-    };
-    if (runId) {
-      await repository.updateRunFrom(runId, "running", {
-        status: "success",
-        summary: capText(result.summary ?? "", 2000),
-        changed: result.changed ?? null,
-        output:
-          data === undefined ? null : capText(JSON.stringify(data), MAX_OUTPUT),
-        undoInput: result.undoInput ? JSON.stringify(result.undoInput) : null,
-        sealedInput: null,
-        finishedAt: now(),
-      });
-    }
+    outcome = await saveSuccess(action, runId, await running);
   } catch (error) {
-    const needsPerson =
-      (error as { code?: unknown } | null)?.code === "NEEDS_INTERACTION";
-    const stopping = draining.has(registration.pluginId);
-    const status = needsPerson
-      ? "needs_interaction"
-      : stopping
-        ? "interrupted"
-        : "failed";
-    const message = stopping
-      ? "The plugin stopped during this run. Check the host."
-      : capText(errorText(error), 2000);
-    outcome = { runId, status, error: message };
-    if (needsPerson) outcome.errorCode = "NEEDS_INTERACTION";
-    if (runId) {
-      await repository.updateRunFrom(runId, "running", {
-        status,
-        error: message,
-        errorCode: outcome.errorCode ?? null,
-        sealedInput: null,
-        finishedAt: now(),
-      });
-    }
+    outcome = await saveFailure(pluginId, runId, error);
   } finally {
     clearTimeout(timer);
-    if (runId && !draining.has(registration.pluginId)) active.delete(runId);
+    if (runId && !draining.has(pluginId)) active.delete(runId);
   }
   if (job) {
     if (outcome.status === "success") job.done();
     else if (outcome.status === "interrupted") job.stopped();
     else job.fail();
   }
-
-  if (action.risk !== "read" && !dryRun) {
-    if (outcome.status === "success") {
-      if (request.hostId !== undefined) dropResourceCache(request.hostId);
-      else dropServerSignals();
-    }
-    auditRun(
-      request,
-      username,
-      action,
-      host,
-      outcome.status === "success",
-      outcome.error,
-    );
-    void emitOperationEvent({
-      eventId:
-        outcome.status === "success"
-          ? "operation.succeeded"
-          : "operation.failed",
-      pluginId: registration.pluginId,
-      hostId: request.hostId,
-      severity: outcome.status === "success" ? "info" : "warning",
-      payload: {
-        actionId: action.id,
-        summary: outcome.summary,
-        error: outcome.error,
-        origin: request.origin,
-      },
-      runId: runId ?? undefined,
-      depth: (request.depth ?? 0) + 1,
-    });
-  }
+  if (changes) announceRun(prepared, request, username, outcome);
   return outcome;
 }
 
@@ -586,6 +614,30 @@ async function requestApproval(
   return { runId: run.id, status: "pending_approval", approvalId };
 }
 
+/** What the approval rules say about this request. */
+async function decide(
+  prepared: Prepared,
+  request: OperationRequest,
+): Promise<ApprovalDecision> {
+  if (request.dryRun === true || request.internal) return { decision: "allow" };
+  const decision = await evaluateApproval({
+    actionId: prepared.action.id,
+    pluginId: prepared.registration.pluginId,
+    risk: prepared.action.risk,
+    effectiveRisk: prepared.effectiveRisk,
+    origin: request.origin,
+    userId: request.userId,
+    hostId: request.hostId,
+    hostTags: prepared.host?.tags,
+    batchId: request.batchId,
+  });
+  // The key's owner already said yes for these hosts. A refusal still stands,
+  // and so does the confirm a destructive action needs.
+  return decision.decision === "approve" && request.apiKeyGrant?.autoApprove
+    ? { decision: "allow" }
+    : decision;
+}
+
 /** Runs an action, or parks it for approval. Throws OperationError if refused. */
 export async function runOperation(
   request: OperationRequest,
@@ -610,25 +662,7 @@ export async function runOperation(
     throw new OperationError("NEEDS_CONFIRM", "This action needs a confirm");
   }
 
-  let decision: ApprovalDecision = { decision: "allow" };
-  if (!dryRun && !request.internal) {
-    decision = await evaluateApproval({
-      actionId: action.id,
-      pluginId: prepared.registration.pluginId,
-      risk: action.risk,
-      effectiveRisk: prepared.effectiveRisk,
-      origin: request.origin,
-      userId: request.userId,
-      hostId: request.hostId,
-      hostTags: prepared.host?.tags,
-      batchId: request.batchId,
-    });
-  }
-  // The key's owner already said yes for these hosts. A refusal still stands,
-  // and so does the confirm a destructive action needs.
-  if (decision.decision === "approve" && request.apiKeyGrant?.autoApprove) {
-    decision = { decision: "allow" };
-  }
+  const decision = await decide(prepared, request);
   const username = await usernameOf(request.userId);
   if (decision.decision === "deny") {
     auditRun(

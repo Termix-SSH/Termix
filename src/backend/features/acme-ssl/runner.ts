@@ -52,6 +52,13 @@ const LOCAL_FAILURES = new Set<AcmeFailureCode>([
   "tooSoon",
 ]);
 
+/** The authority gave a certificate, it just isn't in use. */
+const ISSUED_ANYWAY = new Set<AcmeFailureCode>([
+  "install",
+  "notServed",
+  "stopped",
+]);
+
 /** Trying the same thing again does not help these. */
 const NEEDS_ADMIN = new Set<AcmeFailureCode>([
   "dnsPlugin",
@@ -125,6 +132,12 @@ export interface AcmeRunner {
   /** Someone put their own certificate in place. */
   stopRenewing: () => Promise<void>;
   dispose: () => void;
+}
+
+function asFailure(error: unknown): AcmeFailure {
+  return error instanceof AcmeFailure
+    ? error
+    : new AcmeFailure("other", error instanceof Error ? error.message : null);
 }
 
 export function createAcmeRunner(
@@ -268,45 +281,37 @@ export function createAcmeRunner(
     if (!reload.applied) throw new AcmeFailure("notServed", reload.message);
   };
 
-  const run = async (requester: Requester): Promise<void> => {
-    const at = new Date();
-    let settings: AcmeSettings | null = null;
-    let failure: AcmeFailure | null = null;
-    try {
-      settings = await readSettings(ctx);
-      await assertReady(at);
-      const cert = await servedCertificate();
-      const plan = cert && (await planFor(settings, cert));
-      const issued = await authority.issue(
-        settings,
-        cert?.names.includes(settings.domain)
-          ? (plan?.certificateId ?? null)
-          : null,
-      );
-      // Turned off, or replaced by an uploaded one, while this was running.
-      if (settings.autoRenew && !(await readSettings(ctx)).autoRenew) {
-        throw new AcmeFailure("stopped");
-      }
-      await install(issued);
-    } catch (error) {
-      failure =
-        error instanceof AcmeFailure
-          ? error
-          : new AcmeFailure(
-              "other",
-              error instanceof Error ? error.message : null,
-            );
+  /** Orders and installs. Throws an AcmeFailure. */
+  const order = async (settings: AcmeSettings, at: Date): Promise<void> => {
+    await assertReady(at);
+    const cert = await servedCertificate();
+    const plan = cert && (await planFor(settings, cert));
+    const issued = await authority.issue(
+      settings,
+      cert?.names.includes(settings.domain)
+        ? (plan?.certificateId ?? null)
+        : null,
+    );
+    // Turned off, or replaced by an uploaded one, while this was running.
+    if (settings.autoRenew && !(await readSettings(ctx)).autoRenew) {
+      throw new AcmeFailure("stopped");
     }
+    await install(issued);
+  };
 
+  /** Keeps how the try went, for the limits and the next one. */
+  const remember = async (
+    settings: AcmeSettings | null,
+    failure: AcmeFailure | null,
+    at: Date,
+  ): Promise<void> => {
     const before = await state();
-    const code = failure?.code ?? null;
-    // Installed is issued, even when the server needs a restart to use it.
-    const issued =
-      !failure || ["install", "notServed", "stopped"].includes(failure.code);
     const orders = recentOrders(before.orders, at);
+    // Installed is issued, even when the server needs a restart to use it.
+    const issued = !failure || ISSUED_ANYWAY.has(failure.code);
     if (
       settings?.provider === "letsencrypt" &&
-      (issued || !LOCAL_FAILURES.has(failure!.code))
+      (issued || !LOCAL_FAILURES.has(failure.code))
     ) {
       orders.push({
         domain: settings.domain,
@@ -314,24 +319,38 @@ export function createAcmeRunner(
         ok: issued,
       });
     }
+    const failed = failure !== null && failure.code !== "stopped";
     await kv.set(STATE_KEY, {
       lastAttemptAt: at.toISOString(),
       lastIssuedAt:
-        !failure || code === "notServed"
+        !failure || failure.code === "notServed"
           ? new Date().toISOString()
           : before.lastIssuedAt,
       lastError: failure ? (failure.detail ?? failure.code) : null,
-      lastCode: code,
-      failures: failure && code !== "stopped" ? before.failures + 1 : 0,
-      failingSince:
-        failure && code !== "stopped"
-          ? (before.failures && before.failingSince) || at.toISOString()
-          : null,
+      lastCode: failure?.code ?? null,
+      failures: failed ? before.failures + 1 : 0,
+      failingSince: failed
+        ? (before.failures && before.failingSince) || at.toISOString()
+        : null,
       retryAt: failure?.retryAt?.toISOString() ?? null,
       orders,
     } satisfies AcmeState);
+  };
+
+  const run = async (requester: Requester): Promise<void> => {
+    const at = new Date();
+    let settings: AcmeSettings | null = null;
+    let failure: AcmeFailure | null = null;
+    try {
+      settings = await readSettings(ctx);
+      await order(settings, at);
+    } catch (error) {
+      failure = asFailure(error);
+    }
+    await remember(settings, failure, at);
 
     const domain = settings?.domain ?? "";
+    const reason = failure ? describeFailure(failure, domain) : undefined;
     await logAudit({
       ...requester,
       action: "tls_certificate_issue",
@@ -339,14 +358,14 @@ export function createAcmeRunner(
       details: JSON.stringify({
         domain,
         provider: settings?.provider,
-        ...(code ? { reason: code } : {}),
+        ...(failure ? { reason: failure.code } : {}),
       }),
       success: !failure,
-      errorMessage: failure ? describeFailure(failure, domain) : undefined,
+      errorMessage: reason,
     });
     if (failure) {
       ctx.log.warn(
-        `Could not get a certificate for ${domain || "Termix"}: ${describeFailure(failure, domain)}`,
+        `Could not get a certificate for ${domain || "Termix"}: ${reason}`,
       );
       throw failure;
     }

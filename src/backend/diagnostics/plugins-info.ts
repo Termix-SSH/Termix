@@ -2,7 +2,10 @@
  * Every installed plugin as the server sees it: saved state, loader state,
  * its process and recent errors. Errors are masked.
  */
+import type { PluginRecord } from "../database/repositories/plugin-repository.js";
 import { redactText } from "../logging/logger.js";
+import type { LoadedPlugin } from "../plugins/loaded.js";
+import type { SandboxStatus } from "../plugins/sandbox/supervisor.js";
 import { hasDiagnosticsSection } from "./sections.js";
 
 interface PluginDiagnostics {
@@ -31,6 +34,67 @@ function clean(text: string | null | undefined): string | null {
   return text ? redactText(text).slice(0, 2000) : null;
 }
 
+/** What a plugin asks for. The saved manifest counts when it isn't loaded. */
+function readManifest(
+  record: PluginRecord | undefined,
+  loaded: LoadedPlugin | undefined,
+): Pick<PluginDiagnostics, "capabilities" | "engine"> {
+  let capabilities: string[] = loaded?.manifest.capabilities ?? [];
+  const engine: Record<string, string> = {};
+  try {
+    const manifest = JSON.parse(record?.manifestJson ?? "null") as {
+      capabilities?: unknown;
+      engine?: Record<string, unknown>;
+    } | null;
+    if (!loaded && Array.isArray(manifest?.capabilities)) {
+      capabilities = manifest.capabilities.filter(
+        (c): c is string => typeof c === "string",
+      );
+    }
+    for (const [key, value] of Object.entries(manifest?.engine ?? {})) {
+      if (typeof value === "string") engine[key] = value;
+    }
+  } catch {
+    // An unreadable manifest has nothing to show.
+  }
+  return { capabilities: [...capabilities].sort(), engine };
+}
+
+function describeProcess(
+  proc: SandboxStatus | undefined,
+): PluginDiagnostics["process"] {
+  if (!proc) return null;
+  return {
+    state: proc.state,
+    crashes: proc.crashes,
+    rssMb: proc.rssMb,
+    readyMs: proc.readyMs ?? null,
+    keepOnReason: proc.keepOnReason,
+  };
+}
+
+function describePlugin(
+  id: string,
+  record: PluginRecord | undefined,
+  loaded: LoadedPlugin | undefined,
+  proc: SandboxStatus | undefined,
+): PluginDiagnostics {
+  return {
+    id,
+    version: loaded?.manifest.version ?? record?.version ?? "unknown",
+    source: loaded?.source ?? record?.source ?? null,
+    enabled: record?.state ?? null,
+    loader: loaded?.state ?? null,
+    sandboxed: loaded?.sandboxed ?? null,
+    signedTier: loaded?.signedTier ?? null,
+    lastError: clean(loaded?.lastError ?? record?.lastError),
+    recentErrors: loaded?.errorTimestamps.length ?? 0,
+    ...readManifest(record, loaded),
+    process: describeProcess(proc),
+    section: hasDiagnosticsSection(id),
+  };
+}
+
 export async function describePlugins(): Promise<{
   plugins: PluginDiagnostics[];
   skipped: { id: string; version: string | null; error: string }[];
@@ -44,8 +108,7 @@ export async function describePlugins(): Promise<{
   const records = await createCurrentPluginRepository().listAll();
   const { loader } = getPluginRuntime();
   const live = new Map(loader.list().map((plugin) => [plugin.id, plugin]));
-  let statuses: ReturnType<ReturnType<typeof getSandboxSupervisor>["status"]> =
-    [];
+  let statuses: SandboxStatus[] = [];
   try {
     statuses = getSandboxSupervisor().status();
   } catch {
@@ -67,54 +130,14 @@ export async function describePlugins(): Promise<{
     ...live.keys(),
   ]);
 
-  const plugins = [...ids].sort().map((id): PluginDiagnostics => {
-    const record = records.find((r) => r.id === id);
-    const loaded = live.get(id);
-    const proc = processes.get(id);
-    let capabilities: string[] = loaded?.manifest.capabilities ?? [];
-    let engine: Record<string, string> = {};
-    try {
-      const manifest = record
-        ? (JSON.parse(record.manifestJson) as {
-            capabilities?: unknown;
-            engine?: Record<string, unknown>;
-          })
-        : null;
-      if (!loaded && Array.isArray(manifest?.capabilities)) {
-        capabilities = manifest.capabilities.filter(
-          (c): c is string => typeof c === "string",
-        );
-      }
-      for (const [key, value] of Object.entries(manifest?.engine ?? {})) {
-        if (typeof value === "string") engine[key] = value;
-      }
-    } catch {
-      engine = {};
-    }
-    return {
+  const plugins = [...ids].sort().map((id) =>
+    describePlugin(
       id,
-      version: loaded?.manifest.version ?? record?.version ?? "unknown",
-      source: loaded?.source ?? record?.source ?? null,
-      enabled: record?.state ?? null,
-      loader: loaded?.state ?? null,
-      sandboxed: loaded?.sandboxed ?? null,
-      signedTier: loaded?.signedTier ?? null,
-      lastError: clean(loaded?.lastError ?? record?.lastError),
-      recentErrors: loaded?.errorTimestamps.length ?? 0,
-      capabilities: [...capabilities].sort(),
-      engine,
-      process: proc
-        ? {
-            state: proc.state,
-            crashes: proc.crashes,
-            rssMb: proc.rssMb,
-            readyMs: proc.readyMs ?? null,
-            keepOnReason: proc.keepOnReason,
-          }
-        : null,
-      section: hasDiagnosticsSection(id),
-    };
-  });
+      records.find((r) => r.id === id),
+      live.get(id),
+      processes.get(id),
+    ),
+  );
 
   const skipped = loader
     .skipped()

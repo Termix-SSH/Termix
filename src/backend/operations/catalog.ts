@@ -157,6 +157,35 @@ function localizedField(field: OperationField, strings: Strings): CatalogField {
   };
 }
 
+function localizedAction(
+  plugin: CatalogPlugin,
+  action: OperationAction,
+  strings: Strings,
+): Omit<CatalogAction, "available" | "hostIds"> {
+  const text = (key: string) => strings[key] ?? key;
+  const inputs = (action.inputs ?? []).map((field) =>
+    localizedField(field, strings),
+  );
+  return {
+    ...action,
+    pluginId: plugin.id,
+    pluginName: plugin.manifest.name,
+    official: plugin.official,
+    title: text(action.titleKey),
+    description: action.descriptionKey
+      ? text(action.descriptionKey)
+      : undefined,
+    inputs,
+    outputs: (action.outputs ?? [])
+      .filter((field) => !field.sensitive)
+      .map((field) => localizedField(field, strings)),
+    inputSchema: toJsonSchema(
+      action.inputs,
+      (field) => inputs.find((input) => input.key === field.key)?.description,
+    ),
+  };
+}
+
 async function runningPlugins(): Promise<CatalogPlugin[]> {
   return loadedPlugins()
     .list()
@@ -233,27 +262,8 @@ export async function buildCatalog(options: {
       if (!(await permissions.hasPermission(options.userId, permission))) {
         continue;
       }
-      const inputs = (action.inputs ?? []).map((field) =>
-        localizedField(field, strings),
-      );
       catalog.actions.push({
-        ...action,
-        pluginId: plugin.id,
-        pluginName: plugin.manifest.name,
-        official: plugin.official,
-        title: text(action.titleKey),
-        description: action.descriptionKey
-          ? text(action.descriptionKey)
-          : undefined,
-        inputs,
-        outputs: (action.outputs ?? [])
-          .filter((field) => !field.sensitive)
-          .map((field) => localizedField(field, strings)),
-        inputSchema: toJsonSchema(
-          action.inputs,
-          (field) =>
-            inputs.find((input) => input.key === field.key)?.description,
-        ),
+        ...localizedAction(plugin, action, strings),
         available: getAction(action.id) !== undefined,
         hostIds:
           action.when && action.scope !== "server"
