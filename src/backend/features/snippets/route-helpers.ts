@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { extractSecretNames } from "../../../types/snippets/variables.js";
+import { isNonEmptyString } from "../../utils/values.js";
 import type { FeatureContext } from "../types.js";
 import type { SnippetRepository } from "./repository.js";
 import {
@@ -77,6 +78,28 @@ export async function secretsForRequest(
     });
     return null;
   }
+}
+
+/** What is wrong with the fields of a snippet in a request body, or null. */
+export function snippetFieldError(
+  body: Record<string, unknown>,
+): string | null {
+  const { name, content, description, folder, order, isNote } = body;
+  const blank = (value: unknown) =>
+    value !== undefined && !isNonEmptyString(value);
+  if (blank(name) || blank(content)) return "Name and content are required";
+  const optionalText = (value: unknown) =>
+    value === undefined || value === null || typeof value === "string";
+  if (!optionalText(description) || !optionalText(folder)) {
+    return "The description and folder must be text";
+  }
+  if (order !== undefined && !Number.isInteger(order)) {
+    return "The order must be a whole number";
+  }
+  if (isNote !== undefined && typeof isNote !== "boolean") {
+    return "isNote must be true or false";
+  }
+  return null;
 }
 
 /** A linked desktop keeps copies of what others share under your own id. */

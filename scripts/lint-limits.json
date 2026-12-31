@@ -32,7 +32,6 @@
   "src/backend/features/import-export/importers/royalts.ts > readDocument: 36",
   "src/backend/features/import-export/importers/tabby.ts > parseTabby: 39",
   "src/backend/features/import-export/s3-backup.ts > createBackups > save: 34",
-  "src/backend/features/snippets/repository.ts > createSnippetRepository > bulkImport: 27",
   "src/backend/operations/catalog.ts > buildCatalog: 26",
   "src/backend/operations/gate.ts > execute: 34",
   "src/backend/operations/gate.ts > runOperation: 26",

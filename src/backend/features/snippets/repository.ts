@@ -15,7 +15,6 @@ import {
 import { roles, userRoles, users } from "../../database/db/schema.js";
 import { storedIds, wireId } from "../../sync/account-ids.js";
 import type { FeatureDatabase, FeatureTable } from "../types.js";
-import { isNonEmptyString } from "../../utils/values.js";
 
 export interface SnippetRecord {
   id: number;
@@ -78,31 +77,6 @@ interface SnippetUpdateInput {
 interface UpdateSnippetResult {
   existing: SnippetRecord;
   updated: SnippetRecord;
-}
-
-interface SnippetBulkImportResult {
-  snippetsImported: number;
-  snippetsSkipped: number;
-  snippetsUpdated: number;
-  foldersImported: number;
-  foldersSkipped: number;
-  failed: number;
-  errors: string[];
-}
-
-interface BulkImportSnippetInput {
-  name?: unknown;
-  content?: unknown;
-  description?: string | null;
-  folder?: string | null;
-  order?: unknown;
-  hostFilter?: string | null;
-}
-
-interface BulkImportFolderInput {
-  name?: unknown;
-  color?: string | null;
-  icon?: string | null;
 }
 
 export interface SnippetAccessRow {
@@ -370,6 +344,7 @@ export function createSnippetRepository(
     },
 
     findOwnedById,
+    findByNameAndFolder,
 
     async listFolders(userId: string): Promise<SnippetFolderRecord[]> {
       const drizzle = db.client();
@@ -525,122 +500,6 @@ export function createSnippetRepository(
         .where(and(eq(snippets.id, snippetId), ownedBy(userId)));
       await onDelete?.(existing);
       return existing;
-    },
-
-    async bulkImport(
-      userId: string,
-      snippetsToImport: unknown[] | undefined,
-      foldersToImport: unknown[] | undefined,
-      overwrite: boolean,
-    ): Promise<SnippetBulkImportResult> {
-      const results: SnippetBulkImportResult = {
-        snippetsImported: 0,
-        snippetsSkipped: 0,
-        snippetsUpdated: 0,
-        foldersImported: 0,
-        foldersSkipped: 0,
-        failed: 0,
-        errors: [],
-      };
-
-      const drizzle = db.client();
-
-      if (Array.isArray(foldersToImport)) {
-        for (const rawFolder of foldersToImport) {
-          const folder = rawFolder as BulkImportFolderInput;
-          if (!isNonEmptyString(folder.name)) {
-            results.failed++;
-            results.errors.push(`Folder missing name`);
-            continue;
-          }
-
-          const existing = await findFolderByName(userId, folder.name);
-          if (existing) {
-            results.foldersSkipped++;
-            continue;
-          }
-
-          await drizzle.insert(folders).values({
-            syncId: randomUUID(),
-            userId,
-            name: folder.name.trim(),
-            color: folder.color?.trim() || null,
-            icon: folder.icon?.trim() || null,
-          });
-          results.foldersImported++;
-        }
-      }
-
-      if (Array.isArray(snippetsToImport)) {
-        for (let i = 0; i < snippetsToImport.length; i++) {
-          const snippet = snippetsToImport[i] as BulkImportSnippetInput;
-
-          if (
-            !isNonEmptyString(snippet.name) ||
-            !isNonEmptyString(snippet.content)
-          ) {
-            results.failed++;
-            results.errors.push(
-              `Snippet ${i + 1}: name and content are required`,
-            );
-            continue;
-          }
-
-          const folderVal = snippet.folder?.trim() || null;
-          const existing = await findByNameAndFolder(
-            userId,
-            snippet.name.trim(),
-            folderVal,
-          );
-
-          if (existing) {
-            if (!overwrite) {
-              results.snippetsSkipped++;
-              continue;
-            }
-
-            await drizzle
-              .update(snippets)
-              .set({
-                content: snippet.content.trim(),
-                description: snippet.description?.trim() || null,
-                folder: folderVal,
-                order:
-                  typeof snippet.order === "number"
-                    ? snippet.order
-                    : existing.order,
-                hostFilter: snippet.hostFilter || null,
-                updatedAt: sql`CURRENT_TIMESTAMP`,
-              })
-              .where(and(eq(snippets.id, existing.id), ownedBy(userId)));
-            await onChange?.(
-              existing,
-              {
-                content: snippet.content,
-                description: snippet.description ?? null,
-              },
-              userId,
-            );
-            results.snippetsUpdated++;
-            continue;
-          }
-
-          const maxOrder = await maxOrderForFolder(userId, folderVal);
-          await drizzle.insert(snippets).values({
-            syncId: randomUUID(),
-            userId,
-            name: snippet.name.trim(),
-            content: snippet.content.trim(),
-            description: snippet.description?.trim() || null,
-            folder: folderVal,
-            order:
-              typeof snippet.order === "number" ? snippet.order : maxOrder + 1,
-            hostFilter: snippet.hostFilter || null,
-          });
-          results.snippetsImported++;
-        }
-      }
-      return results;
     },
 
     async createFolder(

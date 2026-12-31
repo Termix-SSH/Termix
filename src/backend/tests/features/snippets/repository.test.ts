@@ -9,6 +9,7 @@ import {
   createSnippetRepository,
   type SnippetRepository,
 } from "../../../features/snippets/repository.js";
+import { importSnippets } from "../../../features/snippets/bulk-import.js";
 import { createFeatureDb } from "./helpers.js";
 import { featureDbOf } from "../../fixtures/feature-context.js";
 
@@ -109,7 +110,8 @@ describe("snippet repository", () => {
   it("bulk imports, skipping existing snippets unless overwrite is set", async () => {
     await repo.createSnippet("user-1", { name: "A", content: "old" });
 
-    const skipped = await repo.bulkImport(
+    const skipped = await importSnippets(
+      repo,
       "user-1",
       [{ name: "A", content: "new" }],
       [],
@@ -118,7 +120,8 @@ describe("snippet repository", () => {
     expect(skipped.snippetsSkipped).toBe(1);
     expect(skipped.snippetsImported).toBe(0);
 
-    const overwritten = await repo.bulkImport(
+    const overwritten = await importSnippets(
+      repo,
       "user-1",
       [{ name: "A", content: "new" }],
       [],

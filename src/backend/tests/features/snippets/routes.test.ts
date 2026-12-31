@@ -158,6 +158,66 @@ describe("snippet routes", () => {
     expect(imported.body.snippetsImported).toBe(1);
   });
 
+  it("keeps a note a note and the host filter as it was after an import", async () => {
+    await create({ name: "Steps", isNote: true, hostFilter: ["tag:web"] });
+    const { body: exported } = await server.request("GET", "/export");
+
+    const { body } = await server.request("POST", "/bulk-import", {
+      user: "user-2",
+      body: exported,
+    });
+
+    expect(body.snippetsImported).toBe(1);
+    const theirs = await server.request("GET", "/", { user: "user-2" });
+    expect(theirs.body[0]).toMatchObject({
+      isNote: true,
+      hostFilter: '["tag:web"]',
+    });
+  });
+
+  it("imports the good entries of a damaged file", async () => {
+    const { status, body } = await server.request("POST", "/bulk-import", {
+      body: {
+        snippets: [
+          null,
+          "text",
+          { name: "Odd", content: "ls", description: 5, order: "first" },
+        ],
+        folders: [null, { name: " Ops ", color: 7 }, { name: "Ops" }],
+      },
+    });
+
+    expect(status).toBe(200);
+    expect(body).toMatchObject({
+      snippetsImported: 1,
+      foldersImported: 1,
+      foldersSkipped: 1,
+      failed: 3,
+    });
+  });
+
+  it("refuses an edit with fields of the wrong kind", async () => {
+    const snippet = await create();
+    for (const change of [
+      { name: "  " },
+      { content: "" },
+      { name: 5 },
+      { description: {} },
+      { folder: 3 },
+      { order: null },
+      { isNote: "yes" },
+    ]) {
+      const result = await server.request("PUT", `/${snippet.id}`, {
+        body: change,
+      });
+      expect([change, result.status]).toEqual([change, 400]);
+    }
+    const made = await server.request("POST", "/", {
+      body: { name: "A", content: "b", folder: 3 },
+    });
+    expect(made.status).toBe(400);
+  });
+
   it("shares a snippet with another user, who can then read it as shared", async () => {
     const snippet = await create();
 

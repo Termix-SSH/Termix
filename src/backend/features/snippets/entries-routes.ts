@@ -1,7 +1,12 @@
 import type { Request, Response, Router } from "express";
 import type { FeatureContext } from "../types.js";
 import type { SnippetRepository } from "./repository.js";
-import { sortSnippets, getAccessibleSnippet } from "./route-helpers.js";
+import { importSnippets } from "./bulk-import.js";
+import {
+  sortSnippets,
+  getAccessibleSnippet,
+  snippetFieldError,
+} from "./route-helpers.js";
 import { actor, logError } from "../shared/requests.js";
 import {
   changedFields,
@@ -44,6 +49,7 @@ export function registerEntriesRoutes(
             folder: s.folder,
             order: s.order,
             hostFilter: s.hostFilter,
+            isNote: !!s.isNote,
           })),
           folders: allFolders.map((f) => ({
             name: f.name,
@@ -112,7 +118,8 @@ export function registerEntriesRoutes(
       }
 
       try {
-        const results = await repo.bulkImport(
+        const results = await importSnippets(
+          repo,
           userId,
           snippetsToImport,
           foldersToImport,
@@ -299,6 +306,8 @@ export function registerEntriesRoutes(
       if (!isNonEmptyString(name) || !isNonEmptyString(content)) {
         return res.status(400).json({ error: "Name and content are required" });
       }
+      const problem = snippetFieldError(req.body);
+      if (problem) return res.status(400).json({ error: problem });
 
       try {
         const result = await repo.createSnippet(userId, {
@@ -367,6 +376,8 @@ export function registerEntriesRoutes(
       const userId = actor(ctx);
       const id = String(req.params.id);
       if (!id) return res.status(400).json({ error: "Invalid request" });
+      const problem = snippetFieldError(req.body ?? {});
+      if (problem) return res.status(400).json({ error: problem });
 
       try {
         const snippetId = parseInt(id, 10);
