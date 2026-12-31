@@ -289,6 +289,12 @@ describe("someone who runs roles but is no admin", () => {
     ).toBeNull();
   });
 
+  it("says the admin role has all permissions, not one", () => {
+    renderSection({ ...makeRole(["*"]), name: "admin", isSystem: true });
+    expect(screen.getByText("admin.rolePermissions.all")).toBeTruthy();
+    expect(screen.queryByText("admin.rolePermissions.count")).toBeNull();
+  });
+
   it("can't open the admin role, which always has every right", () => {
     renderSection({ ...makeRole([]), name: "admin", isSystem: true });
     expect(

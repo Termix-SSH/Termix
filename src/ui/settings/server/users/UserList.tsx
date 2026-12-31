@@ -11,9 +11,8 @@ import { ListRow } from "@/components/list";
 import { PasswordInput } from "@/components/password-input";
 import { SearchBox } from "@/components/search-box";
 import { ToolbarSelect } from "@/components/panel-layout";
-import { useConfirm } from "@/components/surface/surface-hooks";
 import { adminCreateUser } from "@/api/auth-api";
-import { deleteUser, getUserList } from "@/api/user-management-api";
+import { getUserList } from "@/api/user-management-api";
 import { type UserStatusFilter } from "@/api/user-lifecycle-api";
 import { LoadFailed, Muted, PlaceLoading, SettingRow } from "../../parts";
 import { Pager, type AdminUser } from "./shared";
@@ -98,13 +97,12 @@ export function UserList({
   children,
 }: {
   canManage: boolean;
-  onOpen: (user: AdminUser) => void;
+  onOpen: (user: AdminUser, tab?: string) => void;
   /** Bumped by the parent to load again after a change elsewhere. */
   version: number;
   children?: React.ReactNode;
 }) {
   const { t } = useTranslation();
-  const confirm = useConfirm();
   const [users, setUsers] = React.useState<AdminUser[] | null>(null);
   const [failed, setFailed] = React.useState(false);
   const [total, setTotal] = React.useState(0);
@@ -132,6 +130,9 @@ export function UserList({
             setFailed(false);
             setUsers(list.map(toAdminUser));
             setTotal(count ?? list.length);
+            // The last page went away with the accounts on it.
+            if (!list.length && count)
+              setPage(Math.ceil(count / PAGE_SIZE) - 1);
           })
           .catch(() => {
             if (mine === request.current) setFailed(true);
@@ -143,22 +144,6 @@ export function UserList({
   }, [search, status, page, tick, version]);
 
   const reload = () => setTick((n) => n + 1);
-
-  const remove = async (user: AdminUser) => {
-    const ok = await confirm({
-      title: t("admin.deleteUserConfirm", { username: user.username }),
-      description: t("manage.cannotBeUndone"),
-    });
-    if (!ok) return;
-    try {
-      await deleteUser(user.username);
-      // The next page moves up by one.
-      reload();
-      toast.success(t("admin.deleteUserSuccess", { username: user.username }));
-    } catch (error) {
-      toast.error(apiErrorMessage(error, t("admin.deleteUserFailed")));
-    }
-  };
 
   return (
     <SettingRow
@@ -252,7 +237,8 @@ export function UserList({
                       label: t("common.delete"),
                       icon: <TrashIcon />,
                       danger: true,
-                      onSelect: () => void remove(user),
+                      // Who gets their hosts is chosen there.
+                      onSelect: () => onOpen(user, "danger"),
                     },
                   ]
                 : []),

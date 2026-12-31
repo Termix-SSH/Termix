@@ -200,9 +200,11 @@ export function Roles({
                   <>
                     {permissions.length > 0 && (
                       <Badge>
-                        {t("admin.rolePermissions.count", {
-                          count: permissions.length,
-                        })}
+                        {permissions.includes("*")
+                          ? t("admin.rolePermissions.all")
+                          : t("admin.rolePermissions.count", {
+                              count: permissions.length,
+                            })}
                       </Badge>
                     )}
                     <Badge variant={role.isSystem ? "neutral" : "accent"}>

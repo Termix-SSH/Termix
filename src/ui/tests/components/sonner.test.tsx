@@ -27,6 +27,15 @@ describe("ToastCard", () => {
 });
 
 describe("Toaster", () => {
+  it("keeps the lines of a text apart", async () => {
+    render(<Toaster />);
+    act(() => {
+      toast.warning("Two changes", { description: "one\ntwo" });
+    });
+    const text = await screen.findByText(/one/);
+    expect(text.closest(".whitespace-pre-line")).not.toBeNull();
+  });
+
   it("keeps the loading spinner inside the icon slot, centered in the row", async () => {
     render(<Toaster />);
     act(() => {

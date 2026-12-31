@@ -219,6 +219,7 @@ export function UserPage({
   user,
   roles,
   isAdmin,
+  initialTab = "account",
   onBack,
   onChange,
   onDeleted,
@@ -227,6 +228,7 @@ export function UserPage({
   user: AdminUser;
   roles: Role[];
   isAdmin: boolean;
+  initialTab?: string;
   onBack: () => void;
   onChange: (changes: Partial<AdminUser>) => void;
   onDeleted: () => void;
@@ -236,7 +238,7 @@ export function UserPage({
   const { has } = usePermissions();
   const canManage = isAdmin || (has("admin.users.manage") && !user.aboveCaller);
   const canManageSessions = isAdmin || has("admin.sessions.manage");
-  const [tab, setTab] = React.useState("account");
+  const [tab, setTab] = React.useState(initialTab);
 
   const unlocked = user.dataUnlocked !== false;
   const pluginTabs = useActionSlot("admin.userTabs").filter(

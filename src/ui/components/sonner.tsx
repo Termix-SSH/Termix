@@ -53,7 +53,7 @@ const Toaster = ({ position, ...props }: ToasterProps) => {
         classNames: {
           toast: cn("flex items-center gap-2", TOAST_BOX),
           title: "font-strong",
-          description: "text-fg-dim",
+          description: "whitespace-pre-line text-fg-dim",
           actionButton:
             "ms-auto h-control shrink-0 rounded-control line-box bg-primary px-3 font-strong text-primary-fg hover:bg-selected hover:text-selected-fg",
           cancelButton:
