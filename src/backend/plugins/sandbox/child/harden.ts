@@ -3,6 +3,7 @@
  * plugin code, and imported again first thing by the runtime as a backstop.
  * The permission model does not cover these, so they are taken away here:
  *   node:sqlite opens files without asking the permission model;
+ *   node:ffi calls into any library;
  *   process._debugProcess can make another Node process open its inspector;
  *   inspector, wasi and trace_events.
  * Also lets a plugin unpacked outside the app find the packages core supplies
@@ -49,10 +50,16 @@ function refuseWorker(): Error {
   return refuse("A worker that does not start from a file");
 }
 
+const BLOCKED_NAMES = [
+  "sqlite",
+  "ffi",
+  "inspector",
+  "inspector/promises",
+  "wasi",
+  "trace_events",
+];
 const BLOCKED = new Set(
-  ["sqlite", "inspector", "inspector/promises", "wasi", "trace_events"].flatMap(
-    (name) => [name, `node:${name}`],
-  ),
+  BLOCKED_NAMES.flatMap((name) => [name, `node:${name}`]),
 );
 
 function refuse(name: string): Error {
@@ -95,6 +102,7 @@ function harden(): void {
   });
 
   const original = process.getBuiltinModule.bind(process);
+  emptyBlocked(original);
   Object.defineProperty(process, "getBuiltinModule", {
     value: (id: string) => {
       if (BLOCKED.has(id)) throw refuse(id);
@@ -127,6 +135,54 @@ function harden(): void {
       writable: false,
       configurable: false,
     });
+  }
+}
+
+/**
+ * Takes everything callable out of the blocked modules themselves. Refusing
+ * them by name is not enough: a loader hook of the plugin can give a module
+ * another name.
+ */
+function emptyBlocked(getBuiltin: (id: string) => unknown): void {
+  const warn = process.emitWarning;
+  // Loading some of them prints that they are experimental.
+  process.emitWarning = () => {};
+  try {
+    // All of them first: one is built from another.
+    const loaded = BLOCKED_NAMES.map(
+      (name) => [name, loadBlocked(getBuiltin, name)] as const,
+    );
+    for (const [name, found] of loaded) {
+      if (!found) continue;
+      for (const key of Object.getOwnPropertyNames(found)) {
+        if (typeof found[key] !== "function") continue;
+        Object.defineProperty(found, key, {
+          // Not an arrow function, so "new" gets the same answer.
+          value: function blocked() {
+            throw refuse(`node:${name}`);
+          },
+          writable: false,
+          configurable: false,
+        });
+      }
+    }
+  } finally {
+    process.emitWarning = warn;
+  }
+  module.syncBuiltinESMExports();
+}
+
+function loadBlocked(
+  getBuiltin: (id: string) => unknown,
+  name: string,
+): Record<string, unknown> | undefined {
+  try {
+    return getBuiltin(`node:${name}`) as Record<string, unknown> | undefined;
+  } catch (error) {
+    // A worker has no trace events, so there is nothing to take away.
+    const { code } = error as { code?: string };
+    if (code === "ERR_TRACE_EVENTS_UNAVAILABLE") return undefined;
+    throw error;
   }
 }
 
@@ -199,7 +255,7 @@ function blockMethods(target: unknown, names: string[]): void {
     const owner = target as Record<string, unknown>;
     if (typeof owner[name] !== "function") continue;
     Object.defineProperty(owner, name, {
-      value: () => {
+      value: function blocked() {
         throw refuseNetwork();
       },
       writable: false,
@@ -221,9 +277,12 @@ function guardNetwork(getBuiltin: (id: string) => unknown): void {
     Server: { prototype: unknown };
   };
   blockMethods(net.Socket.prototype, ["connect"]);
-  blockMethods(net.Server.prototype, ["listen"]);
+  blockMethods(net.Server.prototype, ["listen", "_listen2"]);
+  blockMethods(net, ["_createServerHandle"]);
   const dgram = getBuiltin("node:dgram") as { Socket: { prototype: unknown } };
   blockMethods(dgram.Socket.prototype, ["bind", "send", "connect"]);
+  // A socket holds a handle of its own, so there must be none.
+  blockMethods(dgram, ["createSocket", "Socket", "_createSocketHandle"]);
   const dns = getBuiltin("node:dns") as Record<string, unknown> & {
     promises: Record<string, unknown>;
     Resolver: { prototype: unknown };
