@@ -92,6 +92,9 @@ const isEmpty = (value: unknown) =>
     value !== null &&
     Object.keys(value).length === 0);
 
+const listOf = <T>(value: T[] | undefined): T[] =>
+  Array.isArray(value) ? value : [];
+
 function settingDefaults(manifest: OldManifest): Map<string, unknown> {
   const out = new Map<string, unknown>();
   const settings = manifest.contributes?.settings;
@@ -99,7 +102,7 @@ function settingDefaults(manifest: OldManifest): Map<string, unknown> {
     scope: string,
     fields: Array<{ key?: string; default?: unknown }> | undefined,
   ) => {
-    for (const field of Array.isArray(fields) ? fields : []) {
+    for (const field of listOf(fields)) {
       if (typeof field?.key === "string")
         out.set(`${scope}:${field.key}`, field.default);
     }
@@ -110,21 +113,20 @@ function settingDefaults(manifest: OldManifest): Map<string, unknown> {
   return out;
 }
 
-/** Why a plugin counts as used. Empty means unused. */
-export function usageReasons(facts: OldPluginFacts): UsageReason[] {
-  const reasons: UsageReason[] = [];
-  for (const table of facts.tables) {
-    const seeded = SELF_WRITTEN_ROWS[table.name];
-    const rows = table.rows ?? 1;
-    if (seeded) {
-      if ((table.userRows ?? 0) > 0 || rows !== seeded.rows)
-        reasons.push({ kind: "table", detail: table.name });
-    } else if (rows > 0) {
-      reasons.push({ kind: "table", detail: table.name });
-    }
-  }
+function usedTables(facts: OldPluginFacts): string[] {
+  return facts.tables
+    .filter(({ name, rows, userRows }) => {
+      const seeded = SELF_WRITTEN_ROWS[name];
+      // Null means it could not be counted.
+      const count = rows ?? 1;
+      return seeded ? (userRows ?? 0) > 0 || count !== seeded.rows : count > 0;
+    })
+    .map(({ name }) => name);
+}
 
+function usedSettings(facts: OldPluginFacts): UsageReason[] {
   const defaults = settingDefaults(facts.manifest);
+  const reasons: UsageReason[] = [];
   for (const row of facts.settings) {
     if (row.scope === "secret") {
       reasons.push({ kind: "secret", detail: row.key });
@@ -139,38 +141,55 @@ export function usageReasons(facts: OldPluginFacts): UsageReason[] {
     if (changed && !(defaults.get(field) === undefined && isEmpty(value)))
       reasons.push({ kind: "setting", detail: field });
   }
-
-  const noise = SELF_WRITTEN_KV[facts.id] ?? [];
-  for (const row of facts.kv) {
-    if (noise.some((pattern) => pattern.test(row.key))) continue;
-    if (isEmpty(parseValue(row.value))) continue;
-    reasons.push({ kind: "kv", detail: row.key });
-  }
-
-  const auth = facts.manifest.contributes?.auth;
-  for (const type of Array.isArray(auth?.sshAuthTypes)
-    ? auth.sshAuthTypes
-    : []) {
-    if (facts.hostAuthTypes.has(type))
-      reasons.push({ kind: "hosts", detail: type });
-  }
-  if (facts.hostOverrides.has(facts.id))
-    reasons.push({ kind: "hosts", detail: "defaults" });
-
-  const fileNoise = SELF_WRITTEN_FILES[facts.id] ?? [];
-  const files = facts.files.filter(
-    (file) => !fileNoise.some((pattern) => pattern.test(file)),
-  );
-  if (files.length > 0) reasons.push({ kind: "files", detail: files[0] });
-
-  for (const variable of Array.isArray(facts.manifest.env)
-    ? facts.manifest.env
-    : []) {
-    const name = typeof variable?.name === "string" ? variable.name : "";
-    if (name && facts.env[name]?.trim())
-      reasons.push({ kind: "env", detail: name });
-  }
   return reasons;
+}
+
+function usedKv(facts: OldPluginFacts): string[] {
+  const noise = SELF_WRITTEN_KV[facts.id] ?? [];
+  return facts.kv
+    .filter(
+      ({ key, value }) =>
+        !noise.some((pattern) => pattern.test(key)) &&
+        !isEmpty(parseValue(value)),
+    )
+    .map(({ key }) => key);
+}
+
+function usedByHosts(facts: OldPluginFacts): string[] {
+  const types = listOf(facts.manifest.contributes?.auth?.sshAuthTypes);
+  return [
+    ...types.filter((type) => facts.hostAuthTypes.has(type)),
+    ...(facts.hostOverrides.has(facts.id) ? ["defaults"] : []),
+  ];
+}
+
+function usedFile(facts: OldPluginFacts): string[] {
+  const noise = SELF_WRITTEN_FILES[facts.id] ?? [];
+  return facts.files
+    .filter((file) => !noise.some((pattern) => pattern.test(file)))
+    .slice(0, 1);
+}
+
+function usedEnv(facts: OldPluginFacts): string[] {
+  return listOf(facts.manifest.env)
+    .map((variable) =>
+      typeof variable?.name === "string" ? variable.name : "",
+    )
+    .filter((name) => name && facts.env[name]?.trim());
+}
+
+/** Why a plugin counts as used. Empty means unused. */
+export function usageReasons(facts: OldPluginFacts): UsageReason[] {
+  const as = (kind: UsageKind, details: string[]) =>
+    details.map((detail) => ({ kind, detail }));
+  return [
+    ...as("table", usedTables(facts)),
+    ...usedSettings(facts),
+    ...as("kv", usedKv(facts)),
+    ...as("hosts", usedByHosts(facts)),
+    ...as("files", usedFile(facts)),
+    ...as("env", usedEnv(facts)),
+  ];
 }
 
 /**

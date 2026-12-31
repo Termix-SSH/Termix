@@ -11,6 +11,7 @@ import { SystemCrypto } from "../crypto/system-crypto.js";
 import type { DatabaseDialect } from "../database/db/dialect.js";
 import type { PortableDatabase } from "../database/repositories/database-context.js";
 import { LAST_VERSION_KEY } from "../upgrade/before-upgrade.js";
+import { publishFile } from "../utils/sync-to-disk.js";
 import { RowsHash } from "./compare-rows.js";
 import { MOVE_DIR } from "./files.js";
 import { BackupProblem } from "./problem.js";
@@ -125,10 +126,7 @@ async function sqliteTarget(dataDir: string): Promise<Target> {
         }
         db.close();
         fs.chmodSync(file, 0o600);
-        const handle = fs.openSync(file, "r+");
-        fs.fsyncSync(handle);
-        fs.closeSync(handle);
-        fs.renameSync(file, sqliteFile(dataDir));
+        publishFile(file, sqliteFile(dataDir));
         await drop();
       },
       drop: async () => {
@@ -281,6 +279,129 @@ function explain(error: unknown, table: string): unknown {
   return error;
 }
 
+/** What was handed to the new database, to compare it with what is there. */
+class Written {
+  private readonly tables = new Map<
+    string,
+    { columns: Column[]; hash: RowsHash }
+  >();
+  private readonly changes = new Map<string, LeftOut>();
+  private readonly orphanTables = new Set<string>();
+
+  readonly options: WriterOptions = {
+    keepSessions: true,
+    onRow: (table, columns, row) => {
+      let entry = this.tables.get(table);
+      if (!entry) {
+        this.tables.set(table, (entry = { columns, hash: new RowsHash() }));
+      }
+      entry.hash.add(columns, row);
+    },
+    onChanged: (table, column) => {
+      const id = `${table}.${column}`;
+      const entry = this.changes.get(id) ?? { table, column, rows: 0 };
+      entry.rows++;
+      this.changes.set(id, entry);
+    },
+    onOrphans: (table) => this.orphanTables.add(table),
+  };
+
+  get(table: string) {
+    return this.tables.get(table);
+  }
+  get changed(): LeftOut[] {
+    return [...this.changes.values()];
+  }
+  get orphans(): string[] {
+    return [...this.orphanTables].sort();
+  }
+}
+
+/** Copies every table that has a place there. Returns how many rows each had. */
+async function copyTables(
+  source: DatabaseReader,
+  target: Target,
+  writer: DatabaseWriter,
+  options: MoveOptions,
+): Promise<Map<string, number>> {
+  // What has no place comes first, so a refusal does not take long.
+  const has = (table: BackupTable) => Number(target.tables.has(table.name));
+  const tables = [...source.tables].sort((a, b) => has(a) - has(b));
+  const counts = new Map<string, number>();
+  for (const [i, table] of tables.entries()) {
+    options.onProgress?.("copying", Math.floor((i / tables.length) * 100));
+    let rows: number;
+    try {
+      rows = await writer.write(table, source.rows(table));
+    } catch (error) {
+      throw explain(error, table.name);
+    }
+    if (target.tables.has(table.name)) counts.set(table.name, rows);
+    else if (
+      rows > 0 &&
+      table.name.startsWith("p_") &&
+      !options.skipRemovedPlugins
+    ) {
+      throw failed(
+        `${table.name} has ${rows} row(s) from a plugin that is not installed any more. Install it again, or add --skip-removed-plugins to go on without them`,
+      );
+    }
+  }
+  return counts;
+}
+
+async function compareTable(
+  check: DatabaseReader,
+  written: Written,
+  name: string,
+  count: number | undefined,
+): Promise<MovedTable> {
+  const table = check.tables.find((entry) => entry.name === name);
+  const { columns, hash } = written.get(name) ?? {
+    columns: table?.columns ?? [],
+    hash: new RowsHash(),
+  };
+  const again = new RowsHash();
+  if (table) {
+    const same = { ...table, columns: columns as BackupTable["columns"] };
+    for await (const row of check.rows(same)) again.add(columns, row);
+  }
+  const equal =
+    table &&
+    hash.rows === count &&
+    again.rows === hash.rows &&
+    again.hash === hash.hash;
+  if (!equal) {
+    throw failed(
+      `${name} is not the same in the new database (${hash.rows} rows sent, ${again.rows} found)`,
+    );
+  }
+  return { name, rows: again.rows, hash: again.hash };
+}
+
+/** Reads the new database back and compares each table with what was sent. */
+async function compareTables(
+  target: Target,
+  written: Written,
+  counts: Map<string, number>,
+  onProgress: MoveOptions["onProgress"],
+): Promise<MovedTable[]> {
+  const moved: MovedTable[] = [];
+  const check = await target.read();
+  try {
+    const names = [...counts.keys()].filter(
+      (name) => !NOT_TRANSLATED.has(name),
+    );
+    for (const [i, name] of names.entries()) {
+      onProgress?.("comparing", Math.floor((i / names.length) * 100));
+      moved.push(await compareTable(check, written, name, counts.get(name)));
+    }
+  } finally {
+    await check.close();
+  }
+  return moved.sort((a, b) => a.name.localeCompare(b.name));
+}
+
 /** Returns with the new database complete and compared, or with it empty again. */
 export async function moveDatabase(options: MoveOptions): Promise<MoveResult> {
   const { dataDir, from, to } = options;
@@ -301,90 +422,23 @@ export async function moveDatabase(options: MoveOptions): Promise<MoveResult> {
         ? await sqliteTarget(dataDir)
         : await remoteTarget(to.dialect, to.db, dataDir);
 
-    const written = new Map<string, { columns: Column[]; hash: RowsHash }>();
-    const changed = new Map<string, LeftOut>();
-    const orphans = new Set<string>();
-    writer = await target.writer({
-      keepSessions: true,
-      onRow: (table, columns, row) => {
-        let entry = written.get(table);
-        if (!entry) {
-          written.set(table, (entry = { columns, hash: new RowsHash() }));
-        }
-        entry.hash.add(columns, row);
-      },
-      onChanged: (table, column) => {
-        const id = `${table}.${column}`;
-        const entry = changed.get(id) ?? { table, column, rows: 0 };
-        entry.rows++;
-        changed.set(id, entry);
-      },
-      onOrphans: (table) => orphans.add(table),
-    });
-
-    // What has no place comes first, so a refusal does not take long.
-    const has = (table: BackupTable) => Number(target!.tables.has(table.name));
-    const tables = [...source.tables].sort((a, b) => has(a) - has(b));
-    const counts = new Map<string, number>();
-    for (const [i, table] of tables.entries()) {
-      options.onProgress?.("copying", Math.floor((i / tables.length) * 100));
-      let rows: number;
-      try {
-        rows = await writer.write(table, source.rows(table));
-      } catch (error) {
-        throw explain(error, table.name);
-      }
-      if (target.tables.has(table.name)) counts.set(table.name, rows);
-      else if (rows > 0 && table.name.startsWith("p_")) {
-        if (!options.skipRemovedPlugins) {
-          throw failed(
-            `${table.name} has ${rows} row(s) from a plugin that is not installed any more. Install it again, or add --skip-removed-plugins to go on without them`,
-          );
-        }
-      }
-    }
+    const written = new Written();
+    writer = await target.writer(written.options);
+    const counts = await copyTables(source, target, writer, options);
     const leftOut = await writer.finish();
-
-    const moved: MovedTable[] = [];
-    const check = await target.read();
-    try {
-      const names = [...counts.keys()].filter(
-        (name) => !NOT_TRANSLATED.has(name),
-      );
-      for (const [i, name] of names.entries()) {
-        options.onProgress?.("comparing", Math.floor((i / names.length) * 100));
-        const table = check.tables.find((entry) => entry.name === name);
-        const { columns, hash } = written.get(name) ?? {
-          columns: table?.columns ?? [],
-          hash: new RowsHash(),
-        };
-        const again = new RowsHash();
-        if (table) {
-          const same = { ...table, columns: columns as BackupTable["columns"] };
-          for await (const row of check.rows(same)) again.add(columns, row);
-        }
-        if (
-          !table ||
-          hash.rows !== counts.get(name) ||
-          again.rows !== hash.rows ||
-          again.hash !== hash.hash
-        ) {
-          throw failed(
-            `${name} is not the same in the new database (${hash.rows} rows sent, ${again.rows} found)`,
-          );
-        }
-        moved.push({ name, rows: again.rows, hash: again.hash });
-      }
-    } finally {
-      await check.close();
-    }
+    const tables = await compareTables(
+      target,
+      written,
+      counts,
+      options.onProgress,
+    );
     await target.keep();
     kept = true;
     return {
-      tables: moved.sort((a, b) => a.name.localeCompare(b.name)),
+      tables,
       leftOut,
-      changed: [...changed.values()],
-      orphans: [...orphans].sort(),
+      changed: written.changed,
+      orphans: written.orphans,
     };
   } catch (error) {
     await writer?.abort().catch(() => {});

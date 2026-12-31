@@ -114,16 +114,12 @@ const integer = (
     : null;
 };
 
-/**
- * Saves what the form sent. Secrets left out stay as they are. A bucket is
- * only saved once it answered.
- */
-export async function saveSchedule(
+/** When it runs and how many stay. */
+function readTiming(
   body: Record<string, unknown>,
-  userId: string,
-): Promise<ScheduleSettings> {
-  const before = await readSchedule();
-  const schedule = body.schedule;
+  before: ScheduleSettings | null,
+): Pick<ScheduleSettings, "schedule" | "hour" | "zone" | "keep"> {
+  const { schedule } = body;
   if (schedule !== "off" && schedule !== "daily" && schedule !== "weekly") {
     throw new BackupProblem("failed", "Choose off, daily or weekly");
   }
@@ -139,43 +135,60 @@ export async function saveSchedule(
   } catch {
     throw new BackupProblem("failed", "The time zone is not known");
   }
+  return { schedule, hour, zone, keep };
+}
+
+/** The bucket from the form, once it answered. */
+async function readBucket(
+  input: Record<string, unknown>,
+  saved: ScheduleSettings["s3"],
+): Promise<ScheduleSettings["s3"]> {
+  const destination = parseDestination(input);
+  let secret = String(input.secretAccessKey ?? "").trim();
+  if (!secret) {
+    // The saved one only goes where it was saved for.
+    if (
+      saved?.endpoint !== destination.endpoint ||
+      saved.accessKeyId !== destination.accessKeyId
+    ) {
+      throw new BackupProblem("failed", "Enter the secret access key");
+    }
+    secret = await decryptSystemSecret(saved.secretSealed);
+  }
+  const client = await openDestination(destination, secret);
+  await client.list(destination.prefix, 1);
+  return { ...destination, secretSealed: await encryptSystemSecret(secret) };
+}
+
+/**
+ * Saves what the form sent. Secrets left out stay as they are. A bucket is
+ * only saved once it answered.
+ */
+export async function saveSchedule(
+  body: Record<string, unknown>,
+  userId: string,
+): Promise<ScheduleSettings> {
+  const before = await readSchedule();
+  const timing = readTiming(body, before);
 
   let passphraseSealed = before?.passphraseSealed ?? null;
   if (body.passphrase) {
     assertPassphrase(body.passphrase);
     passphraseSealed = await encryptSystemSecret(body.passphrase);
   }
-  if (schedule !== "off" && !passphraseSealed) {
+  if (timing.schedule !== "off" && !passphraseSealed) {
     throw new BackupProblem("passphrase", "Set a passphrase for the backups");
   }
 
   let s3 = before?.s3 ?? null;
-  if (body.s3 === null) s3 = null;
-  else if (body.s3 !== undefined) {
-    const input = body.s3 as Record<string, unknown>;
-    const destination = parseDestination(input);
-    let secret = String(input.secretAccessKey ?? "").trim();
-    if (!secret) {
-      // The saved one only goes where it was saved for.
-      const same =
-        before?.s3 &&
-        before.s3.endpoint === destination.endpoint &&
-        before.s3.accessKeyId === destination.accessKeyId;
-      if (!same) {
-        throw new BackupProblem("failed", "Enter the secret access key");
-      }
-      secret = await decryptSystemSecret(before.s3!.secretSealed);
-    }
-    const client = await openDestination(destination, secret);
-    await client.list(destination.prefix, 1);
-    s3 = { ...destination, secretSealed: await encryptSystemSecret(secret) };
+  if (body.s3 !== undefined) {
+    s3 = body.s3
+      ? await readBucket(body.s3 as Record<string, unknown>, s3)
+      : null;
   }
 
   const settings: ScheduleSettings = {
-    schedule,
-    hour,
-    zone,
-    keep,
+    ...timing,
     recordings: body.recordings === true,
     outsideKeys: body.outsideKeys === true,
     passphraseSealed,

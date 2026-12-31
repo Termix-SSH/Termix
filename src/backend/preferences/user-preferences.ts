@@ -11,30 +11,39 @@ const router = express.Router();
 const authManager = AuthManager.getInstance();
 const authenticateJWT = authManager.createAuthMiddleware();
 
-const pickPreferences = (row?: UserPreferenceRecord | null) => ({
-  reopenTabsOnLogin: row?.reopenTabsOnLogin ?? false,
-  theme: row?.theme ?? null,
-  fontSize: row?.fontSize ?? null,
-  accentColor: row?.accentColor ?? null,
-  uiFont: row?.uiFont ?? null,
-  language: row?.language ?? null,
-  dateFormat: row?.dateFormat ?? null,
-  storageMode: row?.storageMode ?? "cloud",
-  commandPaletteEnabled: row?.commandPaletteEnabled ?? null,
-  showHostTags: row?.showHostTags ?? null,
-  hostTrayOnClick: row?.hostTrayOnClick ?? null,
-  pinAppRail: row?.pinAppRail ?? null,
-  expandAppRailOnHover: row?.expandAppRailOnHover ?? null,
-  showPinAppRailButton: row?.showPinAppRailButton ?? null,
-  disableUpdateCheck: row?.disableUpdateCheck ?? null,
-  confirmTabClose: row?.confirmTabClose ?? null,
-  hiddenRailTabs: row?.hiddenRailTabs ?? null,
-  compactHostView: row?.compactHostView ?? null,
-  statusColorScheme: row?.statusColorScheme ?? null,
-  customKeybindings: row?.customKeybindings ?? null,
-  layoutId: row?.layoutId ?? null,
-  themeId: row?.themeId ?? null,
-});
+/** What an account without a saved row gets, and every key the answer has. */
+const DEFAULTS = {
+  reopenTabsOnLogin: false,
+  theme: null,
+  fontSize: null,
+  accentColor: null,
+  uiFont: null,
+  language: null,
+  dateFormat: null,
+  storageMode: "cloud",
+  commandPaletteEnabled: null,
+  showHostTags: null,
+  hostTrayOnClick: null,
+  pinAppRail: null,
+  expandAppRailOnHover: null,
+  showPinAppRailButton: null,
+  disableUpdateCheck: null,
+  confirmTabClose: null,
+  hiddenRailTabs: null,
+  compactHostView: null,
+  statusColorScheme: null,
+  customKeybindings: null,
+  layoutId: null,
+  themeId: null,
+} satisfies Partial<Record<keyof UserPreferenceRecord, unknown>>;
+
+const pickPreferences = (row?: UserPreferenceRecord | null) =>
+  Object.fromEntries(
+    Object.entries(DEFAULTS).map(([key, value]) => [
+      key,
+      row?.[key as keyof typeof DEFAULTS] ?? value,
+    ]),
+  );
 
 const TEXT_KEYS = [
   "theme",
