@@ -5,16 +5,17 @@ import { getErrorMessage } from "../utils/error-message.js";
 /**
  * Shares that follow a host have to follow a write of it too: the standing
  * shares of the folder it is in, and the login copies its recipients use.
- * A failure here never fails the write.
+ * `from` is the folder the host was in before. A failure here never fails the
+ * write.
  */
 export async function followHostWrite(
   ownerId: string,
   hostId: number,
   folder: string | null | undefined,
-  { isNew = false }: { isNew?: boolean } = {},
+  { isNew = false, from }: { isNew?: boolean; from?: string | null } = {},
 ): Promise<void> {
   try {
-    await applyFolderAccessRules(hostId, ownerId, folder);
+    await applyFolderAccessRules(hostId, ownerId, folder, from);
   } catch (error) {
     sshLogger.warn("Failed to give a host its folder's shares", {
       operation: "host_write_folder_access",

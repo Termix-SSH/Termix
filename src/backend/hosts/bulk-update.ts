@@ -198,7 +198,9 @@ export async function applyBulkUpdate(
     await changeHostOverrides(ids, { own: [["core", "statusCheckEnabled"]] });
   }
   if (place.folder) {
-    for (const id of ids) await followHostWrite(userId, id, place.folder);
+    for (const { id, folder: from } of owned) {
+      await followHostWrite(userId, id, place.folder, { from });
+    }
   }
   if ("parentHostId" in place) {
     void recompute({ userIds: [userId] }).catch(() => {});

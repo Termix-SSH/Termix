@@ -4,7 +4,6 @@ import { databaseLogger, sshLogger } from "../../logging/logger.js";
 import {
   createCurrentCredentialRepository,
   createCurrentHostFolderRepository,
-  createCurrentFolderAccessRepository,
 } from "../../database/repositories/factory.js";
 import { isNonEmptyString } from "../../utils/values.js";
 import {
@@ -14,6 +13,7 @@ import {
 } from "../../audit/audit-logger.js";
 import { readDeleteMode } from "../../trash/routes.js";
 import { deleteFolderWithHosts } from "../delete-folder.js";
+import { renameFolderWithShares } from "../../rbac/folder-access-inheritance.js";
 import { recompute } from "../defaults/recompute.js";
 import {
   folderCredentialIds,
@@ -116,16 +116,7 @@ export function registerHostFolderRoutes(
       try {
         if (!(await folderHostsUnlocked(userId, oldName, res))) return;
         const { updatedHosts, updatedCredentials } =
-          await createCurrentHostFolderRepository().renameFolder(
-            userId,
-            oldName,
-            newName,
-          );
-        await createCurrentFolderAccessRepository().renameFolder(
-          userId,
-          oldName,
-          newName,
-        );
+          await renameFolderWithShares(userId, oldName, newName);
         // Subfolders change parents with a rename, so their chains do too.
         void recompute({ userIds: [userId] }).catch(() => {});
 

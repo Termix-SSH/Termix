@@ -314,6 +314,7 @@ describe("a deleted folder", () => {
   /** The app's own separator, which the old fixture does not use. */
   function makeFolder() {
     fillHost();
+    world.sqlite.exec("DELETE FROM folder_access");
     world.sqlite.exec(`
       UPDATE ssh_data SET folder = 'Production' WHERE id = 1;
       UPDATE ssh_data SET folder = 'Production / Web' WHERE id IN (2, 3);
@@ -393,6 +394,39 @@ describe("a deleted folder", () => {
         "SELECT id FROM ssh_data WHERE folder = 'Production / Web' ORDER BY id",
       ),
     ).toEqual([{ id: 2 }, { id: 3 }]);
+  });
+
+  run("takes its shares along and brings them back", async () => {
+    makeFolder();
+    const shares = () =>
+      world.rows("SELECT * FROM folder_access ORDER BY folder");
+    for (const folder of ["Production", "Production / Web", "Productions"]) {
+      world.sqlite
+        .prepare(
+          "INSERT INTO folder_access (owner_user_id, folder, user_id, granted_by) VALUES (?, ?, ?, ?)",
+        )
+        .run(TEST_USER, folder, ALICE, TEST_USER);
+    }
+    const before = shares();
+    const { trashId } = await folders.deleteFolderWithHosts(
+      TEST_USER,
+      "Production",
+    );
+    expect(shares()).toMatchObject([{ folder: "Productions" }]);
+    const result = await restoreHost(trashId!);
+    expect(result?.notes).toEqual([]);
+    expect(shares()).toEqual(before);
+  });
+
+  run("drops the shares of one folder a desktop deletes", async () => {
+    makeFolder();
+    world.sqlite
+      .prepare(
+        "INSERT INTO folder_access (owner_user_id, folder, user_id, granted_by) VALUES (?, 'Production', ?, ?)",
+      )
+      .run(TEST_USER, ALICE, TEST_USER);
+    await folders.deleteFolderRow(TEST_USER, "Production");
+    expect(world.rows("SELECT * FROM folder_access")).toEqual([]);
   });
 
   run("takes the settings features keep for its hosts along", async () => {

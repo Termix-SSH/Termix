@@ -2,6 +2,7 @@ import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
 import {
+  folderAccess,
   hostDefaults,
   hosts,
   pluginSettings,
@@ -283,17 +284,7 @@ export class HostFolderRepository {
     if ((await this.listHostsInFolder(userId, folderName)).length > 0) {
       return false;
     }
-    await deleteReturning(
-      this.context,
-      sshFolders,
-      and(
-        eq(sshFolders.userId, userId),
-        or(
-          eq(sshFolders.name, folderName),
-          likePrefix(sshFolders.name, `${folderName} / `),
-        ),
-      ),
-    );
+    await this.dropFolders(userId, folderName);
     return true;
   }
 
@@ -321,11 +312,7 @@ export class HostFolderRepository {
         .where(and(eq(hosts.userId, userId), folderMatch(hosts.folder)));
     }
 
-    const deletedFolders = await deleteReturning(
-      this.context,
-      sshFolders,
-      and(eq(sshFolders.userId, userId), folderMatch(sshFolders.name)),
-    );
+    const deletedFolders = await this.dropFolders(userId, folderName);
 
     return {
       hostSyncIds: hostsToDelete
@@ -343,6 +330,28 @@ export class HostFolderRepository {
       .where(eq(sshFolders.userId, userId));
 
     return rowsAffected(result);
+  }
+
+  /** The folder's rows, subfolders too, and the shares standing on them. */
+  private async dropFolders(
+    userId: string,
+    folderName: string,
+  ): Promise<HostFolderRecord[]> {
+    const folderMatch = (col: SQLiteColumn) =>
+      or(eq(col, folderName), likePrefix(col, `${folderName} / `));
+    await this.context.drizzle
+      .delete(folderAccess)
+      .where(
+        and(
+          eq(folderAccess.ownerUserId, userId),
+          folderMatch(folderAccess.folder),
+        ),
+      );
+    return deleteReturning(
+      this.context,
+      sshFolders,
+      and(eq(sshFolders.userId, userId), folderMatch(sshFolders.name)),
+    );
   }
 
   private async findFolder(

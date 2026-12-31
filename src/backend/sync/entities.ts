@@ -257,11 +257,21 @@ export function registerCoreSyncEntities(): void {
         delete: "hosts.delete",
       },
       // Two devices can make the same folder before they hear of each other.
-      afterWrite: async ({ id, userId }) => {
-        if (id === null || (await ownerIsLinked(userId))) return;
-        const { createCurrentHostFolderRepository } =
-          await import("../database/repositories/factory.js");
-        await createCurrentHostFolderRepository().dropNamesakes(userId, id);
+      // The hosts in a renamed one come with writes of their own.
+      afterWrite: async ({ id, userId, wire, before }) => {
+        if (await ownerIsLinked(userId)) return;
+        const {
+          createCurrentFolderAccessRepository,
+          createCurrentHostFolderRepository,
+        } = await import("../database/repositories/factory.js");
+        if (id !== null)
+          await createCurrentHostFolderRepository().dropNamesakes(userId, id);
+        if (!before || before.name === wire.name) return;
+        await createCurrentFolderAccessRepository().renameFolder(
+          userId,
+          String(before.name),
+          String(wire.name),
+        );
       },
       remove: async (row, userId, mode) => {
         const { deleteFolderRow } = await import("../hosts/delete-folder.js");
@@ -288,7 +298,7 @@ export function registerCoreSyncEntities(): void {
       },
       serialize: async (row, resolveSyncId) =>
         (await hostSerializer([row], String(row.userId)))(row, resolveSyncId),
-      afterWrite: async ({ id, userId, wire, created, resolveId }) => {
+      afterWrite: async ({ id, userId, wire, created, resolveId, before }) => {
         if (id === null) return;
         // The server owns host defaults: it keeps what the host set itself
         // and resolves the rest. A desktop takes the server's values as sent.
@@ -316,7 +326,7 @@ export function registerCoreSyncEntities(): void {
           userId,
           id,
           onServer ? (wire.folder as string | null | undefined) : null,
-          { isNew: created },
+          { isNew: created, from: before?.folder as string | null },
         );
         if (created) {
           pluginEvents.emit(TOPICS.hostCreated, { hostId: id, userId });

@@ -47,6 +47,7 @@ vi.mock("../../../database/repositories/factory.js", () => ({
   }),
   createCurrentFolderAccessRepository: () => ({
     renameFolder: async () => {},
+    listApplicable: async () => [],
   }),
 }));
 

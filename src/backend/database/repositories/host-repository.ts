@@ -21,6 +21,7 @@ export type NewHostRecord = typeof hosts.$inferInsert;
 export type HostUpdate = Partial<Omit<NewHostRecord, "id" | "userId">>;
 interface HostBulkUpdateState {
   id: number;
+  folder: string | null;
   credentialId: number | null;
   tags: string | null;
 }
@@ -237,6 +238,7 @@ export class HostRepository {
     return this.context.drizzle
       .select({
         id: hosts.id,
+        folder: hosts.folder,
         credentialId: hosts.credentialId,
         tags: hosts.tags,
       })

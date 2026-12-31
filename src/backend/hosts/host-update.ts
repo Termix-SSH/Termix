@@ -239,9 +239,12 @@ export async function saveHostEdit({
     });
   }
   if (logins.plan) await applyProtocolAuthPlan(ownerId, hostId, logins.plan);
-  // A partial write that leaves the folder alone still follows its rules.
-  const folder = columns.folder === undefined ? stored?.folder : columns.folder;
-  await followHostWrite(ownerId, hostId, folder as string | null | undefined);
+  await followHostWrite(
+    ownerId,
+    hostId,
+    columns.folder as string | null | undefined,
+    { from: stored?.folder },
+  );
 
   const updated = await hosts.findHostById(hostId, ownerId);
   if (!updated) return { status: 404, error: "Host not found after update" };

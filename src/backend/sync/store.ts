@@ -35,6 +35,7 @@ import { getRecord } from "./records.js";
 import {
   getEntity,
   rowSyncs,
+  CORE_OWNER,
   type RegisteredSyncEntity,
 } from "../plugins/sync-registry.js";
 import {
@@ -580,6 +581,8 @@ export async function writeWireRow(
       wire,
       created: !target,
       resolveId: resolvers.resolveId,
+      // A plugin only gets what the SDK promises it.
+      ...(entity.owner === CORE_OWNER ? { before: target } : {}),
     });
   }
   return { id, created: !target, replaced, revived };

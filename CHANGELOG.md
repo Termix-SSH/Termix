@@ -664,6 +664,10 @@
 - A data export left out a host's place under another host, its SSH port and whether SSH is on
 - Importing the same data export again made a second copy of saved logins without a username
 - Hosts that were imported, moved in bulk or added by a feature did not get the shares of their folder
+- Access you take away from one host in a shared folder stays away when the host is edited, imported or synced again
+- Moving a folder into a shared one gives its hosts the same shares, and the closest folder decides the level
+- A deleted folder takes its shares along, so a new folder with the same name starts without them
+- User, role and sharing screens no longer offer changes the server refuses, and say so when a list could not be loaded
 - People a host is shared with kept its old login after an import or a feature changed it
 - File manager: names with several spaces in a row open on servers without SFTP
 - Opening the file manager on a server that asks for a code is now in the audit log

@@ -503,7 +503,7 @@ async function saveImported(
   existingId: number | undefined,
   columns: Record<string, unknown>,
   body: Record<string, unknown>,
-): Promise<number> {
+): Promise<{ id: number; from?: string | null }> {
   const { userId, defaults } = run;
   const [stored] =
     existingId === undefined
@@ -529,7 +529,7 @@ async function saveImported(
       folder: (columns.folder as string | null) ?? null,
       parentHostId: (columns.parentHostId as number | null) ?? null,
     });
-    return id;
+    return { id };
   }
   // An empty secret in the file keeps the one already saved.
   for (const field of keptSecretFields(columns.authType)) {
@@ -538,7 +538,7 @@ async function saveImported(
   if (!(await repository.updateEncryptedForUser(userId, existingId, columns))) {
     throw new Error("Host no longer exists");
   }
-  return existingId;
+  return { id: existingId, from: stored?.folder };
 }
 
 /** What a row needs before anything is looked up. Returns its username. */
@@ -612,7 +612,7 @@ async function importRow(
     remapImportedParentHost(host.parentHostId, importedIds),
   );
   if (existingId !== undefined) keepUnmentioned(columns, entry.sent, hasLogin);
-  const id = await saveImported(run, existingId, columns, body);
+  const { id, from } = await saveImported(run, existingId, columns, body);
   if (asked === "credential" && !hasLogin && existingId === undefined) {
     results.errors.push(
       `Host ${index + 1}: its saved login is not one of yours, so it has none yet`,
@@ -643,6 +643,7 @@ async function importRow(
   await applyPluginHostImportSettings(id, body, userId);
   await followHostWrite(userId, id, columns.folder as string | null, {
     isNew: existingId === undefined,
+    from,
   });
   return id;
 }

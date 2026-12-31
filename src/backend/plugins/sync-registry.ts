@@ -15,6 +15,7 @@ import type { DeleteMode } from "../trash/trash.js";
 import type {
   SyncEntityRegistration,
   SyncRow,
+  SyncWriteEvent,
 } from "@termix-ssh/plugin-sdk/backend";
 
 /**
@@ -78,13 +79,17 @@ export interface CoreSyncEntityOptions {
 
 interface EntityRegistration extends Omit<
   SyncEntityRegistration,
-  "remove" | "deserialize"
+  "remove" | "deserialize" | "afterWrite"
 > {
   deserialize?: (
     row: SyncRow,
     resolveId: (entityType: string, syncId: string) => Promise<number | null>,
     userId: string,
   ) => Promise<SyncRow>;
+  /** `before` is the row the write replaced, as stored. Core only. */
+  afterWrite?: (
+    event: SyncWriteEvent & { before?: SyncRow | null },
+  ) => Promise<void>;
   /** `mode` says whether core's own records go to the trash. */
   remove?: (row: SyncRow, userId: string, mode?: DeleteMode) => Promise<void>;
 }

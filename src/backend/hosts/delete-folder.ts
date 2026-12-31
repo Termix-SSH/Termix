@@ -1,4 +1,5 @@
 import {
+  createCurrentFolderAccessRepository,
   createCurrentHostFolderRepository,
   createCurrentRbacAccessRepository,
   createCurrentRepositoryContext,
@@ -76,6 +77,10 @@ export async function deleteFolderRow(
   });
   try {
     await deleteRow(context, FOLDERS, row.id);
+    await createCurrentFolderAccessRepository().deleteForFolder(
+      userId,
+      folderName,
+    );
   } catch (error) {
     if (trashId !== null)
       await createCurrentTrashRepository().remove([trashId]);

@@ -4,7 +4,7 @@ import type { DatabaseContext } from "./database-context.js";
 import { likePrefix } from "./like-prefix.js";
 import { insertReturning } from "./returning.js";
 
-type FolderAccessRecord = typeof folderAccess.$inferSelect;
+export type FolderAccessRecord = typeof folderAccess.$inferSelect;
 
 interface FolderAccessListItem extends FolderAccessRecord {
   targetType: "user" | "role";
@@ -22,6 +22,18 @@ export function folderAncestors(folder: string): string[] {
   const parts = folder.split(" / ");
   return parts.map((_, i) => parts.slice(0, i + 1).join(" / "));
 }
+
+/** What a folder is called after `oldName`, it or one above it, is renamed. */
+export function renamedFolder(
+  folder: string,
+  oldName: string,
+  newName: string,
+): string {
+  return folder === oldName ? newName : newName + folder.slice(oldName.length);
+}
+
+const targetKey = (rule: { userId: string | null; roleId: number | null }) =>
+  `${rule.userId ?? ""}:${rule.roleId ?? ""}`;
 
 export class FolderAccessRepository {
   constructor(private readonly context: DatabaseContext) {}
@@ -153,34 +165,64 @@ export class FolderAccessRepository {
       .where(lt(folderAccess.expiresAt, now));
   }
 
-  /** Follows a folder rename, including subfolders. */
+  /**
+   * Follows a folder rename, including subfolders. A folder that already has a
+   * rule for the same person or role under the new name keeps its own.
+   */
   async renameFolder(
     ownerUserId: string,
     oldName: string,
     newName: string,
   ): Promise<void> {
-    const prefix = `${oldName} / `;
-    const rows = await this.context.drizzle
-      .select({ id: folderAccess.id, folder: folderAccess.folder })
+    const rows = await this.listTree(ownerUserId, oldName);
+    if (rows.length === 0) return;
+    const moving = new Set(rows.map((row) => row.id));
+    const taken = new Set(
+      (await this.listTree(ownerUserId, newName))
+        .filter((row) => !moving.has(row.id))
+        .map((row) => `${targetKey(row)}:${row.folder}`),
+    );
+    for (const row of rows) {
+      const folder = renamedFolder(row.folder, oldName, newName);
+      if (taken.has(`${targetKey(row)}:${folder}`)) {
+        await this.deleteById(row.id, ownerUserId);
+        continue;
+      }
+      await this.context.drizzle
+        .update(folderAccess)
+        .set({ folder })
+        .where(eq(folderAccess.id, row.id));
+    }
+  }
+
+  /** The rules of a folder that is gone: a new one by its name starts clean. */
+  async deleteForFolder(ownerUserId: string, folder: string): Promise<void> {
+    await this.context.drizzle
+      .delete(folderAccess)
+      .where(
+        and(
+          eq(folderAccess.ownerUserId, ownerUserId),
+          eq(folderAccess.folder, folder),
+        ),
+      );
+  }
+
+  /** The rules on a folder and on the folders in it. */
+  private async listTree(
+    ownerUserId: string,
+    folder: string,
+  ): Promise<FolderAccessRecord[]> {
+    return this.context.drizzle
+      .select()
       .from(folderAccess)
       .where(
         and(
           eq(folderAccess.ownerUserId, ownerUserId),
           or(
-            eq(folderAccess.folder, oldName),
-            likePrefix(folderAccess.folder, prefix),
+            eq(folderAccess.folder, folder),
+            likePrefix(folderAccess.folder, `${folder} / `),
           ),
         ),
       );
-    for (const row of rows) {
-      const renamed =
-        row.folder === oldName
-          ? newName
-          : `${newName} / ${row.folder.slice(prefix.length)}`;
-      await this.context.drizzle
-        .update(folderAccess)
-        .set({ folder: renamed })
-        .where(eq(folderAccess.id, row.id));
-    }
   }
 }

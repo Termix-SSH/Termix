@@ -548,9 +548,9 @@ export function createHostWrites(owner: { id: string; audit: AuditCall }) {
           await writeSettings(hostId, writes);
           await markSettingsOwn(hostId, writes);
           await applyDefaultsAfterHostWrite(hostId, { moved, ownerId: userId });
-          // Only a move brings the folder's shares, so a plugin that writes a
-          // host again and again keeps the shares it set itself.
-          await followHostWrite(userId, hostId, moved ? updated.folder : null);
+          await followHostWrite(userId, hostId, updated.folder, {
+            from: stored?.folder,
+          });
         }
         await audit("hosts_update", `host ${hostId}`, {
           success: updated !== null,

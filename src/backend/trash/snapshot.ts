@@ -88,7 +88,34 @@ export async function snapshotRows(
         ?.rows.push({ table: "plugin_settings", row });
     }
   }
+  if (table === FOLDERS) await addFolderShares(context, out);
   return out;
+}
+
+/** No foreign key here either: a share names its folder by owner and path. */
+async function addFolderShares(
+  context: DatabaseContext,
+  out: Map<number, TrashPayload>,
+): Promise<void> {
+  const place = (owner: unknown, folder: unknown) =>
+    JSON.stringify([owner, folder]);
+  const byPlace = new Map<string, TrashPayload>();
+  const owners = new Set<unknown>();
+  for (const payload of out.values()) {
+    const { row } = payload.rows[0];
+    byPlace.set(place(row.user_id, row.name), payload);
+    owners.add(row.user_id);
+  }
+  for (const row of await selectRows(
+    context,
+    "folder_access",
+    "owner_user_id",
+    [...owners],
+  )) {
+    byPlace
+      .get(place(row.owner_user_id, row.folder))
+      ?.rows.push({ table: "folder_access", row });
+  }
 }
 
 async function collect(

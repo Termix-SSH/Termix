@@ -29,6 +29,7 @@ const row = (name: string, password = "first") => ({
 
 beforeEach(async () => {
   world = await openWorld();
+  world.sqlite.exec("DELETE FROM folder_access");
   const { createCurrentFolderAccessRepository } =
     await import("../../database/repositories/factory.js");
   await createCurrentFolderAccessRepository().upsert({
@@ -130,5 +131,209 @@ describe("shares that follow a host write", () => {
       await writes.update(moved.id, { notes: "hello" });
       expect(sharedWithAlice(moved.id)).toEqual([]);
     });
+  });
+
+  describe("access taken away from one host of a shared folder", () => {
+    async function unshared(name: string) {
+      const { runBulkImport } =
+        await import("../../hosts/import/host-import.js");
+      const { createdHostIds } = await runBulkImport(TEST_USER, {
+        hosts: [row(name)],
+      });
+      const [id] = createdHostIds;
+      expect(sharedWithAlice(id)).toHaveLength(1);
+      world.sqlite.prepare("DELETE FROM host_access WHERE host_id = ?").run(id);
+      return id;
+    }
+
+    it("stays away after the host is edited", async () => {
+      const id = await unshared("edited");
+      const { saveHostEdit } = await import("../../hosts/host-update.js");
+      const edit = { name: "edited", notes: "hello", folder: FOLDER };
+      expect(
+        await saveHostEdit({
+          userId: TEST_USER,
+          hostId: String(id),
+          hostData: edit,
+          columns: { ...edit },
+          protocolAuthPatch: null,
+          requestMeta: {} as never,
+        }),
+      ).toMatchObject({ host: { notes: "hello" } });
+      expect(sharedWithAlice(id)).toEqual([]);
+    });
+
+    it("stays away after an import overwrites the host", async () => {
+      const id = await unshared("overwritten");
+      const { runBulkImport } =
+        await import("../../hosts/import/host-import.js");
+      const { updated } = await runBulkImport(TEST_USER, {
+        hosts: [row("overwritten", "second")],
+        overwrite: true,
+      });
+      expect(updated).toBe(1);
+      expect(sharedWithAlice(id)).toEqual([]);
+    });
+
+    it("stays away when the host is put in the folder it is in", async () => {
+      const id = await unshared("again");
+      const { applyBulkUpdate } = await import("../../hosts/bulk-update.js");
+      await applyBulkUpdate(
+        TEST_USER,
+        { hostIds: [id], updates: { folder: FOLDER } } as never,
+        {} as never,
+      );
+      expect(sharedWithAlice(id)).toEqual([]);
+    });
+
+    it("stays away when the host moves to a folder inside", async () => {
+      const id = await unshared("deeper");
+      const { applyBulkUpdate } = await import("../../hosts/bulk-update.js");
+      await applyBulkUpdate(
+        TEST_USER,
+        { hostIds: [id], updates: { folder: `${FOLDER} / Web` } } as never,
+        {} as never,
+      );
+      expect(sharedWithAlice(id)).toEqual([]);
+    });
+
+    it("stays away after a linked desktop sends the host", async () => {
+      const id = await unshared("synced");
+      const push = await import("../../sync/server/push.js");
+      const store = await import("../../sync/store.js");
+      const registry = await import("../../plugins/sync-registry.js");
+      const feed = await import("../../sync/server/feed.js");
+      await feed.reconcileUser(TEST_USER, { force: true });
+      const [{ syncId }] = world.rows(
+        "SELECT sync_id AS syncId FROM ssh_data WHERE id = ?",
+        id,
+      ) as Array<{ syncId: string }>;
+      const stored = await store.loadWireRow(
+        registry.getEntity("hosts")!,
+        TEST_USER,
+        syncId,
+        store.createResolvers(TEST_USER, () => undefined),
+      );
+      const send = async (change: Record<string, unknown>) => {
+        const [{ revision }] = world.rows(
+          "SELECT revision FROM sync_records WHERE entity_type = 'hosts' AND sync_id = ?",
+          syncId,
+        ) as Array<{ revision: number }>;
+        expect(
+          await push.applyPush(TEST_USER, [
+            {
+              entityType: "hosts",
+              syncId,
+              op: "upsert",
+              baseRevision: revision,
+              row: { ...stored!.wire, ...change },
+            },
+          ]),
+        ).toMatchObject([{ status: "ok" }]);
+      };
+      await send({ notes: "from the desktop" });
+      expect(sharedWithAlice(id)).toEqual([]);
+      await send({ folder: "Other" });
+      await send({ folder: FOLDER });
+      expect(sharedWithAlice(id)).toHaveLength(1);
+    });
+  });
+
+  describe("renaming a folder", () => {
+    const share = async (folder: string, permissionLevel: string) => {
+      const { createCurrentFolderAccessRepository } =
+        await import("../../database/repositories/factory.js");
+      await createCurrentFolderAccessRepository().upsert({
+        ownerUserId: TEST_USER,
+        folder,
+        grantedBy: TEST_USER,
+        permissionLevel,
+        expiresAt: null,
+        target: { targetType: "user", targetUserId: ALICE },
+      });
+    };
+    const make = async (name: string, folder: string) => {
+      const { runBulkImport } =
+        await import("../../hosts/import/host-import.js");
+      const { createdHostIds } = await runBulkImport(TEST_USER, {
+        hosts: [{ ...row(name), folder }],
+      });
+      return createdHostIds[0];
+    };
+    const rename = async (oldName: string, newName: string) => {
+      const { renameFolderWithShares } =
+        await import("../../rbac/folder-access-inheritance.js");
+      return renameFolderWithShares(TEST_USER, oldName, newName);
+    };
+    const rules = () =>
+      world.rows(
+        "SELECT folder, permission_level AS level FROM folder_access ORDER BY folder",
+      );
+
+    it("gives its hosts the shares of the folder it is moved into", async () => {
+      const top = await make("top", "Lab");
+      const inner = await make("inner", "Lab / Rack");
+      const other = await make("other", "Labels");
+      expect(await rename("Lab", `${FOLDER} / Lab`)).toMatchObject({
+        updatedHosts: 2,
+      });
+      expect(sharedWithAlice(top)).toEqual([{ permission_level: "connect" }]);
+      expect(sharedWithAlice(inner)).toEqual([{ permission_level: "connect" }]);
+      expect(sharedWithAlice(other)).toEqual([]);
+    });
+
+    it("does not give back access taken away from one of its hosts", async () => {
+      const id = await make("kept", FOLDER);
+      world.sqlite.prepare("DELETE FROM host_access WHERE host_id = ?").run(id);
+      await rename(FOLDER, "New name");
+      expect(rules()).toEqual([{ folder: "New name", level: "connect" }]);
+      expect(sharedWithAlice(id)).toEqual([]);
+    });
+
+    it("keeps one rule per person when the new name is shared too", async () => {
+      await share("Lab", "manage");
+      await share("Lab / Rack", "edit");
+      const id = await make("joins", "Lab");
+      expect(sharedWithAlice(id)).toEqual([{ permission_level: "manage" }]);
+      await rename("Lab", FOLDER);
+      expect(rules()).toEqual([
+        { folder: FOLDER, level: "connect" },
+        { folder: `${FOLDER} / Rack`, level: "edit" },
+      ]);
+      expect(sharedWithAlice(id)).toEqual([{ permission_level: "connect" }]);
+    });
+
+    it("lets the closest folder decide the level", async () => {
+      await share(`${FOLDER} / Web`, "view");
+      await share("Web", "manage");
+      const id = await make("closest", `${FOLDER} / Web`);
+      expect(sharedWithAlice(id)).toEqual([{ permission_level: "view" }]);
+    });
+  });
+
+  it("follows a folder a linked desktop renames", async () => {
+    world.sqlite.exec(
+      `INSERT INTO ssh_folders (user_id, name, sync_id) VALUES ('${TEST_USER}', '${FOLDER}', 'folder-s')`,
+    );
+    const push = await import("../../sync/server/push.js");
+    const feed = await import("../../sync/server/feed.js");
+    await feed.reconcileUser(TEST_USER, { force: true });
+    const [{ revision }] = world.rows(
+      "SELECT revision FROM sync_records WHERE entity_type = 'sshFolders' AND sync_id = 'folder-s'",
+    ) as Array<{ revision: number }>;
+    expect(
+      await push.applyPush(TEST_USER, [
+        {
+          entityType: "sshFolders",
+          syncId: "folder-s",
+          op: "upsert",
+          baseRevision: revision,
+          row: { syncId: "folder-s", name: "Renamed" },
+        },
+      ]),
+    ).toMatchObject([{ status: "ok" }]);
+    expect(world.rows("SELECT folder FROM folder_access")).toEqual([
+      { folder: "Renamed" },
+    ]);
   });
 });
