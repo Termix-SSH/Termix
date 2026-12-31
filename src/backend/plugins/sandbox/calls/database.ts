@@ -1,12 +1,36 @@
 import { prefixedTableName } from "@termix-ssh/plugin-sdk/db";
+import { poolMax } from "../../../database/db/connect.js";
+import { ConcurrentLimiter } from "../../../utils/limiter.js";
 import { checkPluginSql } from "../sql-guard.js";
 import { runPluginSql, runPluginSqlBatch } from "../db-exec.js";
 import { SandboxError, type SpecialCtx } from "../bridge-values.js";
 import { BridgeCore } from "../bridge-core.js";
 
+/** Statements of one plugin at once, so core keeps connections of its own. */
+const MAX_AT_ONCE = 4;
+const MAX_WAITING = 10_000;
+const lines = new Map<string, ConcurrentLimiter>();
+
+/** Kept across restarts of the process: its old statements may still run. */
+function lineFor(pluginId: string): ConcurrentLimiter {
+  let line = lines.get(pluginId);
+  if (!line) {
+    const atOnce = Math.max(1, Math.min(MAX_AT_ONCE, poolMax() - 1));
+    line = new ConcurrentLimiter(atOnce, MAX_WAITING);
+    lines.set(pluginId, line);
+  }
+  return line;
+}
+
 export function installDatabaseCalls(bridge: BridgeCore): void {
   const endpoint = bridge.endpoint;
   const ctx = bridge.ctx as unknown as SpecialCtx;
+  let mayQuery = false;
+  // Runs the capability check and the audit line; the client stays here.
+  const checkClient = async () => {
+    await ctx.db.client();
+    mayQuery = true;
+  };
 
   // Database: tables are built in the child from the same definition;
   // every statement comes back here and is checked against the plugin's
@@ -20,8 +44,7 @@ export function installDatabaseCalls(bridge: BridgeCore): void {
     return true;
   });
   endpoint.handle("db.client", async () => {
-    // Runs the capability check and the audit line; the client stays here.
-    await ctx.db.client();
+    await checkClient();
     return true;
   });
   endpoint.handle("db.refs", async () => {
@@ -37,12 +60,15 @@ export function installDatabaseCalls(bridge: BridgeCore): void {
     return Object.keys(refs);
   });
   endpoint.handle("db.query", async ([sql, params, method]) => {
+    if (!mayQuery) await checkClient();
     guardSql(bridge, String(sql));
-    return runPluginSql(
-      bridge.dialect,
-      String(sql),
-      Array.isArray(params) ? params : [],
-      String(method),
+    return lineFor(bridge.pluginId).run(() =>
+      runPluginSql(
+        bridge.dialect,
+        String(sql),
+        Array.isArray(params) ? params : [],
+        String(method),
+      ),
     );
   });
   endpoint.handle("db.batch", async ([statements]) => {
@@ -53,6 +79,7 @@ export function installDatabaseCalls(bridge: BridgeCore): void {
         400,
       );
     }
+    if (!mayQuery) await checkClient();
     const list = statements.map((raw) => {
       const item = raw as {
         sql?: unknown;
@@ -67,7 +94,9 @@ export function installDatabaseCalls(bridge: BridgeCore): void {
         method: String(item.method ?? "run"),
       };
     });
-    return runPluginSqlBatch(bridge.dialect, list);
+    return lineFor(bridge.pluginId).run(() =>
+      runPluginSqlBatch(bridge.dialect, list),
+    );
   });
 }
 

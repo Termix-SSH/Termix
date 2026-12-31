@@ -8,6 +8,7 @@
  *   mysql-proxy:  "all" -> rows as arrays, "execute" -> [result header].
  */
 import type { SqlDialect } from "./sql-guard.js";
+import { SandboxError } from "./bridge-values.js";
 import { nanToNull } from "../../database/db/nan-params.js";
 
 interface SqlResult {
@@ -60,11 +61,42 @@ async function remotePool(): Promise<{
   ) as never;
 }
 
+/**
+ * What one call may read. A query on SQLite holds up everything else while it
+ * runs, and all its rows sit in memory, so an answer has to end somewhere.
+ */
+const MAX_READ_MS = 15_000;
+const MAX_ROWS = 500_000;
+const MAX_ROW_BYTES = 64 * 1024 * 1024;
+
+class ReadBudget {
+  private rows = 0;
+  private bytes = 0;
+  private readonly until = Date.now() + MAX_READ_MS;
+
+  take(row: unknown[]): void {
+    for (const value of row) {
+      if (typeof value === "string") this.bytes += value.length;
+      else if (Buffer.isBuffer(value)) this.bytes += value.length;
+    }
+    if (
+      ++this.rows > MAX_ROWS ||
+      this.bytes > MAX_ROW_BYTES ||
+      Date.now() > this.until
+    ) {
+      throw new SandboxError(
+        "The query reads too much at once, ask for fewer rows",
+        "SANDBOX_LIMIT",
+        413,
+      );
+    }
+  }
+}
+
 function runSqlite(
   sqlite: Awaited<ReturnType<typeof sqliteHandle>>,
-  sql: string,
-  params: unknown[],
-  method: string,
+  { sql, params, method }: SqlStatement,
+  budget: ReadBudget,
 ): SqlResult {
   const statement = sqlite.prepare(sql);
   const values = bindable(params);
@@ -74,7 +106,12 @@ function runSqlite(
   }
   statement.raw(true);
   if (method === "get") return { rows: statement.get(...values) ?? undefined };
-  return { rows: statement.all(...values) };
+  const rows: unknown[] = [];
+  for (const row of statement.iterate(...values)) {
+    budget.take(row as unknown[]);
+    rows.push(row);
+  }
+  return { rows };
 }
 
 export async function runPluginSql(
@@ -84,7 +121,11 @@ export async function runPluginSql(
   method: string,
 ): Promise<SqlResult> {
   if (dialect === "sqlite") {
-    return runSqlite(await sqliteHandle(), sql, params, method);
+    return runSqlite(
+      await sqliteHandle(),
+      { sql, params, method },
+      new ReadBudget(),
+    );
   }
   const pool = await remotePool();
   return runRemote(pool, dialect, sql, params, method);
@@ -143,8 +184,9 @@ export async function runPluginSqlBatch(
 ): Promise<SqlResult[]> {
   if (dialect === "sqlite") {
     const sqlite = await sqliteHandle();
+    const budget = new ReadBudget();
     const run = sqlite.transaction(() =>
-      statements.map((s) => runSqlite(sqlite, s.sql, s.params, s.method)),
+      statements.map((statement) => runSqlite(sqlite, statement, budget)),
     );
     return run();
   }

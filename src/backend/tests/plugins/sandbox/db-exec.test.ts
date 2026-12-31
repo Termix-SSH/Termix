@@ -23,6 +23,31 @@ beforeEach(() => {
 });
 
 describe("sqlite", () => {
+  it("ends a read that never would", async () => {
+    const endless =
+      "with recursive n(i) as (select 1 union all select i + 1 from n) select i from n";
+    await expect(
+      runPluginSql("sqlite", endless, [], "all"),
+    ).rejects.toMatchObject({ code: "SANDBOX_LIMIT" });
+    await expect(
+      runPluginSqlBatch("sqlite", [
+        {
+          sql: "insert into p_demo_items (name) values ('x')",
+          params: [],
+          method: "run",
+        },
+        { sql: endless, params: [], method: "all" },
+      ]),
+    ).rejects.toMatchObject({ code: "SANDBOX_LIMIT" });
+    const left = await runPluginSql(
+      "sqlite",
+      "select count(*) from p_demo_items",
+      [],
+      "all",
+    );
+    expect(left.rows).toEqual([[0]]);
+  });
+
   it("runs, reads rows as arrays and reads one row", async () => {
     await runPluginSql(
       "sqlite",

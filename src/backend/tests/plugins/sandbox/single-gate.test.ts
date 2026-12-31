@@ -244,7 +244,7 @@ describe("the plugin call gate", () => {
       uses(/\bhasCapability\(/g).filter((name) => name !== "supervisor.ts"),
     ).toEqual(["bridge-core.ts"]);
     expect(uses(/= checkPluginSql\(/g)).toEqual(["calls/database.ts"]);
-    expect(uses(/return runPluginSql(Batch)?\(/g)).toEqual([
+    expect(uses(/=>\s*runPluginSql(Batch)?\(/g)).toEqual([
       "calls/database.ts",
       "calls/database.ts",
     ]);

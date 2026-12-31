@@ -628,6 +628,43 @@ describe("database", () => {
     expect(await h.send("db.batch", [many])).toMatchObject({ t: "err" });
   });
 
+  it("checks the plugin may use the database before its first query", async () => {
+    const h = harness();
+    h.ctx.db.client.mockRejectedValue(new Error("no db:own"));
+    for (const [method, args] of [
+      ["db.query", ["select 1", [], "all"]],
+      ["db.batch", [[{ sql: "select 1" }]]],
+    ] as const) {
+      expect(await h.send(method, [...args])).toMatchObject({
+        t: "err",
+        e: { message: "no db:own" },
+      });
+    }
+    expect(sql.run).not.toHaveBeenCalled();
+    expect(sql.batch).not.toHaveBeenCalled();
+  });
+
+  it("runs a few statements of one plugin at once, the rest wait", async () => {
+    const h = harness();
+    const release: Array<() => void> = [];
+    sql.run.mockImplementation(
+      () => new Promise((done) => release.push(() => done({ rows: [] }))),
+    );
+    const sent = Array.from({ length: 6 }, () =>
+      h.send("db.query", ["select 1", [], "all"]),
+    );
+    await vi.waitFor(() => expect(release).toHaveLength(4), {
+      interval: 2,
+    });
+    release.splice(0).forEach((done) => done());
+    await vi.waitFor(() => expect(release).toHaveLength(2), {
+      interval: 2,
+    });
+    release.forEach((done) => done());
+    await Promise.all(sent);
+    sql.run.mockReset();
+  });
+
   it("runs the client check without handing the client out", async () => {
     const h = harness();
     expect(await h.send("db.client")).toMatchObject({ t: "ok", v: true });
