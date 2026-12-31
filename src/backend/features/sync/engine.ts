@@ -19,6 +19,7 @@ import type {
   SyncRow,
 } from "../../plugins/sdk/backend.js";
 import type { SyncHostExtras } from "../../sync/host.js";
+import type { JobHandle } from "../../jobs/types.js";
 import type { TrashAnswer } from "../../trash/sync.js";
 import {
   type RemoteChange,
@@ -27,6 +28,7 @@ import {
   SAFETY_INTERVAL_MS,
   REFRESH_CHECK_MS,
   DELETED_HASH,
+  NOT_HERE_HASH,
   FULL_CHECK_MS,
   RETRY_MS,
   type EngineState,
@@ -61,6 +63,8 @@ export class SyncEngine {
   private readonly justSent = new Set<string>();
   private stopped = false;
   private current: Promise<void> | null = null;
+  /** Shown while this device syncs for the first time. */
+  private job: JobHandle | null = null;
   readonly state: EngineState = {
     running: false,
     pending: 0,
@@ -221,9 +225,11 @@ export class SyncEngine {
       return;
     }
     await this.updateLink({ status: "syncing" });
-    const job =
+    this.job =
       link.knownTypes.length === 0
         ? (await import("../../jobs/jobs.js")).jobs.start({
+            // One line in the list, also when it takes a few tries.
+            id: `first-sync:${link.userId}`,
             ownerId: link.userId,
             featureId: "sync",
             kind: "first-sync",
@@ -274,11 +280,22 @@ export class SyncEngine {
       const done = (await this.getLink())!;
       await this.applyProxy(done).catch(() => {});
       this.openEvents(done);
-      job?.done();
+      this.job?.done(null);
     } catch (error) {
-      job?.fail();
+      this.job?.fail();
       if (!this.stopped) await this.fail(error);
     }
+  }
+
+  private progress(
+    detail: "syncGetting" | "syncSending",
+    done: number,
+    total: number,
+  ): void {
+    this.job?.update({
+      detail: { key: `jobs.detail.${detail}` },
+      progress: { done, total, unit: "items" },
+    });
   }
 
   private async fail(error: unknown): Promise<void> {
@@ -451,7 +468,9 @@ export class SyncEngine {
         ops.push({
           entityType: entity.type,
           syncId: row.syncId,
-          baseRevision: record?.revision ?? 0,
+          // The server's version was never here, so it may not be replaced.
+          baseRevision:
+            record?.hash === NOT_HERE_HASH ? 0 : (record?.revision ?? 0),
           op: "upsert",
           row: row.wire,
         });
@@ -516,6 +535,7 @@ export class SyncEngine {
         }
       }
       this.state.pending = Math.max(0, this.state.pending - batch.length);
+      this.progress("syncSending", ops.length - this.state.pending, ops.length);
     }
   }
 
@@ -606,6 +626,15 @@ export class SyncEngine {
       });
       return;
     }
+    if (op.op === "delete" && result.revision < op.baseRevision) {
+      // The server went back to before what was deleted here, so its row does
+      // not have all of it.
+      await replica.records.put(userId, op.entityType, op.syncId, {
+        revision: op.baseRevision,
+        hash: null,
+        deleted: false,
+      });
+    }
     await replica.writeRow(
       op.entityType,
       userId,
@@ -620,7 +649,7 @@ export class SyncEngine {
     );
     await replica.records.put(userId, op.entityType, op.syncId, {
       revision: result.revision,
-      hash: written?.hash ?? null,
+      hash: written?.hash ?? NOT_HERE_HASH,
       deleted: false,
     });
   }
@@ -890,8 +919,10 @@ export class SyncEngine {
     const records = await replica.records.list(userId);
     const resolvers = replica.resolvers(userId);
 
-    for (const change of await this.sortChanges(changes)) {
+    const sorted = await this.sortChanges(changes);
+    for (const [index, change] of sorted.entries()) {
       this.checkStopped();
+      this.progress("syncGetting", index, sorted.length);
       const entity = entities.get(change.entityType);
       if (!entity) continue;
       const key = replica.records.key(change.entityType, change.syncId);
@@ -956,15 +987,17 @@ export class SyncEngine {
     const { replica } = this.host;
     const written = entity.readOnly
       ? null
-      : await replica.loadRow(
-          change.entityType,
-          userId,
-          change.syncId,
-          resolvers,
-        );
+      : ((
+          await replica.loadRow(
+            change.entityType,
+            userId,
+            change.syncId,
+            resolvers,
+          )
+        )?.hash ?? NOT_HERE_HASH);
     await replica.records.put(userId, change.entityType, change.syncId, {
       revision: change.revision,
-      hash: written?.hash ?? null,
+      hash: written,
       deleted: false,
     });
   }

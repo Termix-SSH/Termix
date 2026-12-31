@@ -43,6 +43,7 @@ import {
   createResolvers,
   deleteStoredRow,
   findStoredIds,
+  findStoredRow,
   listStoredRows,
   loadWireRow,
   loadWireRows,
@@ -115,6 +116,21 @@ function entityOf(type: string): RegisteredSyncEntity {
   const entity = getEntity(type);
   if (!entity) throw new Error(`Unknown sync entity "${type}"`);
   return entity;
+}
+
+/**
+ * Whether the user keeps this row on this device only. What the server still
+ * says about it changes nothing here, and its copy goes with the next push.
+ */
+async function staysHere(
+  entity: RegisteredSyncEntity,
+  userId: string,
+  syncId: string,
+): Promise<boolean> {
+  if (entity.load || entity.write || entity.singleton) return false;
+  const row = await findStoredRow(entity, userId, syncId);
+  if (!row || row.sharedSource) return false;
+  return !(await rowSyncs(entity, row));
 }
 
 function info(entity: RegisteredSyncEntity) {
@@ -418,6 +434,9 @@ export function createSyncHost(): PluginSyncHost & SyncHostExtras {
       },
       writeRow: async (type, userId, wire, resolvers) => {
         const entity = entityOf(type);
+        if (await staysHere(entity, userId, String(wire.syncId))) {
+          return setKept(userId, type, String(wire.syncId), null);
+        }
         const { replaced, revived } = await writeWireRow(
           entity,
           userId,
@@ -431,8 +450,11 @@ export function createSyncHost(): PluginSyncHost & SyncHostExtras {
         await noteKept(entity, userId, wire);
       },
       deleteRow: async (type, userId, syncId) => {
-        // The server already has it in its trash.
-        await deleteStoredRow(entityOf(type), userId, syncId, "drop");
+        const entity = entityOf(type);
+        if (!(await staysHere(entity, userId, syncId))) {
+          // The server already has it in its trash.
+          await deleteStoredRow(entity, userId, syncId, "drop");
+        }
         await setKept(userId, type, syncId, null);
       },
       orderSelfReferences: (type, rows) =>

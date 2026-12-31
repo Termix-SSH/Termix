@@ -497,6 +497,14 @@ export async function writeWireRow(
     const { restoreForSync } = await import("../trash/trash.js");
     if (await restoreForSync(userId, entity.type, syncId)) {
       current = await findStoredRow(entity, userId, syncId);
+      // Kept on this device before it was deleted, but the server has it too.
+      if (current?.localOnly) {
+        await db()
+          .update(table)
+          .set({ localOnly: false })
+          .where(locate(entity, userId, syncId));
+        current = { ...current, localOnly: false };
+      }
       revived =
         (await loadWireRow(entity, userId, syncId, resolvers)) ?? undefined;
     }

@@ -8,7 +8,11 @@ import { createServerRouter } from "../../../features/sync/server-routes.js";
 import { createClientRouter } from "../../../features/sync/client-routes.js";
 import { DESKTOP_USER, SERVER_USER, Side, createHost } from "./fake-host.js";
 
-const job = vi.hoisted(() => ({ done: vi.fn(), fail: vi.fn() }));
+const job = vi.hoisted(() => ({
+  done: vi.fn(),
+  fail: vi.fn(),
+  update: vi.fn(),
+}));
 const startJob = vi.hoisted(() => vi.fn(() => job));
 vi.mock("../../../jobs/jobs.js", () => ({ jobs: { start: startJob } }));
 

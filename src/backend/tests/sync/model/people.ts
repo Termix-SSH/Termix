@@ -19,6 +19,8 @@ import {
  */
 
 const FOLDERS = ["web", "db", "web / eu", "web / us", "lab"];
+/** Never on a desktop unless the share may see it. */
+export const ALICE_SECRET = "alice only";
 const MARK = /T\d+T/g;
 
 const marksIn = (value: unknown): Set<string> =>
@@ -101,6 +103,8 @@ export class People {
   private readonly goneForGood = new Set<unknown>();
   /** Marks that were only in a trash at the last look, and of which record. */
   private lastTrash = new Map<string, unknown>();
+  /** Where every mark was at the last look. */
+  private lastSeen = new Map<string, string[]>();
 
   constructor(
     private readonly sides: Sides,
@@ -110,6 +114,7 @@ export class People {
   private mark(side: Side, what: string): string {
     const mark = `T${++this.marks}T`;
     this.ledger.set(mark, `${what} on ${side.name}`);
+    this.tell(side, `${what} is ${mark}`);
     return mark;
   }
 
@@ -140,7 +145,10 @@ export class People {
     const roll = rng.int(100);
     await side.run(async () => {
       if (roll < 18) await this.addHost(side);
-      else if (roll < 44) await this.editHost(side);
+      else if (roll < 37) await this.editHost(side);
+      else if (roll < 39) await this.keepHere(side);
+      else if (roll < 42) await this.setDefault(side);
+      else if (roll < 44) await this.setPreference(side);
       else if (roll < 52) await this.deleteHost(side);
       else if (roll < 58) await this.restore(side);
       else if (roll < 63) await this.dressFolder(side);
@@ -211,7 +219,7 @@ export class People {
     );
     const { rng } = this;
     const change: Record<string, unknown> = {};
-    const what = rng.int(8);
+    const what = rng.int(10);
     if (what === 0) change.name = `host ${this.mark(side, "host name")}`;
     else if (what === 1) change.notes = `note ${this.mark(side, "host note")}`;
     else if (what === 2) {
@@ -236,10 +244,18 @@ export class People {
         password: null,
       });
     } else if (what === 6) {
-      const jump = this.ownHost(side);
+      // Also one that somebody shares, or that stays on this device.
+      const jump = this.any(
+        side,
+        "SELECT id FROM ssh_data WHERE user_id = ?",
+        TEST_USER,
+      );
       if (!jump || jump.id === id) return;
       change.jumpHosts = JSON.stringify([{ hostId: Number(jump.id) }]);
-    } else {
+    } else if (what === 7) {
+      change.color = `#${String(rng.int(1000)).padStart(6, "0")}`;
+    } else if (what === 8) change.careful = !stored.careful;
+    else {
       change.tags = `prod,${this.mark(side, "tags")}`;
     }
     this.tell(side, `edits ${stored.name}: ${Object.keys(change).join(", ")}`);
@@ -247,6 +263,72 @@ export class People {
       this.forget(stored[field as keyof typeof stored]);
     }
     await hosts.updateEncryptedForUser(TEST_USER, id, change as never);
+  }
+
+  /** Only a desktop can keep a host to itself, or give it back. */
+  private async keepHere(side: Side): Promise<void> {
+    const host = this.ownHost(side);
+    if (!host || !side.desktop) return;
+    const localOnly = !host.local_only;
+    this.tell(
+      side,
+      `${localOnly ? "keeps here only" : "syncs again"}: ${String(host.name)}`,
+    );
+    await this.repo
+      .createCurrentHostRepository()
+      .updateEncryptedForUser(TEST_USER, Number(host.id), {
+        localOnly,
+      } as never);
+  }
+
+  /** A default of the account or of one folder, as the settings save it. */
+  private async setDefault(side: Side): Promise<void> {
+    const { rng } = this;
+    const folder = this.any(
+      side,
+      "SELECT id, name FROM ssh_folders WHERE user_id = ?",
+      TEST_USER,
+    );
+    const scope =
+      folder && rng.chance(0.6)
+        ? {
+            level: "folder" as const,
+            userId: TEST_USER,
+            folderId: Number(folder.id),
+          }
+        : { level: "user" as const, userId: TEST_USER };
+    const key = rng.pick(["keepaliveInterval", "careful", "jumpHosts"]);
+    const jump = this.ownHost(side);
+    const value = {
+      keepaliveInterval: 10 + rng.int(50),
+      careful: rng.chance(0.5),
+      jumpHosts: jump ? [{ hostId: Number(jump.id) }] : [],
+    }[key];
+    const entry = { namespace: "core", key };
+    const clear = rng.chance(0.3);
+    this.tell(
+      side,
+      `${clear ? "clears" : "sets"} default ${key} of ${scope.level === "folder" ? String(folder?.name) : "all hosts"}`,
+    );
+    await this.repo
+      .createCurrentHostDefaultsRepository()
+      .apply(
+        scope,
+        clear ? [] : [{ ...entry, value: JSON.stringify(value) }],
+        clear ? [entry] : [],
+        TEST_USER,
+      );
+    await this.sides.modules.recompute.recompute({ userIds: [TEST_USER] });
+  }
+
+  private async setPreference(side: Side): Promise<void> {
+    const theme = this.rng.pick(["dark", "light", "nord", "midnight"]);
+    this.tell(side, `picks the theme ${theme}`);
+    side.exec(
+      "INSERT INTO user_preferences (user_id, theme) VALUES (?, ?) ON CONFLICT (user_id) DO UPDATE SET theme = excluded.theme, updated_at = CURRENT_TIMESTAMP",
+      TEST_USER,
+      theme,
+    );
   }
 
   /** Decrypts what a stored row says, for the ledger. */
@@ -498,6 +580,106 @@ export class People {
     );
   }
 
+  /** Hosts of somebody else on the server, to share. */
+  async addSharedHosts(): Promise<void> {
+    await this.sides.server.run(async () => {
+      for (const number of [1, 2, 3]) {
+        await this.repo
+          .createCurrentHostRepository()
+          .createEncryptedForUser(ALICE, {
+            userId: ALICE,
+            syncId: crypto.randomUUID(),
+            connectionType: "ssh",
+            name: `alice ${number}`,
+            ip: `10.9.0.${number}`,
+            port: 22,
+            username: "alice",
+            authType: "password",
+            password: ALICE_SECRET,
+            enableSsh: true,
+            // The third one is shared without its login.
+            shareSshAuth: number < 3,
+          } as never);
+      }
+    });
+  }
+
+  /** Nobody can bring back what only the server had after its backup. */
+  async serverGoesBack(copy: Buffer): Promise<void> {
+    this.tell(this.sides.server, "is restored from a backup");
+    this.sides.restoreServer(copy);
+    await this.dropLost();
+  }
+
+  /** What the Sync page does when a desktop is unlinked and linked again. */
+  async relink(desktop: Desktop): Promise<void> {
+    this.tell(desktop, "unlinks, works on and links again");
+    const { host } = desktop;
+    const link = await desktop.run(async () => {
+      const before = await host.links.get(TEST_USER);
+      await host.replica.removeSharedCopies(TEST_USER);
+      await host.links.remove(TEST_USER);
+      await host.claimData(TEST_USER, "remote");
+      await host.replica.records.deleteForUser(TEST_USER);
+      return before;
+    });
+    // The page says so: open conflicts go with the link.
+    await this.dropLost();
+    for (let left = this.rng.int(3); left > 0; left--) await this.act(desktop);
+    await desktop.run(async () => {
+      await host.claimData(TEST_USER, "remote");
+      await host.links.create({
+        userId: TEST_USER,
+        serverUrl: link!.serverUrl,
+        sessionToken: "token",
+      });
+    });
+    desktop.restart();
+  }
+
+  /** Turns a kind of data off on one desktop, or everything on again. */
+  async chooseTypes(desktop: Desktop, off: boolean): Promise<void> {
+    await desktop.run(async () => {
+      const link = await desktop.host.links.get(TEST_USER);
+      if (!link || (!off && link.disabledTypes.length === 0)) return;
+      const disabledTypes = off
+        ? [
+            ...new Set([
+              ...link.disabledTypes,
+              this.rng.pick([
+                "hosts",
+                "sshCredentials",
+                "sshFolders",
+                "hostDefaults",
+                "snippets",
+                "sharedHosts",
+              ]),
+            ]),
+          ]
+        : [];
+      this.tell(desktop, `does not sync: ${disabledTypes.join(", ") || "-"}`);
+      const changed = new Set([...link.disabledTypes, ...disabledTypes]);
+      await desktop.host.links.update(
+        {
+          disabledTypes,
+          knownTypes: link.knownTypes.filter(
+            (type) =>
+              !changed.has(type) ||
+              link.disabledTypes.includes(type) ===
+                disabledTypes.includes(type),
+          ),
+        },
+        TEST_USER,
+      );
+    });
+  }
+
+  private async dropLost(): Promise<void> {
+    for (const line of await this.lost()) {
+      for (const mark of marksIn(line.split(",")[0])) this.ledger.delete(mark);
+    }
+  }
+
   /** Somebody else gives, changes or takes back access to a host of theirs. */
   async shareSomething(): Promise<void> {
     const { server } = this.sides;
@@ -508,8 +690,8 @@ export class People {
         ALICE,
       );
       if (!host) return;
-      const access = this.repo.createCurrentRbacAccessRepository();
       if (this.rng.chance(0.3)) {
+        const access = this.repo.createCurrentRbacAccessRepository();
         this.tell(server, `alice stops sharing ${String(host.name)}`);
         await access.deleteHostAccessForHost(Number(host.id));
         return;
@@ -527,18 +709,19 @@ export class People {
         "view",
         "edit",
         "manage",
-      ]);
+      ] as const);
       this.tell(
         server,
         `alice shares ${String(host.name)}: ${permissionLevel}`,
       );
-      await access.upsertHostAccess({
+      await this.sides.modules.shares.grantHostShares({
         hostId: Number(host.id),
-        targetType: "user",
-        targetUserId: TEST_USER,
+        ownerId: ALICE,
         grantedBy: ALICE,
+        targets: [{ type: "user", id: TEST_USER }],
         permissionLevel,
         expiresAt: null,
+        snapshotFailedOperation: "test",
       });
     });
   }
@@ -584,16 +767,29 @@ export class People {
    * True at any moment, synced or not. What waits in a trash may still go when
    * somebody deletes that record for good on another side.
    */
-  async lost(): Promise<Array<[string, string]>> {
-    const found = new Set<string>();
+  async lost(): Promise<string[]> {
+    const found = new Map<string, string[]>();
     const trashed = new Map<string, unknown>();
+    const see = (value: unknown, where: string) => {
+      const marks = marksIn(value);
+      for (const mark of marks) {
+        found.set(mark, [...(found.get(mark) ?? []), where]);
+      }
+      return marks;
+    };
     for (const side of [this.sides.server, ...this.sides.desktops]) {
-      for (const rows of (await wireOf(this.sides, side)).values()) {
-        for (const mark of marksIn([...rows.values()])) found.add(mark);
+      for (const [type, rows] of await wireOf(this.sides, side)) {
+        see([...rows.values()], `${type} on ${side.name}`);
       }
       await side.run(async () => {
+        for (const row of side.rows(
+          "SELECT * FROM ssh_data WHERE user_id = ? AND local_only = 1",
+          TEST_USER,
+        )) {
+          see(this.plain(row), `only on ${side.name}`);
+        }
         for (const row of this.trashRows(side)) {
-          for (const mark of marksIn(this.plain(row))) {
+          for (const mark of see(this.plain(row), `trash of ${side.name}`)) {
             trashed.set(mark, row.sync_id);
           }
         }
@@ -603,20 +799,26 @@ export class People {
       await desktop.run(async () => {
         const { conflicts } = desktop.host.replica;
         for (const { localRow } of await conflicts.list(TEST_USER)) {
-          for (const mark of marksIn(localRow)) found.add(mark);
+          see(localRow, `conflicts of ${desktop.name}`);
         }
       });
     }
     const lost = [];
     for (const [mark, what] of this.ledger) {
-      if (found.has(mark) || trashed.has(mark)) continue;
+      if (found.has(mark)) continue;
       if (this.goneForGood.has(this.lastTrash.get(mark))) {
         this.ledger.delete(mark);
       } else {
-        lost.push([mark, what] as [string, string]);
+        lost.push(`${mark}, ${what}, last in ${this.lastSeen.get(mark)}`);
       }
     }
-    this.lastTrash = new Map([...trashed].filter(([mark]) => !found.has(mark)));
+    // Marks that are in nothing but a trash.
+    this.lastTrash = new Map(
+      [...trashed].filter(([mark]) =>
+        found.get(mark)?.every((where) => where.startsWith("trash of")),
+      ),
+    );
+    this.lastSeen = found;
     return lost;
   }
 }

@@ -1,6 +1,6 @@
 import { afterEach, expect, it } from "vitest";
 import { TEST_USER } from "../trash/trash-world.js";
-import { People } from "./model/people.js";
+import { ALICE_SECRET, People } from "./model/people.js";
 import {
   advance,
   openSides,
@@ -67,6 +67,7 @@ const recordsOf = (side: Side) =>
 async function untilQuiet(all: Sides, people: People): Promise<void> {
   for (const desktop of all.desktops) {
     Object.assign(desktop.network, { lost: 0, answerLost: 0, offline: false });
+    await people.chooseTypes(desktop, false);
   }
   for (let pass = 0; pass < SETTLE_PASSES; pass++) {
     const before = [all.server, ...all.desktops].map(recordsOf);
@@ -81,6 +82,57 @@ async function untilQuiet(all: Sides, people: People): Promise<void> {
   throw new Error("Sync does not come to rest");
 }
 
+/** What a share looks like, on the server and as a copy on a desktop. */
+async function sharedWith(all: Sides, side: Side) {
+  const { registry } = all.modules;
+  const rows = side.desktop
+    ? side.rows(
+        "SELECT sync_id, name, notes, shared_source FROM ssh_data WHERE user_id = ? AND shared_source IS NOT NULL",
+        TEST_USER,
+      )
+    : await side.run(async () =>
+        (await registry.getEntity("sharedHosts")!.load!(TEST_USER)).map(
+          (row) => ({
+            sync_id: row.syncId,
+            name: row.name,
+            notes: row.notes,
+            shared_source: JSON.stringify(row.shared),
+          }),
+        ),
+      );
+  return rows
+    .map((row) => {
+      const shared = JSON.parse(String(row.shared_source)) as Record<
+        string,
+        unknown
+      >;
+      return [row.sync_id, row.name, row.notes || null, shared.permissionLevel];
+    })
+    .toSorted(([a], [b]) => String(a).localeCompare(String(b)));
+}
+
+async function checkShares(all: Sides, desktop: Desktop): Promise<void> {
+  const shared = await sharedWith(all, all.server);
+  expect(await sharedWith(all, desktop)).toEqual(shared);
+  await desktop.run(async () => {
+    const hosts = await all.modules.factory
+      .createCurrentHostRepository()
+      .listDecryptedByUserId(TEST_USER);
+    const allowed = new Set(
+      shared
+        .filter(
+          ([, name, , level]) =>
+            name !== "alice 3" && (level === "edit" || level === "manage"),
+        )
+        .map(([syncId]) => syncId),
+    );
+    const withLogin = hosts
+      .filter((host) => host.password === ALICE_SECRET)
+      .map((host) => host.syncId);
+    expect(withLogin.toSorted()).toEqual([...allowed].toSorted());
+  });
+}
+
 async function check(all: Sides): Promise<void> {
   const server = await sideState(all, all.server);
   for (const desktop of all.desktops) {
@@ -92,6 +144,7 @@ async function check(all: Sides): Promise<void> {
         "SELECT entity_type, sync_id, error FROM sync_records WHERE error IS NOT NULL",
       ),
     ).toEqual([]);
+    await checkShares(all, desktop);
   }
   const names = Object.values(server.sshFolders).map((row) => row.name);
   expect(names.toSorted()).toEqual([...new Set(names)].toSorted());
@@ -103,11 +156,13 @@ it(
     const all = (sides = await openSides(SEED));
     const rng = random(SEED + 1);
     const people = new People(all, rng);
+    await people.addSharedHosts();
     await all.addDesktop("laptop");
     await all.addDesktop("tower");
     all.desktops[0].clockOffset = -7 * HOUR;
     all.desktops[1].clockOffset = 26 * HOUR;
 
+    let backup: Buffer | null = null;
     const everybody = (): Side[] => [all.server, ...all.desktops];
     const desktopStep = async (desktop: Desktop) => {
       const roll = rng.int(10);
@@ -115,7 +170,10 @@ it(
         desktop.network.offline = !desktop.network.offline;
       } else if (roll === 1) desktop.restart();
       else if (roll === 2) await people.settle(desktop);
-      else {
+      else if (rng.chance(0.04)) await people.relink(desktop);
+      else if (rng.chance(0.06)) {
+        await people.chooseTypes(desktop, rng.chance(0.6));
+      } else {
         await desktop.sync(rng.chance(0.1));
         const link = await desktop.link();
         people.story.push(`${desktop.name}: syncs, ${link?.status}`);
@@ -132,6 +190,10 @@ it(
         else if (rng.chance(0.1)) await people.shareSomething();
         else await desktopStep(rng.pick(all.desktops));
         if (rng.chance(0.02)) advance(8 * HOUR);
+        if (rng.chance(0.02)) backup = all.server.sqlite.serialize();
+        if (backup && rng.chance(0.004)) await people.serverGoesBack(backup);
+        // Somebody gets a new computer half way through.
+        if (round === ROUNDS >> 1) await all.addDesktop("mini");
         expect(await people.lost()).toEqual([]);
         if (rng.chance(0.02) || round === ROUNDS) {
           await untilQuiet(all, people);

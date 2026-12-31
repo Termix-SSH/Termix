@@ -49,6 +49,8 @@ export const MAX_PAGES = 500;
 export const SAFETY_INTERVAL_MS = 5 * 60_000;
 export const REFRESH_CHECK_MS = 24 * 60 * 60_000;
 export const DELETED_HASH = "deleted";
+/** On the record of a server row this device did not store. */
+export const NOT_HERE_HASH = "not-here";
 /** How often a pass reads the whole feed to drop rows the server lost. */
 export const FULL_CHECK_MS = 6 * 60 * 60_000;
 

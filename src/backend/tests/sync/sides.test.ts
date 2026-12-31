@@ -28,13 +28,17 @@ beforeEach(async () => {
 });
 afterEach(() => sides.close());
 
-async function addHost(side: Side, values: Raw = {}): Promise<string> {
+async function addHost(
+  side: Side,
+  values: Raw = {},
+  owner = TEST_USER,
+): Promise<string> {
   const syncId = `00000000-0000-4000-8000-${String(++ids).padStart(12, "0")}`;
   await side.run(() =>
     sides.modules.factory
       .createCurrentHostRepository()
-      .createEncryptedForUser(TEST_USER, {
-        userId: TEST_USER,
+      .createEncryptedForUser(owner, {
+        userId: owner,
         syncId,
         connectionType: "ssh",
         name: "web",
@@ -270,6 +274,30 @@ describe("a server restored from a backup", () => {
     expect(await hostOn(laptop, syncId)).toMatchObject({ name: "after" });
     expect(await conflictsOf(laptop)).toMatchObject([{ name: "before" }]);
   });
+
+  it("keeps the newer version of a host deleted here before it came back", async () => {
+    const syncId = await addHost(server);
+    await laptop.sync();
+    const backup = server.sqlite.serialize();
+    await edit(server, syncId, { name: "after the backup" });
+    await laptop.sync();
+    advance(3_600_000);
+    sides.restoreServer(backup);
+    await laptop.run(() =>
+      sides.modules.deleteHost.deleteOwnedHost(
+        TEST_USER,
+        idOf(laptop, syncId),
+        { mode: "trash" },
+      ),
+    );
+    await laptop.sync();
+    await laptop.sync();
+
+    expect(await hostOn(laptop, syncId)).toMatchObject({ name: "web" });
+    expect(await conflictsOf(laptop)).toMatchObject([
+      { name: "after the backup" },
+    ]);
+  });
 });
 
 describe("links to records", () => {
@@ -430,6 +458,40 @@ describe("a first sync", () => {
     ).toHaveLength(1);
   });
 
+  it("drops the login of a shared host once the share no longer has it", async () => {
+    const login = { shareSshAuth: true, enableSsh: true };
+    const syncId = await addHost(server, login, ALICE);
+    const [host] = server.rows(
+      "SELECT id FROM ssh_data WHERE sync_id = ?",
+      syncId,
+    );
+    const share = (permissionLevel: "manage" | "view") =>
+      server.run(() =>
+        sides.modules.shares.grantHostShares({
+          hostId: Number(host.id),
+          ownerId: ALICE,
+          grantedBy: ALICE,
+          targets: [{ type: "user", id: TEST_USER }],
+          permissionLevel,
+          expiresAt: null,
+          snapshotFailedOperation: "test",
+        }),
+      );
+    const onLaptop = () =>
+      laptop.rows("SELECT name, username, password FROM ssh_data");
+
+    await share("manage");
+    await laptop.sync();
+    expect(onLaptop()).toEqual([
+      { name: "web", username: "root", password: expect.any(String) },
+    ]);
+    expect(onLaptop()[0].password).not.toBe("first");
+
+    await share("view");
+    await laptop.sync();
+    expect(onLaptop()).toMatchObject([{ name: "web", password: null }]);
+  });
+
   it("writes nothing any more once it was stopped", async () => {
     await addHost(server);
     const pass = laptop.sync();
@@ -439,5 +501,81 @@ describe("a first sync", () => {
     await laptop.sync();
     expect(laptop.rows("SELECT id FROM ssh_data")).toHaveLength(rows);
     expect((await laptop.link())?.knownTypes).toEqual([]);
+  });
+});
+
+describe("a host kept on this device only", () => {
+  it("leaves the server also when the server changed it meanwhile", async () => {
+    const syncId = await addHost(server);
+    await laptop.sync();
+    laptop.network.offline = true;
+    await edit(laptop, syncId, { localOnly: true, notes: "only here" });
+    await edit(server, syncId, { name: "web 2" });
+    laptop.network.offline = false;
+    await laptop.sync();
+    await laptop.sync();
+    expect(await hostOn(server, syncId)).toBeUndefined();
+    expect(
+      laptop.rows("SELECT name, notes, local_only FROM ssh_data"),
+    ).toMatchObject([{ name: "web", notes: "only here", local_only: 1 }]);
+  });
+
+  it("does not replace newer edits once it syncs again", async () => {
+    const syncId = await addHost(server);
+    await laptop.sync();
+    laptop.network.offline = true;
+    await edit(laptop, syncId, { localOnly: true, notes: "only here" });
+    await edit(server, syncId, { name: "web 2" });
+    laptop.network.offline = false;
+    await laptop.sync();
+    await edit(laptop, syncId, { localOnly: false });
+    await laptop.sync();
+    await laptop.sync();
+    expect(await hostOn(server, syncId)).toMatchObject({ name: "web 2" });
+    expect(await hostOn(laptop, syncId)).toMatchObject({ name: "web 2" });
+    expect(await conflictsOf(laptop)).toMatchObject([{ notes: "only here" }]);
+  });
+
+  it("stays when another device deletes it for good", async () => {
+    const syncId = await addHost(server);
+    await laptop.sync();
+    laptop.network.offline = true;
+    await edit(laptop, syncId, { localOnly: true });
+    await server.run(() =>
+      sides.modules.deleteHost.deleteOwnedHost(
+        TEST_USER,
+        idOf(server, syncId),
+        { mode: "forGood" },
+      ),
+    );
+    laptop.network.offline = false;
+    await laptop.sync();
+    await laptop.sync();
+    expect(laptop.rows("SELECT name FROM ssh_data")).toEqual([{ name: "web" }]);
+  });
+
+  it("syncs again when it was deleted here and restored on the server", async () => {
+    const syncId = await addHost(server);
+    await laptop.sync();
+    await edit(laptop, syncId, { localOnly: true, notes: "only here" });
+    await laptop.sync();
+    const [item] = await server.run(() =>
+      sides.modules.trash.listTrash(TEST_USER, ["host"]),
+    );
+    await server.run(() =>
+      sides.modules.trash.restoreFromTrash(TEST_USER, item.id, ["host"]),
+    );
+    await laptop.run(() =>
+      sides.modules.deleteHost.deleteOwnedHost(
+        TEST_USER,
+        idOf(laptop, syncId),
+        { mode: "trash" },
+      ),
+    );
+    await laptop.sync();
+    await laptop.sync();
+    expect(await hostOn(laptop, syncId)).toMatchObject({ name: "web" });
+    expect(await hostOn(server, syncId)).toMatchObject({ notes: null });
+    expect(await conflictsOf(laptop)).toMatchObject([{ notes: "only here" }]);
   });
 });

@@ -163,6 +163,7 @@ async function loadModules() {
     deleteCredential,
     deleteFolder,
     recompute,
+    shares,
     dataCrypto,
     fieldCrypto,
     syncIdIndex,
@@ -181,6 +182,7 @@ async function loadModules() {
     import("../../../hosts/delete-credential.js"),
     import("../../../hosts/delete-folder.js"),
     import("../../../hosts/defaults/recompute.js"),
+    import("../../../rbac/host-share-grants.js"),
     import("../../../crypto/data-crypto.js"),
     import("../../../crypto/field-crypto.js"),
     import("../../../database/db/sync-id-index.js"),
@@ -200,6 +202,7 @@ async function loadModules() {
     deleteCredential,
     deleteFolder,
     recompute,
+    shares,
     dataCrypto,
     fieldCrypto,
     syncIdIndex,
@@ -357,7 +360,14 @@ export async function openSides(seed: number): Promise<Sides> {
         throw new NetworkError("The request was lost");
       }
       const body = copyOf(request?.body ?? {});
-      const result = copyOf(await server.run(() => answer(pathname, body)));
+      const result = copyOf(
+        await server.run(async () => {
+          const out = await answer(pathname, body);
+          // Host defaults are worked out after the answer.
+          await modules.recompute.recompute({ hostIds: [] });
+          return out;
+        }),
+      );
       // Back on this side's clock.
       vi.stubEnv("ELECTRON_EMBEDDED", "true");
       vi.setSystemTime(clock.now + side.clockOffset);

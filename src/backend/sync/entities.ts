@@ -806,8 +806,11 @@ async function loadSharedHosts(userId: string): Promise<SyncRow[]> {
       for (const [field, value] of Object.entries(host)) {
         if (SHARED_HOST_DROP.includes(field)) continue;
         if (field === "loginRequired") continue;
-        if (withheld && SHARED_HOST_SECRETS.includes(field)) continue;
         wire[field] = storedForm(field, value);
+      }
+      // Always sent, so a copy never keeps a login the share no longer has.
+      for (const field of SHARED_HOST_SECRETS) {
+        wire[field] = (!withheld && wire[field]) || null;
       }
       if (withheld) {
         wire.socks5ProxyChain = withoutPasswords(wire.socks5ProxyChain);
@@ -920,13 +923,15 @@ async function writeSharedCopy(
   const extra: SyncRow = { sharedSource: JSON.stringify(shared ?? {}) };
   // A copy that came without its login connects through the server, unless
   // the user already picked an origin for it (a device login sets local).
-  if (
-    entityType === "hosts" &&
+  const withheld =
     (shared as { secretWithheld?: unknown } | undefined)?.secretWithheld ===
-      true &&
-    !(await hasChosenOrigin(userId, rest.syncId))
-  ) {
-    extra.connectionOrigin = "remote";
+    true;
+  if (entityType === "hosts" && withheld) {
+    // Servers before 27.1 leave these out instead of clearing them.
+    for (const field of SHARED_HOST_SECRETS) rest[field] ??= null;
+    if (!(await hasChosenOrigin(userId, rest.syncId))) {
+      extra.connectionOrigin = "remote";
+    }
   }
   await writeWireRow(entity, userId, rest, createResolvers(userId), extra);
 }

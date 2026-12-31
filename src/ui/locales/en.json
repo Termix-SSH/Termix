@@ -11725,6 +11725,8 @@
         "unsure": "Changed on {{done}} of {{total}} hosts, not sure about {{unsure}}",
         "stopped": "The change stopped because of an error. The server log says why"
       },
+      "syncGetting": "Getting your data from the server",
+      "syncSending": "Sending the data of this device",
       "syncFailed": "The sync stopped before it was done. Run it again to go on.",
       "syncDeletesFailed_one": "{{count}} item could not be deleted",
       "syncDeletesFailed_other": "{{count}} items could not be deleted",
