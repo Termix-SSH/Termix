@@ -198,7 +198,7 @@ function ConnectionRow({
       selected={isActive}
       active={editing}
       dimmed={faded || isDragging}
-      onClick={!editing ? onSwitch : undefined}
+      onSelect={!editing ? onSwitch : undefined}
       className={cn(dropTarget && kit.pickedTop)}
       icon={icon}
       title={
@@ -223,7 +223,7 @@ function ConnectionRow({
         )
       }
       badges={<ListBadge>{typeLabel}</ListBadge>}
-      meta={
+      detail={
         <Facts>
           {hostName && hostName !== name ? <span>{hostName}</span> : null}
           <span>{subLabel}</span>

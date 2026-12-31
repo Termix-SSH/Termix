@@ -28,7 +28,7 @@ describe("ListRow", () => {
     render(
       <ListRow
         title="web"
-        onClick={onClick}
+        onSelect={onClick}
         actions={
           <ListRowAction label="Edit" onClick={onAction}>
             <span />
@@ -48,7 +48,7 @@ describe("ListRow", () => {
 
   it("is a plain button when it holds no buttons", () => {
     const onClick = vi.fn();
-    render(<ListRow title="db" onClick={onClick} />);
+    render(<ListRow title="db" onSelect={onClick} />);
     fireEvent.keyDown(screen.getByRole("button", { name: "db" }), {
       key: " ",
     });

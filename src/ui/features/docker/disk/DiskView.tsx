@@ -226,7 +226,7 @@ export function DiskView({
               <ListRow
                 key={row.kind}
                 title={nameOf(row)}
-                meta={t("docker.disk.canFree", { size: size(row.frees) })}
+                detail={t("docker.disk.canFree", { size: size(row.frees) })}
                 end={pruneButton(row)}
                 onSelect={() => open(row)}
               />

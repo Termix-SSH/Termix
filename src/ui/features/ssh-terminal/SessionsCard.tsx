@@ -40,12 +40,12 @@ export function SessionsCard({ isVisible }: DashboardCardProps) {
               </ListBadge>
             </>
           }
-          meta={
+          detail={
             row.tmuxSessionName
               ? t("card.tmux", { name: row.tmuxSessionName })
               : formatDateTime(row.createdAt)
           }
-          onClick={() =>
+          onSelect={() =>
             host &&
             tabs.openTab(
               host,

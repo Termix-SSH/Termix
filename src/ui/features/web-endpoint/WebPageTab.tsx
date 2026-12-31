@@ -77,7 +77,7 @@ export function WebPageTab({ endpointId, tunnel, ...props }: WebPageTabProps) {
             title={entry.label}
             detail={`${entry.scheme}://${props.host.ip}:${entry.port}${entry.path ?? "/"}`}
             onOpen={() => openPage(props.host, entry, tabs)}
-            onClick={() => openPage(props.host, entry, tabs)}
+            onSelect={() => openPage(props.host, entry, tabs)}
           />
         ))}
       </List>

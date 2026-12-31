@@ -116,8 +116,8 @@ export function BackupFiles({
               key={file.key}
               icon={<PackageIcon className="size-icon" />}
               title={when(file.modifiedAt) || file.key}
-              meta={file.key}
-              trailing={
+              detail={file.key}
+              end={
                 <Button onClick={() => void restore(file)}>
                   {t("backup.restore")}
                 </Button>

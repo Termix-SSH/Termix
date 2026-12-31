@@ -85,7 +85,7 @@ export function SnippetsCard({ isVisible, shell }: DashboardCardProps) {
                 key={snippet.id}
                 tone={targets.length > 0 ? "brand" : "none"}
                 title={snippet.name}
-                meta={
+                detail={
                   targets.length > 0
                     ? t("card.runsOn", {
                         hosts: targets.map((host) => host.name).join(", "),

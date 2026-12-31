@@ -17,7 +17,6 @@
   "src/types/layout-settings.ts > readValue: 27",
   "src/ui/api/client.ts > toApiError: 32",
   "src/ui/components/card.tsx > Card: 37",
-  "src/ui/components/list.tsx > ListRow: 54",
   "src/ui/diagnostics/build-report.ts > buildReport: 40",
   "src/ui/diagnostics/rules.ts > findProblems: 43",
   "src/ui/lib/db-health-monitor.ts > DatabaseHealthMonitor > reportDatabaseError: 26",

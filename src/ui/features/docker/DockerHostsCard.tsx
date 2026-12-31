@@ -116,11 +116,11 @@ export function DockerHostsCard({ isVisible }: DashboardCardProps) {
                   </ListBadge>
                 ) : undefined
               }
-              meta={
+              detail={
                 row.error ??
                 t("card.counts", { running: row.running, stopped: row.stopped })
               }
-              onClick={() => host && tabs.openTab(host, "docker")}
+              onSelect={() => host && tabs.openTab(host, "docker")}
             />
           );
         })}

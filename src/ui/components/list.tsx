@@ -83,51 +83,15 @@ const DOT: Record<"status" | "accent", Partial<Record<ListTone, string>>> = {
   accent: { success: "bg-accent" },
 };
 
-/**
- * One row: icon, title, badges, dim detail, then anything at the right,
- * row buttons and the row menu. Buttons are always visible. `menu` fills
- * both the row menu button and the right click menu with the same items.
- */
-export function ListRow({
-  icon,
-  title,
-  detail,
-  meta,
-  badges,
-  end,
-  trailing,
-  leading,
-  actions,
-  menu,
-  menuButtons = false,
-  unread = false,
-  tone = "none",
-  color,
-  navigation = false,
-  boxed = false,
-  selected = false,
-  checked,
-  active = false,
-  dimmed = false,
-  onSelect,
-  onClick,
-  onOpen,
-  className,
-  children,
-  ...rest
-}: {
+type RowProps = {
   icon?: React.ReactNode;
   title: React.ReactNode;
   /** Dim text after the title, like an address or a time. */
   detail?: React.ReactNode;
-  /** Older name for detail. */
-  meta?: React.ReactNode;
   /** Small chips right after the title. */
   badges?: React.ReactNode;
   /** Values or a switch at the right, before the buttons. */
   end?: React.ReactNode;
-  /** Older name for end. */
-  trailing?: React.ReactNode;
   /** Before the icon, like a drag handle. */
   leading?: React.ReactNode;
   /** Buttons at the right, always visible. */
@@ -153,8 +117,6 @@ export function ListRow({
   /** Title in dim text, like a session left running in the background. */
   dimmed?: boolean;
   onSelect?: () => void;
-  /** Older name for onSelect. */
-  onClick?: () => void;
   /** Double click or Enter. */
   onOpen?: () => void;
   className?: string;
@@ -162,85 +124,151 @@ export function ListRow({
   children?: React.ReactNode;
 } & Omit<
   React.HTMLAttributes<HTMLDivElement>,
-  "title" | "onClick" | "onSelect" | "children"
->) {
+  "title" | "onSelect" | "children" | "onClick"
+>;
+
+/**
+ * What a screen reader is told a row is. A button may not hold other
+ * controls, so a clickable row with its own is a group.
+ */
+function rowAria(props: RowProps, titleId: string) {
+  const { checked, selected, onSelect, onOpen } = props;
+  const checkable = checked !== undefined;
+  const clickable = !!(onSelect || onOpen);
+  const holdsMore = [
+    props.actions,
+    props.menu?.length,
+    props.end,
+    props.children,
+    props.leading,
+    props.badges,
+  ].some(Boolean);
+  const plain = clickable && !holdsMore && typeof props.title === "string";
+  const mixed = checked === "indeterminate" ? ("mixed" as const) : checked;
+  return {
+    role: props.role ?? (checkable ? "checkbox" : plain ? "button" : "group"),
+    "aria-checked": mixed,
+    "aria-disabled": checkable && !clickable ? true : undefined,
+    "aria-labelledby":
+      (plain && !checkable) || props["aria-label"] ? undefined : titleId,
+    "aria-current": (selected && !checkable) || undefined,
+    tabIndex: props.tabIndex ?? (clickable ? 0 : undefined),
+  };
+}
+
+function rowClass({
+  boxed,
+  navigation,
+  clickable,
+  unread,
+  active,
+  className,
+}: {
+  boxed: boolean;
+  navigation: boolean;
+  clickable: boolean;
+  unread: boolean;
+  active: boolean;
+  className: string | undefined;
+}) {
+  return cn(
+    boxed
+      ? "rounded-card line-box bg-content"
+      : navigation
+        ? "rounded-control"
+        : "line-b",
+    "group flex h-row min-w-0 shrink-0 select-none items-center gap-2 px-2 text-normal text-fg outline-none pointer-coarse:h-touch",
+    clickable ? "cursor-pointer" : "cursor-default",
+    unread && "bg-unread",
+    "hover:bg-hover focus-visible:bg-hover",
+    active && "bg-hover",
+    "data-selected:bg-selected data-selected:text-selected-fg data-selected:hover:bg-selected",
+    className,
+  );
+}
+
+/** Enter opens, or selects when there is nothing to open. Space selects. */
+function onRowKey(
+  event: React.KeyboardEvent,
+  select: (() => void) | undefined,
+  open: (() => void) | undefined,
+) {
+  if (event.defaultPrevented || event.target !== event.currentTarget) return;
+  if (event.key === "Enter") {
+    event.preventDefault();
+    (open ?? select)?.();
+  } else if (event.key === " " && select) {
+    event.preventDefault();
+    select();
+  }
+}
+
+/**
+ * One row: icon, title, badges, dim detail, then anything at the right,
+ * row buttons and the row menu. Buttons are always visible. `menu` fills
+ * both the row menu button and the right click menu with the same items.
+ */
+export function ListRow(props: RowProps) {
+  const {
+    icon,
+    title,
+    detail,
+    badges,
+    end,
+    leading,
+    actions,
+    menu,
+    menuButtons = false,
+    unread = false,
+    tone = "none",
+    color,
+    navigation = false,
+    boxed = false,
+    selected = false,
+    checked,
+    active = false,
+    dimmed = false,
+    onSelect,
+    onOpen,
+    className,
+    children,
+    ...rest
+  } = props;
   const titleId = React.useId();
   const scheme = useStatusColorScheme() === "status" ? "status" : "accent";
-  const select = onSelect ?? onClick;
-  const dot = color ? undefined : DOT[scheme][tone];
-  const info = detail ?? meta;
-  const right = end ?? trailing;
-  const clickable = !!(select || onOpen);
-  // A button may not hold other controls; a row with its own is a group.
-  const checkable = checked !== undefined;
-  const plain =
-    clickable &&
-    !actions &&
-    !menu?.length &&
-    !right &&
-    !children &&
-    !leading &&
-    !badges &&
-    typeof title === "string";
   return (
     <RowContextMenu actions={menu}>
       <div
         {...rest}
-        role={
-          rest.role ?? (checkable ? "checkbox" : plain ? "button" : "group")
-        }
-        aria-checked={
-          checkable
-            ? checked === "indeterminate"
-              ? "mixed"
-              : checked
-            : undefined
-        }
-        aria-disabled={checkable && !clickable ? true : undefined}
-        aria-labelledby={
-          (plain && !checkable) || rest["aria-label"] ? undefined : titleId
-        }
-        aria-current={(selected && !checkable) || undefined}
-        tabIndex={rest.tabIndex ?? (clickable ? 0 : undefined)}
+        {...rowAria(props, titleId)}
         data-slot="list-row"
         data-selected={selected || undefined}
         data-unread={unread || undefined}
         onClick={(event) => {
-          if (insideRow(event) && !fromControl(event)) select?.();
+          if (insideRow(event) && !fromControl(event)) onSelect?.();
         }}
         onDoubleClick={(event) => {
           if (insideRow(event) && !fromControl(event)) onOpen?.();
         }}
         onKeyDown={(event) => {
           rest.onKeyDown?.(event);
-          if (event.defaultPrevented || event.target !== event.currentTarget)
-            return;
-          if (event.key === "Enter") {
-            event.preventDefault();
-            (onOpen ?? select)?.();
-          } else if (event.key === " " && select) {
-            event.preventDefault();
-            select();
-          }
+          onRowKey(event, onSelect, onOpen);
         }}
-        className={cn(
-          boxed
-            ? "rounded-card line-box bg-content"
-            : navigation
-              ? "rounded-control"
-              : "line-b",
-          "group flex h-row min-w-0 shrink-0 select-none items-center gap-2 px-2 text-normal text-fg outline-none pointer-coarse:h-touch",
-          clickable ? "cursor-pointer" : "cursor-default",
-          unread && "bg-unread",
-          "hover:bg-hover focus-visible:bg-hover",
-          active && "bg-hover",
-          "data-selected:bg-selected data-selected:text-selected-fg data-selected:hover:bg-selected",
+        className={rowClass({
+          boxed,
+          navigation,
+          clickable: !!(onSelect || onOpen),
+          unread,
+          active,
           className,
-        )}
+        })}
       >
         {leading}
-        {checkable && <CheckboxMark checked={checked} />}
-        <RowColorDot dot={dot} color={color} />
+        {checked !== undefined && <CheckboxMark checked={checked} />}
+        <RowColorDot
+          dot={color ? undefined : DOT[scheme][tone]}
+          color={color}
+        />
         {icon && (
           <span className="flex shrink-0 text-fg-dim group-data-selected:text-selected-fg [&_svg]:size-icon">
             {icon}
@@ -250,7 +278,7 @@ export function ListRow({
           id={titleId}
           className={cn(
             "min-w-0 truncate",
-            info ? "shrink" : "flex-1",
+            detail ? "shrink" : "flex-1",
             dimmed && "text-fg-dim",
           )}
         >
@@ -259,18 +287,9 @@ export function ListRow({
         {badges && (
           <span className="flex shrink-0 items-center gap-1">{badges}</span>
         )}
-        {info && (
-          <span
-            className="min-w-0 flex-1 truncate text-fg-dim group-data-selected:text-selected-fg"
-            title={typeof info === "string" ? info : undefined}
-          >
-            {info}
-          </span>
-        )}
+        <RowDetail detail={detail} />
         {children}
-        {right && (
-          <span className="flex shrink-0 items-center gap-1">{right}</span>
-        )}
+        {end && <span className="flex shrink-0 items-center gap-1">{end}</span>}
         {actions && (
           <span
             data-slot="list-row-actions"
@@ -282,6 +301,18 @@ export function ListRow({
         <ListRowMenu actions={menu} buttons={menuButtons} />
       </div>
     </RowContextMenu>
+  );
+}
+
+function RowDetail({ detail }: { detail: React.ReactNode }) {
+  if (!detail) return null;
+  return (
+    <span
+      className="min-w-0 flex-1 truncate text-fg-dim group-data-selected:text-selected-fg"
+      title={typeof detail === "string" ? detail : undefined}
+    >
+      {detail}
+    </span>
   );
 }
 

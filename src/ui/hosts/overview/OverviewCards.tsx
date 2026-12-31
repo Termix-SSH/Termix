@@ -445,7 +445,7 @@ export function ContainersCard({
             key={c.name}
             title={c.name}
             end={<StatusBadge state={c.state} />}
-            onClick={open}
+            onSelect={open}
           />
         ))}
       </List>

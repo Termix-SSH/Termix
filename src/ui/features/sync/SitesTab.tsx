@@ -206,14 +206,14 @@ export function SitesSetting(_props: SettingsComponentProps) {
                   {t(`sites.status.${site.status}`)}
                 </Badge>
               }
-              meta={
+              detail={
                 site.lastError
                   ? `${site.baseUrl} | ${site.lastError}`
                   : `${site.baseUrl} | ${t("sites.hostCount", {
                       count: site.hostCount ?? 0,
                     })}`
               }
-              trailing={
+              end={
                 <div className="flex gap-1">
                   <Button
                     size="sm"

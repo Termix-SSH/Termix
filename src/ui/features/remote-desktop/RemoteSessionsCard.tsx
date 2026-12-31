@@ -29,8 +29,8 @@ export function RemoteSessionsCard({ isVisible }: DashboardCardProps) {
           icon={<DeviceDesktopIcon />}
           title={host?.name || row.hostName}
           badges={<ListBadge>{row.protocol.toUpperCase()}</ListBadge>}
-          meta={formatDateTime(row.openedAt)}
-          onClick={() => host && tabs.openTab(host, row.protocol)}
+          detail={formatDateTime(row.openedAt)}
+          onSelect={() => host && tabs.openTab(host, row.protocol)}
         />
       )}
     </LiveSessionsCard>

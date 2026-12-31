@@ -320,7 +320,7 @@ export function LayoutTemplates({
                       <ListRow
                         key={slot.id}
                         title={cardLabel(slot.id)}
-                        meta={[
+                        detail={[
                           text("dimensions", {
                             width:
                               slot.w != null
@@ -404,7 +404,7 @@ export function LayoutTemplates({
                       {host.name}
                     </label>
                   }
-                  meta={host.folder}
+                  detail={host.folder}
                   leading={
                     <div className="flex shrink-0 items-center ps-2">
                       <Checkbox
@@ -446,7 +446,7 @@ export function LayoutTemplates({
                         String(result.hostId)
                       }
                       tone={result.error ? "destructive" : "muted"}
-                      meta={
+                      detail={
                         result.error
                           ? explain(result.error) === result.error
                             ? text("failed")

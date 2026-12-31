@@ -57,7 +57,7 @@ export function PreviewCard({ preview }: { preview: Preview }) {
               )
             }
             title={host.name}
-            meta={hostText(host)}
+            detail={hostText(host)}
           />
         ))}
       </List>
@@ -91,7 +91,7 @@ export function WarningsCard({ warnings }: { warnings: ImportWarning[] }) {
             key={`${warning.name}/${index}`}
             icon={<AlertIcon className="size-icon text-warn" />}
             title={warning.name}
-            meta={warningText(warning)}
+            detail={warningText(warning)}
           />
         ))}
       </List>
@@ -130,7 +130,7 @@ export function NotImportedCard({ entries }: { entries: Preview["skipped"] }) {
           <ListRow
             key={`${entry.name}/${index}`}
             title={entry.name}
-            meta={skipText(entry)}
+            detail={skipText(entry)}
           />
         ))}
       </List>

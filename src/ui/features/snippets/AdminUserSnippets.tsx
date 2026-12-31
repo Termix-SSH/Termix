@@ -179,7 +179,7 @@ export function AdminUserSnippets({
           key={snippet.id}
           icon={<TerminalIcon />}
           title={snippet.name}
-          meta={<span className="font-mono">{snippet.content}</span>}
+          detail={<span className="font-mono">{snippet.content}</span>}
           actions={
             <>
               <ListRowAction

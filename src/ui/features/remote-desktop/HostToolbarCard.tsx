@@ -148,7 +148,7 @@ export function HostToolbarCard({
                           dimmed={!visible}
                           icon={Icon ? <Icon /> : undefined}
                           title={t(item.titleKey)}
-                          meta={item.hintKey ? t(item.hintKey) : undefined}
+                          detail={item.hintKey ? t(item.hintKey) : undefined}
                           leading={
                             <span className="flex shrink-0">
                               <IconButton
@@ -169,7 +169,7 @@ export function HostToolbarCard({
                               </IconButton>
                             </span>
                           }
-                          trailing={
+                          end={
                             <FakeSwitch
                               aria-label={t(item.titleKey)}
                               checked={visible}

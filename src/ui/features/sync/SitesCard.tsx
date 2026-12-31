@@ -56,7 +56,7 @@ export function SitesCard({ isVisible }: DashboardCardProps) {
             reachable: overview.reachable,
             total: overview.sites,
           })}
-          meta={t("card.hosts", {
+          detail={t("card.hosts", {
             online: overview.online,
             offline: overview.offline,
           })}

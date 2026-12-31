@@ -314,7 +314,7 @@ export function MacrosPanel({
               tone={isRunning ? "success" : "brand"}
               icon={<CodeIcon />}
               title={macro.name}
-              meta={
+              detail={
                 <Facts>
                   {macro.description ? <span>{macro.description}</span> : null}
                   <span>
@@ -322,11 +322,11 @@ export function MacrosPanel({
                   </span>
                 </Facts>
               }
-              onClick={() => {
+              onSelect={() => {
                 setDraft(structuredClone(macro));
                 setDirty(false);
               }}
-              trailing={
+              end={
                 isRunning ? (
                   <ListBadge tone="success">{t("macros.running")}</ListBadge>
                 ) : undefined
