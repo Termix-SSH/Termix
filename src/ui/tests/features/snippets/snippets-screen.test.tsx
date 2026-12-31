@@ -23,6 +23,15 @@ const PERMISSIONS = [
 
 const HOSTS = [
   { id: "5", name: "web-1", ip: "10.0.0.5", port: 22, username: "root" },
+  {
+    id: "6",
+    name: "looked-at",
+    ip: "10.0.0.6",
+    port: 22,
+    username: "root",
+    isShared: true,
+    permissionLevel: "view",
+  },
 ];
 
 function snippet(overrides: Record<string, unknown>) {
@@ -229,6 +238,15 @@ describe("snippets page", () => {
     expect(
       await screen.findByRole("table", { name: locales.runs.title }),
     ).toBeTruthy();
+  });
+
+  it("leaves out hosts shared without edit access", async () => {
+    await renderPanel(fakeApi([snippet({ hostFilter: "[5,6]" })]));
+    await pick("List files");
+    expect(await screen.findByText("web-1")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: locales.runOnHosts }));
+    await screen.findByRole("button", { name: "Run on 1 host" });
+    expect(screen.queryByText("looked-at")).toBeNull();
   });
 
   it("opens a run from a job link", async () => {

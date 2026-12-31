@@ -30,6 +30,7 @@ import { ViewTabs } from "@/components/view-tabs";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useAppJobs } from "@/jobs";
 import { usePermissions } from "@/hooks/use-permissions";
+import { shareAllows } from "@/hosts/editor/host-permissions";
 import {
   consoleTabType,
   errorText,
@@ -55,6 +56,8 @@ export function GuestsTab({ host, isVisible, shell }: TabProps) {
   const mayImport = usePermissions().has("hosts.create");
   const { hosts } = useHosts();
   const hostId = Number(host?.id);
+  // Consoles and power need edit access on a shared host.
+  const mayChange = !!host && shareAllows(host, "edit");
   const [guests, setGuests] = useState<GuestRow[] | null>(null);
   const [node, setNode] = useState<string | null>(null);
   const [scope, setScope] = useState<Scope>(() =>
@@ -123,6 +126,17 @@ export function GuestsTab({ host, isVisible, shell }: TabProps) {
     const on = guest.status === "running";
     const busy = working.has(guest.vmid);
     const linked = linkedHost(guest);
+    const openHost: RowAction[] = linked
+      ? [
+          {
+            id: "host",
+            label: t("actions.openHost"),
+            icon: <ServerIcon />,
+            onSelect: () => shell.openTab(linked, "host-overview"),
+          },
+        ]
+      : [];
+    if (!mayChange) return openHost;
     return [
       {
         id: "console",
@@ -142,16 +156,7 @@ export function GuestsTab({ host, isVisible, shell }: TabProps) {
             },
           ]
         : []),
-      ...(linked
-        ? [
-            {
-              id: "host",
-              label: t("actions.openHost"),
-              icon: <ServerIcon />,
-              onSelect: () => shell.openTab(linked, "host-overview"),
-            },
-          ]
-        : []),
+      ...openHost,
       on
         ? {
             id: "shutdown",

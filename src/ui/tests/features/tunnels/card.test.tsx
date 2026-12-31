@@ -68,6 +68,18 @@ describe("tunnels cards", () => {
     expect(screen.getByText("web")).toBeTruthy();
   });
 
+  it("has no start button on a host shared without edit access", async () => {
+    rendered = await renderWithApp(plugin, {
+      manifest,
+      locales,
+      api: stubApi(),
+      hosts: [{ ...webHost, isShared: true, permissionLevel: "connect" }],
+    });
+    rendered.renderDashboardCard("tunnels");
+    await screen.findByText("127.0.0.1:8080 > db:5432");
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
   it("shows the host's tunnels in the host page tile", async () => {
     rendered = await renderWithApp(plugin, {
       manifest,

@@ -8,6 +8,7 @@ import { StatusDot } from "@/components/status";
 import { useTunnelActions } from "./use-tunnel-actions";
 import { useSavedTunnels } from "./saved-tunnels";
 import {
+  canChangeTunnel,
   isActive,
   serverRows,
   STATE_TEXT_KEYS,
@@ -63,7 +64,7 @@ export function TunnelList({
           />
         );
         const detail = showHost && !action ? row.host?.name : stateLabel;
-        const button = (
+        const button = canChangeTunnel(row) && (
           <IconButton
             label={label}
             disabled={!!action}

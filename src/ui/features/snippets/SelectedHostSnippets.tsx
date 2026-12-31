@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useHosts, usePluginApi, useSettings, useTranslation } from "@/app-api";
+import { shareAllows } from "@/hosts/editor/host-permissions";
 import { Button } from "@/components/button";
 import { LoadingState } from "@/components/loading-state";
 import { InlineView } from "@/components/surface/surface-scope";
@@ -39,7 +40,10 @@ export function SelectedHostSnippets({
     };
   }, [client]);
   const targets = hosts
-    .filter((host) => ids.includes(host.id) && host.enableSsh)
+    .filter(
+      (host) =>
+        ids.includes(host.id) && host.enableSsh && shareAllows(host, "edit"),
+    )
     .map((host) => ({ ...host, id: Number(host.id) }));
   return (
     <>

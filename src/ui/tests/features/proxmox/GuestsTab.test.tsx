@@ -70,8 +70,10 @@ const items = [
 ];
 const shell = { openTab: vi.fn(), openSingletonTab: vi.fn() };
 const host = { id: "7", name: "pve" };
-const tab = () => (
-  <GuestsTab {...({ host, isVisible: true, shell } as unknown as TabProps)} />
+const tab = (on: object = host) => (
+  <GuestsTab
+    {...({ host: on, isVisible: true, shell } as unknown as TabProps)}
+  />
 );
 const row = (name: string) =>
   screen.getByText(name).closest<HTMLElement>("[role=row], tr")!;
@@ -107,6 +109,15 @@ it("lists the guests with their state and host", async () => {
   });
   expect(screen.queryByText("web")).toBeNull();
   expect(screen.getByText("desk")).toBeTruthy();
+});
+
+it("has no power or console on a host shared without edit access", async () => {
+  render(tab({ ...host, isShared: true, permissionLevel: "view" }));
+  await screen.findByText("web");
+  for (const name of ["actions.console", "actions.start", "actions.shutdown"])
+    expect(screen.queryByRole("button", { name })).toBeNull();
+  await choose("web", "actions.openHost");
+  expect(shell.openTab).toHaveBeenCalled();
 });
 
 it("shows this node's guests in a cluster until asked for all", async () => {

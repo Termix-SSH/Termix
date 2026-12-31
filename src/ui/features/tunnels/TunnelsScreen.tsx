@@ -37,6 +37,7 @@ import { useTunnelActions } from "./use-tunnel-actions";
 import { getTunnelMode } from "./c2s-tunnel-config-utils";
 import { docsUrl } from "@/lib/docs";
 import { isElectron } from "@/lib/electron";
+import { shareAllows } from "@/hosts/editor/host-permissions";
 import { directWebUrl, webListener, type WebScheme } from "./web-open";
 import { useWebSchemes } from "./use-web-schemes";
 import { GatewayNotice } from "./GatewayNotice";
@@ -57,6 +58,7 @@ import {
   tunnelState,
   tunnelTitle,
   type TunnelPlace,
+  canChangeTunnel,
   type TunnelRow,
 } from "./tunnel-model";
 import { TunnelSetsView } from "./TunnelSetsView";
@@ -93,6 +95,21 @@ const KIND_KEYS = {
   remote: "screen.kindRemote",
   dynamic: "screen.kindSocks",
 } as const;
+
+/** Where a new tunnel starts out: the host the list is filtered to, or the only one. */
+function newTunnelStart(
+  serverHosts: PluginHostRecord[],
+  clientHosts: PluginHostRecord[],
+  hostFilter: string,
+): { place: TunnelPlace; hostId: string } {
+  const place =
+    serverHosts.length > 0 || clientHosts.length === 0 ? "server" : "client";
+  const host =
+    (place === "server" ? serverHosts : clientHosts).find(
+      (candidate) => String(candidate.id) === hostFilter,
+    ) ?? (serverHosts.length === 1 ? serverHosts[0] : null);
+  return { place, hostId: host ? String(host.id) : "none" };
+}
 
 /**
  * Every tunnel over every host in one table, with the desktop app's own
@@ -161,6 +178,7 @@ export function TunnelsScreen({
   const serverHosts = hosts.filter(
     (host) => host.enableSsh !== false && hostTunnelsEnabled(host),
   );
+  const editableHosts = serverHosts.filter((host) => shareAllows(host, "edit"));
   const clientHosts = hosts.filter(
     (host) => ((host.connectionType as string | undefined) || "ssh") === "ssh",
   );
@@ -344,40 +362,44 @@ export function TunnelsScreen({
             },
           ]
         : []),
-      {
-        id: active ? "stop" : "start",
-        label: active ? t("tunnels.stop") : t("tunnels.start"),
-        icon: active ? <SquareIcon /> : <PlayIcon />,
-        disabled: busyOf(row),
-        onSelect: () => toggle(row),
-      },
-      {
-        id: "edit",
-        label: t("tunnels.edit"),
-        icon: <PencilIcon />,
-        onSelect: () => setOverlay({ kind: "edit", row }),
-      },
-      ...(row.place === "client"
-        ? [
-            {
-              id: "test",
-              label: t("tunnels.test"),
-              icon: <ZapIcon />,
-              disabled: busyOf(row),
-              onSelect: () => void client.test(row.index),
-            },
-          ]
-        : []),
-      {
-        id: "delete",
-        label: t("common.delete"),
-        icon: <TrashIcon />,
-        danger: true,
-        separator: true,
-        onSelect: () => void askRemove(row),
-      },
+      ...(canChangeTunnel(row) ? changesFor(row, active) : []),
     ];
   };
+
+  const changesFor = (row: TunnelRow, active: boolean): RowAction[] => [
+    {
+      id: active ? "stop" : "start",
+      label: active ? t("tunnels.stop") : t("tunnels.start"),
+      icon: active ? <SquareIcon /> : <PlayIcon />,
+      disabled: busyOf(row),
+      onSelect: () => toggle(row),
+    },
+    {
+      id: "edit",
+      label: t("tunnels.edit"),
+      icon: <PencilIcon />,
+      onSelect: () => setOverlay({ kind: "edit", row }),
+    },
+    ...(row.place === "client"
+      ? [
+          {
+            id: "test",
+            label: t("tunnels.test"),
+            icon: <ZapIcon />,
+            disabled: busyOf(row),
+            onSelect: () => void client.test(row.index),
+          },
+        ]
+      : []),
+    {
+      id: "delete",
+      label: t("common.delete"),
+      icon: <TrashIcon />,
+      danger: true,
+      separator: true,
+      onSelect: () => void askRemove(row),
+    },
+  ];
 
   const columns: TableColumn<TunnelRow>[] = [
     {
@@ -515,17 +537,19 @@ export function TunnelsScreen({
                 {web.direct ? <LinkExternalIcon /> : <GlobeIcon />}
               </IconButton>
             )}
-            <IconButton
-              label={active ? t("tunnels.stop") : t("tunnels.start")}
-              disabled={busyOf(row)}
-              busy={busyOf(row)}
-              onClick={(event) => {
-                event.stopPropagation();
-                toggle(row);
-              }}
-            >
-              {active ? <SquareIcon /> : <PlayIcon />}
-            </IconButton>
+            {canChangeTunnel(row) && (
+              <IconButton
+                label={active ? t("tunnels.stop") : t("tunnels.start")}
+                disabled={busyOf(row)}
+                busy={busyOf(row)}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  toggle(row);
+                }}
+              >
+                {active ? <SquareIcon /> : <PlayIcon />}
+              </IconButton>
+            )}
           </span>
         );
       },
@@ -538,7 +562,7 @@ export function TunnelsScreen({
       )
     : columns;
 
-  const canAdd = serverHosts.length > 0 || client.available;
+  const canAdd = editableHosts.length > 0 || client.available;
   const menu: RowAction[] = [
     {
       id: "x11",
@@ -589,15 +613,11 @@ export function TunnelsScreen({
     );
   }
 
-  const start: { place: TunnelPlace; hostId: string } = {
-    place: serverHosts.length > 0 || !client.available ? "server" : "client",
-    hostId:
-      hostFilter !== ALL
-        ? hostFilter
-        : serverHosts.length === 1
-          ? String(serverHosts[0].id)
-          : "none",
-  };
+  const start = newTunnelStart(
+    editableHosts,
+    client.available ? clientHosts : [],
+    hostFilter,
+  );
 
   let state: React.ReactNode = null;
   if (!saved.loaded || !client.loaded)
@@ -684,7 +704,9 @@ export function TunnelsScreen({
           rowKey={(row) => row.key}
           label={t("screen.title")}
           openOnClick={isMobile}
-          onRowOpen={(row) => setOverlay({ kind: "edit", row })}
+          onRowOpen={(row) => {
+            if (canChangeTunnel(row)) setOverlay({ kind: "edit", row });
+          }}
           rowActions={actionsFor}
           state={state}
         />
@@ -694,7 +716,7 @@ export function TunnelsScreen({
           row={overlay.row}
           start={start}
           clientAvailable={client.available}
-          serverHosts={serverHosts}
+          serverHosts={editableHosts}
           clientHosts={clientHosts}
           allHosts={hosts}
           onSave={save}

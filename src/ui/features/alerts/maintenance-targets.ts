@@ -1,15 +1,12 @@
 import { formatDateTime } from "@/lib/format";
 import type { PluginHostRecord } from "@/app-api";
+import { shareAllows } from "@/hosts/editor/host-permissions";
 
 /** Muting is for everyone, so it takes edit rights on the host. */
 export function canMute(
   host: Pick<PluginHostRecord, "isShared" | "permissionLevel">,
 ): boolean {
-  return (
-    !host.isShared ||
-    host.permissionLevel === "edit" ||
-    host.permissionLevel === "manage"
-  );
+  return shareAllows(host, "edit");
 }
 
 /** Every folder these hosts sit in, parents included. */

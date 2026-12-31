@@ -113,6 +113,24 @@ async function rowMenu(text: string, item: string) {
 }
 
 describe("tunnels table", () => {
+  it("only shows the tunnels of a host shared without edit access", async () => {
+    const shared = { ...webHost, isShared: true, permissionLevel: "view" };
+    const edited = { ...shared, permissionLevel: "edit" };
+    await open(stubApi(), { hosts: [shared] });
+    const row = within(rowOf("db:5432"));
+    expect(row.queryByRole("button", { name: /^start$/i })).toBeNull();
+    expect(row.queryByRole("button", { name: "More actions" })).toBeNull();
+    expect(
+      screen
+        .getByRole("button", { name: locales.screen.addTunnel })
+        .hasAttribute("disabled"),
+    ).toBe(true);
+    await rendered?.deactivate();
+    resetSavedTunnels();
+    await open(stubApi(), { hosts: [edited] });
+    within(rowOf("db:5432")).getByRole("button", { name: /^start$/i });
+  });
+
   it("shows every tunnel with where it listens, where it goes and start at boot", async () => {
     await open(stubApi());
     const first = rowOf("db:5432");

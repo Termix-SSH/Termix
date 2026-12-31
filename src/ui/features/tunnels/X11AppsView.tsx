@@ -15,6 +15,7 @@ import { StatusBadge } from "@/components/status";
 import { InlineView } from "@/components/surface/surface-scope";
 import { listX11Apps, startX11App, stopX11App, type X11App } from "./api";
 import { apiErrorMessage } from "@/lib/error-message";
+import { shareAllows } from "@/hosts/editor/host-permissions";
 
 const POLL_MS = 5000;
 const NO_HOST = "none";
@@ -30,9 +31,13 @@ export function X11AppsView({
   const { t } = useTranslation();
   const toast = useToast();
   const { hosts } = useHosts();
-  const sshHosts = hosts.filter((host) => host.enableSsh !== false);
+  const sshHosts = hosts.filter(
+    (host) => host.enableSsh !== false && shareAllows(host, "edit"),
+  );
   const [hostId, setHostId] = useState(
-    initialHostId ? String(initialHostId) : NO_HOST,
+    sshHosts.some((host) => String(host.id) === String(initialHostId))
+      ? String(initialHostId)
+      : NO_HOST,
   );
   const [command, setCommand] = useState("");
   const [data, setData] = useState<{

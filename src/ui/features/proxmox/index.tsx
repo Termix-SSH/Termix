@@ -18,6 +18,7 @@ import {
   setProxmoxApp,
   type PowerAction,
 } from "./api";
+import { shareAllows } from "@/hosts/editor/host-permissions";
 import { askPower } from "./ask-power";
 import { importGuests } from "./import";
 
@@ -92,7 +93,10 @@ export function activate(app: TermixApp): void {
     const target = { name: host.name, hostId: host.id };
     if (!(await askPower(ask, app.t, target, action))) return;
     try {
-      const node = nodeOf(guest, await app.listHosts());
+      const node = nodeOf(
+        guest,
+        (await app.listHosts()).filter((node) => shareAllows(node, "edit")),
+      );
       if (!node) {
         toast.error(app.t("errors.noHost"));
         return;

@@ -1,3 +1,4 @@
+import { shareAllows } from "@/hosts/editor/host-permissions";
 import type { StatusTone } from "@/components/status-tone";
 import type { PluginHostRecord } from "@/app-api";
 import type {
@@ -63,6 +64,13 @@ export const STATE_TONES: Record<TunnelState, StatusTone> = {
 /** Running or on its way up, so the row offers Stop. */
 export function isActive(state: TunnelState): boolean {
   return state === "CONNECTED" || state === "CONNECTING" || state === "WAITING";
+}
+
+/** A tunnel in the browser is your own, one on a host needs edit access there. */
+export function canChangeTunnel(row: TunnelRow): boolean {
+  return (
+    row.place === "client" || (!!row.host && shareAllows(row.host, "edit"))
+  );
 }
 
 export function serverRows(

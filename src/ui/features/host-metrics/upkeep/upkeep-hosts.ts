@@ -1,4 +1,5 @@
 import type { PluginHostRecord } from "@/app-api";
+import { shareAllows } from "@/hosts/editor/host-permissions";
 
 type UpkeepHost = Pick<
   PluginHostRecord,
@@ -7,10 +8,5 @@ type UpkeepHost = Pick<
 
 /** Edit access, like on the server. A host kept in a config file counts too. */
 export function canMaintain(host: UpkeepHost | null | undefined): boolean {
-  if (!host?.enableSsh) return false;
-  return (
-    !host.isShared ||
-    host.permissionLevel === "edit" ||
-    host.permissionLevel === "manage"
-  );
+  return !!host?.enableSsh && shareAllows(host, "edit");
 }

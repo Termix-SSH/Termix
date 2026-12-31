@@ -8,6 +8,7 @@ import {
   useTranslation,
   type PluginHostRecord,
 } from "@/app-api";
+import { shareAllows } from "@/hosts/editor/host-permissions";
 import { toast } from "sonner";
 import {
   hasSnippetInputs,
@@ -29,7 +30,7 @@ export interface TargetHost {
   customFields?: { name: string; value: string }[];
 }
 
-/** The saved target hosts of a snippet that still exist. */
+/** The saved target hosts of a snippet that it can still run on. */
 export function targetHostsOf(
   snippet: Snippet,
   hosts: PluginHostRecord[],
@@ -37,7 +38,7 @@ export function targetHostsOf(
   if (snippet.isNote) return [];
   return parseHostFilter(snippet.hostFilter).flatMap((id) => {
     const host = hosts.find((entry) => Number(entry.id) === id);
-    return host
+    return host && shareAllows(host, "edit")
       ? [
           {
             id,
