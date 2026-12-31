@@ -107,12 +107,10 @@ function UploadCertificate({
 
 type Source = "auto" | "upload";
 
-/** The HTTPS certificate the server uses, and two ways to get another. */
-export function Tls() {
-  const { t } = useTranslation();
+/** What the server has now, read again while a certificate is on its way. */
+function useTlsStatus() {
   const [tls, setTls] = React.useState<TlsStatus | null>(null);
   const [auto, setAuto] = React.useState<CertificateStatus | null>(null);
-  const [picked, setPicked] = React.useState<Source | null>(null);
 
   const refresh = React.useCallback(async () => {
     try {
@@ -136,6 +134,18 @@ export function Tls() {
     return runVisibleInterval(() => void refresh(), POLL_MS);
   }, [running, refresh]);
 
+  return { tls, auto, refresh };
+}
+
+/** When the certificate runs out, and who gets the next one. */
+function CertificateSummary({
+  tls,
+  auto,
+}: {
+  tls: TlsStatus | null;
+  auto: CertificateStatus | null;
+}) {
+  const { t } = useTranslation();
   const info = tls?.certificate ?? null;
   const renewing = auto?.autoRenew ?? false;
   const state = certState(tls, renewing);
@@ -148,19 +158,15 @@ export function Tls() {
   const due = !!auto?.renewsAt && Date.parse(auto.renewsAt) <= Date.now();
   // A plugin from the registry can renew it too.
   const renewer = renewing ? null : (tls?.renewal ?? null);
-  const source: Source = !auto
-    ? "upload"
-    : (picked ??
-      (renewing || !info || info.selfSigned || renewer ? "auto" : "upload"));
+  const nextRenewal =
+    auto?.renewsAt && !auto.needsNewCheck && !(due && auto.failure)
+      ? due
+        ? t("features.acme-ssl.renewsNow")
+        : t("features.acme-ssl.renews", { date: date(auto.renewsAt) })
+      : null;
 
   return (
-    <SettingRow
-      id="security.tls"
-      label={t("admin.sectionSsl")}
-      hint={t("admin.sslDescription")}
-      help="https"
-      wide
-    >
+    <>
       <div className="flex flex-wrap items-center gap-2 text-normal">
         <Badge variant={STATE_BADGE[state]}>{t(STATE_LABEL[state])}</Badge>
         {info && (
@@ -169,11 +175,7 @@ export function Tls() {
             {t("admin.sslIssuer", { issuer: info.issuer })}
             {t("admin.sslCertExpiresAt", { date: date(info.notAfter) })}
             {info.selfSigned ? t("admin.sslSelfSigned") : null}
-            {auto?.renewsAt && !auto.needsNewCheck && !(due && auto.failure)
-              ? due
-                ? t("features.acme-ssl.renewsNow")
-                : t("features.acme-ssl.renews", { date: date(auto.renewsAt) })
-              : null}
+            {nextRenewal}
             {renewer
               ? t("admin.sslRenewedBy", { plugin: renewer.pluginName })
               : null}
@@ -185,6 +187,34 @@ export function Tls() {
           {t("admin.sslNotRenewed", { date: date(info.notAfter) })}
         </p>
       )}
+    </>
+  );
+}
+
+/** The tab to show first: whatever got the certificate that is in use. */
+function usedSource(tls: TlsStatus | null, auto: CertificateStatus): Source {
+  const info = tls?.certificate;
+  return auto.autoRenew || !info || info.selfSigned || tls?.renewal
+    ? "auto"
+    : "upload";
+}
+
+/** The HTTPS certificate the server uses, and two ways to get another. */
+export function Tls() {
+  const { t } = useTranslation();
+  const { tls, auto, refresh } = useTlsStatus();
+  const [picked, setPicked] = React.useState<Source | null>(null);
+  const source: Source = auto ? (picked ?? usedSource(tls, auto)) : "upload";
+
+  return (
+    <SettingRow
+      id="security.tls"
+      label={t("admin.sectionSsl")}
+      hint={t("admin.sslDescription")}
+      help="https"
+      wide
+    >
+      <CertificateSummary tls={tls} auto={auto} />
       {auto && (
         <Segmented<Source>
           value={source}
@@ -200,7 +230,7 @@ export function Tls() {
         <AutoCertificate status={auto} onChange={refresh} />
       ) : (
         <UploadCertificate
-          renewing={renewing}
+          renewing={auto?.autoRenew ?? false}
           onDone={async () => {
             await refresh();
             setPicked("upload");

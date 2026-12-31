@@ -33,6 +33,119 @@ export interface ExtraRows {
   advanced?: React.ReactNode;
 }
 
+/** One feature's values, saved on their own as they change. */
+function usePluginValues(
+  pluginId: string,
+  scope: "user" | "admin",
+  /** Saves only these keys. */
+  only?: string[],
+) {
+  const { t } = useTranslation();
+  const [values, setValues] = React.useState<Record<string, unknown> | null>(
+    null,
+  );
+  const [loadFailed, setLoadFailed] = React.useState(false);
+  const [errors, setErrors] = React.useState<PluginSettingsErrors>({});
+  const timer = React.useRef<number>(0);
+  const queue = React.useRef(Promise.resolve());
+  const latest = React.useRef<Record<string, unknown>>({});
+  const onlyRef = React.useRef(only);
+  onlyRef.current = only;
+  React.useEffect(() => {
+    let alive = true;
+    setLoadFailed(false);
+    (scope === "admin"
+      ? getPluginAdminSettings(pluginId)
+      : getPluginUserSettings(pluginId)
+    )
+      .then((loaded) => {
+        if (!alive) return;
+        latest.current = loaded;
+        setValues(loaded);
+      })
+      .catch(() => {
+        if (alive) setLoadFailed(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [pluginId, scope, t]);
+
+  const save = React.useCallback(() => {
+    timer.current = 0;
+    const snapshot = latest.current;
+    const keys = onlyRef.current;
+    // The other block of this feature saves the rest.
+    const own = keys
+      ? Object.fromEntries(
+          Object.entries(snapshot).filter(([key]) => keys.includes(key)),
+        )
+      : snapshot;
+    queue.current = queue.current.then(async () => {
+      try {
+        const update =
+          scope === "admin"
+            ? updatePluginAdminSettings
+            : updatePluginUserSettings;
+        const saved = await update(pluginId, own);
+        if (latest.current !== snapshot) return;
+        latest.current = { ...snapshot, ...saved };
+        setValues(latest.current);
+        setErrors({});
+      } catch (error) {
+        if (error instanceof PluginSettingsValidationError)
+          setErrors(error.errors);
+        else toast.error(t("settings.saveFailed"));
+      }
+    });
+  }, [pluginId, scope, t]);
+
+  React.useEffect(
+    () => () => {
+      if (timer.current) {
+        window.clearTimeout(timer.current);
+        save();
+      }
+    },
+    [save],
+  );
+
+  const setValue =
+    (field: PluginSettingsField | undefined, key: string) =>
+    (value: unknown) => {
+      latest.current = { ...latest.current, [key]: value };
+      setValues(latest.current);
+      window.clearTimeout(timer.current);
+      const now = field ? AT_ONCE.has(field.type) : false;
+      timer.current = window.setTimeout(
+        () => void save(),
+        now ? 0 : TYPING_PAUSE_MS,
+      );
+    };
+
+  return { values, loadFailed, errors, setValue };
+}
+
+/** The advanced rows, folded away only when something is left above them. */
+function MoreRows({
+  folded,
+  extra,
+  rows,
+}: {
+  folded: boolean;
+  extra: React.ReactNode;
+  rows: React.ReactNode[];
+}) {
+  if (!rows.length && !extra) return null;
+  const all = (
+    <>
+      {extra}
+      {rows}
+    </>
+  );
+  return folded ? <Advanced>{all}</Advanced> : all;
+}
+
 /**
  * A feature's manifest settings as setting rows. Each change saves on its
  * own: switches and choices at once, typed values when typing stops.
@@ -58,81 +171,17 @@ export function FeatureFields({
 }) {
   const { t } = useTranslation();
   useSettingsComponents();
-  const [values, setValues] = React.useState<Record<string, unknown> | null>(
-    null,
-  );
-  const [loadFailed, setLoadFailed] = React.useState(false);
   const [locked, setLocked] = React.useState<Record<string, unknown>>({});
   const lockValue = React.useCallback(
     (key: string, value: unknown) =>
       setLocked((current) => ({ ...current, [key]: value })),
     [],
   );
-  const [errors, setErrors] = React.useState<PluginSettingsErrors>({});
-  const timer = React.useRef<number>(0);
-  const queue = React.useRef(Promise.resolve());
-  const latest = React.useRef<Record<string, unknown>>({});
-  const onlyRef = React.useRef(only);
-  onlyRef.current = only;
   const running = plugin.enabled && plugin.state !== "failed";
-
-  React.useEffect(() => {
-    let alive = true;
-    setLoadFailed(false);
-    (scope === "admin"
-      ? getPluginAdminSettings(plugin.id)
-      : getPluginUserSettings(plugin.id)
-    )
-      .then((loaded) => {
-        if (!alive) return;
-        latest.current = loaded;
-        setValues(loaded);
-      })
-      .catch(() => {
-        if (alive) setLoadFailed(true);
-      });
-    return () => {
-      alive = false;
-    };
-  }, [plugin.id, scope, t]);
-
-  const save = React.useCallback(() => {
-    timer.current = 0;
-    const snapshot = latest.current;
-    const keys = onlyRef.current;
-    // The other block of this feature saves the rest.
-    const own = keys
-      ? Object.fromEntries(
-          Object.entries(snapshot).filter(([key]) => keys.includes(key)),
-        )
-      : snapshot;
-    queue.current = queue.current.then(async () => {
-      try {
-        const update =
-          scope === "admin"
-            ? updatePluginAdminSettings
-            : updatePluginUserSettings;
-        const saved = await update(plugin.id, own);
-        if (latest.current !== snapshot) return;
-        latest.current = { ...snapshot, ...saved };
-        setValues(latest.current);
-        setErrors({});
-      } catch (error) {
-        if (error instanceof PluginSettingsValidationError)
-          setErrors(error.errors);
-        else toast.error(t("settings.saveFailed"));
-      }
-    });
-  }, [plugin.id, scope, t]);
-
-  React.useEffect(
-    () => () => {
-      if (timer.current) {
-        window.clearTimeout(timer.current);
-        save();
-      }
-    },
-    [save],
+  const { values, loadFailed, errors, setValue } = usePluginValues(
+    plugin.id,
+    scope,
+    only,
   );
 
   const fields = (
@@ -154,19 +203,6 @@ export function FeatureFields({
         {extra?.advanced && <Advanced>{extra.advanced}</Advanced>}
       </Block>
     );
-
-  const setValue =
-    (field: PluginSettingsField | undefined, key: string) =>
-    (value: unknown) => {
-      latest.current = { ...latest.current, [key]: value };
-      setValues(latest.current);
-      window.clearTimeout(timer.current);
-      const now = field ? AT_ONCE.has(field.type) : false;
-      timer.current = window.setTimeout(
-        () => void save(),
-        now ? 0 : TYPING_PAUSE_MS,
-      );
-    };
 
   const label = (key?: string) => (key ? t(pluginKey(plugin.id, key)) : "");
   const fieldId = (key: string) =>
@@ -238,18 +274,11 @@ export function FeatureFields({
         ))}
       {plain.map(row)}
       {extra?.plain}
-      {(more.length > 0 || extra?.advanced) &&
-        (plain.length || extra?.plain ? (
-          <Advanced>
-            {extra?.advanced}
-            {more.map(row)}
-          </Advanced>
-        ) : (
-          <>
-            {extra?.advanced}
-            {more.map(row)}
-          </>
-        ))}
+      <MoreRows
+        folded={plain.length > 0 || !!extra?.plain}
+        extra={extra?.advanced}
+        rows={more.map(row)}
+      />
     </Block>
   );
 }
