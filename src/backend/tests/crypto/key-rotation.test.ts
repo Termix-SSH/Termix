@@ -136,13 +136,31 @@ describe("encryption key rotation", () => {
     await manager.initialize();
     expect(manager.getUserDEK("user-1").equals(dek)).toBe(true);
 
-    await expect(manager.rewrapAll()).resolves.toBe(1);
+    await expect(manager.rewrapAll()).resolves.toEqual({ moved: 1, failed: 0 });
     expect(settingsStore.get(userDekSettingsKey("user-1"))).not.toBe(before);
-    await expect(manager.rewrapAll()).resolves.toBe(0);
+    await expect(manager.rewrapAll()).resolves.toEqual({ moved: 0, failed: 0 });
 
     delete process.env.ENCRYPTION_KEY_PREVIOUS;
     await manager.initialize();
     expect(manager.getUserDEK("user-1").equals(dek)).toBe(true);
+  });
+
+  it("moves the other users when one key opens with nothing", async () => {
+    const oldKey = crypto.randomBytes(32);
+    const manager = UserKeyManager.getInstance();
+    await manager.initialize(crypto.randomBytes(32));
+    await manager.createUserDEK("lost");
+    await manager.initialize(oldKey);
+    const dek = await manager.createUserDEK("user-2");
+
+    process.env.ENCRYPTION_KEY = hex();
+    process.env.ENCRYPTION_KEY_PREVIOUS = oldKey.toString("hex");
+    await manager.initialize();
+    await expect(manager.rewrapAll()).resolves.toEqual({ moved: 1, failed: 1 });
+
+    delete process.env.ENCRYPTION_KEY_PREVIOUS;
+    await manager.initialize();
+    expect(manager.getUserDEK("user-2").equals(dek)).toBe(true);
   });
 
   it("rotates a key kept in .env and keeps the old one as previous", async () => {

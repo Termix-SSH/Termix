@@ -1,18 +1,13 @@
 import crypto from "crypto";
 import { promises as fs } from "fs";
-import path from "path";
 import { databaseLogger } from "../logging/logger.js";
-import { writeFileAtomic } from "../utils/write-file-atomic.js";
+import {
+  envFileValue,
+  restrictEnvFile,
+  updateEnvFile,
+} from "../utils/env-file.js";
 
-/** Owner-only access for the secrets file. Not meaningful on Windows. */
-async function restrictToOwner(filePath: string): Promise<void> {
-  if (process.platform === "win32") return;
-  try {
-    await fs.chmod(filePath, 0o600);
-  } catch {
-    // best effort, new files are already written with 0600
-  }
-}
+const KEYS_HEADING = "Security Keys (Auto-generated)";
 
 /** A rotation asked for a secret that is set outside .env. */
 export class ExternalSecretError extends Error {
@@ -37,15 +32,38 @@ class SystemCrypto {
     minimumLength: number,
   ): Promise<string | null> {
     const direct = process.env[name]?.trim();
-    if (direct && direct.length >= minimumLength) return direct;
-
     const secretFile = process.env[`${name}_FILE`]?.trim();
+    if (direct && direct.length >= minimumLength) {
+      if (secretFile) await this.warnIfFileUnused(name, direct, secretFile);
+      return direct;
+    }
+    if (direct) {
+      databaseLogger.warn(
+        `${name} is set but has fewer than ${minimumLength} characters, so it is not used. Make one with: openssl rand -hex 32`,
+        { operation: "secret_too_short" },
+      );
+    }
+
     if (!secretFile) return null;
     const value = (await fs.readFile(secretFile, "utf8")).trim();
     if (value.length < minimumLength) {
       throw new Error(`${name}_FILE contains a secret that is too short`);
     }
     return value;
+  }
+
+  /** A key saved in .env before NAME_FILE was set goes on being used. */
+  private async warnIfFileUnused(
+    name: string,
+    used: string,
+    secretFile: string,
+  ): Promise<void> {
+    const fromFile = await fs.readFile(secretFile, "utf8").catch(() => null);
+    if (fromFile?.trim() === used) return;
+    databaseLogger.warn(
+      `${name}_FILE is not used, since ${name} is also set in DATA_DIR/.env or the environment to another value`,
+      { operation: "secret_file_unused" },
+    );
   }
 
   private parseHexKey(name: string, value: string): Buffer {
@@ -68,11 +86,9 @@ class SystemCrypto {
       const external = await this.readExternalSecret(name, 64);
       if (external) return external;
 
-      const saved = (await this.readDotEnv())
-        .match(new RegExp(`^${name}=(.+)$`, "m"))?.[1]
-        .trim();
+      const saved = envFileValue(name);
       if (saved && saved.length >= 64) {
-        await restrictToOwner(this.envPath());
+        restrictEnvFile();
         process.env[name] = saved;
         return saved;
       }
@@ -88,7 +104,7 @@ class SystemCrypto {
         });
       }
       const made = crypto.randomBytes(32).toString("hex");
-      await this.updateEnvFile(name, made);
+      this.save({ [name]: made });
       databaseLogger.success(`Made a new ${name} and saved it to .env`, {
         operation: "secret_generated",
       });
@@ -140,11 +156,8 @@ class SystemCrypto {
     if (process.env[`${name}_FILE`]?.trim()) return true;
     const direct = process.env[name]?.trim();
     if (!direct) return false;
-    // The starter loads .env into process.env, but never over a real variable.
-    const line = (await this.readDotEnv()).match(
-      new RegExp(`^${name}=(.+)$`, "m"),
-    );
-    return !line || line[1].trim() !== direct;
+    // The starter loads .env into process.env, over a variable set outside.
+    return envFileValue(name) !== direct;
   }
 
   /**
@@ -158,10 +171,8 @@ class SystemCrypto {
     const file = process.env[`${name}_PREVIOUS_FILE`]?.trim();
     if (file) values.push((await fs.readFile(file, "utf8")).trim());
     if (!direct) {
-      const fromEnvFile = (await this.readDotEnv()).match(
-        new RegExp(`^${name}_PREVIOUS=(.+)$`, "m"),
-      );
-      if (fromEnvFile) values.push(fromEnvFile[1].trim());
+      const saved = envFileValue(`${name}_PREVIOUS`);
+      if (saved) values.push(saved);
     }
     const keys: Buffer[] = [];
     for (const part of values.join(",").split(",")) {
@@ -170,23 +181,6 @@ class SystemCrypto {
       keys.push(this.parseHexKey(`${name}_PREVIOUS`, hex));
     }
     return keys;
-  }
-
-  private envPath(): string {
-    return path.join(process.env.DATA_DIR || "./db/data", ".env");
-  }
-
-  /**
-   * Empty when there is no file yet. Any other problem stops the start: new
-   * keys in place of ones that could not be read would lock the data.
-   */
-  private async readDotEnv(): Promise<string> {
-    try {
-      return await fs.readFile(this.envPath(), "utf8");
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") return "";
-      throw error;
-    }
   }
 
   /**
@@ -198,7 +192,7 @@ class SystemCrypto {
       throw new ExternalSecretError("JWT_SECRET");
     }
     const next = crypto.randomBytes(32).toString("hex");
-    await this.updateEnvFile("JWT_SECRET", next);
+    this.save({ JWT_SECRET: next });
     this.jwtSecret = next;
   }
 
@@ -216,20 +210,18 @@ class SystemCrypto {
       key.toString("hex"),
     );
     const next = crypto.randomBytes(32);
-    await this.updateEnvFile(
-      "ENCRYPTION_KEY_PREVIOUS",
-      [current.toString("hex"), ...previous].join(","),
-    );
-    await this.updateEnvFile("ENCRYPTION_KEY", next.toString("hex"));
+    this.save({
+      ENCRYPTION_KEY_PREVIOUS: [current.toString("hex"), ...previous].join(","),
+      ENCRYPTION_KEY: next.toString("hex"),
+    });
     this.encryptionKey = next;
     return next;
   }
 
   /** Drops ENCRYPTION_KEY_PREVIOUS from .env once nothing needs it. */
   async forgetPreviousEncryptionKeys(): Promise<void> {
-    const content = await this.readDotEnv();
-    if (!/^ENCRYPTION_KEY_PREVIOUS=/m.test(content)) return;
-    await this.updateEnvFile("ENCRYPTION_KEY_PREVIOUS", "");
+    if (envFileValue("ENCRYPTION_KEY_PREVIOUS") === null) return;
+    this.save({ ENCRYPTION_KEY_PREVIOUS: "" });
   }
 
   /** Test seam. */
@@ -239,38 +231,14 @@ class SystemCrypto {
     this.encryptionKey = null;
   }
 
-  private async updateEnvFile(key: string, value: string): Promise<void> {
-    const envPath = this.envPath();
+  private save(values: Record<string, string>): void {
     try {
-      await fs.mkdir(path.dirname(envPath), { recursive: true, mode: 0o700 });
-
-      let content =
-        (await this.readDotEnv()) ||
-        "# Termix Auto-generated Configuration\n\n";
-      const line = new RegExp(`^${key}=.*$`, "m");
-      if (line.test(content)) {
-        content = content.replace(line, `${key}=${value}`);
-      } else {
-        if (!content.endsWith("\n")) content += "\n";
-        if (!content.includes("# Security Keys")) {
-          content += "\n# Security Keys (Auto-generated)\n";
-        }
-        content += `${key}=${value}\n`;
-      }
-
-      try {
-        await writeFileAtomic(envPath, content, 0o600);
-      } catch (error) {
-        // A .env mounted on its own can't be replaced, only written to.
-        if ((error as NodeJS.ErrnoException).code !== "EBUSY") throw error;
-        await fs.writeFile(envPath, content, { mode: 0o600 });
-      }
-      await restrictToOwner(envPath);
-      process.env[key] = value;
+      updateEnvFile(values, KEYS_HEADING);
+      Object.assign(process.env, values);
     } catch (error) {
-      databaseLogger.error(`Failed to update .env file with ${key}`, error, {
+      databaseLogger.error("Failed to save keys to the .env file", error, {
         operation: "env_file_update_failed",
-        key,
+        keys: Object.keys(values),
       });
       throw error;
     }

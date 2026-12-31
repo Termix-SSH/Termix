@@ -169,18 +169,26 @@ export class UserKeyManager {
    * Re-wraps every stored DEK with the current master key. Returns how many
    * were moved off an older key.
    */
-  async rewrapAll(): Promise<number> {
+  async rewrapAll(): Promise<{ moved: number; failed: number }> {
     const rows = await createCurrentSettingsRepository().listAll();
     let moved = 0;
+    let failed = 0;
     for (const row of rows) {
       if (!row.key.startsWith(USER_DEK_PREFIX)) continue;
       const userId = row.key.slice(USER_DEK_PREFIX.length);
       if (this.unwrapsWithCurrent(userId, row.value)) continue;
-      const dek = this.unwrap(userId, row.value);
+      let dek: Buffer;
+      try {
+        dek = this.unwrap(userId, row.value);
+      } catch {
+        // Opens with no known key. The others still have to move.
+        failed++;
+        continue;
+      }
       await this.persistDEK(userId, dek);
       moved++;
     }
-    return moved;
+    return { moved, failed };
   }
 
   private unwrapsWithCurrent(userId: string, raw: string): boolean {

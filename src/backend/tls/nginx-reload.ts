@@ -2,6 +2,7 @@ import { execFileSync } from "child_process";
 import { existsSync, readFileSync, writeFileSync } from "fs";
 import path from "path";
 import { authLogger } from "../logging/logger.js";
+import { updateEnvFile } from "../utils/env-file.js";
 
 // The Docker image's paths. An install outside Docker (a Proxmox LXC script,
 // a source checkout) points these at its own nginx instead.
@@ -71,9 +72,8 @@ function applyEntrypointChanges(
 
 const DATA_DIR = process.env.DATA_DIR || "./db/data";
 const SSL_DIR = path.join(DATA_DIR, "ssl");
-const ENV_FILE = path.join(DATA_DIR, ".env");
 
-/** Keeps the HTTPS settings in DATA_DIR/.env, which wins at the next start. */
+/** Keeps the HTTPS settings in DATA_DIR/.env for the next start. */
 export function persistSSLEnv(
   sslPort: string,
   certPath: string,
@@ -88,27 +88,7 @@ export function persistSSLEnv(
     ...(domain ? { SSL_DOMAIN: domain } : {}),
   };
 
-  let saved = "";
-  try {
-    saved = readFileSync(ENV_FILE, "utf8");
-  } catch {
-    // no existing .env file yet
-  }
-  let content = saved;
-
-  for (const [key, value] of Object.entries(vars)) {
-    const regex = new RegExp(`^${key}=.*$`, "m");
-    if (regex.test(content)) {
-      content = content.replace(regex, () => `${key}=${value}`);
-    } else {
-      if (!content.includes("# SSL Configuration")) {
-        content += `\n# SSL Configuration (Auto-generated)\n`;
-      }
-      content += `${key}=${value}\n`;
-    }
-  }
-
-  if (content !== saved) writeFileSync(ENV_FILE, content.trim() + "\n");
+  updateEnvFile(vars, "SSL Configuration (Auto-generated)");
 }
 
 /**

@@ -21,11 +21,14 @@ import {
   resolveDatabaseDialect,
   type DatabaseDialect,
 } from "../database/db/dialect.js";
+import { oneAtATime } from "../utils/limiter.js";
 import { exec, query, rawDb, type RawDb } from "../database/raw-query.js";
 
 export const SEALED =
   /sysenc:v1:[A-Za-z0-9+/=]+:[A-Za-z0-9+/=]+:[A-Za-z0-9+/=]*/g;
 const MARKERS = ["%sysenc:v1:%", "%psenc:v1:%"];
+
+const MAX_PASSES = 5;
 
 interface RotationResult {
   rewrappedKeys: number;
@@ -157,10 +160,16 @@ export async function runKeyRotation(): Promise<RotationResult | null> {
     failedValues: 0,
   };
   if (previousEncryption.length > 0) {
-    result.rewrappedKeys = await UserKeyManager.getInstance().rewrapAll();
-    const secrets = await resealAllSystemSecrets();
-    result.resealedValues = secrets.resealed;
-    result.failedValues = secrets.failed;
+    // A value sealed with the old key just before the rotation may be stored
+    // while a pass runs, so it goes again until there is nothing left to move.
+    for (let pass = 0; pass < MAX_PASSES; pass++) {
+      const keys = await UserKeyManager.getInstance().rewrapAll();
+      const secrets = await resealAllSystemSecrets();
+      result.rewrappedKeys += keys.moved;
+      result.resealedValues += secrets.resealed;
+      result.failedValues = keys.failed + secrets.failed;
+      if (keys.moved + secrets.resealed === 0) break;
+    }
   }
 
   if (previousEncryption.length > 0) {
@@ -189,7 +198,12 @@ export async function runKeyRotation(): Promise<RotationResult | null> {
  * Admin rotation of an ENCRYPTION_KEY kept in .env: a new key, the old one
  * kept as previous, then the pass above.
  */
-export async function rotateEncryptionKey(): Promise<RotationResult> {
+export function rotateEncryptionKey(): Promise<RotationResult> {
+  // A second one in between would drop the key the first still needs.
+  return oneAtATime("encryption-key-rotation", rotateOnce);
+}
+
+async function rotateOnce(): Promise<RotationResult> {
   const system = SystemCrypto.getInstance();
   await system.rotateEncryptionKey();
   await UserKeyManager.getInstance().initialize();

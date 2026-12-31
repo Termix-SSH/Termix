@@ -1,7 +1,8 @@
-import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import fs from "fs";
 import os from "os";
 import path from "path";
+import { databaseLogger } from "../../logging/logger.js";
 import {
   ExternalSecretError,
   SystemCrypto,
@@ -220,5 +221,33 @@ describe("rotation", () => {
   it("does nothing when there is no previous key to forget", async () => {
     await crypto.forgetPreviousEncryptionKeys();
     expect(fs.existsSync(path.join(dir, ".env"))).toBe(false);
+  });
+});
+
+describe("secrets that are set but not used", () => {
+  it("says a short one is ignored, without printing it", async () => {
+    const warn = vi.spyOn(databaseLogger, "warn").mockReturnValue();
+    process.env.JWT_SECRET = "too-short";
+    expect(await crypto.getJWTSecret()).toHaveLength(64);
+    const text = warn.mock.calls.map(([message]) => message).join("\n");
+    expect(text).toContain("JWT_SECRET is set but has fewer than 64");
+    expect(text).not.toContain("too-short");
+    warn.mockRestore();
+  });
+
+  it("says a secret file loses to a value that is set too", async () => {
+    const warn = vi.spyOn(databaseLogger, "warn").mockReturnValue();
+    const file = path.join(dir, "jwt");
+    fs.writeFileSync(file, hex(2));
+    process.env.JWT_SECRET = hex(1);
+    process.env.JWT_SECRET_FILE = file;
+    expect(await crypto.getJWTSecret()).toBe(hex(1));
+    expect(warn).toHaveBeenCalledTimes(1);
+
+    crypto.resetForTests();
+    fs.writeFileSync(file, hex(1));
+    await crypto.getJWTSecret();
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
   });
 });

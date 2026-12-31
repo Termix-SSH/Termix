@@ -12,7 +12,7 @@ import path from "path";
 
 const mocks = vi.hoisted(() => ({
   db: null as unknown,
-  rewrapAll: vi.fn(async () => 2),
+  rewrapAll: vi.fn(async () => ({ moved: 0, failed: 0 })),
 }));
 
 vi.mock("../../database/db/connection.js", () => ({ getDb: () => mocks.db }));
@@ -64,7 +64,8 @@ beforeEach(() => {
     "create table settings (key text, value text); create table p_demo_things (id integer, blob_json text, n integer)",
   );
   mocks.db = drizzle(sqlite);
-  mocks.rewrapAll.mockClear();
+  mocks.rewrapAll.mockReset();
+  mocks.rewrapAll.mockResolvedValue({ moved: 0, failed: 0 });
 });
 
 afterAll(() => {
@@ -94,6 +95,7 @@ describe("runKeyRotation", () => {
       .run(1, JSON.stringify({ token: b, other: "x" }), 5);
     sqlite.prepare("insert into settings values (?, ?)").run("lost", lost);
 
+    mocks.rewrapAll.mockResolvedValueOnce({ moved: 2, failed: 0 });
     const result = await runKeyRotation();
     expect(result).toEqual({
       rewrappedKeys: 2,
@@ -117,6 +119,32 @@ describe("runKeyRotation", () => {
       .prepare("select value from settings where key = 'lost'")
       .get() as { value: string };
     expect(kept.value).toBe(lost);
+  });
+
+  it("takes a value along that was stored while a pass ran", async () => {
+    useKeys(1);
+    const first = await encryptSystemSecret("first");
+    const late = await encryptSystemSecret("late");
+    useKeys(2, [1]);
+    const insert = sqlite.prepare("insert into settings values (?, ?)");
+    insert.run("first", first);
+    mocks.rewrapAll.mockResolvedValueOnce({ moved: 0, failed: 0 });
+    mocks.rewrapAll.mockImplementationOnce(async () => {
+      insert.run("late", late);
+      return { moved: 0, failed: 0 };
+    });
+    expect((await runKeyRotation())?.resealedValues).toBe(2);
+    useKeys(2);
+    const row = sqlite
+      .prepare("select value from settings where key = 'late'")
+      .get() as { value: string };
+    expect(await decryptSystemSecret(row.value)).toBe("late");
+  });
+
+  it("counts user keys that open with nothing as failed", async () => {
+    useKeys(2, [1]);
+    mocks.rewrapAll.mockResolvedValue({ moved: 0, failed: 1 });
+    expect((await runKeyRotation())?.failedValues).toBe(1);
   });
 
   it("reseals plugin sealed values too", async () => {
@@ -182,6 +210,30 @@ describe("rotateEncryptionKey", () => {
     );
     expect(env).not.toContain(`ENCRYPTION_KEY=${hex(1)}`);
     expect(env).toMatch(/^ENCRYPTION_KEY_PREVIOUS=$/m);
+    const stored = sqlite.prepare("select value from settings").get() as {
+      value: string;
+    };
+    expect(await decryptSystemSecret(stored.value)).toBe("value");
+  });
+
+  it("runs two rotations one after the other", async () => {
+    fs.writeFileSync(
+      path.join(process.env.DATA_DIR!, ".env"),
+      `ENCRYPTION_KEY=${hex(1)}\n`,
+    );
+    system.resetForTests();
+    const sealed = await encryptSystemSecret("value");
+    sqlite.prepare("insert into settings values (?, ?)").run("k", sealed);
+    let active = 0;
+    let most = 0;
+    mocks.rewrapAll.mockImplementation(async () => {
+      most = Math.max(most, ++active);
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      active--;
+      return { moved: 0, failed: 0 };
+    });
+    await Promise.all([rotateEncryptionKey(), rotateEncryptionKey()]);
+    expect(most).toBe(1);
     const stored = sqlite.prepare("select value from settings").get() as {
       value: string;
     };
