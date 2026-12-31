@@ -207,7 +207,7 @@ export function SitesSetting(_props: SettingsComponentProps) {
                 </Badge>
               }
               meta={
-                site.status === "error" && site.lastError
+                site.lastError
                   ? `${site.baseUrl} | ${site.lastError}`
                   : `${site.baseUrl} | ${t("sites.hostCount", {
                       count: site.hostCount ?? 0,

@@ -31,6 +31,7 @@ import {
   RETRY_MS,
   type EngineState,
   type LinkAccess,
+  nameOf,
   type SyncFailure,
   type EngineLog,
   SyncStopped,
@@ -66,6 +67,7 @@ export class SyncEngine {
     serverTypes: [],
     lastPassAt: null,
     failedTypes: new Map(),
+    failedNames: new Map(),
   };
 
   constructor(
@@ -146,6 +148,7 @@ export class SyncEngine {
     this.state.serverTypes = [];
     this.state.pending = 0;
     this.state.failedTypes.clear();
+    this.state.failedNames.clear();
     this.retryTypes.clear();
     this.alerted = false;
     this.backoffMs = 0;
@@ -730,9 +733,15 @@ export class SyncEngine {
   /** Keeps the row on the list of errors and reads its type again later. */
   private async rowFailed(
     userId: string,
-    row: { entityType: string; syncId: string },
+    row: { entityType: string; syncId: string; row?: SyncRow | null },
     error: unknown,
   ): Promise<void> {
+    if (row.row) {
+      this.state.failedNames.set(
+        this.host.replica.records.key(row.entityType, row.syncId),
+        nameOf(row.row),
+      );
+    }
     this.log.warn("Could not apply a synced change", {
       entityType: row.entityType,
       syncId: row.syncId,

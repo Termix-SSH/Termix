@@ -69,6 +69,25 @@ describe("classifying answers", () => {
           res.setHeader("Content-Type", "application/json");
           res.end(JSON.stringify({ fine: true, cookie: req.headers.cookie }));
           return;
+        case "/slow":
+          // Longer than the time limit in all, but never silent for that long.
+          res.setHeader("Content-Type", "application/json");
+          for (let part = 0; part < 6; part++) {
+            setTimeout(() => {
+              if (part === 5) res.end('"end"]');
+              else res.write(part === 0 ? "[" : `${part},`);
+            }, part * 60);
+          }
+          return;
+        case "/silent":
+          res.setHeader("Content-Type", "application/json");
+          res.write("[1,");
+          return;
+        case "/cut":
+          res.setHeader("Content-Type", "application/json");
+          res.write("[1,");
+          setTimeout(() => res.destroy(), 20);
+          return;
         case "/login-page":
           res.setHeader("Content-Type", "text/html");
           res.end("<html>sign in</html>");
@@ -121,6 +140,20 @@ describe("classifying answers", () => {
     expect(await kindOf("/basic")).toBe("basic_auth");
     expect(await kindOf("/signed-out")).toBe("signed_out");
     expect(await kindOf("/boom")).toBe("server");
+  });
+
+  it("waits for a slow answer as long as something still arrives", async () => {
+    await expect(
+      remoteJson({ serverUrl: base }, "/slow", { timeoutMs: 200 }),
+    ).resolves.toEqual([1, 2, 3, 4, "end"]);
+  });
+
+  it("calls an answer that stops halfway offline", async () => {
+    for (const pathname of ["/silent", "/cut"]) {
+      await expect(
+        remoteJson({ serverUrl: base }, pathname, { timeoutMs: 200 }),
+      ).rejects.toMatchObject({ kind: "offline" });
+    }
   });
 
   it("calls an unreachable server offline", async () => {

@@ -244,6 +244,97 @@ async function alertUnsigned(plugin: RemotePlugin): Promise<void> {
   });
 }
 
+/** Turns a feature on or off here, when it is not that way already. */
+async function switchTo(pluginId: string, enabled: boolean): Promise<void> {
+  if ((await isEnabledLocally(pluginId)) !== enabled) {
+    await setPluginEnabled(pluginId, enabled);
+  }
+}
+
+/** Downloads the server's copy and puts it in place of the one here. */
+async function copyFromServer(
+  link: SyncLink,
+  plugin: RemotePlugin,
+  local: LoadedPlugin | undefined,
+): Promise<LoadedPlugin> {
+  // A row can say enabled while its code is not loaded.
+  const wasEnabled = await isEnabledLocally(plugin.id);
+  const downloaded = await download(link, plugin);
+  return replaceWithDownload(plugin.id, downloaded, local, wasEnabled);
+}
+
+/** A bundled plugin the server has a signed update of. */
+async function matchBundled(
+  link: SyncLink,
+  plugin: RemotePlugin,
+  local: LoadedPlugin | undefined,
+): Promise<LoadedPlugin | undefined> {
+  if (local && !semver.gt(plugin.version, local.manifest.version)) return local;
+  if (local?.state === "activating") {
+    await alertOlderDesktop(plugin);
+    return local;
+  }
+  // The loader checks the signature and that the version really is newer.
+  try {
+    if (plugin.artifact) return await copyFromServer(link, plugin, local);
+    const { loadOfficialMirror } = await import("../../plugins/manage.js");
+    return await loadOfficialMirror(plugin.id, plugin.version);
+  } catch (error) {
+    if (!isRetiredLookError(error)) await alertOlderDesktop(plugin);
+    throw error;
+  }
+}
+
+/** Whether the server's copy of an installed plugin has to come over. */
+function needsCopy(
+  plugin: RemotePlugin,
+  local: LoadedPlugin | undefined,
+): boolean {
+  if (!local) return true;
+  if (local.source === "user") return local.manifest.version !== plugin.version;
+  // A newer server copy replaces an older shipped one. The loader still
+  // checks the signature and that the version is newer.
+  return (
+    local.source === "bundled" &&
+    local.state !== "activating" &&
+    !!plugin.artifact &&
+    semver.valid(plugin.version) !== null &&
+    semver.gt(plugin.version, local.manifest.version)
+  );
+}
+
+async function matchInstalled(
+  link: SyncLink,
+  plugin: RemotePlugin,
+  local: LoadedPlugin | undefined,
+): Promise<LoadedPlugin | undefined> {
+  if (!plugin.enabled && !local) return undefined;
+  if (!needsCopy(plugin, local)) return local;
+  const copied = await copyFromServer(link, plugin, local);
+  if (!plugin.enabled) await switchTo(plugin.id, false);
+  return copied;
+}
+
+async function matchState(
+  plugin: RemotePlugin,
+  local: LoadedPlugin,
+): Promise<void> {
+  // Turned off on this desktop only: kept up to date, never turned on.
+  if (await isDeviceOffPlugin(plugin.id)) {
+    return switchTo(plugin.id, false);
+  }
+  // Remote metadata cannot confer bundled trust on a locally loaded user plugin.
+  if (local.source === "user" && !vouchedHere(local)) {
+    if (!plugin.enabled) return switchTo(plugin.id, false);
+    if (!(await isEnabledLocally(plugin.id))) await alertUnsigned(plugin);
+    return;
+  }
+  if (plugin.enabled && local.state !== "active") {
+    return setPluginEnabled(plugin.id, true);
+  }
+  await switchTo(plugin.id, plugin.enabled);
+}
+
 async function mirrorOne(link: SyncLink, plugin: RemotePlugin): Promise<void> {
   // The id becomes a file name below, so it must be a real plugin id.
   if (typeof plugin.id !== "string" || !PLUGIN_ID_PATTERN.test(plugin.id)) {
@@ -251,101 +342,18 @@ async function mirrorOne(link: SyncLink, plugin: RemotePlugin): Promise<void> {
   }
   // Built into this app as well: nothing to copy or switch.
   if (isBuiltInFeatureId(plugin.id)) return;
-  const { loader } = getPluginRuntime();
-  let local = loader.get(plugin.id);
-  const mode = local
-    ? resolvePluginDesktopMode(local.manifest)
+  const here = getPluginRuntime().loader.get(plugin.id);
+  const mode = here
+    ? resolvePluginDesktopMode(here.manifest)
     : (plugin.desktop ?? "mirror");
-
-  if (mode === "server") {
-    if (local && (await isEnabledLocally(plugin.id))) {
-      await setPluginEnabled(plugin.id, false);
-    }
-    return;
-  }
+  if (mode === "server" && here) await switchTo(plugin.id, false);
   if (mode !== "mirror") return;
 
-  if (plugin.source === "bundled") {
-    const newer = !local || semver.gt(plugin.version, local.manifest.version);
-    if (newer && local?.state !== "activating") {
-      // A signed update of a bundled plugin. The loader checks the signature
-      // and that the version really is newer.
-      const wasEnabled = await isEnabledLocally(plugin.id);
-      try {
-        if (plugin.artifact) {
-          const downloaded = await download(link, plugin);
-          local = await replaceWithDownload(
-            plugin.id,
-            downloaded,
-            local,
-            wasEnabled,
-          );
-        } else {
-          const { loadOfficialMirror } =
-            await import("../../plugins/manage.js");
-          local = await loadOfficialMirror(plugin.id, plugin.version);
-        }
-      } catch (error) {
-        if (!isRetiredLookError(error)) await alertOlderDesktop(plugin);
-        throw error;
-      }
-    } else if (newer) {
-      await alertOlderDesktop(plugin);
-    }
-    if (!local) return;
-  } else if (plugin.enabled || local) {
-    // A newer server copy replaces an older shipped one. The loader still
-    // checks the signature and that the version is newer.
-    const olderShipped =
-      local?.source === "bundled" &&
-      local.state !== "activating" &&
-      plugin.artifact &&
-      semver.valid(plugin.version) !== null &&
-      semver.gt(plugin.version, local.manifest.version);
-    const outdated =
-      !local ||
-      local.source !== "user" ||
-      local.manifest.version !== plugin.version;
-    if (outdated && (!local || local.source === "user" || olderShipped)) {
-      // A row can say enabled while its code is not loaded.
-      const wasEnabled = await isEnabledLocally(plugin.id);
-      const downloaded = await download(link, plugin);
-      local = await replaceWithDownload(
-        plugin.id,
-        downloaded,
-        local,
-        wasEnabled,
-      );
-      if (wasEnabled && !plugin.enabled) {
-        await setPluginEnabled(plugin.id, false);
-      }
-    }
-  }
-
+  const match = plugin.source === "bundled" ? matchBundled : matchInstalled;
+  const local = await match(link, plugin, here);
   if (!local) return;
   await matchGrants(plugin);
-  // Turned off on this desktop only: kept up to date, never turned on.
-  if (await isDeviceOffPlugin(plugin.id)) {
-    if (await isEnabledLocally(plugin.id)) {
-      await setPluginEnabled(plugin.id, false);
-    }
-    return;
-  }
-  // Remote metadata cannot confer bundled trust on a locally loaded user plugin.
-  if (local.source === "user" && !vouchedHere(local)) {
-    const enabledHere = await isEnabledLocally(plugin.id);
-    if (!plugin.enabled && enabledHere) {
-      await setPluginEnabled(plugin.id, false);
-    } else if (plugin.enabled && !enabledHere) {
-      await alertUnsigned(plugin);
-    }
-    return;
-  }
-  if (plugin.enabled !== (await isEnabledLocally(plugin.id))) {
-    await setPluginEnabled(plugin.id, plugin.enabled);
-  } else if (plugin.enabled && local.state !== "active") {
-    await setPluginEnabled(plugin.id, true);
-  }
+  await matchState(plugin, local);
 }
 
 export async function mirrorPlugins(link: SyncLink): Promise<void> {

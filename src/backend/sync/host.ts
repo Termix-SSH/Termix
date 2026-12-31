@@ -7,6 +7,7 @@
 import fs from "fs";
 import os from "os";
 import path from "path";
+import { pipeline } from "stream/promises";
 import * as tar from "tar";
 import { and, eq, isNotNull } from "drizzle-orm";
 import type { NextFunction, Request, Response } from "express";
@@ -291,17 +292,20 @@ async function sendPackage(
         Buffer.from(await fs.promises.readFile(sig, "utf8")).toString("base64"),
       );
     }
-    fs.createReadStream(artifact).pipe(res);
+    await pipeline(fs.createReadStream(artifact), res).catch(() => {});
     return true;
   }
   const temp = path.join(
     os.tmpdir(),
     `termix-plugin-${pluginId}-${Date.now()}.tmxplug`,
   );
-  await tar.c({ gzip: true, cwd: plugin.dir, file: temp }, ["."]);
-  const stream = fs.createReadStream(temp);
-  stream.on("close", () => void fs.promises.rm(temp, { force: true }));
-  stream.pipe(res);
+  try {
+    await tar.c({ gzip: true, cwd: plugin.dir, file: temp }, ["."]);
+    // A desktop that hangs up halfway only misses its copy.
+    await pipeline(fs.createReadStream(temp), res).catch(() => {});
+  } finally {
+    await fs.promises.rm(temp, { force: true });
+  }
   return true;
 }
 

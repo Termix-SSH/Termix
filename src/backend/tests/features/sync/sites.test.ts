@@ -35,6 +35,7 @@ interface Remote {
   hosts: Array<Record<string, unknown>>;
   statuses: Record<string, unknown>;
   rejectKey: boolean;
+  exportFails: boolean;
 }
 
 async function startRemote(): Promise<Remote> {
@@ -65,6 +66,7 @@ async function startRemote(): Promise<Remote> {
     ],
     statuses: { "7": { status: "online" }, "8": { status: "offline" } },
     rejectKey: false,
+    exportFails: false,
   };
   const app = express();
   app.use(express.json());
@@ -83,6 +85,7 @@ async function startRemote(): Promise<Remote> {
     res.json(found);
   });
   app.get("/plugin-api/import-export/export", (_req, res) => {
+    if (remote.exportFails) return res.status(500).json({ error: "Busy" });
     if (!remote.secrets) return res.status(404).json({ error: "Not found" });
     res.json({ hosts: remote.secrets });
   });
@@ -455,6 +458,71 @@ describe("logins and sessions on a remote host", () => {
       "db1",
       "web1",
     ]);
+  });
+
+  it("keeps saved logins while the remote cannot send them", async () => {
+    const { body } = await add();
+    const update = vi.spyOn(mock.ctx.hosts, "update");
+    remote.exportFails = true;
+    remote.hosts[0].name = "db1 renamed";
+    remote.hosts.push({ id: 9, name: "new1", ip: "10.0.0.9", port: 22 });
+    await store.refresh(body.site.id);
+    expect((await mirrored()).map((host) => host.name).toSorted()).toEqual([
+      "db1",
+      "new1",
+      "web1",
+    ]);
+
+    remote.exportFails = false;
+    remote.secrets?.push({ exportId: 9, username: "ops", password: "pw9" });
+    await store.refresh(body.site.id);
+    const names = (await mirrored()).map((host) => host.name).toSorted();
+    expect(names).toEqual(["db1 renamed", "new1", "web1"]);
+    expect(update.mock.calls.map(([, input]) => input)).toEqual([
+      expect.objectContaining({ name: "db1 renamed", password: "pw7" }),
+      expect.objectContaining({ name: "new1", password: "pw9" }),
+    ]);
+  });
+
+  it("adds a host once when two refreshes run together", async () => {
+    const { body } = await add();
+    remote.hosts.push({ id: 9, name: "new1", ip: "10.0.0.9", port: 22 });
+    const folders = vi.spyOn(mock.ctx.hosts.folders, "ensure");
+    const ensure = folders.getMockImplementation();
+    // Both have read what is here before either writes.
+    folders.mockImplementation(async (...args) => {
+      await new Promise((resolve) => setTimeout(resolve, 30));
+      return ensure?.(...args) as never;
+    });
+    await Promise.all([
+      store.refresh(body.site.id),
+      store.refresh(body.site.id),
+    ]);
+    expect(await mirrored()).toHaveLength(3);
+  });
+
+  it("stays connected when one host cannot be written, and tries again", async () => {
+    vi.spyOn(mock.ctx.hosts, "create").mockRejectedValueOnce(
+      new Error("no room"),
+    );
+    const { body } = await add();
+    expect(body.site).toMatchObject({ status: "ok", hostCount: 1 });
+    expect(body.site.lastError).toContain("1");
+    const again = await store.refresh(body.site.id);
+    expect(again).toMatchObject({ status: "ok", hostCount: 2 });
+    expect(again.lastError).toBeNull();
+  });
+
+  it("shares a host later when that failed at first", async () => {
+    const share = vi
+      .spyOn(mock.ctx.hosts, "setShares")
+      .mockRejectedValueOnce(new Error("busy"));
+    const { body } = await add("Berlin", [5]);
+    expect(await mirrored()).toHaveLength(2);
+    const before = share.mock.calls.length;
+    await store.refresh(body.site.id);
+    expect(await mirrored()).toHaveLength(2);
+    expect(share.mock.calls.length).toBe(before + 1);
   });
 
   it("makes the site folder and removes it with the site", async () => {

@@ -190,6 +190,8 @@ function assertClientCert(cert: ClientCert): void {
   }
 }
 
+const sealed = (value: unknown) => encryptSystemSecret(JSON.stringify(value));
+
 async function sealScope(
   disabled: string[],
   options: Record<string, unknown>,
@@ -198,9 +200,7 @@ async function sealScope(
   return JSON.stringify({
     disabled,
     options,
-    ...(clientCert
-      ? { clientCert: await encryptSystemSecret(JSON.stringify(clientCert)) }
-      : {}),
+    ...(clientCert ? { clientCert: await sealed(clientCert) } : {}),
   });
 }
 
@@ -216,11 +216,9 @@ export async function createLink(link: NewLink): Promise<SyncLink> {
       serverVersion: link.serverVersion ?? null,
       sessionToken: await encryptSystemSecret(link.sessionToken),
       customHeaders: link.customHeaders?.length
-        ? await encryptSystemSecret(JSON.stringify(link.customHeaders))
+        ? await sealed(link.customHeaders)
         : null,
-      basicAuth: link.basicAuth
-        ? await encryptSystemSecret(JSON.stringify(link.basicAuth))
-        : null,
+      basicAuth: link.basicAuth ? await sealed(link.basicAuth) : null,
       allowInvalidCertificate: !!link.allowInvalidCertificate,
       scope: link.clientCert ? await sealScope([], {}, link.clientCert) : null,
       remoteUserId: link.remoteUserId ?? null,
@@ -253,6 +251,58 @@ interface LinkPatch {
   lastSyncAt?: string | null;
 }
 
+/** Columns that hold the patched value as it is. */
+const PLAIN_FIELDS = [
+  "serverName",
+  "serverVersion",
+  "allowInvalidCertificate",
+  "remoteUserId",
+  "remoteUsername",
+  "cursor",
+  "status",
+  "lastError",
+  "lastSyncAt",
+] as const;
+
+async function patchedColumns(
+  patch: LinkPatch,
+  current: SyncLink,
+): Promise<Partial<Row>> {
+  const set: Partial<Row> = Object.fromEntries(
+    PLAIN_FIELDS.filter((field) => patch[field] !== undefined).map((field) => [
+      field,
+      patch[field],
+    ]),
+  );
+  const { sessionToken, customHeaders, basicAuth, account, knownTypes } = patch;
+  if (sessionToken !== undefined) {
+    set.sessionToken = sessionToken
+      ? await encryptSystemSecret(sessionToken)
+      : null;
+  }
+  if (customHeaders !== undefined) {
+    set.customHeaders = customHeaders.length
+      ? await sealed(customHeaders)
+      : null;
+  }
+  if (basicAuth !== undefined) {
+    set.basicAuth = basicAuth ? await sealed(basicAuth) : null;
+  }
+  if (account !== undefined) {
+    set.account = account ? JSON.stringify(account) : null;
+  }
+  if (knownTypes !== undefined) set.knownTypes = JSON.stringify(knownTypes);
+  const { disabledTypes, options, clientCert } = patch;
+  if ([disabledTypes, options, clientCert].some((it) => it !== undefined)) {
+    set.scope = await sealScope(
+      disabledTypes ?? current.disabledTypes,
+      options ?? current.options,
+      clientCert === undefined ? current.clientCert : clientCert,
+    );
+  }
+  return set;
+}
+
 export async function updateLink(
   patch: LinkPatch,
   userId?: string,
@@ -260,53 +310,7 @@ export async function updateLink(
   const current = await getLink(userId);
   if (!current) return null;
   if (patch.clientCert) assertClientCert(patch.clientCert);
-  const set: Partial<Row> = {};
-  if (patch.serverName !== undefined) set.serverName = patch.serverName;
-  if (patch.serverVersion !== undefined)
-    set.serverVersion = patch.serverVersion;
-  if (patch.sessionToken !== undefined) {
-    set.sessionToken = patch.sessionToken
-      ? await encryptSystemSecret(patch.sessionToken)
-      : null;
-  }
-  if (patch.customHeaders !== undefined) {
-    set.customHeaders = patch.customHeaders.length
-      ? await encryptSystemSecret(JSON.stringify(patch.customHeaders))
-      : null;
-  }
-  if (patch.basicAuth !== undefined) {
-    set.basicAuth = patch.basicAuth
-      ? await encryptSystemSecret(JSON.stringify(patch.basicAuth))
-      : null;
-  }
-  if (patch.allowInvalidCertificate !== undefined) {
-    set.allowInvalidCertificate = patch.allowInvalidCertificate;
-  }
-  if (patch.remoteUserId !== undefined) set.remoteUserId = patch.remoteUserId;
-  if (patch.remoteUsername !== undefined) {
-    set.remoteUsername = patch.remoteUsername;
-  }
-  if (patch.account !== undefined) {
-    set.account = patch.account ? JSON.stringify(patch.account) : null;
-  }
-  if (
-    patch.disabledTypes !== undefined ||
-    patch.options !== undefined ||
-    patch.clientCert !== undefined
-  ) {
-    set.scope = await sealScope(
-      patch.disabledTypes ?? current.disabledTypes,
-      patch.options ?? current.options,
-      patch.clientCert === undefined ? current.clientCert : patch.clientCert,
-    );
-  }
-  if (patch.knownTypes !== undefined) {
-    set.knownTypes = JSON.stringify(patch.knownTypes);
-  }
-  if (patch.cursor !== undefined) set.cursor = patch.cursor;
-  if (patch.status !== undefined) set.status = patch.status;
-  if (patch.lastError !== undefined) set.lastError = patch.lastError;
-  if (patch.lastSyncAt !== undefined) set.lastSyncAt = patch.lastSyncAt;
+  const set = await patchedColumns(patch, current);
   if (Object.keys(set).length > 0) {
     await db().update(syncLink).set(set).where(eq(syncLink.id, current.id));
   }

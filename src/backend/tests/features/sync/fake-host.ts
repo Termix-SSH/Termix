@@ -81,6 +81,8 @@ export class Side {
   unwritable = new Set<string>();
   /** A desktop that cannot read its own rows. */
   loadFails = false;
+  /** What happens on a desktop while its data is being cleared. */
+  duringWipe: (() => Promise<void>) | null = null;
 
   readonly type: string;
 
@@ -351,6 +353,7 @@ export function createHost(
       counts: async (userId) => ({ [side.type]: side.rowsOf(userId).size }),
       wipe: async (userId) => {
         side.rowsOf(userId).clear();
+        await side.duringWipe?.();
       },
       regenerateSyncIds: async (userId) => {
         const rows = side.rowsOf(userId);

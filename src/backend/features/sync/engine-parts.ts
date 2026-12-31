@@ -64,7 +64,13 @@ export interface EngineState {
   lastPassAt: string | null;
   /** Entity types that could not be read in the last pass, and where. */
   failedTypes: Map<string, SyncFailure>;
+  /** Names of rows that did not make it here, by record key. */
+  failedNames: Map<string, unknown>;
 }
+
+/** What to call a row on the Sync page. */
+export const nameOf = (row: SyncRow): unknown =>
+  row.name ?? row.title ?? row.label ?? row.ip ?? null;
 
 /** Reads and changes the one link an engine syncs. */
 export interface LinkAccess {

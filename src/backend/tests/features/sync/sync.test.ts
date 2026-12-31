@@ -234,7 +234,7 @@ describe("when something does not come over", () => {
     await engine.syncNow();
     expect(desktop.names(DESKTOP_USER)).toEqual({ b: "two" });
     expect(await errors()).toEqual([
-      { entityType: "things", syncId: "a", reason: "not_saved" },
+      { entityType: "things", syncId: "a", name: "one", reason: "not_saved" },
     ]);
     // It is missing here, not deleted here.
     expect(server.names(SERVER_USER)).toEqual({ a: "one", b: "two" });
@@ -619,6 +619,43 @@ describe("desktop routes", () => {
     await post("complete", { serverUrl, token: "login-token" });
     await post("unlink", { keepData: false });
     expect(desktop.names(DESKTOP_USER)).toEqual({});
+  });
+
+  it("never deletes on the server while unlinking clears this device", async () => {
+    server.put(SERVER_USER, "a", "one");
+    await post("complete", { serverUrl, token: "login-token" });
+    await post("sync");
+    expect(desktop.names(DESKTOP_USER)).toEqual({ a: "one" });
+
+    // The Sync page keeps asking and somebody presses Sync now meanwhile.
+    desktop.duringWipe = async () => {
+      await fetch(`${clientUrl}/sync/link/status`);
+      await manager.engineFor(DESKTOP_USER).syncNow();
+    };
+    await post("unlink", { keepData: false });
+    expect(desktop.names(DESKTOP_USER)).toEqual({});
+    expect(server.names(SERVER_USER)).toEqual({ a: "one" });
+  });
+
+  it("deletes nothing on the server after the app died while unlinking", async () => {
+    server.put(SERVER_USER, "a", "one");
+    await post("complete", { serverUrl, token: "login-token" });
+    await post("sync");
+    desktop.duringWipe = async () => {
+      throw new Error("killed");
+    };
+    expect((await post("unlink", { keepData: false })).status).toBe(500);
+    await manager.engineFor(DESKTOP_USER).syncNow();
+    expect(server.names(SERVER_USER)).toEqual({ a: "one" });
+  });
+
+  it("keeps a kind of data off that nothing lists right now", async () => {
+    await link();
+    await createHost(desktop).links.update({
+      disabledTypes: ["gone", "things"],
+    });
+    await post("settings", { disabledTypes: [] }, "PUT");
+    expect(desktop.link?.disabledTypes).toEqual(["gone"]);
   });
 
   it("replaces local data when asked", async () => {

@@ -193,7 +193,6 @@ describe("two linked servers on one desktop", () => {
     expect(other.status).toBe(200);
     expect(desktop.accountIds).toEqual([DESKTOP_USER]);
     expect(desktop.links.has("account-2")).toBe(false);
-    expect(manager.has("account-2")).toBe(false);
   });
 
   it("links the account the request is made as", async () => {

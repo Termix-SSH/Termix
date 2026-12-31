@@ -171,4 +171,65 @@ describe("SyncPanel", () => {
     expect(screen.getByText("sync.signInAgain")).toBeTruthy();
     expect(screen.queryByText("sync.syncNow")).toBeNull();
   });
+
+  it("changes one kind of data at a time, so no switch flips back", async () => {
+    status.value = LINKED;
+    let answer: (next: SyncStatus) => void = () => {};
+    api.updateSyncSettings.mockReturnValue(
+      new Promise<SyncStatus>((resolve) => {
+        answer = resolve;
+      }),
+    );
+    render(<SyncPanel />);
+    const [hosts, snippets] = screen.getAllByRole("switch");
+    fireEvent.click(hosts);
+    await waitFor(() =>
+      expect((snippets as HTMLButtonElement).disabled).toBe(true),
+    );
+    fireEvent.click(snippets);
+    expect(api.updateSyncSettings).toHaveBeenCalledTimes(1);
+    answer(LINKED);
+    await waitFor(() =>
+      expect((snippets as HTMLButtonElement).disabled).toBe(false),
+    );
+  });
+
+  it("names what did not sync", async () => {
+    status.value = { ...LINKED, errors: 1 };
+    api.getSyncErrors.mockResolvedValueOnce([
+      { entityType: "hosts", syncId: "a", name: "web 1", reason: "not_saved" },
+    ] as never);
+    render(<SyncPanel />);
+    expect(await screen.findByText(/web 1$/)).toBeTruthy();
+  });
+
+  it("shows the first hundred errors and counts the rest", async () => {
+    status.value = { ...LINKED, errors: 5000 };
+    api.getSyncErrors.mockResolvedValueOnce(
+      Array.from({ length: 5000 }, (_, index) => ({
+        entityType: "hosts",
+        syncId: String(index),
+        name: `h${index}`,
+        reason: "not_saved",
+      })) as never,
+    );
+    render(<SyncPanel />);
+    expect(await screen.findByText("sync.notShown")).toBeTruthy();
+    expect(screen.getAllByRole("listitem")).toHaveLength(100);
+  });
+
+  it("says before unlinking what gets lost", async () => {
+    status.value = { ...LINKED, conflicts: 1, pending: 2 };
+    api.unlinkServer.mockResolvedValue({ linked: false, entities: [] });
+    render(<SyncPanel />);
+    fireEvent.click(screen.getByText("sync.unlink"));
+    expect(await screen.findByText("sync.unlinkConflicts")).toBeTruthy();
+    expect(screen.queryByText("sync.unlinkPending")).toBeNull();
+    fireEvent.click(
+      screen.getByRole("switch", { name: "sync.unlinkKeepTitle" }),
+    );
+    expect(screen.getByText("sync.unlinkPending")).toBeTruthy();
+    fireEvent.click(screen.getAllByText("sync.unlink").at(-1) as HTMLElement);
+    await waitFor(() => expect(api.unlinkServer).toHaveBeenCalledWith(false));
+  });
 });

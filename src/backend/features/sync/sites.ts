@@ -16,6 +16,7 @@ import type {
 } from "../../plugins/sdk/backend.js";
 import type { FeatureContext, FeatureTable } from "../types.js";
 import { getErrorMessage } from "../../utils/error-message.js";
+import { ConcurrentLimiter } from "../../utils/limiter.js";
 
 interface SiteRecord {
   id: number;
@@ -156,6 +157,14 @@ export function createSites(
 ) {
   /** Host id to the name of the site it mirrors, for the lock note. */
   const mirrored = new Map<number, string>();
+
+  /** One change at a time per site, or two refreshes add each host twice. */
+  const lines = new Map<number, ConcurrentLimiter>();
+  function inLine<T>(siteId: number, work: () => Promise<T>): Promise<T> {
+    let line = lines.get(siteId);
+    if (!line) lines.set(siteId, (line = new ConcurrentLimiter(1)));
+    return line.run(work);
+  }
 
   const toRecord = (row: SiteRow, hostCount: number | null): SiteRecord => ({
     id: row.id,
@@ -309,12 +318,16 @@ export function createSites(
       .digest("hex")
       .slice(0, 40);
 
-  /** Brings the mirrored hosts in line with what the remote lists. */
+  /**
+   * Brings the mirrored hosts in line with what the remote lists, and says how
+   * many could not be written. Without `secrets` the logins could not be read
+   * this time, so hosts that are here already stay as they are.
+   */
   async function mirror(
     row: SiteRow,
     remoteHosts: RemoteHost[],
     statuses: Record<string, unknown>,
-    secrets: Map<number, RemoteSecret>,
+    secrets: Map<number, RemoteSecret> | null,
   ): Promise<number> {
     const client = ctx.db.client();
     const roles = parseRoles(row.shareRoles);
@@ -330,18 +343,22 @@ export function createSites(
       await ctx.hosts.folders
         .ensure(row.name, { icon: SITE_FOLDER_ICON })
         .catch(() => {});
-      for (const remote of remoteHosts.filter(mirrorable).slice(0, 5000)) {
+      for (const remote of remoteHosts.filter(mirrorable)) {
         seen.add(remote.id);
         const status = statusOf(statuses[String(remote.id)]);
-        const input = desired(row, remote, status, secrets.get(remote.id));
+        const input = desired(row, remote, status, secrets?.get(remote.id));
         const signature = signatureOf(input, roles);
         const existing = byRemote.get(remote.id);
         try {
           if (existing && existing.signature === signature) continue;
           if (existing) {
+            if (!secrets) continue;
             // Pins and order stay with each user, so they are never written.
             const updated = await ctx.hosts.update(existing.hostId, input);
             if (updated) {
+              if (existing.signature === null && roles.length > 0) {
+                await ctx.hosts.setShares(existing.hostId, grantsFor(roles));
+              }
               await client
                 .update(stores.hosts)
                 .set({ signature, status })
@@ -354,16 +371,23 @@ export function createSites(
               .where(eq(stores.hosts.id, existing.id));
           }
           const created = await ctx.hosts.create(input);
-          if (roles.length > 0) {
-            await ctx.hosts.setShares(created.id, grantsFor(roles));
-          }
           await client.insert(stores.hosts).values({
             siteId: row.id,
             remoteId: remote.id,
             hostId: created.id,
-            signature,
+            signature: null,
             status,
           });
+          if (roles.length > 0) {
+            await ctx.hosts.setShares(created.id, grantsFor(roles));
+          }
+          // Without one the host is written again on the next refresh.
+          if (secrets) {
+            await client
+              .update(stores.hosts)
+              .set({ signature })
+              .where(eq(stores.hosts.hostId, created.id));
+          }
         } catch (error) {
           failed++;
           log.warn("Could not mirror a host", {
@@ -390,20 +414,18 @@ export function createSites(
         }
       }
     });
-    if (failed > 0) {
-      throw new SiteError(`${failed} hosts could not be written here`, 500);
-    }
-    return seen.size;
+    return failed;
   }
 
   /**
    * The key's own hosts with their logins. It needs the import and export
    * plugin on the remote. Without it hosts are mirrored with no saved login.
+   * Null when the remote has them but could not send them now.
    */
   async function secretsOf(row: {
     baseUrl: string;
     apiKey: string;
-  }): Promise<Map<number, RemoteSecret>> {
+  }): Promise<Map<number, RemoteSecret> | null> {
     try {
       const out = await call<{ hosts?: RemoteSecret[] }>(
         row,
@@ -414,8 +436,9 @@ export function createSites(
           .filter((entry) => typeof entry.exportId === "number")
           .map((entry) => [entry.exportId as number, entry]),
       );
-    } catch {
-      return new Map();
+    } catch (error) {
+      const status = host.http.isRemoteError(error) ? error.status : undefined;
+      return status === 404 || status === 403 ? new Map() : null;
     }
   }
 
@@ -441,7 +464,9 @@ export function createSites(
   }
 
   /** Reads the remote's hosts and status and mirrors them. */
-  async function refresh(id: number): Promise<SiteRecord> {
+  const refresh = (id: number) => inLine(id, () => refreshNow(id));
+
+  async function refreshNow(id: number): Promise<SiteRecord> {
     const row = await getRow(id);
     if (!row) throw new SiteError("No such site", 404);
     const wasDown = row.status === "error";
@@ -457,12 +482,14 @@ export function createSites(
       } catch {
         // Hosts are still worth mirroring without their status.
       }
-      await mirror(row, remote, statuses, await secretsOf(row));
+      const failed = await mirror(row, remote, statuses, await secretsOf(row));
       await client
         .update(stores.sites)
         .set({
           status: "ok",
-          lastError: null,
+          lastError: failed
+            ? `Hosts that could not be written here: ${failed}`
+            : null,
           lastSeenAt: new Date().toISOString(),
         })
         .where(eq(stores.sites.id, id));
@@ -570,7 +597,9 @@ export function createSites(
     });
   }
 
-  async function remove(id: number): Promise<void> {
+  const remove = (id: number) => inLine(id, () => removeNow(id));
+
+  async function removeNow(id: number): Promise<void> {
     const row = await getRow(id);
     const client = ctx.db.client();
     if (row) {

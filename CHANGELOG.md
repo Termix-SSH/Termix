@@ -813,6 +813,12 @@
 - OPKSSH asks you to sign in again after a try that failed or took too long, instead of only reporting a failed login
 - A Vault, step-ca or secret manager server that never finishes its answer no longer keeps a connection waiting forever
 - An OPKSSH sign in is no longer used in the last minute before it runs out, when the host would refuse it
+- Unlinking a desktop and removing its data can no longer remove that data on the server when a sync runs at the same moment
+- A sync that stops halfway through an answer ends after a minute and tries again, and a slow connection gets the time it needs
+- A Termix site keeps the saved logins of its hosts when the other server can't send them, and two refreshes at once no longer add hosts twice
+- A Termix site with more than 5,000 hosts shows all of them, and one host that can't be saved no longer marks the whole site as down
+- Two quick changes under What syncs no longer turn the first one back on
+- Sync errors name the host or other item they are about
 
 ### Removed
 

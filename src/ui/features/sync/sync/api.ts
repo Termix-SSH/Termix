@@ -108,6 +108,8 @@ export interface SyncConflictItem {
 export interface SyncErrorItem {
   entityType: string;
   syncId: string;
+  /** Null when this device does not know it. */
+  name?: string | null;
   reason: string | null;
 }
 

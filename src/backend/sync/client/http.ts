@@ -150,6 +150,12 @@ export function requestHeaders(target: RemoteTarget): Record<string, string> {
 // connection when it gets none, or one it does not accept.
 const DROPPED_CODES = new Set(["UND_ERR_SOCKET", "ECONNRESET"]);
 
+function droppedOverTls(code: string, target?: RemoteTarget): boolean {
+  // With a session the server was fine before, so there it just went away.
+  if (!target || target.sessionToken) return false;
+  return DROPPED_CODES.has(code) && target.serverUrl.startsWith("https:");
+}
+
 function describeNetworkError(
   error: unknown,
   target?: RemoteTarget,
@@ -157,9 +163,7 @@ function describeNetworkError(
   const cause = (error as { cause?: { code?: string; message?: string } })
     ?.cause;
   const code = cause?.code ?? (error as { code?: string })?.code ?? "";
-  const droppedOverTls =
-    DROPPED_CODES.has(code) && target?.serverUrl.startsWith("https:");
-  if (CLIENT_CERT_CODES.has(code) || droppedOverTls) {
+  if (CLIENT_CERT_CODES.has(code) || droppedOverTls(code, target)) {
     return new RemoteError("client_cert", cause?.message || code);
   }
   if (TLS_CODES.has(code) || /certificate/i.test(cause?.message ?? "")) {
@@ -254,18 +258,49 @@ export async function remoteStreamFetch(
   }
 }
 
+/**
+ * The answer as text. The time limit starts over with every part that arrives,
+ * so a slow line may take as long as it needs and a silent one may not.
+ */
+async function remoteText(
+  target: RemoteTarget,
+  pathname: string,
+  { timeoutMs = 60_000, signal, ...request }: RemoteRequest,
+) {
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  signal?.addEventListener("abort", abort, { once: true });
+  const timer = setTimeout(abort, timeoutMs);
+  try {
+    const response = await remoteFetch(target, pathname, {
+      ...request,
+      signal: controller.signal,
+    });
+    const decoder = new TextDecoder();
+    let text = "";
+    try {
+      for await (const part of response.body ?? []) {
+        timer.refresh();
+        text += decoder.decode(part as Uint8Array, { stream: true });
+      }
+    } catch (error) {
+      throw describeNetworkError(error);
+    }
+    return { response, text: text + decoder.decode() };
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", abort);
+  }
+}
+
 /** Sends a request and parses a JSON answer from Termix. */
 export async function remoteJson<T>(
   target: RemoteTarget,
   pathname: string,
   request: RemoteRequest = {},
 ): Promise<T> {
-  const response = await remoteFetch(target, pathname, {
-    timeoutMs: 60_000,
-    ...request,
-  });
+  const { response, text } = await remoteText(target, pathname, request);
   const type = response.headers.get("content-type") ?? "";
-  const text = await response.text();
 
   if (!type.includes("application/json")) {
     if (

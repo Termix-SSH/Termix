@@ -54,20 +54,25 @@ export class EngineManager {
       this.engineFor(link.userId);
   }
 
-  /** Once this is done the account's engine writes nothing any more. */
-  async stop(userId: string): Promise<void> {
-    const engine = this.engines.get(userId);
-    if (!engine) return;
-    this.engines.delete(userId);
+  /**
+   * Does work on an account's data while nothing syncs it. The Sync page asks
+   * for the engine every few seconds, so the stopped one stays in its place
+   * until the work is done.
+   */
+  async whileStopped<T>(userId: string, work: () => Promise<T>): Promise<T> {
+    const engine = this.engineFor(userId);
     engine.reset();
     await engine.stop();
+    try {
+      return await work();
+    } finally {
+      this.engines.delete(userId);
+    }
   }
 
   async stopAll(): Promise<void> {
-    await Promise.all([...this.engines.keys()].map((id) => this.stop(id)));
-  }
-
-  has(userId: string): boolean {
-    return this.engines.has(userId);
+    const engines = [...this.engines.values()];
+    this.engines.clear();
+    await Promise.all(engines.map((engine) => engine.stop()));
   }
 }

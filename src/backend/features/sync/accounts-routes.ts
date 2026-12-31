@@ -215,9 +215,8 @@ export function createAccountsRouter(
               timeoutMs: 10_000,
             })
             .catch(() => {});
-          await manager.stop(id);
         }
-        await host.accounts.remove(id);
+        await manager.whileStopped(id, () => host.accounts.remove(id));
         res.json({ success: true });
       } catch (error) {
         log.error("Could not remove an account", error);

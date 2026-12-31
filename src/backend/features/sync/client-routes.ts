@@ -13,6 +13,7 @@ import type {
 import type { SyncHostExtras } from "../../sync/host.js";
 import { SYNC_PROTOCOL_VERSION } from "./protocol.js";
 import type { EngineManager } from "./engines.js";
+import { nameOf } from "./engine-parts.js";
 import {
   createClientHelpers,
   userOf,
@@ -40,6 +41,22 @@ export function createClientRouter(
     host,
     manager,
   );
+
+  /**
+   * Ends the link and what belonged to it. The data itself comes after: with
+   * the link still there, a crash halfway through deleting it would look like
+   * the user deleted it, and take it off the server too.
+   */
+  async function forgetLink(userId: string): Promise<void> {
+    const link = await host.links.get(userId);
+    if (link) {
+      await host.replica.removeSharedCopies(userId);
+      await host.links.remove(userId);
+      // Data that stays is the same data when this account is linked again.
+      await host.claimData(userId, link.remoteUserId);
+    }
+    await host.replica.records.deleteForUser(userId);
+  }
 
   /**
    * @openapi
@@ -199,32 +216,24 @@ export function createClientRouter(
           },
         });
 
-        await manager.stop(userId);
-        const previous = await host.links.get(userId);
-        if (previous) {
-          await host.replica.removeSharedCopies(previous.userId);
-          await host.replica.records.deleteForUser(previous.userId);
-          await host.claimData(userId, previous.remoteUserId);
-        }
-        if (mode === "replace") {
-          await host.replica.wipe(userId);
-        }
-        await host.replica.records.deleteForUser(userId);
-        await host.claimData(userId, linked.user.id);
-
-        const link = await host.links.create({
-          userId,
-          serverUrl: target.serverUrl,
-          serverName:
-            typeof body.serverName === "string" ? body.serverName : null,
-          serverVersion: linked.server?.version ?? null,
-          sessionToken: linked.token,
-          customHeaders: target.customHeaders,
-          basicAuth: target.basicAuth,
-          allowInvalidCertificate: target.allowInvalidCertificate,
-          clientCert: target.clientCert,
-          remoteUserId: linked.user.id,
-          remoteUsername: linked.user.username,
+        const link = await manager.whileStopped(userId, async () => {
+          await forgetLink(userId);
+          if (mode === "replace") await host.replica.wipe(userId);
+          await host.claimData(userId, linked.user.id);
+          return host.links.create({
+            userId,
+            serverUrl: target.serverUrl,
+            serverName:
+              typeof body.serverName === "string" ? body.serverName : null,
+            serverVersion: linked.server?.version ?? null,
+            sessionToken: linked.token,
+            customHeaders: target.customHeaders,
+            basicAuth: target.basicAuth,
+            allowInvalidCertificate: target.allowInvalidCertificate,
+            clientCert: target.clientCert,
+            remoteUserId: linked.user.id,
+            remoteUsername: linked.user.username,
+          });
         });
         await manager.applyProxy(link);
         manager.engineFor(userId).request(0);
@@ -317,13 +326,10 @@ export function createClientRouter(
         })
         .catch(() => {});
 
-      await manager.stop(userId);
-      await host.replica.removeSharedCopies(userId);
-      // Data that stays is the same data when this account is linked again.
-      if (keepData) await host.claimData(userId, link.remoteUserId);
-      else await host.replica.wipe(userId);
-      await host.replica.records.deleteForUser(userId);
-      await host.links.remove(userId);
+      await manager.whileStopped(userId, async () => {
+        await forgetLink(userId);
+        if (!keepData) await host.replica.wipe(userId);
+      });
       if ((await host.accounts.activeId()) === userId) {
         await host.desktop.applyProxy(null).catch(() => {});
       }
@@ -381,6 +387,14 @@ export function createClientRouter(
           (type: unknown): type is string =>
             typeof type === "string" && type !== "accountProfile",
         );
+        // The page only lists what this device or the server has right now.
+        const { serverTypes } = manager.engineFor(userId).state;
+        for (const type of link.disabledTypes) {
+          const listed =
+            host.entities.get(type) ||
+            serverTypes.some((server) => server.type === type);
+          if (!listed && !disabled.includes(type)) disabled.push(type);
+        }
         const changed = new Set([
           ...disabled.filter(
             (type: string) => !link.disabledTypes.includes(type),
@@ -472,8 +486,7 @@ export function createClientRouter(
             id: conflict.id,
             entityType: conflict.entityType,
             syncId: conflict.syncId,
-            name:
-              row.name ?? row.title ?? row.label ?? row.ip ?? conflict.syncId,
+            name: nameOf(row) ?? conflict.syncId,
             createdAt: conflict.createdAt,
           };
         }),
@@ -605,7 +618,7 @@ export function createClientRouter(
    * /sync/link/errors:
    *   get:
    *     summary: What did not sync
-   *     description: Desktop only. Each entry names the kind of data, the record and why it did not sync. An empty syncId means a whole kind could not be read. A change the server refused is not sent again until it changes or is retried.
+   *     description: Desktop only. Each entry names the kind of data, the record and why it did not sync. The name is null when the record is not on this device. An empty syncId means a whole kind could not be read. A change the server refused is not sent again until it changes or is retried.
    *     tags:
    *       - Sync
    *     responses:
@@ -615,7 +628,18 @@ export function createClientRouter(
   router.get("/link/errors", ...guard, async (req: Request, res: Response) => {
     const userId = userOf(req);
     const errors = await host.replica.records.listErrors(userId);
-    const { failedTypes } = manager.engineFor(userId).state;
+    const { failedTypes, failedNames } = manager.engineFor(userId).state;
+    const names = new Map(failedNames);
+    const resolvers = host.replica.resolvers(userId);
+    for (const type of new Set(errors.map((record) => record.entityType))) {
+      if (!host.entities.get(type)) continue;
+      const loaded = await host.replica
+        .loadRows(type, userId, resolvers)
+        .catch(() => null);
+      for (const [syncId, row] of loaded?.rows ?? []) {
+        names.set(host.replica.records.key(type, syncId), nameOf(row.wire));
+      }
+    }
     res.json({
       errors: [
         ...[...failedTypes].map(([entityType, reason]) => ({
@@ -626,6 +650,10 @@ export function createClientRouter(
         ...errors.map((record) => ({
           entityType: record.entityType,
           syncId: record.syncId,
+          name:
+            names.get(
+              host.replica.records.key(record.entityType, record.syncId),
+            ) ?? null,
           reason: record.error,
         })),
       ],
