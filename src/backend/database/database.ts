@@ -19,6 +19,7 @@ import { syncForwarder } from "../sync/provider.js";
 import { syncChangeWatcher } from "../sync/server/change-watcher.js";
 import dashboardRoutes from "../server/dashboard-routes.js";
 import operationsRoutes from "../operations/operations-routes.js";
+import { userEvents } from "../http/user-events.js";
 import { eventsRouter, jobsRouter } from "../jobs/jobs-routes.js";
 import diagnosticsRoutes from "../diagnostics/routes.js";
 import {
@@ -283,8 +284,11 @@ function closeServerWithTimeout(
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      clearInterval(idle);
       resolve();
     };
+    // A connection whose last answer ends now would else stay for the next.
+    const idle = setInterval(() => server.closeIdleConnections?.(), 50);
     const timer = setTimeout(() => {
       server.closeAllConnections?.();
       done();
@@ -301,8 +305,11 @@ function closeServerWithTimeout(
  */
 export async function drainHttpServer(timeoutMs = 1000): Promise<void> {
   startDraining();
-  await Promise.all([
+  const closed = Promise.all([
     closeServerWithTimeout(httpServer, timeoutMs),
     closeServerWithTimeout(activeHttpsServer, timeoutMs),
   ]);
+  // Every open window holds one, and they never end by themselves.
+  userEvents.closeAll();
+  await closed;
 }

@@ -68,10 +68,13 @@ export async function openTerminal(
   client: Client,
   host: { id: number; ip: string; port: number; username: string },
   extra: Record<string, unknown> = {},
+  /** Another server than the one under test. */
+  at?: string,
 ): Promise<Socket> {
   const socket = await Socket.open(
     "/plugin-ws/ssh-terminal/terminal",
     client.token,
+    { at },
   );
   socket.ws.on("message", (raw) => {
     if (String(raw).includes('"host_key_verification_required"'))
