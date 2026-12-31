@@ -3024,7 +3024,8 @@
         "passkeys": "security key webauthn yubikey",
         "webauthn": {
           "security-key": "yubikey fido webauthn"
-        }
+        },
+        "profile": "username email display name"
       },
       "telemetry": {
         "shareFeatureUsage": "telemetry analytics statistics",
@@ -3041,7 +3042,8 @@
         "timeZone": "timezone",
         "serverDefault": "default theme everyone",
         "appName": "branding white label",
-        "statusColors": "green red online offline"
+        "statusColors": "green red online offline",
+        "serverThemes": "community themes"
       },
       "layout": {
         "sidebarSide": "sidebar left right",
@@ -3052,7 +3054,11 @@
         "firstPage": "start page home page startup landing",
         "firstTool": "default tool",
         "openInTree": "tree sidebar",
-        "tabRefreshButton": "reload reconnect"
+        "tabRefreshButton": "reload reconnect",
+        "everyoneDefaults": "everyone default layout new users",
+        "everyonePreset": "everyone default preset",
+        "everyoneLock": "everyone lock layout",
+        "everyonePages": "everyone default pages"
       },
       "hosts": {
         "density": "compact comfortable spacing",
@@ -3066,7 +3072,12 @@
         "commandAutocomplete": "suggestions completion",
         "sessionPersistence": "persistent keep alive disconnect",
         "sessionTimeoutMinutes": "persistence keep alive disconnect",
-        "touchInput": "touch mobile keyboard"
+        "touchInput": "touch mobile keyboard",
+        "imageLocalDir": "image paste upload",
+        "imageHostPath": "image paste upload",
+        "imageTtlMs": "image paste upload",
+        "imageMaxCount": "image paste upload",
+        "imageMaxBytes": "image paste upload"
       },
       "file-manager": {
         "transferSpeedLimit": "bandwidth",
@@ -3075,7 +3086,8 @@
       },
       "host-metrics": {
         "temperatureUnit": "fahrenheit celsius",
-        "metricsInterval": "metrics interval sampling"
+        "metricsInterval": "metrics interval sampling",
+        "liveMinInterval": "interval refresh rate"
       },
       "shortcuts": {
         "defaults": "keyboard keybindings hotkeys",
@@ -3161,6 +3173,10 @@
       },
       "homepage": {
         "privateEndpoints": "dashboard homepage"
+      },
+      "session-recording": {
+        "maxTotalSizeMb": "recording size storage limit disk",
+        "recordTypedKeys": "keystrokes keylog input"
       }
     }
   },
