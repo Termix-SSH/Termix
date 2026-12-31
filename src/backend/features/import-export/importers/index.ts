@@ -2,6 +2,7 @@ import {
   looksLikeActiveDirectory,
   parseActiveDirectory,
 } from "./active-directory.js";
+import { tunnelSettings } from "../../../hosts/import/port-forwards.js";
 import { looksLikeAsbru, parseAsbru } from "./asbru.js";
 import { looksLikeCsv, parseCsvHosts } from "./csv.js";
 import { looksLikeGuacamole, parseGuacamole } from "./guacamole.js";
@@ -28,6 +29,7 @@ import {
   type Importer,
   type ParseOutput,
   type ParsedHost,
+  type ParsedProxy,
 } from "./types.js";
 
 export * from "./types.js";
@@ -111,6 +113,39 @@ function authTypeOf(host: ParsedHost): string {
   return host.agent ? "agent" : "none";
 }
 
+/** One SOCKS5 proxy has its own fields, the other kinds go in the chain. */
+function proxyColumns(proxy: ParsedProxy): Record<string, unknown> {
+  const { type, host, port, username, password } = proxy;
+  const login = {
+    ...(username ? { username } : {}),
+    ...(password ? { password } : {}),
+  };
+  if (type !== "socks5") {
+    return {
+      useSocks5: true,
+      socks5ProxyChain: [
+        { host, port, type: type === "http" ? "http" : 4, ...login },
+      ],
+    };
+  }
+  return {
+    useSocks5: true,
+    socks5Host: host,
+    socks5Port: port,
+    ...(username ? { socks5Username: username } : {}),
+    ...(password ? { socks5Password: password } : {}),
+  };
+}
+
+/** What the features of a host take over, by their ids. */
+function featureColumns(host: ParsedHost): Record<string, unknown> {
+  const pluginSettings = {
+    ...(host.mac ? { "wake-on-lan": { macAddress: host.mac } } : {}),
+    ...(host.tunnels?.length ? { tunnels: tunnelSettings(host.tunnels) } : {}),
+  };
+  return Object.keys(pluginSettings).length ? { pluginSettings } : {};
+}
+
 /** A Termix bulk import row. */
 export function toTermixRow(
   host: ParsedHost,
@@ -142,9 +177,9 @@ export function toTermixRow(
       ? {}
       : { rdpIgnoreCert: host.rdpIgnoreCert }),
     ...(host.guacamoleConfig ? { guacamoleConfig: host.guacamoleConfig } : {}),
-    ...(host.mac
-      ? { pluginSettings: { "wake-on-lan": { macAddress: host.mac } } }
-      : {}),
+    ...(host.proxy ? proxyColumns(host.proxy) : {}),
+    ...(host.color ? { color: host.color } : {}),
+    ...featureColumns(host),
     enableSsh: ssh,
     enableTerminal: ssh,
     enableFileManager: ssh,

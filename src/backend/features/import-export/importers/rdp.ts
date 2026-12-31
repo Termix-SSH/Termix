@@ -92,14 +92,16 @@ function parseRdpFile(file: ImportFile): ParsedHost | null {
         }),
     "load-balance-info": get("loadbalanceinfo"),
   };
+  const microphone = get("audiocapturemode") === "1";
   const sound = /^[012]$/.test(get("audiomode"))
     ? AUDIO_MODES[Number(get("audiomode"))]
     : null;
-  const guacamoleConfig = Object.fromEntries([
+  const guacamoleConfig: Record<string, string | boolean> = Object.fromEntries([
     ...Object.entries(options).filter(([, value]) => value),
     ...Object.entries(soundSettings(sound)).filter(
       ([, value]) => value !== undefined,
     ),
+    ...(microphone ? [["microphone", true]] : []),
   ]);
   const domain = login.domain || get("domain");
   return {
@@ -121,10 +123,16 @@ function fileTitle(name: string): string {
 }
 
 export function parseRdpFiles(files: ImportFile[]): ParseOutput {
-  const out: ParseOutput = { hosts: [], skipped: [] };
+  const out: ParseOutput = { hosts: [], skipped: [], warnings: [] };
   for (const file of files) {
     const host = parseRdpFile(file);
-    if (host) out.hosts.push(host);
+    if (host) {
+      out.hosts.push(host);
+      // The saved password only opens on the Windows PC that wrote it.
+      if (/^\s*password 51:b:\S/im.test(file.content)) {
+        out.warnings?.push({ name: host.name, code: "password" });
+      }
+    }
     // A picked folder has other files in it.
     else if (/\.rdp$/i.test(file.name)) {
       out.skipped.push({ name: fileTitle(file.name), code: "noHost" });

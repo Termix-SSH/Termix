@@ -8,11 +8,15 @@
 
 import crypto from "node:crypto";
 import type { Element } from "@xmldom/xmldom";
+import { soundSettings, type RdpSound } from "../../../../types/rdp-sound.js";
 import {
   ImportFormatError,
+  noteLeft,
   portOf,
   type ConnectionType,
   type ImportFile,
+  type ImportWarning,
+  type ParsedHost,
   type ParseOutput,
 } from "./types.js";
 import { gatewaySettings } from "./rdp.js";
@@ -26,6 +30,12 @@ const PROTOCOLS: Record<string, ConnectionType> = {
   telnet: "telnet",
   rdp: "rdp",
   vnc: "vnc",
+};
+
+const SOUND: Record<string, RdpSound> = {
+  bringtothiscomputer: "here",
+  leaveatremotecomputer: "server",
+  donotplay: "off",
 };
 
 interface Cipher {
@@ -147,56 +157,122 @@ function gatewayOf(
   };
 }
 
-function walk(
-  parent: Element,
-  folder: string[],
-  decrypt: (value: string) => string | null,
-  out: ParseOutput,
-) {
-  for (const node of childElements(parent, "Node")) {
-    const name = node.getAttribute("Name") ?? "?";
-    if (node.getAttribute("Type") === "Container") {
-      walk(node, [...folder, name], decrypt, out);
-      continue;
-    }
-    const protocol = node.getAttribute("Protocol") ?? "";
-    const type = PROTOCOLS[protocol.toLowerCase()];
-    if (!type) {
-      out.skipped.push({ name, code: "protocol", detail: protocol });
-      continue;
-    }
-    const host = (node.getAttribute("Hostname") ?? "").trim();
-    if (!host) {
-      out.skipped.push({ name, code: "noHost" });
-      continue;
-    }
-    const sealed = node.getAttribute("Password") ?? "";
-    const password = sealed ? decrypt(sealed) : "";
-    const gateway = type === "rdp" ? gatewayOf(node, decrypt) : null;
-    if (password === null || gateway?.unreadable) {
-      out.skipped.push({ name, code: "password" });
-    }
-    const domain = (node.getAttribute("Domain") ?? "").trim();
-    out.hosts.push({
-      name,
-      ip: host,
-      port: portOf(node.getAttribute("Port"), type),
-      username: (node.getAttribute("Username") ?? "").trim(),
-      folder,
-      tags: [],
-      notes: [
-        (node.getAttribute("Descr") ?? "").trim(),
-        domain && type !== "rdp" ? `Domain: ${domain}` : "",
-      ]
-        .filter(Boolean)
-        .join("\n"),
-      connectionType: type,
-      ...(password ? { password } : {}),
-      ...(domain && type === "rdp" ? { domain } : {}),
-      ...(gateway?.settings["gateway-hostname"]
-        ? { guacamoleConfig: gateway.settings }
+/** Sound, microphone and the start program of an RDP connection. */
+function rdpSettings(node: Element): Record<string, string | boolean> {
+  const sound = SOUND[(node.getAttribute("RedirectSound") ?? "").toLowerCase()];
+  const program = (node.getAttribute("StartProgram") ?? "").trim();
+  return Object.fromEntries(
+    Object.entries({
+      ...(sound ? soundSettings(sound) : {}),
+      ...(node.getAttribute("RedirectAudioCapture")?.toLowerCase() === "true"
+        ? { microphone: true }
         : {}),
-    });
+      ...(program ? { "initial-program": program } : {}),
+    }).filter(([, value]) => value !== undefined),
+  ) as Record<string, string | boolean>;
+}
+
+/** Programs it runs around a connection. */
+function leftOut(node: Element): string[] {
+  const named = {
+    OpeningCommand: "Opening command",
+    PreExtApp: "External tool",
+  };
+  return Object.entries(named)
+    .filter(([attribute]) => (node.getAttribute(attribute) ?? "").trim())
+    .map(([, label]) => label);
+}
+
+/** The description, and the domain a login other than RDP can't keep. */
+function notesOf(node: Element, domain: string): string {
+  return [
+    (node.getAttribute("Descr") ?? "").trim(),
+    domain ? `Domain: ${domain}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+interface Reader {
+  decrypt: (value: string) => string | null;
+  out: ParseOutput;
+  warnings: ImportWarning[];
+  /** A connection tunnelled through another one, by that one's name. */
+  tunnels: Array<{ host: ParsedHost; through: string }>;
+}
+
+function readConnection(node: Element, folder: string[], reader: Reader): void {
+  const { out, decrypt } = reader;
+  const name = node.getAttribute("Name") ?? "?";
+  const protocol = node.getAttribute("Protocol") ?? "";
+  const type = PROTOCOLS[protocol.toLowerCase()];
+  if (!type) {
+    out.skipped.push({ name, code: "protocol", detail: protocol });
+    return;
+  }
+  const address = (node.getAttribute("Hostname") ?? "").trim();
+  if (!address) {
+    out.skipped.push({ name, code: "noHost" });
+    return;
+  }
+  const sealed = node.getAttribute("Password") ?? "";
+  const password = sealed ? decrypt(sealed) : "";
+  const gateway = type === "rdp" ? gatewayOf(node, decrypt) : null;
+  if (password === null || gateway?.unreadable) {
+    out.skipped.push({ name, code: "password" });
+  }
+  const domain = (node.getAttribute("Domain") ?? "").trim();
+  const host: ParsedHost = {
+    name,
+    ip: address,
+    port: portOf(node.getAttribute("Port"), type),
+    username: (node.getAttribute("Username") ?? "").trim(),
+    folder,
+    tags: [],
+    notes: notesOf(node, type === "rdp" ? "" : domain),
+    connectionType: type,
+    ...(password ? { password } : {}),
+    ...(domain && type === "rdp" ? { domain } : {}),
+  };
+  const settings = {
+    ...(gateway?.settings["gateway-hostname"] ? gateway.settings : {}),
+    ...(gateway ? rdpSettings(node) : {}),
+  };
+  if (Object.keys(settings).length) host.guacamoleConfig = settings;
+  const through = (node.getAttribute("SSHTunnelConnectionName") ?? "").trim();
+  if (through) reader.tunnels.push({ host, through });
+  noteLeft(reader.warnings, name, leftOut(node));
+  out.hosts.push(host);
+}
+
+function walk(parent: Element, folder: string[], reader: Reader) {
+  for (const node of childElements(parent, "Node")) {
+    if (node.getAttribute("Type") === "Container") {
+      walk(node, [...folder, node.getAttribute("Name") ?? "?"], reader);
+    } else {
+      readConnection(node, folder, reader);
+    }
+  }
+}
+
+/** The SSH tunnel of a connection is another connection, used as its jump. */
+function applyTunnels(
+  out: ParseOutput,
+  warnings: ImportWarning[],
+  tunnels: Reader["tunnels"],
+): void {
+  for (const { host, through } of tunnels) {
+    const target = out.hosts.findIndex(
+      (other) =>
+        other !== host &&
+        other.connectionType === "ssh" &&
+        other.name === through,
+    );
+    if (target < 0) {
+      warnings.push({ name: host.name, code: "jump", detail: through });
+    } else {
+      host.hops = [target];
+    }
   }
 }
 
@@ -205,6 +281,8 @@ export function parseMremoteng(
   given?: string,
 ): ParseOutput {
   const out: ParseOutput = { hosts: [], skipped: [] };
+  const warnings: ImportWarning[] = [];
+  const tunnels: Reader["tunnels"] = [];
   for (const file of files) {
     let root = parseXml(file.content);
     const cipher = cipherOf(root);
@@ -220,7 +298,8 @@ export function parseMremoteng(
       }
       root = parseXml(`<Connections>${opened}</Connections>`);
     }
-    walk(root, [], decrypt, out);
+    walk(root, [], { decrypt, out, warnings, tunnels });
   }
-  return out;
+  applyTunnels(out, warnings, tunnels);
+  return { ...out, warnings };
 }

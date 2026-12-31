@@ -1,3 +1,4 @@
+import type { PortForward } from "../../../hosts/import/port-forwards.js";
 import type {
   ConnectionType,
   ImportWarning,
@@ -55,6 +56,20 @@ export interface ParsedHost {
   rdpIgnoreCert?: boolean;
   /** RDP options, like an RD Gateway, under the names a host keeps them. */
   guacamoleConfig?: Record<string, string | boolean>;
+  /** The SOCKS or HTTP proxy the connection goes through. */
+  proxy?: ParsedProxy;
+  /** The color the other app marks it with, as #rrggbb. */
+  color?: string;
+  /** Port forwards, saved as tunnels of the host. */
+  tunnels?: PortForward[];
+}
+
+export interface ParsedProxy {
+  type: "socks4" | "socks5" | "http";
+  host: string;
+  port: number;
+  username?: string;
+  password?: string;
 }
 
 export interface ParseOutput {
@@ -184,4 +199,53 @@ export function attachKey(
   }
   host.keyPath = path;
   warnings.push({ name: host.name, code: "keyFile", detail: path });
+}
+
+/** Lists what a connection had that Termix does not bring over. */
+export function noteLeft(
+  warnings: ImportWarning[],
+  name: string,
+  left: string[],
+): void {
+  if (!left.length) return;
+  warnings.push({ name, code: "notTaken", detail: left.join(", ") });
+}
+
+/** A jump host named by address. */
+export interface JumpTarget {
+  host: string;
+  port?: number;
+  username?: string;
+}
+
+/**
+ * Adds the jump hosts a file only names by address, one per login. Returns
+ * the index to put in a host's hops.
+ */
+export function jumpHostAdder(
+  hosts: ParsedHost[],
+): (target: JumpTarget, folder: string[]) => number {
+  const known = new Map<string, number>();
+  return (target, folder) => {
+    const port = target.port || DEFAULT_PORTS.ssh;
+    const username = target.username ?? "";
+    const key = `${username}@${target.host}:${port}`;
+    let index = known.get(key);
+    if (index === undefined) {
+      index =
+        hosts.push({
+          name: target.host,
+          ip: target.host,
+          port,
+          username,
+          folder,
+          tags: [],
+          notes: "",
+          connectionType: "ssh",
+          implied: true,
+        }) - 1;
+      known.set(key, index);
+    }
+    return index;
+  };
 }

@@ -41,7 +41,7 @@ export interface AppImportResult {
 
 /**
  * Text from file bytes. regedit writes UTF-16 with a byte order mark, the
- * others UTF-8, sometimes with one.
+ * others UTF-8, sometimes with one, or the Windows code page (MobaXterm).
  */
 export function decodeFileBytes(bytes: Uint8Array): string {
   if (bytes[0] === 0xff && bytes[1] === 0xfe) {
@@ -60,7 +60,11 @@ export function decodeFileBytes(bytes: Uint8Array): string {
   if (sample.length > 8 && zeros > sample.length / 4) {
     return new TextDecoder("utf-16le").decode(bytes);
   }
-  return new TextDecoder("utf-8").decode(bytes);
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder("windows-1252").decode(bytes);
+  }
 }
 
 /** The server takes up to this much text in one import. */

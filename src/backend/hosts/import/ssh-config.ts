@@ -4,6 +4,8 @@
  * from ProxyJump or ProxyCommand. Nothing in the file is ever run.
  */
 
+import { portForward, type PortForward } from "./port-forwards.js";
+
 /** A file picked along with the config, for Include and IdentityFile. */
 export interface SshConfigFile {
   name: string;
@@ -35,6 +37,9 @@ export interface SshConfigHost {
   serverAliveInterval?: number;
   serverAliveCountMax?: number;
   ipFamily?: "ipv4" | "ipv6";
+  forwards?: PortForward[];
+  /** Forward lines a tunnel can't hold. */
+  unreadForwards?: string[];
   /** Direct jumps, first hop first, as indexes into the host list. */
   hops: number[];
   /** Not a Host of the file: only there because another host jumps to it. */
@@ -191,8 +196,12 @@ function readBlocks(
           }
         }
       } else if (current) {
-        const command = key === "proxycommand";
-        const value = command ? rest : (words(rest)[0] ?? "");
+        const value =
+          key === "proxycommand"
+            ? rest
+            : FORWARDS[key]
+              ? words(rest).join(" ")
+              : (words(rest)[0] ?? "");
         if (value) current.settings.push([key, { value, line }]);
       }
     }
@@ -202,6 +211,12 @@ function readBlocks(
   read(content, new Set(main), 0);
   return blocks;
 }
+
+const FORWARDS: Record<string, PortForward["mode"]> = {
+  localforward: "local",
+  remoteforward: "remote",
+  dynamicforward: "dynamic",
+};
 
 const KEYWORDS = new Set([
   "hostname",
@@ -274,10 +289,11 @@ function indexSettings(
     const group = groupFor(block.patterns);
     for (const [key, setting] of block.settings) {
       // Whichever of the two comes first is the one ssh uses.
-      const name =
-        key === "proxyjump" || key === "proxycommand" ? "proxy" : key;
+      let name = key === "proxyjump" || key === "proxycommand" ? "proxy" : key;
+      // ssh takes every forward, so each different one is kept.
+      if (FORWARDS[key]) name = `${key} ${setting.value}`;
       order++;
-      if (KEYWORDS.has(name) && !group.first.has(name)) {
+      if ((KEYWORDS.has(name) || FORWARDS[key]) && !group.first.has(name)) {
         group.first.set(name, { ...setting, order });
       }
     }
@@ -519,7 +535,19 @@ function draft(
   const family = value("addressfamily")?.toLowerCase();
   if (family === "inet") out.ipFamily = "ipv4";
   if (family === "inet6") out.ipFamily = "ipv6";
+  addForwards(out, settings);
   return out;
+}
+
+function addForwards(out: Draft, settings: Map<string, Setting>): void {
+  for (const [name, setting] of settings) {
+    const mode = FORWARDS[name.split(" ", 1)[0]];
+    if (!mode) continue;
+    const [listen = "", target] = setting.value.split(" ");
+    const forward = portForward(mode, listen, target);
+    if (forward) (out.forwards ??= []).push(forward);
+    else (out.unreadForwards ??= []).push(setting.line);
+  }
 }
 
 function expandHostName(value: string, alias: string): string {

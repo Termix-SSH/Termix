@@ -9,6 +9,7 @@ import {
   sshConfigOptions,
   type SshConfigWarning,
 } from "./ssh-config.js";
+import { tunnelSettings } from "./port-forwards.js";
 import { sshOptionsForWrite } from "../ssh-options.js";
 import {
   applyDefaultsAfterHostWrites,
@@ -923,6 +924,9 @@ export async function runSshConfigImport(
         connectionType: "ssh",
         enableSsh: true,
         ...sshConfigOptions(host),
+        ...(host.forwards
+          ? { pluginSettings: { tunnels: tunnelSettings(host.forwards) } }
+          : {}),
       },
     })),
     overwrite,

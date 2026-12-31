@@ -33,6 +33,17 @@ const CONNECTIONS: Record<string, ConnectionType> = {
 const NOT_CONNECTIONS =
   /^(?:local|script|sftp|abstractHost|rdpGateway|desktopApplication)$|(?:Identity|Group|Install|Installation|CategoryStore)$/;
 
+/** The colors XPipe marks a connection with, as it shows them. */
+const COLORS: Record<string, string> = {
+  red: "#8b0000",
+  orange: "#cc6600",
+  yellow: "#999922",
+  green: "#006400",
+  cyan: "#00ffff",
+  blue: "#00008b",
+  purple: "#ee82ee",
+};
+
 /** XPipe's own category, which would only be a folder with everything in it. */
 const DEFAULT_CATEGORY = "97458c07-75c0-4f9d-a06e-92d8cdf67c40";
 
@@ -72,6 +83,7 @@ interface Entry {
   category: string;
   tags: string[];
   notes: string;
+  color?: string;
   /** Missing when sealed or unreadable. */
   store?: Node;
   sealed: boolean;
@@ -92,6 +104,7 @@ function entryOf(id: string, parts: Map<string, string>): Entry {
     category: str(entry?.categoryUuid),
     tags: Array.isArray(entry?.tags) ? entry.tags.map(str).filter(Boolean) : [],
     notes: parts.get("notes")?.trim() ?? "",
+    color: COLORS[str(entry?.color)],
     store: store && !isSealed(store) && str(store.type) ? store : undefined,
     sealed,
   };
@@ -265,6 +278,7 @@ function hostOf(
     tags: entry.tags,
     notes: entry.notes,
     connectionType: type,
+    ...(entry.color ? { color: entry.color } : {}),
   };
   const login = loginOf(vault, store.identity);
   if (login) {

@@ -125,6 +125,7 @@
 - A remote desktop session that needs too much memory is closed with a message, and other sessions keep running
 - Import from another app also reads Royal TS, Remmina, Tabby and Asbru Connection Manager, with their folders, protocols, keys and jump hosts
 - Import from another app also reads Apache Guacamole (user-mapping.xml, batch import files and database dumps), Nexterm database dumps, XPipe vault folders and an Active Directory computer list made on Windows. It lists what could not come over
+- Importing from another app or SSH config brings port forwards along as tunnels. Proxies, jump servers, colors, notes, RDP sound and microphone come over too where the app saved them, and what could not be taken is listed
 - SSH config import turns ProxyJump and the common ProxyCommand forms into jump hosts, adding the ones that are missing, and lists what it could not bring over
 - Export SSH hosts as an SSH config with their jump hosts, and with private key files if you ask for them
 - Disk cards show how many inodes are used next to the space
@@ -716,6 +717,7 @@
 - Copy on select works when you let go of the mouse outside the terminal
 - A terminal has the keyboard right after a snippet is sent to it
 - A local terminal says when its connection was lost, like after sleep, and Reconnect opens a new shell in the same tab
+- SecureCRT imports keep the path of the key file and the session description
 - MobaXterm sessions with a space before the icon, or an icon of your own, are imported with the right protocol
 - Links that wrap over several lines in tmux and full screen programs open as a whole
 - Opening the root folder in Files no longer measures every folder on the server, and folder sizes leave other mounted disks alone, so sleeping disks stay asleep

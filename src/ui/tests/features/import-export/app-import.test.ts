@@ -37,6 +37,14 @@ describe("decodeFileBytes", () => {
       "Label,Host\nü,1",
     );
   });
+
+  it("reads a file written in the Windows code page", () => {
+    // "Büro – 1" as Windows-1252, which is not valid UTF-8.
+    const bytes = new Uint8Array([
+      0x42, 0xfc, 0x72, 0x6f, 0x20, 0x96, 0x20, 0x31,
+    ]);
+    expect(decodeFileBytes(bytes)).toBe("B\u00fcro \u2013 1");
+  });
 });
 
 describe("readImportFiles", () => {

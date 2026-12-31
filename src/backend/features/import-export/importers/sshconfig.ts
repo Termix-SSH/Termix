@@ -7,6 +7,7 @@ import {
 import {
   attachKey,
   folderParts,
+  noteLeft,
   type ImportFile,
   type ImportWarning,
   type ParsedHost,
@@ -57,6 +58,8 @@ export function parseSshConfigFiles(files: ImportFile[]): ParseOutput {
       ...sshConfigOptions(entry),
     };
     if (entry.implied) host.implied = true;
+    if (entry.forwards) host.tunnels = entry.forwards;
+    noteLeft(warnings, entry.name, entry.unreadForwards ?? []);
     if (entry.identityFile && entry.identityFile !== "none") {
       attachKey(host, files, entry.identityFile, warnings);
     }

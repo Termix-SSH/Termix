@@ -124,6 +124,7 @@ describe("MobaXterm", () => {
         folder: [],
         tags: [],
         notes: "Key: _MyDocuments_\\keys\\router.ppk",
+        keyPath: "_MyDocuments_\\keys\\router.ppk",
         connectionType: "ssh",
       },
       expect.objectContaining({
@@ -246,6 +247,7 @@ describe("PuTTY", () => {
         folder: [],
         tags: [],
         notes: "Key: C:\\Users\\me\\.ssh\\id.ppk",
+        keyPath: "C:\\Users\\me\\.ssh\\id.ppk",
         connectionType: "ssh",
       },
       expect.objectContaining({
@@ -407,6 +409,7 @@ describe("Remote Desktop files", () => {
     const out = parseApp("rdp", file(text, "work/Ada desk.rdp"));
     expect(out).toEqual({
       skipped: [],
+      warnings: [],
       hosts: [
         {
           name: "Ada desk",
