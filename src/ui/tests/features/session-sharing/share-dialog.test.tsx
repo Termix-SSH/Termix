@@ -70,6 +70,7 @@ const active = (over: Partial<ActiveShare> = {}): ActiveShare => ({
   expiresAt: new Date(Date.now() + 60_000).toISOString(),
   createdAt: "",
   watching: 2,
+  viewers: ["10.0.0.5", "10.0.0.5"],
   ...over,
 });
 

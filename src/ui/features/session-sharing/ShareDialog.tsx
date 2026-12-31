@@ -60,6 +60,7 @@ export function ShareDialog({
     t(`features.session-sharing.${key}`, values);
   const { publicUrl } = useSharing();
   const [users, setUsers] = useState<{ id: string; username: string }[]>([]);
+  const [usersFailed, setUsersFailed] = useState(false);
   const [who, setWho] = useState(LINK);
   const [level, setLevel] = useState<SharePermission>("read-only");
   const [hours, setHours] = useState("1");
@@ -78,7 +79,7 @@ export function ShareDialog({
     let live = true;
     listShareUsers().then(
       (list) => live && setUsers(list),
-      () => {},
+      () => live && setUsersFailed(true),
     );
     void refreshShares();
     return () => {
@@ -207,6 +208,7 @@ export function ShareDialog({
               />
             </FormRow>
           )}
+          {usersFailed && <ErrorLine>{tr("dialog.usersFailed")}</ErrorLine>}
           {error && <ErrorLine>{error}</ErrorLine>}
           <DialogFooter>
             <Button
@@ -261,6 +263,8 @@ export function ShareDialog({
                   tr("dialog.until", {
                     time: until(item.expiresAt),
                   }),
+                  // A person's own share already has their name.
+                  ...(item.shareType === "link" ? new Set(item.viewers) : []),
                 ].join(" | ")}
                 end={
                   item.watching > 0

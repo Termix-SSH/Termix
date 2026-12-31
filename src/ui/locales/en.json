@@ -11437,6 +11437,7 @@
         "current": "Active shares",
         "until": "until {{time}}",
         "end": "End share for {{name}}",
+        "usersFailed": "Could not load the users. You can still share by link.",
         "endFailed": "Failed to revoke share"
       },
       "guest": {

@@ -34,18 +34,8 @@ const Viewer = PluginComponent as unknown as ComponentType<
   SharedViewerProps & { id: string; protocol: string }
 >;
 
-/** Someone else's live session, from a link or shared with this account. */
-function SharedSession({
-  source,
-  tabId,
-  isVisible = true,
-}: {
-  source: ShareSource;
-  tabId?: string;
-  isVisible?: boolean;
-}) {
-  const { t } = useTranslation();
-  const tr = (key: string) => t(`features.session-sharing.${key}`);
+/** Opens a shared session, and again when it only dropped. */
+function useSharedSession(source: ShareSource) {
   const [opened, setOpened] = useState<Opened | null>(null);
   const [live, setLive] = useState(false);
   const [lost, setLost] = useState<{ reason?: string } | null>(null);
@@ -55,7 +45,8 @@ function SharedSession({
   const sourceRef = useRef(source);
   sourceRef.current = source;
 
-  const open = useCallback(async () => {
+  const open = useCallback(async (typed?: string) => {
+    if (typed !== undefined) password.current = typed;
     setLost(null);
     setLive(false);
     setRecording(null);
@@ -76,17 +67,35 @@ function SharedSession({
     if (next.kind === "gone") setOpened(next);
   };
 
+  return {
+    opened,
+    live,
+    lost,
+    recording,
+    open,
+    closed,
+    ready: () => setLive(true),
+    setRecording,
+  };
+}
+
+/** Someone else's live session, from a link or shared with this account. */
+function SharedSession({
+  source,
+  tabId,
+  isVisible = true,
+}: {
+  source: ShareSource;
+  tabId?: string;
+  isVisible?: boolean;
+}) {
+  const { t } = useTranslation();
+  const tr = (key: string) => t(`features.session-sharing.${key}`);
+  const session = useSharedSession(source);
+  const { opened, live, lost, recording, open } = session;
+
   const share = opened?.kind === "ready" ? opened.share : null;
-  const stopped =
-    opened?.kind === "gone"
-      ? {
-          title: tr("guest.gone"),
-          hint: tr("link" in source ? "guest.goneHint" : "guest.endedHint"),
-        }
-      : opened?.kind === "busy"
-        ? { title: tr("guest.busy") }
-        : null;
-  const failed = !!lost || opened?.kind === "failed";
+  const readOnly = share?.permissionLevel === "read-only";
 
   return (
     <Pane className="relative h-full w-full overflow-hidden">
@@ -100,17 +109,17 @@ function SharedSession({
           }
           protocol={share.protocol}
           token={share.token}
-          control={share.permissionLevel === "read-write"}
+          control={!readOnly}
           origin={sharingOrigin()}
           isVisible={isVisible}
-          onReady={() => setLive(true)}
-          onClosed={(reason) => void closed(reason)}
-          onRecording={setRecording}
+          onReady={session.ready}
+          onClosed={(reason) => void session.closed(reason)}
+          onRecording={session.setRecording}
         />
       )}
       {live && share && (
         <>
-          {share.permissionLevel === "read-only" && (
+          {readOnly && (
             <SessionMark
               tabId={tabId}
               below={!!recording}
@@ -124,27 +133,61 @@ function SharedSession({
       {opened?.kind === "password" ? (
         <PasswordPrompt
           wrong={opened.wrong}
-          onSubmit={(value) => {
-            password.current = value;
-            void open();
-          }}
+          onSubmit={(value) => void open(value)}
         />
       ) : (
         !live && (
-          <ConnectionScreen
-            status={failed ? (lost ? "disconnected" : "error") : "connecting"}
-            message={tr("guest.title")}
-            errorDetail={lost?.reason}
-            disconnectedMessage={tr("guest.lost")}
-            unavailable={stopped}
-            onManualRetry={
-              opened?.kind === "gone" ? undefined : () => void open()
-            }
-            onClose={tabId ? undefined : false}
+          <NotWatching
+            opened={opened}
+            lost={lost}
+            byLink={"link" in source}
+            inTab={!!tabId}
+            onRetry={() => void open()}
           />
         )
       )}
     </Pane>
+  );
+}
+
+/** On its way in, or why it is not. */
+function NotWatching({
+  opened,
+  lost,
+  byLink,
+  inTab,
+  onRetry,
+}: {
+  opened: Opened | null;
+  lost: { reason?: string } | null;
+  byLink: boolean;
+  inTab: boolean;
+  onRetry: () => void;
+}) {
+  const { t } = useTranslation();
+  const tr = (key: string) => t(`features.session-sharing.${key}`);
+  const gone = opened?.kind === "gone";
+  let status: "connecting" | "error" | "disconnected" = "connecting";
+  if (lost) status = "disconnected";
+  else if (opened?.kind === "failed") status = "error";
+  let stopped: { title: string; hint?: string } | null = null;
+  if (gone) {
+    stopped = {
+      title: tr("guest.gone"),
+      hint: tr(byLink ? "guest.goneHint" : "guest.endedHint"),
+    };
+  } else if (opened?.kind === "busy") stopped = { title: tr("guest.busy") };
+
+  return (
+    <ConnectionScreen
+      status={status}
+      message={tr("guest.title")}
+      errorDetail={lost?.reason}
+      disconnectedMessage={tr("guest.lost")}
+      unavailable={stopped}
+      onManualRetry={gone ? undefined : onRetry}
+      onClose={inTab ? undefined : false}
+    />
   );
 }
 
