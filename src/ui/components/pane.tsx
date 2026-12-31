@@ -73,7 +73,7 @@ export function ToolRow({
   children,
   onWheel,
   ...props
-}: React.HTMLAttributes<HTMLDivElement> & { edge?: PaneEdge }) {
+}: React.HTMLAttributes<HTMLElement> & { edge?: PaneEdge }) {
   return (
     <Pane
       role="toolbar"
