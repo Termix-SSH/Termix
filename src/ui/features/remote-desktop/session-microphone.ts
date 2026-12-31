@@ -35,14 +35,20 @@ export type SessionMicrophone = ReturnType<typeof createSessionMicrophone>;
  * Made once for a tab and kept over a reconnect, so a muted microphone never
  * comes back on by itself.
  */
-export function createSessionMicrophone(capture = startCapture) {
+export function createSessionMicrophone(
+  capture = startCapture,
+  { shared = false }: { shared?: boolean } = {},
+) {
   const listeners = createListeners();
   let state: MicrophoneState = "idle";
   let client: Guacamole.Client | null = null;
   let format: MicrophoneFormat | null = null;
   let muted = false;
-  /** Only a click turns it on again. */
-  let held = false;
+  /**
+   * Only a click turns it on. On a host someone else shared, they picked the
+   * setting and not the person whose voice it is.
+   */
+  let held = shared;
   let viewOnly = false;
   let open: { stop: () => void; setMuted: (muted: boolean) => void } | null =
     null;
@@ -222,8 +228,12 @@ export const useMicrophoneState = (
   useSyncExternalStore(microphone.subscribe, microphone.getState);
 
 /** One tab's microphone, off once the desktop app locks. */
-export function useSessionMicrophone(): SessionMicrophone {
-  const [microphone] = useState(() => createSessionMicrophone());
+export function useSessionMicrophone(
+  host: { isShared?: unknown } | null,
+): SessionMicrophone {
+  const [microphone] = useState(() =>
+    createSessionMicrophone(startCapture, { shared: host?.isShared === true }),
+  );
   useEffect(
     () => desktopBridge()?.appLock?.onLocked?.(microphone.hold),
     [microphone],

@@ -24,14 +24,14 @@ function fakeClient() {
   return { client, createAudioStream, streams };
 }
 
-function setup() {
+function setup(options?: { shared?: boolean }) {
   const devices: (MicrophoneCapture & CaptureEvents)[] = [];
   const capture = vi.fn(async (_format: unknown, events: CaptureEvents) => {
     const device = { ...events, setMuted: vi.fn(), stop: vi.fn() };
     devices.push(device);
     return device;
   });
-  const microphone = createSessionMicrophone(capture);
+  const microphone = createSessionMicrophone(capture, options);
   const made = fakeClient();
   microphone.attach(made.client);
   return { ...made, capture, devices, microphone };
@@ -60,6 +60,17 @@ describe("the microphone of an RDP session", () => {
     );
     devices[0].onPcm(new Uint8Array([1, 2, 3]));
     expect(streams[0].sendBlob).toHaveBeenCalledWith(btoa("\x01\x02\x03"));
+  });
+
+  it("waits for a click on a host someone else shared", async () => {
+    const { microphone, capture } = setup({ shared: true });
+    microphone.wanted(WANTS);
+    await flush();
+    expect(capture).not.toHaveBeenCalled();
+    expect(microphone.getState()).toBe("off");
+    microphone.press();
+    await flush();
+    expect(microphone.getState()).toBe("live");
   });
 
   it("sends silence while muted", async () => {

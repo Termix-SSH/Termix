@@ -292,9 +292,9 @@ const GuacamoleAppInner = React.forwardRef<
   useEffect(() => {
     if (ended) monitorWindows.closeAll();
   }, [ended, monitorWindows]);
-  const microphone = useSessionMicrophone();
   const rootRef = useRef<HTMLElement>(null);
   const savedHost = useHost(hostId ? String(hostId) : undefined);
+  const microphone = useSessionMicrophone(savedHost);
   // The Share button shows once the server said sharing is on.
   useSharing();
   const screen = useSessionFullscreen(rootRef);

@@ -118,7 +118,7 @@
 - RDP sessions can use up to four monitors, each in its own window. Add one from Monitors in the session's toolbar. The windows land on your other screens where the browser can tell where those are, or you drag them over, and closing one takes that monitor away
 - Copy and paste pictures and files in RDP sessions. Files copied in the session show as a download in the toolbar, and in the desktop app they go on your clipboard. Files from your computer can be pasted or dropped on the session. The upload, download and copy limits of a host apply
 - The sound of an RDP session can play here, play on the server or stay off, for a host, for your own hosts and in Quick Connect. Files and rdp links with an audiomode set it too
-- Use this computer's microphone in RDP sessions. It is off until you turn on Microphone for a host, your browser asks once a program on the server listens, and the session's toolbar shows when it is on, with mute. It stops when you share the session, and needs https or localhost
+- Use this computer's microphone in RDP sessions. It is off until you turn on Microphone for a host, your browser asks once a program on the server listens, and the session's toolbar shows when it is on, with mute. On a host someone shared with you it waits for your click. It stops when you share the session, and needs https or localhost
 - Import .rdp files. An RD Gateway comes along from them and from mRemoteNG, Royal TS and Remmina
 - A CSV file from Remote Desktop Manager and similar tools keeps the Windows domain, the MAC address for Wake-on-LAN and folders split with a backslash
 - The import from another app opens from the empty Hosts page, the first run and Find anything, also by the other app's name

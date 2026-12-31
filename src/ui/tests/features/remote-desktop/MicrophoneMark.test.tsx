@@ -139,7 +139,7 @@ it("turns off when the desktop app locks", () => {
   try {
     let made: SessionMicrophone | null = null;
     const Session = () => {
-      made = useSessionMicrophone();
+      made = useSessionMicrophone(null);
       return null;
     };
     const { unmount } = render(<Session />);
