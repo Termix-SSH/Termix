@@ -1,5 +1,6 @@
 import type { Request, Response, Router } from "express";
 import type { FeatureContext } from "../types.js";
+import { untilAborted } from "../../hosts/connect/until-aborted.js";
 import type { SnippetRepository } from "./repository.js";
 import {
   createSnippetExecutionResult,
@@ -96,9 +97,15 @@ export async function executeOnHost(
   let connection: Awaited<ReturnType<typeof ctx.ssh.connect>> | undefined;
   let streams: { stdout: OutputTail; stderr: OutputTail } | undefined;
   try {
-    connection = await ctx.ssh.connect(targetId, {
+    const opening = ctx.ssh.connect(targetId, {
       purpose: "plugin",
       timeoutMs: 30000,
+    });
+    // Stop does not wait for a slow connect. One that still arrives is closed.
+    connection = await untilAborted(opening, limits.signal).catch((error) => {
+      if (!limits.signal?.aborted) throw error;
+      void opening.then((late) => late.dispose()).catch(() => {});
+      throw new RunStoppedError();
     });
 
     // Fields are part of the configuration, so "connect" does not read them.

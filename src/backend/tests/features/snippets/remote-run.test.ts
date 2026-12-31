@@ -94,6 +94,25 @@ describe("running a command on a host", () => {
     expect(body).toMatchObject({ stopped: true, output: "half way" });
   });
 
+  it("stops while a host is still connecting and closes it later", async () => {
+    const dispose = vi.fn();
+    let arrive = () => {};
+    const ctx = {
+      ssh: {
+        connect: () =>
+          new Promise((resolve) => {
+            arrive = () => resolve({ dispose });
+          }),
+      },
+    } as unknown as FeatureContext;
+    const stopping = new AbortController();
+    const running = run(ctx, {}, stopping.signal);
+    stopping.abort();
+    expect((await running).body).toMatchObject({ stopped: true });
+    arrive();
+    await vi.waitFor(() => expect(dispose).toHaveBeenCalled());
+  });
+
   it("does not start a command once the run is stopped", async () => {
     const ran = vi.fn();
     const { ctx } = host(ran);
