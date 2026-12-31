@@ -1,11 +1,8 @@
 import { DEFAULT_MAX } from "@/features/snippets/homepage";
 import { ZapIcon } from "@/components/icons";
 import { lazyPart } from "@/lib/lazy-part";
-import {
-  GRID_SIZE,
-  type SnippetsWidgetConfig,
-  type WidgetDefinition,
-} from "./homepage";
+import { type SnippetsWidgetConfig } from "./homepage";
+import { GRID_SIZE, type WidgetDefinition } from "@/registry/homepage-widget";
 
 const SnippetsWidget = lazyPart(() =>
   import("./SnippetsWidget").then((m) => m.SnippetsWidget),

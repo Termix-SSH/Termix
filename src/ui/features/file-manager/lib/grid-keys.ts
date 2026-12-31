@@ -30,7 +30,7 @@ export function isKeyForSomethingElse(
   );
 }
 
-function pickFiles(onPicked: (files: FileList) => void) {
+export function pickFiles(onPicked: (files: FileList) => void) {
   const input = document.createElement("input");
   input.type = "file";
   input.multiple = true;

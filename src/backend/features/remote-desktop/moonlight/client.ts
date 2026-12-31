@@ -1,6 +1,7 @@
 import http, { type IncomingMessage } from "node:http";
 import https from "node:https";
 import { StringDecoder } from "node:string_decoder";
+import { isRecord } from "../../../utils/values.js";
 
 const REQUEST_TIMEOUT_MS = 15_000;
 /** Real answers are a few KB. */
@@ -165,9 +166,6 @@ async function* readLines(response: IncomingMessage): AsyncGenerator<string> {
 
 type Json = Record<string, unknown>;
 
-const isObject = (value: unknown): value is Json =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
 /** One JSON object from Moonlight Web, or an error a person can read. */
 function readObject(text: string): Json {
   let parsed: unknown = null;
@@ -176,7 +174,7 @@ function readObject(text: string): Json {
   } catch {
     // Reported below with everything else that is not an object.
   }
-  if (isObject(parsed)) return parsed;
+  if (isRecord(parsed)) return parsed;
   throw new MoonlightError(
     "refused",
     "Moonlight Web sent an answer Termix can't read",
@@ -211,7 +209,7 @@ async function ensureOk(
 }
 
 function toHost(value: unknown): MoonlightHost {
-  const raw = isObject(value) ? value : {};
+  const raw = isRecord(value) ? value : {};
   return {
     id: Number(raw.host_id),
     name: String(raw.name ?? ""),
@@ -371,7 +369,7 @@ export function createMoonlightClient(
       });
       const { apps } = readObject(await readText(response));
       if (!Array.isArray(apps)) return [];
-      return apps.filter(isObject).map((app) => ({
+      return apps.filter(isRecord).map((app) => ({
         id: Number(app.app_id),
         title: String(app.title ?? ""),
       }));

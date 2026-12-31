@@ -52,7 +52,7 @@ export function usePluginComponent(id: string): AnyComponent | undefined {
 }
 
 /** A single plugin page: its own component, else the app's placeholder. */
-function useOwnOrForeignComponent(id: string): AnyComponent | undefined {
+export function useOwnOrForeignComponent(id: string): AnyComponent | undefined {
   const own = usePluginComponent(id);
   const foreign = getForeignRuntime()!.useComponent(id);
   return own ?? foreign;

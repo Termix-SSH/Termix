@@ -71,10 +71,6 @@ function derivePublicKey(
   }
 }
 
-function errorText(error: unknown): string {
-  return getErrorMessage(error);
-}
-
 /**
  * A certificate is read by sshd, not by a shell, so keep it to one line of a
  * type sshd knows. A pasted private key, a PEM block or a second line would
@@ -129,7 +125,7 @@ export function createPluginCredentials({
     } catch (error) {
       await audit("credentials_read", details, {
         success: false,
-        errorMessage: errorText(error),
+        errorMessage: getErrorMessage(error),
       });
       throw error;
     }
@@ -164,7 +160,7 @@ export function createPluginCredentials({
       } catch (error) {
         await audit("credentials_list_keys", "saved SSH keys", {
           success: false,
-          errorMessage: errorText(error),
+          errorMessage: getErrorMessage(error),
         });
         throw error;
       }
@@ -195,7 +191,7 @@ export function createPluginCredentials({
       } catch (error) {
         await audit("credentials_list", "saved credentials", {
           success: false,
-          errorMessage: errorText(error),
+          errorMessage: getErrorMessage(error),
         });
         throw error;
       }
@@ -239,7 +235,7 @@ export function createPluginCredentials({
       } catch (error) {
         await audit("credentials_create_key", details, {
           success: false,
-          errorMessage: errorText(error),
+          errorMessage: getErrorMessage(error),
         });
         throw error;
       }
@@ -278,7 +274,7 @@ export function createPluginCredentials({
       } catch (error) {
         await audit("credentials_set_certificate", details, {
           success: false,
-          errorMessage: errorText(error),
+          errorMessage: getErrorMessage(error),
         });
         throw error;
       }
@@ -327,7 +323,7 @@ export function createPluginCredentials({
       } catch (error) {
         await audit("credentials_public_key", details, {
           success: false,
-          errorMessage: errorText(error),
+          errorMessage: getErrorMessage(error),
         });
         throw error;
       }
@@ -351,7 +347,7 @@ export function createPluginCredentials({
       } catch (error) {
         await audit("credentials_resolve_key", details, {
           success: false,
-          errorMessage: errorText(error),
+          errorMessage: getErrorMessage(error),
         });
         throw error;
       }

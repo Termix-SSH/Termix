@@ -31,6 +31,7 @@ import {
   type WireRow,
 } from "../store.js";
 import { sameValue, sentFields } from "../wire.js";
+import { isRecord } from "../../utils/values.js";
 
 interface Kept {
   fields: Record<string, { sent: unknown; stored: unknown }>;
@@ -128,13 +129,10 @@ export async function noteKept(
   );
 }
 
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  !!value && typeof value === "object" && !Array.isArray(value);
-
 /** `now` with what was sent wherever it still is what was stored then. */
 function putBack(now: unknown, stored: unknown, sent: unknown): unknown {
   if (sameValue(now, stored)) return sent;
-  if (!isObject(now) || !isObject(stored) || !isObject(sent)) return now;
+  if (!isRecord(now) || !isRecord(stored) || !isRecord(sent)) return now;
   const out = { ...now };
   for (const [key, value] of Object.entries(sent)) {
     out[key] = putBack(now[key], stored[key], value);

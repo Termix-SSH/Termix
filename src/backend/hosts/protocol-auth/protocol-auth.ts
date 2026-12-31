@@ -38,6 +38,7 @@ import {
 } from "./registry.js";
 import { ownerKey } from "./logins.js";
 import type { ProtocolAuthSummary } from "./summary.js";
+import { isRecord } from "../../utils/values.js";
 const PROTOCOL_AUTH_TYPES = ["direct", "credential", "none"] as const;
 type ProtocolAuthType = (typeof PROTOCOL_AUTH_TYPES)[number];
 
@@ -71,10 +72,6 @@ export class ProtocolAuthWriteError extends Error {
     super(message);
     this.name = "ProtocolAuthWriteError";
   }
-}
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return !!value && typeof value === "object" && !Array.isArray(value);
 }
 
 function str(value: unknown): string {
@@ -162,11 +159,11 @@ export function readProtocolAuthPayload(
   hostData: Record<string, unknown>,
 ): ProtocolAuthPatch | null {
   const patch: ProtocolAuthPatch = new Map();
-  if (isObject(hostData.protocolAuth)) {
+  if (isRecord(hostData.protocolAuth)) {
     for (const [id, value] of Object.entries(hostData.protocolAuth)) {
       if (!findHostProtocol(id)) continue;
       if (value === null) patch.set(id, null);
-      else if (isObject(value)) patch.set(id, value as ProtocolAuthInput);
+      else if (isRecord(value)) patch.set(id, value as ProtocolAuthInput);
     }
   } else {
     for (const protocol of listHostProtocols()) {
@@ -251,7 +248,7 @@ export function mergeProtocolLogin(
     input.credentialId === undefined
       ? (current?.credentialId ?? null)
       : asCredentialId(input.credentialId);
-  const sent = isObject(input.fields) ? input.fields : {};
+  const sent = isRecord(input.fields) ? input.fields : {};
   return {
     protocol: protocolId,
     authType,
@@ -433,7 +430,7 @@ function summarize(
   let fields: Record<string, string> = {};
   try {
     const parsed = row.fields ? JSON.parse(row.fields) : {};
-    if (isObject(parsed)) {
+    if (isRecord(parsed)) {
       fields = Object.fromEntries(
         Object.entries(parsed).filter(
           (entry): entry is [string, string] => typeof entry[1] === "string",
@@ -734,13 +731,13 @@ export function fromPortableLogin(
   value: unknown,
   credentialId: number | null,
 ): HostProtocolLogin | null {
-  if (!isObject(value)) return null;
+  if (!isRecord(value)) return null;
   const declared = findHostProtocol(protocolId);
   const secret = new Set(declared ? secretFieldKeys(declared) : []);
   const plain = new Set(declared ? plainFieldKeys(declared) : []);
   const fields: Record<string, string> = {};
   const secretFields: Record<string, string> = {};
-  if (isObject(value.fields)) {
+  if (isRecord(value.fields)) {
     for (const [key, entry] of Object.entries(value.fields)) {
       if (typeof entry !== "string" || !entry) continue;
       if (plain.has(key)) fields[key] = entry;

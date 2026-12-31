@@ -59,8 +59,7 @@ afterEach(() => {
 describe("TotpEnrollment", () => {
   it("turns two-step login on with a code and shows backup codes", async () => {
     const create = vi.fn(() => "blob:x");
-    const revoke = vi.fn();
-    Object.assign(URL, { createObjectURL: create, revokeObjectURL: revoke });
+    Object.assign(URL, { createObjectURL: create, revokeObjectURL: vi.fn() });
     await show();
     expect(screen.getByText("enrollment.off")).toBeTruthy();
     await click("enrollment.enable");
@@ -88,7 +87,6 @@ describe("TotpEnrollment", () => {
 
     await click("enrollment.downloadBackup");
     expect(create).toHaveBeenCalled();
-    expect(revoke).toHaveBeenCalledWith("blob:x");
 
     await click("enrollment.done");
     expect(screen.getByText("enrollment.on")).toBeTruthy();

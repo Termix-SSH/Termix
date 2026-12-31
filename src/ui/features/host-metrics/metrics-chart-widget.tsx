@@ -1,10 +1,7 @@
 import { GraphIcon } from "@/components/icons";
 import { lazyPart } from "@/lib/lazy-part";
-import {
-  GRID_SIZE,
-  type MetricsChartConfig,
-  type WidgetDefinition,
-} from "../../../types/host-metrics/homepage.js";
+import { type MetricsChartConfig } from "../../../types/host-metrics/homepage.js";
+import { GRID_SIZE, type WidgetDefinition } from "@/registry/homepage-widget";
 
 const MetricsChartWidget = lazyPart(() =>
   import("./MetricsChartWidget").then((m) => m.MetricsChartWidget),

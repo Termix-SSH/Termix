@@ -1,6 +1,6 @@
 import { pluginsChanged } from "@/lib/change-events";
 import type { ResourceKey } from "i18next";
-import type { FrontendModule, PluginManifest } from "@/app-api";
+import type { FrontendModule } from "@/app-api";
 import i18n, { featureStrings, setPluginLocaleResolver } from "@/i18n/i18n";
 import { importFeatureFrontend } from "@/registry/feature-frontends";
 import { setGuestRuntime } from "./guest-runtime";
@@ -18,6 +18,7 @@ import {
 } from "@/registry/plugin-store";
 import { reportFrameFailure } from "./frames/frame-failures";
 import { dropFrameToken } from "./frames/frame-token";
+import { manifestFor } from "./manifest-for";
 
 /**
  * Loads plugin frontends into the running shell.
@@ -293,25 +294,6 @@ async function activateFramed(summary: PluginSummary): Promise<void> {
     setFrontendState(summary.id, "failed", message);
     reportFrameFailure(summary.name || summary.id, message);
   }
-}
-
-/** The manifest subset the browser has. The full one stays on the server. */
-function manifestFor(summary: PluginSummary): PluginManifest {
-  return {
-    id: summary.id,
-    name: summary.name,
-    version: summary.version,
-    description: "",
-    author: { name: "" },
-    license: "",
-    category: "",
-    engine: { termix: "", api: "2" },
-    capabilities: summary.capabilities ?? [],
-    dependencies: summary.dependencies,
-    optionalDependencies: summary.optionalDependencies,
-    contributes: summary.contributes as PluginManifest["contributes"],
-    icon: summary.icon,
-  };
 }
 
 const loadedNamespaceVersions = new Map<string, string>();

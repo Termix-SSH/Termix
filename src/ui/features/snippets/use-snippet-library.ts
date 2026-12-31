@@ -15,6 +15,7 @@ import { type Snippet, type SnippetFolder } from "./types";
 import { apiErrorMessage } from "@/lib/error-message";
 import { flatShape } from "@/edit-conflict/merge";
 import { saveMerged, type AskConflict } from "@/edit-conflict/save";
+import { saveFile } from "@/lib/save-file";
 
 const SNIPPET_SHAPE = flatShape<SnippetFormValues>(SNIPPET_FIELDS);
 
@@ -271,17 +272,10 @@ export function useSnippetLibrary(enabled: boolean) {
   async function exportAll() {
     try {
       const data = await client.export();
-      const blob = new Blob([JSON.stringify(data, null, 2)], {
-        type: "application/json",
-      });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "termix-snippets.json";
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
+      saveFile(
+        "termix-snippets.json",
+        new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+      );
       toast.success(t("exportSuccess"));
     } catch (err) {
       toast.error(apiErrorMessage(err, t("exportFailed")));

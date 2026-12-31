@@ -101,10 +101,6 @@ function describe(host: number | SshConnectHost): string {
   return `host ${typeof host === "number" ? host : host.id}`;
 }
 
-function messageOf(error: unknown): string {
-  return getErrorMessage(error);
-}
-
 function savedIdOf(target: HostTarget): number | undefined {
   return typeof target.host === "number" ? target.host : target.savedId;
 }
@@ -263,7 +259,7 @@ export function createHostConnections({ owner, bag, audit }: Deps) {
     } catch (error) {
       await audit("ssh_connect", describe(target.host), {
         success: false,
-        errorMessage: messageOf(error),
+        errorMessage: getErrorMessage(error),
       });
       throw error;
     }
@@ -305,7 +301,7 @@ export function createHostConnections({ owner, bag, audit }: Deps) {
         captured(result.code, result.stderr);
         return result;
       } catch (error) {
-        const errorMessage = messageOf(error);
+        const errorMessage = getErrorMessage(error);
         await audit("ssh_exec", details, { success: false, errorMessage });
         captured(null, errorMessage);
         throw error;
@@ -459,7 +455,7 @@ export function createHostConnections({ owner, bag, audit }: Deps) {
       } catch (error) {
         await audit("ssh_open_transport", describe(host), {
           success: false,
-          errorMessage: messageOf(error),
+          errorMessage: getErrorMessage(error),
         });
         throw error;
       }

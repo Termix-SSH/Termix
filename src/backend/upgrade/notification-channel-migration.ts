@@ -29,6 +29,7 @@ import {
   tableExists,
 } from "../crypto/migration/raw-rows.js";
 import { getErrorMessage } from "../utils/error-message.js";
+import { isOn, syncIdSequence } from "./stored-rows.js";
 
 const TARGET = "p_alerts_channels";
 const ALERTS_ID = "alerts";
@@ -49,18 +50,6 @@ interface NotificationChannelMigrationResult {
   moved: number;
   /** Configs sealed with the installation key. */
   sealed: number;
-}
-
-function isOn(value: unknown): boolean {
-  return value === true || value === 1 || value === "1" || value === "t";
-}
-
-/** Explicit ids leave a Postgres sequence behind them. */
-async function syncSequence(): Promise<void> {
-  if (resolveDatabaseDialect() !== "postgres") return;
-  await runStatement(
-    sql`SELECT setval(pg_get_serial_sequence(${TARGET}, 'id'), (SELECT COALESCE(MAX(id), 1) FROM ${sql.identifier(TARGET)}))`,
-  );
 }
 
 /** The config in plain JSON, or null while the owner's key is closed. */
@@ -118,7 +107,7 @@ async function copyChannels(
     copied = true;
     result.moved++;
   }
-  if (copied) await syncSequence();
+  if (copied) await syncIdSequence(TARGET);
 }
 
 async function sealConfigs(

@@ -10,6 +10,7 @@ import { apiErrorMessage } from "@/lib/error-message";
 import { withStepUp } from "@/auth/with-step-up";
 
 import { kit } from "@/components/kit-looks";
+import { saveFile } from "@/lib/save-file";
 type Step = "idle" | "setup" | "verify" | "backup";
 
 interface SetupResponse {
@@ -126,13 +127,10 @@ export function TotpEnrollment() {
   }
 
   function downloadBackupCodes() {
-    const blob = new Blob([backupCodes.join("\n")], { type: "text/plain" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "termix-backup-codes.txt";
-    a.click();
-    URL.revokeObjectURL(url);
+    saveFile(
+      "termix-backup-codes.txt",
+      new Blob([backupCodes.join("\n")], { type: "text/plain" }),
+    );
   }
 
   return (

@@ -18,6 +18,7 @@ import {
 import type { FeatureContext } from "../types.js";
 import { createPageAgent, type Dial } from "./connect.js";
 import type { WebEndpoint } from "./config.js";
+import { urlHost } from "../../utils/url-host.js";
 
 export const PAGE_PATH = "/p";
 export const SOCKET_PATH = "/socket";
@@ -59,11 +60,6 @@ export function cleanBase(value: unknown): string {
     !/\/\.\.?(?:\/|$)/.test(value)
     ? value
     : DEFAULT_BASE;
-}
-
-/** An IPv6 address needs brackets in a URL. */
-export function urlHost(host: string): string {
-  return host.includes(":") && !host.startsWith("[") ? `[${host}]` : host;
 }
 
 /** Everything about a page as it was saved, so an edit opens a new session. */

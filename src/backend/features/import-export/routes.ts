@@ -1,8 +1,5 @@
 import type { Request, Response, Router } from "express";
-import {
-  PluginCapabilityError,
-  type PluginHostImportResult,
-} from "../../plugins/sdk/backend.js";
+import { PluginCapabilityError } from "../../plugins/sdk/backend.js";
 import type { FeatureContext } from "../types.js";
 import { logAndFail } from "../shared/responses.js";
 import { jumpChains } from "../../hosts/import/jump-chains.js";
@@ -10,25 +7,11 @@ import { renderSshConfig } from "../../hosts/import/ssh-config-export.js";
 import type { ImportFile } from "./importers/types.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 import { MAX_IMPORT_HOSTS } from "../../../types/app-import.js";
+import { importResponse } from "../../hosts/import/host-import.js";
 
 // Remmina and SecureCRT keep one file for each host.
 const MAX_APP_FILES = 2500;
 const MAX_APP_FILE_CHARS = 10 * 1024 * 1024;
-
-function summary(result: PluginHostImportResult): string {
-  return `Import completed: ${result.success} created, ${result.updated} updated, ${result.skipped} skipped, ${result.failed} failed`;
-}
-
-function importResponse(result: PluginHostImportResult) {
-  return {
-    message: summary(result),
-    success: result.success,
-    updated: result.updated,
-    skipped: result.skipped,
-    failed: result.failed,
-    errors: result.errors,
-  };
-}
 
 function fail(
   ctx: FeatureContext,

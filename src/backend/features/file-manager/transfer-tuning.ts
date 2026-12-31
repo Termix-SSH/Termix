@@ -269,17 +269,26 @@ export function updateTransferProfile(
   };
 }
 
+/** The entry of a host, unless it is too old to go by. */
+function freshEntry<T extends { updatedAt: number }>(
+  entries: Map<string, T>,
+  key: string,
+  now: number,
+): T | undefined {
+  const id = profileId(key);
+  const entry = entries.get(id);
+  if (!entry) return undefined;
+  if (now - entry.updatedAt <= PROFILE_TTL_MS) return entry;
+  entries.delete(id);
+  queuePersist();
+  return undefined;
+}
+
 export function getTransferProfile(
   key: string,
   now = Date.now(),
 ): TransferPerformanceProfile | undefined {
-  const id = profileId(key);
-  const profile = profiles.get(id);
-  if (!profile) return undefined;
-  if (now - profile.updatedAt <= PROFILE_TTL_MS) return profile;
-  profiles.delete(id);
-  queuePersist();
-  return undefined;
+  return freshEntry(profiles, key, now);
 }
 
 export function recordTransferProfile(
@@ -297,13 +306,7 @@ function getDirectRouteProfile(
   key: string,
   now = Date.now(),
 ): DirectRouteProfile | undefined {
-  const id = profileId(key);
-  const profile = directRoutes.get(id);
-  if (!profile) return undefined;
-  if (now - profile.updatedAt <= PROFILE_TTL_MS) return profile;
-  directRoutes.delete(id);
-  queuePersist();
-  return undefined;
+  return freshEntry(directRoutes, key, now);
 }
 
 export function recordDirectRouteBenchmark(

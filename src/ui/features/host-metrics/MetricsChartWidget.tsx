@@ -8,15 +8,11 @@ import { useHost, useTranslation } from "@/app-api";
 import {
   type MetricsChartConfig,
   type MetricsChartMetric,
-  type WidgetComponentProps,
 } from "../../../types/host-metrics/homepage.js";
 import { type MetricsHistoryRow, useHostMetricsApi } from "./host-metrics-api";
 import { tokenColor } from "@/theme/token-color";
 import { netRate } from "../../../types/host-metrics/net-rate.js";
-
-function getAccentColor(): string {
-  return tokenColor("accent");
-}
+import { type WidgetComponentProps } from "@/registry/homepage-widget";
 
 /** The values to draw. Network samples are counters, so they become MB/s. */
 export function metricValues(
@@ -176,7 +172,7 @@ export function MetricsChartWidget({
     }, 60_000);
   }, [hostId, metric, range, getMetricsHistory]);
 
-  const accent = getAccentColor();
+  const accent = tokenColor("accent");
   const current = values.length > 0 ? values[values.length - 1] : null;
   const unit = getMetricUnit(metric);
   const label = getMetricLabel(metric, t);

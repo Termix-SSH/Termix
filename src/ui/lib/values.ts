@@ -17,3 +17,9 @@ export function sameValue(a: unknown, b: unknown): boolean {
     return false;
   }
 }
+
+/** A port in a form, typed or picked. */
+export function isValidPort(value: unknown): boolean {
+  const port = Number(value);
+  return Number.isInteger(port) && port >= 1 && port <= 65535;
+}

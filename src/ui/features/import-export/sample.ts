@@ -1,4 +1,6 @@
 /** The file the Download Sample menu item saves. */
+import { saveFile } from "@/lib/save-file";
+
 export const SAMPLE_HOSTS = {
   hosts: [
     {
@@ -38,15 +40,8 @@ export const SAMPLE_HOSTS = {
 };
 
 export function downloadJson(fileName: string, value: unknown): void {
-  const blob = new Blob([JSON.stringify(value, null, 2)], {
-    type: "application/json",
-  });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = fileName;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  saveFile(
+    fileName,
+    new Blob([JSON.stringify(value, null, 2)], { type: "application/json" }),
+  );
 }

@@ -362,14 +362,12 @@ describe("useSnippetLibrary", () => {
 
   it("exports everything as a file", async () => {
     const create = vi.fn(() => "blob:x");
-    const revoke = vi.fn();
-    Object.assign(URL, { createObjectURL: create, revokeObjectURL: revoke });
+    Object.assign(URL, { createObjectURL: create, revokeObjectURL: vi.fn() });
     const { result } = await loaded();
     await act(async () => {
       await result.current.exportAll();
     });
     expect(create).toHaveBeenCalled();
-    expect(revoke).toHaveBeenCalledWith("blob:x");
     expect(h.toast.success).toHaveBeenCalledWith("exportSuccess");
 
     h.client.export.mockRejectedValueOnce(new Error("x"));

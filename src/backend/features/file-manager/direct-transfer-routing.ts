@@ -1,5 +1,6 @@
 import { trimEnd } from "./trim.js";
 import { shellQuote } from "../../../types/shell-quote.js";
+import { urlHost } from "../../utils/url-host.js";
 export interface DirectTransferEndpoint {
   host: string;
   port: number;
@@ -36,12 +37,8 @@ export function shouldBenchmarkDirectTransfer(totalBytes: number): boolean {
   return totalBytes >= DIRECT_TRANSFER_MIN_BYTES;
 }
 
-function formatHost(host: string): string {
-  return host.includes(":") && !host.startsWith("[") ? `[${host}]` : host;
-}
-
 function buildDirectSshCommand(endpoint: DirectTransferEndpoint): string {
-  const target = `${endpoint.username}@${formatHost(endpoint.host)}`;
+  const target = `${endpoint.username}@${urlHost(endpoint.host)}`;
   return [
     "ssh",
     "-o BatchMode=yes",
@@ -65,7 +62,7 @@ export function buildDirectRsyncCommand(
   destIsDirectory: boolean,
 ): string {
   const sshTransport = buildDirectSshCommand(endpoint).replace(/ '[^']+'$/, "");
-  const targetHost = `${endpoint.username}@${formatHost(endpoint.host)}`;
+  const targetHost = `${endpoint.username}@${urlHost(endpoint.host)}`;
   const targetPath = destIsDirectory
     ? `${trimEnd(destPath) || "/"}/`
     : destPath;

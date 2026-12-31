@@ -19,6 +19,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { copyToClipboard } from "@/lib/clipboard";
 import { cn } from "@/lib/utils";
 import { getErrorMessage } from "@/lib/error-message";
+import { saveFile } from "@/lib/save-file";
 
 const FOLLOW_MS = 3000;
 // More lines than this make the page crawl. Copy and download keep them all.
@@ -128,16 +129,8 @@ export function LogPane({
     if (node && stick.current) node.scrollTop = node.scrollHeight;
   }, [drawn.length, lines]);
 
-  const download = () => {
-    const url = URL.createObjectURL(
-      new Blob([all.join("\n")], { type: "text/plain" }),
-    );
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = fileName;
-    link.click();
-    URL.revokeObjectURL(url);
-  };
+  const download = () =>
+    saveFile(fileName, new Blob([all.join("\n")], { type: "text/plain" }));
 
   const copy = async () => {
     if (await copyToClipboard(visible.join("\n"))) {

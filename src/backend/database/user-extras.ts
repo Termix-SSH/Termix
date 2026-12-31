@@ -210,7 +210,7 @@ interface ExtrasSummary {
 }
 
 /** Older exports lack these tables. */
-function read(db: Database.Database, table: string): Row[] {
+export function readTable(db: Database.Database, table: string): Row[] {
   const exists = db
     .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?")
     .get(table);
@@ -238,7 +238,7 @@ async function importFolders(
     (await repository.listFolders(userId)).map(({ name }) => name),
   );
   const order: Array<{ name: string; sortOrder: number }> = [];
-  for (const row of read(db, "ssh_folders")) {
+  for (const row of readTable(db, "ssh_folders")) {
     const name = String(row.name ?? "");
     if (!name || taken.has(name)) {
       summary.skipped++;
@@ -267,7 +267,7 @@ async function importSmartFolders(
   const taken = new Set(
     (await repository.listByUserId(userId)).map(({ name }) => name),
   );
-  for (const row of read(db, "smart_folders")) {
+  for (const row of readTable(db, "smart_folders")) {
     const name = String(row.name ?? "");
     if (!name || taken.has(name) || taken.size >= MAX_SMART_FOLDERS) {
       summary.skipped++;
@@ -289,7 +289,7 @@ async function importTemplates(
   const taken = new Set(
     (await repository.listByUserId(userId)).map(({ name }) => name),
   );
-  for (const row of read(db, "host_templates")) {
+  for (const row of readTable(db, "host_templates")) {
     const name = templateName(row.name);
     if (!name || taken.has(name) || taken.size >= MAX_HOST_TEMPLATES) {
       summary.skipped++;
@@ -357,7 +357,7 @@ async function importPreferences(
   userId: string,
   links: ExtraLinks,
 ): Promise<void> {
-  for (const row of read(db, "personal_preferences")) {
+  for (const row of readTable(db, "personal_preferences")) {
     const incoming = parseObject(row.data);
     if (row.kind === "user") {
       await importUserPreference(userId, incoming, links);
@@ -384,7 +384,7 @@ async function importUserSettings(
     activeManifests().map((manifest) => [manifest.id, manifest]),
   );
   const repository = createCurrentPluginSettingsRepository();
-  for (const row of read(db, "user_settings")) {
+  for (const row of readTable(db, "user_settings")) {
     const manifest = manifests.get(String(row.plugin_id));
     const key = String(row.key);
     if (!manifest || CONSENT_SETTINGS.has(`${manifest.id}:${key}`)) continue;
@@ -429,8 +429,8 @@ async function importSources(
       ({ type, name }) => `${type}\n${name}`,
     ),
   );
-  const machines = read(db, "host_source_links");
-  for (const row of read(db, "host_sources")) {
+  const machines = readTable(db, "host_source_links");
+  for (const row of readTable(db, "host_sources")) {
     if (taken.has(`${row.type}\n${row.name}`)) {
       summary.skipped++;
       continue;

@@ -14,13 +14,10 @@ import {
 } from "./resolver.js";
 import { registerPickerRoutes } from "./picker-routes.js";
 import { registerUnlockRoutes } from "./unlock-routes.js";
-import {
-  credentialGuard,
-  errorMessage,
-  referenceFailure,
-} from "./route-helpers.js";
+import { credentialGuard, referenceFailure } from "./route-helpers.js";
 import { isNonEmptyString } from "../../utils/values.js";
 import { clearExternalSecretCache } from "../../hosts/external-secrets.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 function validBaseUrl(raw: unknown): string | null {
   if (!isNonEmptyString(raw)) return null;
@@ -328,7 +325,7 @@ export function registerSecretSourceRoutes(
         await sourceProvider.resolve(ctx.fetch, target, ref);
         res.json({ ok: true, status: "found", source: source.name });
       } catch (error) {
-        const message = errorMessage(error);
+        const message = getErrorMessage(error);
         res.json({
           ok: false,
           status: referenceFailure(message),
@@ -381,7 +378,7 @@ export function registerSecretSourceRoutes(
         const detail = await provider.test(ctx.fetch, target);
         res.json({ ok: true, detail });
       } catch (error) {
-        res.status(200).json({ ok: false, error: errorMessage(error) });
+        res.status(200).json({ ok: false, error: getErrorMessage(error) });
       }
     },
   );

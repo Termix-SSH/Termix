@@ -36,6 +36,7 @@ import {
   createCurrentHostRepository,
   createCurrentSettingsRepository,
 } from "./repositories/factory.js";
+import { readTable } from "./user-extras.js";
 
 type Row = Record<string, unknown>;
 
@@ -53,15 +54,6 @@ interface ImportSummary {
 }
 
 /** Older exports lack some tables. */
-function readTable(importDb: Database.Database, table: string): Row[] {
-  const exists = importDb
-    .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?")
-    .get(table);
-  return exists
-    ? (importDb.prepare(`SELECT * FROM ${table}`).all() as Row[])
-    : [];
-}
-
 function byHostId(rows: Row[]): Map<unknown, Row[]> {
   const byHost = new Map<unknown, Row[]>();
   for (const row of rows) {

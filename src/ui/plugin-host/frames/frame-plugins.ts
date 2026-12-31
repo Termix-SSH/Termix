@@ -37,7 +37,6 @@ import {
 import { createReplay, type Registration, type UseNeed } from "./frame-replay";
 import { useEffect } from "react";
 import type { PluginSummary } from "@/api/plugins-api";
-import type { PluginManifest } from "@/app-api";
 import { isWireFn, type WireComponent } from "@/plugin-frame/protocol";
 import { decode } from "@/plugin-frame/wire";
 import { decodeHostIconValue } from "./host-icons";
@@ -61,6 +60,7 @@ import { trackColdBoot } from "./cold-boot";
 import { frameBlockedReason } from "./frames-blocked";
 import { isGuestRuntime } from "../guest-runtime";
 import { hasUserActivation } from "./user-activation";
+import { manifestFor } from "../manifest-for";
 export {
   MAX_STARTING_FRAMES,
   COLD_LINGER_MS,
@@ -207,23 +207,6 @@ if (typeof window !== "undefined") {
   window.addEventListener("permissionsChanged", forget);
 }
 
-function manifestFor(summary: PluginSummary): PluginManifest {
-  return {
-    id: summary.id,
-    name: summary.name,
-    version: summary.version,
-    description: "",
-    author: { name: "" },
-    license: "",
-    category: "",
-    engine: { termix: "", api: "2" },
-    capabilities: summary.capabilities ?? [],
-    dependencies: summary.dependencies,
-    optionalDependencies: summary.optionalDependencies,
-    contributes: summary.contributes as PluginManifest["contributes"],
-    icon: summary.icon,
-  };
-}
 /** Longest a cold frame keeps its slot while it still answers calls. */
 const COLD_ANSWER_MS = 5_000;
 

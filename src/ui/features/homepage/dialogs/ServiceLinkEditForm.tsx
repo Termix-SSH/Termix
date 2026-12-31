@@ -6,16 +6,12 @@ import { ColorField } from "./ColorField";
 import type { ServiceLinkConfig, WidgetEditFormProps } from "../types.js";
 
 import { tokenColor } from "@/theme/token-color";
-function getAccentColor(): string {
-  return tokenColor("accent");
-}
-
 export function ServiceLinkEditForm({
   config,
   onChange,
 }: WidgetEditFormProps<ServiceLinkConfig>) {
   const { t } = useTranslation();
-  const accent = getAccentColor();
+  const accent = tokenColor("accent");
   const showImage = config.showImage ?? true;
 
   return (

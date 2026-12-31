@@ -63,15 +63,17 @@ interface SwapState {
 
 const restoreDir = (dataDir: string) => path.join(dataDir, DIR);
 
-function readState(dataDir: string): SwapState | null {
+function readNote<T>(dataDir: string, name: string): T | null {
   try {
     return JSON.parse(
-      fs.readFileSync(path.join(restoreDir(dataDir), STATE), "utf8"),
-    ) as SwapState;
+      fs.readFileSync(path.join(restoreDir(dataDir), name), "utf8"),
+    ) as T;
   } catch {
     return null;
   }
 }
+
+const readState = (dataDir: string) => readNote<SwapState>(dataDir, STATE);
 
 function writeJson(file: string, value: unknown): void {
   const temp = `${file}.tmp`;
@@ -293,13 +295,7 @@ export function finishUndo(dataDir: string): void {
 
 /** The last restore whose server did not start, for the first run screen. */
 export function failedRestore(dataDir: string): RestoreNote | null {
-  try {
-    return JSON.parse(
-      fs.readFileSync(path.join(restoreDir(dataDir), FAILED), "utf8"),
-    ) as RestoreNote;
-  } catch {
-    return null;
-  }
+  return readNote<RestoreNote>(dataDir, FAILED);
 }
 
 /** The restored server runs. Returns what to note about it, once. */

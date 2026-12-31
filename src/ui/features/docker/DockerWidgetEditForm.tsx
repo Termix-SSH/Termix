@@ -1,8 +1,9 @@
 import { useHosts, useTranslation } from "@/app-api";
 import { FormRow } from "@/components/form-row";
 import { ToolbarSelect } from "@/components/panel-layout";
-import type { DockerWidgetConfig, WidgetEditFormProps } from "./homepage";
+import type { DockerWidgetConfig } from "./homepage";
 import { dockerEnabled } from "./types";
+import { type WidgetEditFormProps } from "@/registry/homepage-widget";
 
 const NONE = "none";
 

@@ -6,6 +6,7 @@
 import type { PluginHostRecord } from "../../plugins/sdk/backend.js";
 import type { SourceClaim } from "../../hosts/sources/types.js";
 import type { Guest, GuestType } from "./pvesh.js";
+import { parseObject } from "../../utils/values.js";
 
 export interface GuestLink {
   source: "proxmox";
@@ -26,19 +27,9 @@ export interface GuestLink {
   nestedUnder?: number;
 }
 
+/** An object, also when it was stored as JSON text. Empty when it is neither. */
 export function asObject(value: unknown): Record<string, unknown> {
-  if (value && typeof value === "object" && !Array.isArray(value)) {
-    return value as Record<string, unknown>;
-  }
-  if (typeof value !== "string") return {};
-  try {
-    const parsed: unknown = JSON.parse(value);
-    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
-      ? (parsed as Record<string, unknown>)
-      : {};
-  } catch {
-    return {};
-  }
+  return parseObject(value) ?? {};
 }
 
 export function guestLinkOf(proxmoxConfig: unknown): GuestLink | null {

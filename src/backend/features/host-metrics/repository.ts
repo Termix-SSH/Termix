@@ -23,6 +23,7 @@ import {
 } from "./tables.js";
 import { insertId } from "../shared/insert-id.js";
 import type { FeatureDatabase, FeatureTable } from "../types.js";
+import { formatSqlTimestamp } from "../../database/repositories/sql-timestamp.js";
 
 interface HealthResultInput {
   checkId: string;
@@ -90,10 +91,6 @@ type TemplateRow = LayoutTemplateRow & {
 };
 
 /** Timestamps are text in `YYYY-MM-DD HH:MM:SS` UTC, which sorts in time order. */
-export function sqlTimestamp(date: Date): string {
-  return date.toISOString().slice(0, 19).replace("T", " ");
-}
-
 export type HostMetricsRepository = ReturnType<
   typeof createHostMetricsRepository
 >;
@@ -146,7 +143,7 @@ export function createHostMetricsRepository(db: FeatureDatabase) {
     values: Partial<LayoutRow & ChecksRow>,
   ) {
     const drizzle = db.client();
-    const now = sqlTimestamp(new Date());
+    const now = formatSqlTimestamp(new Date());
     const existing = await findOne(table, userId, hostId);
     if (existing) {
       await drizzle
@@ -361,7 +358,7 @@ export function createHostMetricsRepository(db: FeatureDatabase) {
     ): Promise<void> {
       if (results.length === 0) return;
       const drizzle = db.client();
-      const ts = sqlTimestamp(new Date());
+      const ts = formatSqlTimestamp(new Date());
       await drizzle
         .insert(health)
         .values(results.map((result) => ({ ...result, userId, hostId, ts })));
@@ -417,7 +414,9 @@ export function createHostMetricsRepository(db: FeatureDatabase) {
       if (last && nowMs - last.written < SAMPLE_GAP_MS) return;
       const drizzle = db.client();
       const now = new Date(nowMs);
-      await drizzle.insert(history).values({ ...input, ts: sqlTimestamp(now) });
+      await drizzle
+        .insert(history)
+        .values({ ...input, ts: formatSqlTimestamp(now) });
       const entry = last ?? { written: nowMs, pruned: 0 };
       entry.written = nowMs;
       sampleTimes.set(input.hostId, entry);
@@ -429,7 +428,7 @@ export function createHostMetricsRepository(db: FeatureDatabase) {
           .where(
             and(
               eq(history.hostId, input.hostId),
-              lt(history.ts, sqlTimestamp(cutoff)),
+              lt(history.ts, formatSqlTimestamp(cutoff)),
             ),
           );
       }

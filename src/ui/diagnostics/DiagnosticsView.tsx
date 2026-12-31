@@ -61,6 +61,7 @@ import {
 import { ServerLogsView } from "./ServerLogsView";
 
 import { kit } from "@/components/kit-looks";
+import { saveFile } from "@/lib/save-file";
 const PREVIEW_CHARS = 200_000;
 // Radix selects refuse an empty value.
 const ALL_PLUGINS = "__all__";
@@ -160,15 +161,10 @@ export function DiagnosticsView({
 
   const download = () => {
     if (!report || !data) return;
-    const blob = new Blob([report.text], { type: "text/markdown" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = reportFileName(data.madeAt);
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    saveFile(
+      reportFileName(data.madeAt),
+      new Blob([report.text], { type: "text/markdown" }),
+    );
     toast.success(t("diagnostics.downloaded"));
   };
 

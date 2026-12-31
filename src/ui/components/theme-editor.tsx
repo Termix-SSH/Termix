@@ -34,6 +34,7 @@ import {
   type TokenDef,
   type TokenValue,
 } from "@/theme/tokens";
+import { saveFile } from "@/lib/save-file";
 
 type Warning = { fg: string; bg: string; ratio: number };
 
@@ -291,15 +292,10 @@ export function ThemeEditor({
   };
 
   const exportFile = () => {
-    const blob = new Blob([serializeThemeFile(value)], {
-      type: "application/json",
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `${(value.name || "theme").replace(/[^\w-]+/g, "-")}.json`;
-    link.click();
-    URL.revokeObjectURL(url);
+    saveFile(
+      `${(value.name || "theme").replace(/[^\w-]+/g, "-")}.json`,
+      new Blob([serializeThemeFile(value)], { type: "application/json" }),
+    );
   };
 
   const groups = TOKEN_GROUPS.map((group) => {

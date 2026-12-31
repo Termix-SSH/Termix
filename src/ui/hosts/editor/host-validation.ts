@@ -6,16 +6,12 @@ import {
   type HostEditorForm,
   type HostProtocols,
 } from "./host-form-data";
+import { isValidPort } from "@/lib/values";
 
 /** Field keys mapped to an i18n key saying what is wrong. */
 export type HostFormErrors = Partial<
   Record<"ip" | "sshPort" | "webPages" | "wake" | "customFields", string>
 >;
-
-function validPort(port: unknown): boolean {
-  const n = Number(port);
-  return Number.isInteger(n) && n >= 1 && n <= 65535;
-}
 
 /** What is wrong with the Wake-on-LAN fields, as i18n keys. */
 export function wakeErrors(values: unknown): {
@@ -43,7 +39,7 @@ export function validateHostForm(
 ): HostFormErrors {
   const errors: HostFormErrors = {};
   if (!form.ip.trim()) errors.ip = "manage.errorAddressRequired";
-  if (protocols.enableSsh && !validPort(form.sshPort))
+  if (protocols.enableSsh && !isValidPort(form.sshPort))
     errors.sshPort = "manage.errorPortRange";
   // Each page shows its own error in the Web pages section.
   if (hasPageErrors(form.pluginSettings?.["web-endpoint"]))

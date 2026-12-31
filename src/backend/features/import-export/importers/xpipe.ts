@@ -16,6 +16,7 @@ import {
   type ParsedHost,
   type ParseOutput,
 } from "./types.js";
+import { asObject } from "../../../utils/values.js";
 
 type Node = Record<string, unknown>;
 
@@ -57,21 +58,16 @@ export function looksLikeXpipe(text: string): boolean {
   );
 }
 
-const record = (value: unknown): Node =>
-  value && typeof value === "object" && !Array.isArray(value)
-    ? (value as Node)
-    : {};
-
 const str = (value: unknown): string =>
   typeof value === "string" || typeof value === "number" ? String(value) : "";
 
 /** A value XPipe sealed with the vault key. */
 const isSealed = (value: unknown): boolean =>
-  Array.isArray(record(value).secrets);
+  Array.isArray(asObject(value).secrets);
 
 function json(text: string): Node | null {
   try {
-    return record(JSON.parse(text.replace(/^\uFEFF/, "")));
+    return asObject(JSON.parse(text.replace(/^\uFEFF/, "")));
   } catch {
     return null;
   }
@@ -149,7 +145,7 @@ function readVault(files: ImportFile[]): Vault {
 
 /** A host is one address, or the chosen one of several. */
 const addressText = (value: unknown): string =>
-  str(value) || str(record(value).value);
+  str(value) || str(asObject(value).value);
 
 const storeOf = (vault: Vault, id: unknown): Node =>
   vault.entries.get(str(id))?.store ?? {};
@@ -175,8 +171,8 @@ function routeOf(
 
 /** The login a connection holds or points at. */
 function loginOf(vault: Vault, value: unknown): Node | null {
-  const identity = record(value);
-  if (str(identity.type) === "inPlace") return record(identity.identityStore);
+  const identity = asObject(value);
+  if (str(identity.type) === "inPlace") return asObject(identity.identityStore);
   if (str(identity.type) !== "ref") return {};
   let target = vault.entries.get(str(identity.ref));
   const listed = target?.store?.identities;
@@ -200,13 +196,13 @@ function addSecrets(
   files: ImportFile[],
   warnings: ImportWarning[],
 ): void {
-  const password = record(login.password);
+  const password = asObject(login.password);
   const kind = str(password.type);
   let sealed =
     isSealed(login.password) ||
     (!!kind && kind !== "none" && kind !== "prompt");
   if (host.connectionType === "ssh") {
-    const key = record(login.sshIdentity);
+    const key = asObject(login.sshIdentity);
     const type = str(key.type);
     if (type === "file" || type === "certificateFile") {
       const path = str(key.file).replace("<XPIPE_DATA>", "data");
@@ -223,9 +219,9 @@ function addSecrets(
 /** The options of an SSH config block that a host has a place for. */
 function sshOptions(store: Node): Map<string, string> {
   const pairs: [string, string][] = [];
-  const listed = record(store.hostEntry).config;
+  const listed = asObject(store.hostEntry).config;
   if (Array.isArray(listed)) {
-    for (const item of listed.map(record)) {
+    for (const item of listed.map(asObject)) {
       pairs.push([str(item.key), str(item.value)]);
     }
   }
@@ -250,7 +246,7 @@ function fromSshOptions(
   warnings: ImportWarning[],
 ): void {
   const options = sshOptions(store);
-  host.ip = options.get("hostname") ?? str(record(store.hostEntry).name);
+  host.ip = options.get("hostname") ?? str(asObject(store.hostEntry).name);
   host.port = portOf(options.get("port"), "ssh");
   host.username ||= options.get("user") ?? "";
   attachKey(host, files, options.get("identityfile") ?? "", warnings);

@@ -16,10 +16,6 @@ import { useRemoteImage } from "@/lib/remote-image";
 import { kit } from "@/components/kit-looks";
 import { accentMark } from "./accent-mark";
 import { tokenColor } from "@/theme/token-color";
-function getAccentColor(): string {
-  return tokenColor("accent");
-}
-
 const ICON_SIZE_MAP = { sm: 16, md: 24, lg: 32 };
 
 function ServiceTile({
@@ -39,7 +35,7 @@ function ServiceTile({
     setImgFailed(false);
   }, [item.imageUrl, item.url]);
 
-  const accent = item.accentColor || getAccentColor();
+  const accent = item.accentColor || tokenColor("accent");
   const imageUrl = item.imageUrl || (item.url ? getFaviconUrl(item.url) : null);
   const imageSrc = useRemoteImage(imageUrl, "/plugins/homepage/image");
 

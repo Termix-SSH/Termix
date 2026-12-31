@@ -9,7 +9,7 @@ import { credentialStorageAllowed } from "../../hosts/credential-storage.js";
 import { pickResolvedUsername } from "../../hosts/credential-username.js";
 import { isSecretReference } from "../../hosts/external-secrets.js";
 import { hostLock } from "../../hosts/locks.js";
-import { isSecretManagerReference } from "../../hosts/secret-references.js";
+import { isSecretManagerReference } from "../../../types/secret-reference.js";
 import { loginOf, sameLogin, type SavedLogin } from "./logins.js";
 import type { ChangeKind, Login } from "./types.js";
 

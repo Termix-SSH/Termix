@@ -223,8 +223,7 @@ describe("ThemeEditor", () => {
 
   it("exports the theme as a json file", () => {
     const create = vi.fn(() => "blob:x");
-    const revoke = vi.fn();
-    Object.assign(URL, { createObjectURL: create, revokeObjectURL: revoke });
+    Object.assign(URL, { createObjectURL: create, revokeObjectURL: vi.fn() });
     const click = vi
       .spyOn(HTMLAnchorElement.prototype, "click")
       .mockImplementation(function (this: HTMLAnchorElement) {
@@ -239,6 +238,5 @@ describe("ThemeEditor", () => {
     fireEvent.click(screen.getByRole("button", { name: "themeEditor.export" }));
     expect(create).toHaveBeenCalled();
     expect(click).toHaveBeenCalled();
-    expect(revoke).toHaveBeenCalledWith("blob:x");
   });
 });

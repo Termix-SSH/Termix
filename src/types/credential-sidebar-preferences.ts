@@ -11,6 +11,8 @@
  * pick), no statusColorScheme (credentials have no online/offline concept).
  */
 
+import { sanitizeStringArray } from "./host-sidebar-preferences.js";
+
 export const CREDENTIAL_SIDEBAR_PREFS_VERSION = 1;
 
 type CredentialSortKey =
@@ -106,11 +108,6 @@ export function defaultCredentialSidebarPreferences(): CredentialSidebarPreferen
       ...defaultCredentialRowFields(),
     },
   };
-}
-
-function sanitizeStringArray(input: unknown): string[] {
-  if (!Array.isArray(input)) return [];
-  return input.filter((v): v is string => typeof v === "string");
 }
 
 export function sanitizeCredentialSidebarPreferences(

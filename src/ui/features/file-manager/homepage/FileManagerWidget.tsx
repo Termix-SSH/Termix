@@ -2,12 +2,10 @@ import { SearchIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { useHost } from "@/app-api";
 import { WidgetTitle } from "@/components/widget-title";
-import type {
-  FileManagerWidgetConfig,
-  WidgetComponentProps,
-} from "./homepage.js";
+import type { FileManagerWidgetConfig } from "./homepage.js";
 import type { SSHHost } from "../host-types";
 import { FileManager } from "../FilesScreen";
+import { type WidgetComponentProps } from "@/registry/homepage-widget";
 
 export function FileManagerWidget({
   widget,

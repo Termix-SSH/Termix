@@ -38,7 +38,7 @@ import { hasCapability } from "../plugins/permissions.js";
 import { qualifyPermission } from "../plugins/manifest.js";
 import { safeModeOn } from "../plugins/safe-mode.js";
 import { PermissionManager } from "../rbac/permission-manager.js";
-import { logAudit } from "../audit/audit-logger.js";
+import { getAuditUsername, logAudit } from "../audit/audit-logger.js";
 import {
   decryptSystemSecret,
   encryptSystemSecret,
@@ -171,21 +171,8 @@ function now(): string {
   return new Date().toISOString();
 }
 
-function errorText(error: unknown): string {
-  return getErrorMessage(error);
-}
-
 async function loadedPlugin(pluginId: string) {
   return loadedPlugins().get(pluginId);
-}
-
-async function usernameOf(userId: string): Promise<string> {
-  try {
-    const user = await createCurrentUserRepository().findById(userId);
-    return user?.username ?? userId;
-  } catch {
-    return userId;
-  }
 }
 
 /** Every check that does not depend on who approved it. */
@@ -436,7 +423,7 @@ async function saveFailure(
   const outcome: OperationOutcome = {
     runId,
     status: "failed",
-    error: capText(errorText(error), 2000),
+    error: capText(getErrorMessage(error), 2000),
   };
   if ((error as { code?: unknown } | null)?.code === "NEEDS_INTERACTION") {
     outcome.status = "needs_interaction";
@@ -663,7 +650,7 @@ export async function runOperation(
   }
 
   const decision = await decide(prepared, request);
-  const username = await usernameOf(request.userId);
+  const username = await getAuditUsername(request.userId);
   if (decision.decision === "deny") {
     auditRun(
       request,
@@ -822,7 +809,7 @@ export async function decideOperationApproval(options: {
   );
   if (!won) throw new OperationError("CONFLICT", "This was already decided");
 
-  const username = await usernameOf(approverId);
+  const username = await getAuditUsername(approverId);
   void logAudit({
     userId: approverId,
     username,
@@ -884,7 +871,7 @@ async function runApproved(
   try {
     prepared = await prepare(request);
   } catch (error) {
-    await failStale(run, errorText(error));
+    await failStale(run, getErrorMessage(error));
     throw error;
   }
 
@@ -969,7 +956,7 @@ export async function drainPlugin(pluginId: string): Promise<void> {
     pluginLogger.warn("Could not finish stopping runs", {
       operation: "operation_drain",
       pluginId,
-      error: errorText(error),
+      error: getErrorMessage(error),
     });
   } finally {
     draining.delete(pluginId);

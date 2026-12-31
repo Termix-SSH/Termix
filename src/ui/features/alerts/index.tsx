@@ -26,6 +26,7 @@ import {
   DEFAULT_ALERT_FEED_CONFIG,
   createAlertFeedWidget,
 } from "./AlertFeedWidget";
+import { GRID_SIZE } from "@/registry/homepage-widget";
 
 // Screens load when first drawn.
 const BellMenu = lazyPart(() => import("./BellMenu").then((m) => m.BellMenu));
@@ -34,9 +35,6 @@ const BellMenu = lazyPart(() => import("./BellMenu").then((m) => m.BellMenu));
 const AlertsView = lazy(() =>
   import("./AlertsView").then((m) => ({ default: m.AlertsView })),
 );
-
-// The homepage grid step, in pixels.
-const GRID_SIZE = 30;
 
 const VIEW_ID = "alerts";
 

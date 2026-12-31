@@ -21,7 +21,7 @@ export type C2STunnel = Omit<
   autoStart?: boolean;
 };
 
-function address(value: unknown, fallback: string): string {
+export function address(value: unknown, fallback: string): string {
   const text = typeof value === "string" ? value.trim() : "";
   return text || fallback;
 }

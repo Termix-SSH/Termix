@@ -14,14 +14,11 @@ import { Input } from "@/components/input";
 import { Select } from "@/components/select";
 import {
   getCredentialAccess,
-  getRoles,
   revokeCredentialAccess,
   shareCredential,
   type CredentialPermissionLevel,
   type ShareTarget,
 } from "@/api/rbac-api";
-import { getUserInfo } from "@/api/auth-api";
-import { getUserList } from "@/api/user-management-api";
 import type { AccessRecord } from "@/api/types";
 import { type Credential } from "@/types/ui-types";
 import { getErrorMessage } from "@/lib/error-message";
@@ -35,6 +32,15 @@ import {
   ShareAndroidIcon,
   ShieldIcon,
 } from "@/components/icons";
+import {
+  EXPIRY_PRESETS,
+  type ExpiryPresetKey,
+  loadShareRecipients,
+  shareHours,
+  type ShareRole,
+  shareTargets,
+  type ShareUser,
+} from "@/hosts/share-form";
 
 const PERMISSION_LEVELS: CredentialPermissionLevel[] = ["use", "manage"];
 
@@ -52,17 +58,6 @@ const LEVEL_KEYS: Record<
   },
 };
 
-const EXPIRY_PRESETS = [
-  { key: "never", hours: null },
-  { key: "oneHour", hours: 1 },
-  { key: "oneDay", hours: 24 },
-  { key: "sevenDays", hours: 24 * 7 },
-  { key: "thirtyDays", hours: 24 * 30 },
-  { key: "custom", hours: undefined },
-] as const;
-
-type ExpiryPresetKey = (typeof EXPIRY_PRESETS)[number]["key"];
-
 function levelOf(record: AccessRecord): CredentialPermissionLevel {
   return record.permissionLevel === "manage" ? "manage" : "use";
 }
@@ -77,12 +72,8 @@ export function CredentialShareModal({
   const { t } = useTranslation();
   const confirm = useConfirm();
   const [search, setSearch] = useState("");
-  const [shareUsers, setShareUsers] = useState<
-    { id: string; username: string }[]
-  >([]);
-  const [shareRoles, setShareRoles] = useState<
-    { id: number; name: string; displayName?: string }[]
-  >([]);
+  const [shareUsers, setShareUsers] = useState<ShareUser[]>([]);
+  const [shareRoles, setShareRoles] = useState<ShareRole[]>([]);
   const [selectedUserIds, setSelectedUserIds] = useState<Set<string>>(
     new Set(),
   );
@@ -119,32 +110,12 @@ export function CredentialShareModal({
     setLoadState("loading");
     if (!credentialId) return;
     let cancelled = false;
-    Promise.all([
-      getCredentialAccess(credentialId),
-      getUserList(),
-      getRoles(),
-      getUserInfo(),
-    ])
-      .then(([accessRes, usersRes, rolesRes, me]) => {
+    Promise.all([getCredentialAccess(credentialId), loadShareRecipients()])
+      .then(([accessRes, recipients]) => {
         if (cancelled) return;
         setAccessList(accessRes.access ?? []);
-        setShareUsers(
-          (usersRes.users ?? [])
-            .map((u) => ({
-              id: String(u.userId),
-              username: u.username,
-            }))
-            .filter((u) => u.id !== String(me?.userId)),
-        );
-        setShareRoles(
-          (rolesRes.roles ?? [])
-            .filter((r) => !r.isSystem)
-            .map((r) => ({
-              id: Number(r.id),
-              name: r.name,
-              displayName: r.displayName,
-            })),
-        );
+        setShareUsers(recipients.users);
+        setShareRoles(recipients.roles);
         setLoadState("ready");
       })
       .catch(() => {
@@ -157,23 +128,11 @@ export function CredentialShareModal({
 
   const selectedCount = selectedUserIds.size + selectedRoleIds.size;
 
-  const durationHours = (() => {
-    if (expiryPreset === "never") return undefined;
-    if (expiryPreset === "custom") {
-      const hours = Number(customHours);
-      return Number.isFinite(hours) && hours > 0 ? hours : undefined;
-    }
-    return (
-      EXPIRY_PRESETS.find((p) => p.key === expiryPreset)?.hours ?? undefined
-    );
-  })();
+  const durationHours = shareHours(expiryPreset, customHours);
 
   async function handleShare() {
     if (!credentialId || selectedCount === 0) return;
-    const targets: ShareTarget[] = [
-      ...Array.from(selectedUserIds, (id) => ({ type: "user" as const, id })),
-      ...Array.from(selectedRoleIds, (id) => ({ type: "role" as const, id })),
-    ];
+    const targets = shareTargets(selectedUserIds, selectedRoleIds);
     setSubmitting(true);
     try {
       await shareCredential(

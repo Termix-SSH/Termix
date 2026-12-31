@@ -10,6 +10,7 @@ import {
   serverTunnelName,
 } from "../../../types/tunnels/tunnel-naming";
 import { getTunnelMode, type ClientTunnel } from "./c2s-tunnel-config-utils";
+import { isValidPort } from "@/lib/values";
 
 /** Where a tunnel runs: on the Termix server, or in this desktop app. */
 export type TunnelPlace = "server" | "client";
@@ -317,11 +318,6 @@ function isValidIPv4(value: string): boolean {
     parts.length === 4 &&
     parts.every((part) => /^\d+$/.test(part) && Number(part) <= 255)
   );
-}
-
-export function isValidPort(value: unknown): boolean {
-  const port = Number(value);
-  return Number.isInteger(port) && port >= 1 && port <= 65535;
 }
 
 /** The first problem with a desktop tunnel list, as a key and values, or null. */

@@ -3,7 +3,8 @@ import {
   isRefusedServerTarget,
   serverDial,
 } from "../../../features/web-endpoint/connect.js";
-import { cleanBase, urlHost } from "../../../features/web-endpoint/pages.js";
+import { cleanBase } from "../../../features/web-endpoint/pages.js";
+import { urlHost } from "../../../utils/url-host.js";
 
 describe("where this server connects to without SSH", () => {
   it("never this machine, link-local or cloud metadata", () => {

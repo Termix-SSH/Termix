@@ -23,6 +23,7 @@ import {
   selectRows,
   tableExists,
 } from "../crypto/migration/raw-rows.js";
+import { isOn, syncIdSequence } from "./stored-rows.js";
 
 const TARGET = "p_ldap_providers";
 const SOURCES = ["p_sso_providers", "sso_providers"];
@@ -44,21 +45,9 @@ interface LdapProviderMigrationResult {
   renumbered: number;
 }
 
-function isOn(value: unknown): boolean {
-  return value === true || value === 1 || value === "1" || value === "t";
-}
-
 async function renameIdentities(from: string, to: string): Promise<void> {
   await runStatement(
     sql`UPDATE user_external_identities SET provider_id = ${to} WHERE provider_id = ${from}`,
-  );
-}
-
-/** Explicit ids leave a Postgres sequence behind them. */
-async function syncSequence(): Promise<void> {
-  if (resolveDatabaseDialect() !== "postgres") return;
-  await runStatement(
-    sql`SELECT setval(pg_get_serial_sequence(${TARGET}, 'id'), (SELECT COALESCE(MAX(id), 1) FROM ${sql.identifier(TARGET)}))`,
   );
 }
 
@@ -110,7 +99,7 @@ export async function runLdapProviderMigration(): Promise<LdapProviderMigrationR
         );
         result.moved++;
       }
-      if (clashing.length > 0) await syncSequence();
+      if (clashing.length > 0) await syncIdSequence(TARGET);
       for (const row of clashing) {
         const id = await insertRow(row, null);
         // "ldap:<id>" already names the plugin's own directory, so only the
@@ -124,7 +113,7 @@ export async function runLdapProviderMigration(): Promise<LdapProviderMigrationR
       }
     }
 
-    if (result.moved > 0) await syncSequence();
+    if (result.moved > 0) await syncIdSequence(TARGET);
 
     if (result.moved > 0) {
       databaseLogger.info("Moved LDAP directories into the ldap plugin", {

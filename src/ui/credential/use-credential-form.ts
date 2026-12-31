@@ -7,7 +7,7 @@ import {
   getCredentialDetails,
   type SshKeyKind,
 } from "@/api/credentials-api";
-import { isSecretManagerReference } from "@/lib/secret-reference";
+import { isSecretManagerReference } from "@/types/secret-reference";
 import { usePluginComponent } from "@/plugin-host/component-registry";
 import type { Credential } from "@/types/ui-types";
 import { storedFor } from "./credential-edit-shape";

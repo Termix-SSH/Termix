@@ -4,6 +4,7 @@ import { Transform, type Readable, type Writable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { StringDecoder } from "node:string_decoder";
 import { LIMITS, tooManyEntries } from "./limits.js";
+import { urlHost } from "../../../utils/url-host.js";
 
 export interface WebdavSettings {
   port: number;
@@ -93,9 +94,7 @@ export function createDavClient(
     : undefined;
   let closed = false;
   const name = settings.serverName ?? host;
-  const hostname =
-    name.includes(":") && !name.startsWith("[") ? `[${name}]` : name;
-  const origin = `${settings.https ? "https" : "http"}://${hostname}:${settings.port}`;
+  const origin = `${settings.https ? "https" : "http"}://${urlHost(name)}:${settings.port}`;
 
   return {
     get closed() {

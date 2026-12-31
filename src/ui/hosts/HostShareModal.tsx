@@ -3,8 +3,6 @@ import {
   getFolderAccess,
   revokeFolderAccess,
   type FolderAccessRule,
-  getRoles,
-  type ShareTarget,
   getHostAccess,
   shareHost,
   shareFolder,
@@ -21,8 +19,6 @@ import { InlineView } from "@/components/surface/surface-scope";
 import { useConfirm } from "@/components/surface/surface-hooks";
 import { Button, IconButton } from "@/components/button";
 import { Input } from "@/components/input";
-import { getUserList } from "@/api/user-management-api";
-import { getUserInfo } from "@/api/auth-api";
 import type { AccessRecord } from "@/api/types";
 import { type SharePermissionLevel, type Host } from "@/types/ui-types";
 import { Select } from "@/components/select";
@@ -40,17 +36,15 @@ import { apiErrorMessage } from "@/lib/error-message";
 import { usePermissions } from "@/hooks/use-permissions";
 
 import { kit } from "@/components/kit-looks";
-
-const EXPIRY_PRESETS = [
-  { key: "never", hours: null },
-  { key: "oneHour", hours: 1 },
-  { key: "oneDay", hours: 24 },
-  { key: "sevenDays", hours: 24 * 7 },
-  { key: "thirtyDays", hours: 24 * 30 },
-  { key: "custom", hours: undefined },
-] as const;
-
-type ExpiryPresetKey = (typeof EXPIRY_PRESETS)[number]["key"];
+import {
+  EXPIRY_PRESETS,
+  type ExpiryPresetKey,
+  loadShareRecipients,
+  shareHours,
+  type ShareRole,
+  shareTargets,
+  type ShareUser,
+} from "@/hosts/share-form";
 
 /** What the picked level lets someone do, and how they get there. */
 function LevelNote({
@@ -102,12 +96,8 @@ export function HostShareModal({
   const [expiryPreset, setExpiryPreset] = useState<ExpiryPresetKey>("never");
   const [customHours, setCustomHours] = useState("");
   const [accessList, setAccessList] = useState<AccessRecord[]>([]);
-  const [shareUsers, setShareUsers] = useState<
-    { id: string; username: string }[]
-  >([]);
-  const [shareRoles, setShareRoles] = useState<
-    { id: number; name: string; displayName?: string }[]
-  >([]);
+  const [shareUsers, setShareUsers] = useState<ShareUser[]>([]);
+  const [shareRoles, setShareRoles] = useState<ShareRole[]>([]);
   const [sharingLoaded, setSharingLoaded] = useState(false);
   const [sharingLoadError, setSharingLoadError] = useState(false);
   const [ready, setReady] = useState(false);
@@ -127,30 +117,12 @@ export function HostShareModal({
       host && !bulk
         ? getHostAccess(Number(host.id), host.syncId)
         : Promise.resolve({ accessList: [] }),
-      getUserList(),
-      getRoles(),
-      getUserInfo().catch(() => null),
+      loadShareRecipients(),
     ])
-      .then(([accessRes, usersRes, rolesRes, me]) => {
+      .then(([accessRes, recipients]) => {
         setAccessList(accessRes.accessList ?? []);
-        // Nobody shares with themselves.
-        setShareUsers(
-          (usersRes.users ?? [])
-            .map((u) => ({
-              id: String(u.userId),
-              username: u.username,
-            }))
-            .filter((u) => u.id !== me?.userId),
-        );
-        setShareRoles(
-          (rolesRes.roles ?? [])
-            .filter((r) => !r.isSystem)
-            .map((r) => ({
-              id: Number(r.id),
-              name: r.name,
-              displayName: r.displayName,
-            })),
-        );
+        setShareUsers(recipients.users);
+        setShareRoles(recipients.roles);
         setReady(true);
       })
       .catch(() => setSharingLoadError(true));
@@ -173,16 +145,7 @@ export function HostShareModal({
 
   const selectedCount = selectedUserIds.size + selectedRoleIds.size;
 
-  const durationHours = (() => {
-    if (expiryPreset === "never") return undefined;
-    if (expiryPreset === "custom") {
-      const hours = Number(customHours);
-      return Number.isFinite(hours) && hours > 0 ? hours : undefined;
-    }
-    return (
-      EXPIRY_PRESETS.find((p) => p.key === expiryPreset)?.hours ?? undefined
-    );
-  })();
+  const durationHours = shareHours(expiryPreset, customHours);
 
   async function refreshAccessList() {
     if (!host) return;
@@ -206,14 +169,7 @@ export function HostShareModal({
 
   async function handleShare() {
     if ((!host && !folder) || selectedCount === 0) return;
-    const targets: ShareTarget[] = [
-      ...[...selectedUserIds].map(
-        (id) => ({ type: "user", id }) as ShareTarget,
-      ),
-      ...[...selectedRoleIds].map(
-        (id) => ({ type: "role", id }) as ShareTarget,
-      ),
-    ];
+    const targets = shareTargets(selectedUserIds, selectedRoleIds);
 
     setSubmitting(true);
     try {

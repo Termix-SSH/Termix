@@ -9,11 +9,8 @@ import {
   type SourceDeps,
 } from "./resolver.js";
 import { UnlockRequiredError } from "./bitwarden/vault-sessions.js";
-import {
-  credentialGuard,
-  errorMessage,
-  referenceFailure,
-} from "./route-helpers.js";
+import { credentialGuard, referenceFailure } from "./route-helpers.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const PICK_LIMIT = 100;
 
@@ -67,7 +64,7 @@ export function registerPickerRoutes(
     } else if (error instanceof PickPathError) {
       res.status(400).json({ error: "Invalid path" });
     } else {
-      const message = errorMessage(error);
+      const message = getErrorMessage(error);
       ctx.log.warn(`Listing secret source items failed: ${message}`);
       // A token that may read a secret often may not list its folder.
       const denied = referenceFailure(message) === "denied";

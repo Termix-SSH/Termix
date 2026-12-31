@@ -1,6 +1,6 @@
 /** The new login someone typed, pasted or asked Termix to make. */
 import { isSecretReference } from "../../hosts/external-secrets.js";
-import { isSecretManagerReference } from "../../hosts/secret-references.js";
+import { isSecretManagerReference } from "../../../types/secret-reference.js";
 import { parseKeyForStorage } from "../../hosts/stored-ssh-key.js";
 import { generateSshKeyPair } from "../../plugins/sdk/ssh-keys.js";
 import { loginOf } from "./logins.js";

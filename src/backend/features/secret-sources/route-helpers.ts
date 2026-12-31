@@ -1,6 +1,5 @@
 import type { Request, Response } from "express";
 import type { SourceDeps } from "./resolver.js";
-import { getErrorMessage } from "../../utils/error-message.js";
 
 /** Sorts a failed lookup into what the person can do about it. */
 export function referenceFailure(
@@ -22,10 +21,6 @@ export function referenceFailure(
     return "not_found";
   }
   return "connection";
-}
-
-export function errorMessage(error: unknown): string {
-  return getErrorMessage(error);
 }
 
 // Secret sources are credentials, so they follow core's credential

@@ -18,6 +18,7 @@ import { eq } from "drizzle-orm";
 import { hosts } from "../../database/db/schema.js";
 import type { FeatureContext } from "../types.js";
 import { getErrorMessage } from "../../utils/error-message.js";
+import { address } from "./c2s-local/addresses.js";
 
 /** What the desktop app sends in the first message on the relay socket. */
 interface C2SRelayTunnel {
@@ -212,11 +213,6 @@ export async function resolveC2SSourceHostId(
 
   if (!tunnel.sourceHostId) throw new Error("Endpoint SSH host is required");
   return tunnel.sourceHostId;
-}
-
-function address(value: unknown, fallback: string): string {
-  const trimmed = typeof value === "string" ? value.trim() : "";
-  return trimmed || fallback;
 }
 
 interface ResolvedRelay {

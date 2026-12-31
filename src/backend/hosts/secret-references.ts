@@ -1,10 +1,4 @@
-/** The prefixes of the secret managers Termix knows. */
-const MANAGER_REFERENCE =
-  /^(?:op|bws|bw|vault|infisical|kdbx|aws-sm|azkv|gcpsm):\/\//i;
-
-export function isSecretManagerReference(value: unknown): boolean {
-  return typeof value === "string" && MANAGER_REFERENCE.test(value.trim());
-}
+import { isSecretManagerReference } from "../../types/secret-reference.js";
 
 /**
  * The fields of a row that point at a secret manager instead of holding the

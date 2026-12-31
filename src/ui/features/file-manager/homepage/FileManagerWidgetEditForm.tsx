@@ -1,10 +1,8 @@
 import { canBrowseFiles } from "../host-settings";
 import { useHosts, useTranslation } from "@/app-api";
 import { Select } from "@/components/select";
-import type {
-  FileManagerWidgetConfig,
-  WidgetEditFormProps,
-} from "./homepage.js";
+import type { FileManagerWidgetConfig } from "./homepage.js";
+import { type WidgetEditFormProps } from "@/registry/homepage-widget";
 
 export function FileManagerWidgetEditForm({
   config,

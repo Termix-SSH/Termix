@@ -5,10 +5,11 @@ import { providerForKind } from "./providers/index.js";
 import type { SourceDeps } from "./resolver.js";
 import type { UnlockInput } from "./bitwarden/vault-sessions.js";
 import { VaultLoginError } from "./bitwarden/vault-client.js";
-import { credentialGuard, errorMessage } from "./route-helpers.js";
+import { credentialGuard } from "./route-helpers.js";
 import { isNonEmptyString } from "../../utils/values.js";
 import { ExpiringMap } from "../../utils/expiring-map.js";
 import { clearExternalSecretCache } from "../../hosts/external-secrets.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const UNLOCK_LIMIT = 10;
 const UNLOCK_WINDOW_MS = 15 * 60_000;
@@ -230,7 +231,7 @@ export function registerUnlockRoutes(
         await audit(true);
         res.json(status);
       } catch (error) {
-        const message = errorMessage(error);
+        const message = getErrorMessage(error);
         const known =
           error instanceof VaultLoginError ||
           /master password|key derivation|asked for|too weak/i.test(message);

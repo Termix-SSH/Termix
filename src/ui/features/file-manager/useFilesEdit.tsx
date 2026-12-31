@@ -18,6 +18,16 @@ import {
 import type { useFilesDirectory } from "./useFilesDirectory";
 import type { useFilesSession } from "./useFilesSession";
 import type { useFilesState } from "./useFilesState";
+import { asHttpError } from "./lib/http-error";
+
+function isPermissionDenied(error: unknown): boolean {
+  const { response } = asHttpError(error);
+  const text = (response?.data as { error?: string } | undefined)?.error;
+  return (
+    response?.status === 403 ||
+    !!text?.toLowerCase().includes("permission denied")
+  );
+}
 
 export function useFilesEdit(
   stateActions: ReturnType<typeof useFilesState>,
@@ -168,19 +178,13 @@ export function useFilesEdit(
           ),
         );
       }
-      const axiosError = error as {
-        response?: { status?: number; data?: { error?: string } };
-      };
-      if (
-        axiosError.response?.status === 403 ||
-        axiosError.response?.data?.error
-          ?.toLowerCase()
-          .includes("permission denied")
-      ) {
-        toast.error(t("fileManager.permissionDenied"));
-      } else {
-        toast.error(t("fileManager.failedToCreateItem"));
-      }
+      toast.error(
+        t(
+          isPermissionDenied(error)
+            ? "fileManager.permissionDenied"
+            : "fileManager.failedToCreateItem",
+        ),
+      );
     }
   }
 
@@ -249,19 +253,13 @@ export function useFilesEdit(
           ),
         );
       }
-      const axiosError = error as {
-        response?: { status?: number; data?: { error?: string } };
-      };
-      if (
-        axiosError.response?.status === 403 ||
-        axiosError.response?.data?.error
-          ?.toLowerCase()
-          .includes("permission denied")
-      ) {
-        toast.error(t("fileManager.permissionDenied"));
-      } else {
-        toast.error(t("fileManager.failedToRenameItem"));
-      }
+      toast.error(
+        t(
+          isPermissionDenied(error)
+            ? "fileManager.permissionDenied"
+            : "fileManager.failedToRenameItem",
+        ),
+      );
     }
   }
 

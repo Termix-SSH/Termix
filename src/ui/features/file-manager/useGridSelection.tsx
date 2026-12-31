@@ -2,6 +2,22 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import type { FileManagerGridProps } from "./file-grid-parts";
 import type { FileItem } from "./host-types";
 import type { useGridLayout } from "./useGridLayout";
+/** The box from where the drag began to the pointer, inside the grid. */
+function boxBetween(
+  from: { x: number; y: number },
+  pointer: { clientX: number; clientY: number },
+  grid: DOMRect,
+) {
+  const x = pointer.clientX - grid.left;
+  const y = pointer.clientY - grid.top;
+  return {
+    x: Math.min(from.x, x),
+    y: Math.min(from.y, y),
+    width: Math.abs(x - from.x),
+    height: Math.abs(y - from.y),
+  };
+}
+
 export function useGridSelection(
   props: FileManagerGridProps,
   layout: ReturnType<typeof useGridLayout>,
@@ -73,15 +89,9 @@ export function useGridSelection(
     (e: React.MouseEvent) => {
       if (isSelecting && selectionStart && gridRef.current) {
         const rect = gridRef.current.getBoundingClientRect();
-        const currentX = e.clientX - rect.left;
-        const currentY = e.clientY - rect.top;
-
-        const x = Math.min(selectionStart.x, currentX);
-        const y = Math.min(selectionStart.y, currentY);
-        const width = Math.abs(currentX - selectionStart.x);
-        const height = Math.abs(currentY - selectionStart.y);
-
-        setSelectionRect({ x, y, width, height });
+        const box = boxBetween(selectionStart, e, rect);
+        const { x, y, width, height } = box;
+        setSelectionRect(box);
 
         // The box stays inside what is on screen, and those rows are all in
         // the page, so what they cover is what gets picked.
@@ -144,16 +154,13 @@ export function useGridSelection(
 
     const handleGlobalMouseMove = (e: MouseEvent) => {
       if (isSelecting && selectionStart && gridRef.current) {
-        const rect = gridRef.current.getBoundingClientRect();
-        const currentX = e.clientX - rect.left;
-        const currentY = e.clientY - rect.top;
-
-        const x = Math.min(selectionStart.x, currentX);
-        const y = Math.min(selectionStart.y, currentY);
-        const width = Math.abs(currentX - selectionStart.x);
-        const height = Math.abs(currentY - selectionStart.y);
-
-        setSelectionRect({ x, y, width, height });
+        setSelectionRect(
+          boxBetween(
+            selectionStart,
+            e,
+            gridRef.current.getBoundingClientRect(),
+          ),
+        );
       }
     };
 

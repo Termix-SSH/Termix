@@ -18,10 +18,10 @@ import { csvLine, fileNamePart, isoWithOffset } from "../../utils/csv.js";
 import { actorOr401 } from "../shared/requests.js";
 import type { FeatureContext } from "../types.js";
 import {
-  sqlTimestamp,
   type HostMetricsRepository,
   type MetricsHistoryRow,
 } from "./repository.js";
+import { formatSqlTimestamp } from "../../database/repositories/sql-timestamp.js";
 
 const DAY_MS = 86_400_000;
 /** An export reads this many stretches of time at most, so any range is cheap. */
@@ -108,9 +108,9 @@ export async function* csvPages(
   for (let start = span.from; start <= span.to; start += step) {
     const rows = await repository.listSamples(
       hostId,
-      sqlTimestamp(new Date(start)),
+      formatSqlTimestamp(new Date(start)),
       // Stamps are whole seconds and both ends count.
-      sqlTimestamp(new Date(Math.min(start + step - 1000, span.to))),
+      formatSqlTimestamp(new Date(Math.min(start + step - 1000, span.to))),
     );
     let chunk = "";
     for (const row of rows) {
@@ -152,8 +152,8 @@ export async function compareHosts(
     const rows = await repository.listValues(
       hostId,
       COLUMN[metric],
-      sqlTimestamp(new Date(from)),
-      sqlTimestamp(new Date(end)),
+      formatSqlTimestamp(new Date(from)),
+      formatSqlTimestamp(new Date(end)),
     );
     let previous: { at: number; value: number | null } | null = null;
     const samples = rows.map((row) => {

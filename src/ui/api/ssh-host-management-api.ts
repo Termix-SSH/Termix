@@ -23,20 +23,20 @@ export async function getSSHHosts(): Promise<SSHHostWithStatus[]> {
   }
 }
 
+/** A key picked as a file goes up as a form, everything else as JSON. */
+export function hostBody(hostData: SSHHostData): SSHHostData | FormData {
+  if (hostData.authType !== "key" || !(hostData.key instanceof File)) {
+    return hostData;
+  }
+  const form = new FormData();
+  form.append("key", hostData.key);
+  form.append("data", JSON.stringify({ ...hostData, key: undefined }));
+  return form;
+}
+
 export async function createSSHHost(hostData: SSHHostData): Promise<SSHHost> {
   try {
-    if (hostData.authType === "key" && hostData.key instanceof File) {
-      const formData = new FormData();
-      formData.append("key", hostData.key);
-      const dataWithoutFile = { ...hostData, key: undefined };
-      formData.append("data", JSON.stringify(dataWithoutFile));
-      const response = await sshHostApi.post("/db/host", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-      invalidateHostsAndStatusCaches();
-      return response.data;
-    }
-    const response = await sshHostApi.post("/db/host", hostData);
+    const response = await sshHostApi.post("/db/host", hostBody(hostData));
     invalidateHostsAndStatusCaches();
     return response.data;
   } catch (error) {
@@ -49,18 +49,10 @@ export async function updateSSHHost(
   hostData: SSHHostData,
 ): Promise<SSHHost> {
   try {
-    if (hostData.authType === "key" && hostData.key instanceof File) {
-      const formData = new FormData();
-      formData.append("key", hostData.key);
-      const dataWithoutFile = { ...hostData, key: undefined };
-      formData.append("data", JSON.stringify(dataWithoutFile));
-      const response = await sshHostApi.put(`/db/host/${hostId}`, formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-      invalidateHostsAndStatusCaches();
-      return response.data;
-    }
-    const response = await sshHostApi.put(`/db/host/${hostId}`, hostData);
+    const response = await sshHostApi.put(
+      `/db/host/${hostId}`,
+      hostBody(hostData),
+    );
     invalidateHostsAndStatusCaches();
     return response.data;
   } catch (error) {

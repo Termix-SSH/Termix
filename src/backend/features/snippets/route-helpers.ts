@@ -106,11 +106,37 @@ export function snippetFieldError(
  * When a share ends, as ISO text so it compares. Null for never, undefined
  * for something that is no date.
  */
-export function shareExpiry(value: unknown): string | null | undefined {
+function shareExpiry(value: unknown): string | null | undefined {
   if (value === undefined || value === null || value === "") return null;
   if (typeof value !== "string") return undefined;
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
+}
+
+type ShareInput = { expiresAt: string | null } & (
+  | { targetType: "user"; targetUserId: string }
+  | { targetType: "role"; targetRoleId: number }
+);
+
+/** Who a snippet is shared with and until when, or why the body is no good. */
+export function readShare(
+  body: Record<string, unknown> | undefined,
+): { error: string } | ShareInput {
+  const { targetType, targetUserId, targetRoleId, expiresAt } = body ?? {};
+  const expiry = shareExpiry(expiresAt);
+  if (targetType !== "user" && targetType !== "role") {
+    return { error: "targetType must be user or role" };
+  }
+  if (targetType === "user" && !isNonEmptyString(targetUserId)) {
+    return { error: "targetUserId is required" };
+  }
+  if (targetType === "role" && typeof targetRoleId !== "number") {
+    return { error: "targetRoleId is required" };
+  }
+  if (expiry === undefined) return { error: "expiresAt must be a date" };
+  return targetType === "user"
+    ? { targetType, targetUserId: String(targetUserId), expiresAt: expiry }
+    : { targetType, targetRoleId: Number(targetRoleId), expiresAt: expiry };
 }
 
 /** A linked desktop keeps copies of what others share under your own id. */

@@ -19,6 +19,7 @@ import {
   startLocalAutoStart,
 } from "./c2s-local-api";
 import { ActiveTunnelsCounter } from "./ActiveTunnelsCounter";
+import { GRID_SIZE } from "@/registry/homepage-widget";
 
 // Screens load when first drawn.
 const TunnelsCard = lazyPart(() =>
@@ -45,9 +46,6 @@ const TunnelWidget = lazyPart(() =>
 const TunnelWidgetEditForm = lazyPart(() =>
   import("./views").then((m) => m.TunnelWidgetEditForm),
 );
-
-// Matches the homepage canvas grid.
-const GRID_SIZE = 30;
 
 function TunnelTabView({ host, tab }: TabProps) {
   return (

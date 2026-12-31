@@ -18,7 +18,7 @@ import {
 import { LoadFailed, Muted, PlaceLoading, SettingRow } from "../../parts";
 import { shortDate } from "@/lib/format";
 import { Pager } from "./shared";
-import { saveBlob } from "@/settings/server/users/admin-user";
+import { saveFile } from "@/lib/save-file";
 import { apiErrorMessage } from "@/lib/error-message";
 
 const PAGE_SIZE = 50;
@@ -116,9 +116,9 @@ export function AccessReview({
 
   const exportCsv = async () => {
     try {
-      saveBlob(
-        await downloadAccessReviewCsv(filter),
+      saveFile(
         "termix-access-review.csv",
+        await downloadAccessReviewCsv(filter),
       );
     } catch (error) {
       toast.error(apiErrorMessage(error, t("admin.accessExportFailed")));

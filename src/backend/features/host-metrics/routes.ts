@@ -30,7 +30,6 @@ import {
   parseChecks,
   type DashboardHealth,
 } from "./managers/health.js";
-import { sqlTimestamp } from "./repository.js";
 import { HOST_LOGIN_REQUIRED_MESSAGE } from "../shared/host-identity.js";
 import { sessionKey } from "./sessions.js";
 import { registerLayoutTemplateRoutes } from "./layout-templates.js";
@@ -40,6 +39,7 @@ import { registerTransferRoutes } from "./transfer.js";
 import type { MetricsNeeds } from "./widgets/facts.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 import type { RouteDeps } from "./route-deps.js";
+import { formatSqlTimestamp } from "../../database/repositories/sql-timestamp.js";
 
 const RANGE_OFFSETS: Record<string, number> = {
   "1h": 60 * 60 * 1000,
@@ -620,8 +620,8 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
       const rows = (
         await repository.listSamples(
           hostId,
-          sqlTimestamp(fromDate),
-          sqlTimestamp(toDate),
+          formatSqlTimestamp(fromDate),
+          formatSqlTimestamp(toDate),
         )
       ).map((row) => ({
         ts: row.ts,

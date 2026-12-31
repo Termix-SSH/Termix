@@ -9,10 +9,6 @@ import { useTranslation } from "@/app-api";
 
 import { accentMark } from "./accent-mark";
 import { tokenColor } from "@/theme/token-color";
-function getAccentColor(): string {
-  return tokenColor("accent");
-}
-
 function ServiceLinkWidget({
   widget,
   config,
@@ -40,7 +36,7 @@ function ServiceLinkWidget({
     }
   }
 
-  const accentBorder = accentColor || getAccentColor();
+  const accentBorder = accentColor || tokenColor("accent");
   const imgSize = 40;
 
   const content = (

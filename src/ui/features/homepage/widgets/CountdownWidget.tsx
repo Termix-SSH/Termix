@@ -9,12 +9,8 @@ import { GRID_SIZE } from "../types.js";
 import { WidgetTitle } from "@/components/widget-title";
 import { tokenColor } from "@/theme/token-color";
 
-function getAccentColor(): string {
-  return tokenColor("accent");
-}
-
 function UnitBlock({ value, label }: { value: number; label: string }) {
-  const accent = getAccentColor();
+  const accent = tokenColor("accent");
   return (
     <div className="flex flex-col items-center gap-1">
       <span

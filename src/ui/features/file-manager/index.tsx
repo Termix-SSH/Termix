@@ -15,12 +15,9 @@ import {
   type TabProps,
   type TermixApp,
 } from "@/app-api";
-import {
-  GRID_SIZE,
-  type FileManagerWidgetConfig,
-  type WidgetDefinition,
-} from "./homepage/homepage.js";
+import { type FileManagerWidgetConfig } from "./homepage/homepage.js";
 import { setFileManagerApp } from "./api/client";
+import { GRID_SIZE, type WidgetDefinition } from "@/registry/homepage-widget";
 
 // Screens load when first drawn.
 const FileManagerWidgetEditForm = lazyPart(() =>

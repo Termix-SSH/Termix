@@ -1,30 +1,20 @@
-import { hostsChanged } from "@/lib/change-events";
-import { Select } from "@/components/select";
-import { FormFooter } from "@/components/form-row";
-import { InlineView } from "@/components/surface/surface-scope";
-import { getCredentials } from "@/api/credentials-api";
+import { useTranslation } from "@/app-api";
 import { getHostAuthOverride, setHostAuthOverride } from "@/api/rbac-api";
 import {
   getHostDeviceAuth,
   setHostDeviceAuth,
 } from "@/api/ssh-host-management-api";
+import { kit } from "@/components/kit-looks";
+import { authProtocolLabel } from "@/hosts/editor/host-permissions";
 import { isElectron } from "@/lib/electron";
-import { type Credential, type Host } from "@/types/ui-types";
+import { useDeviceLogin } from "@/sidebar/use-device-login";
 import {
   SSH_AUTH_PROTOCOL,
   type AuthOverrideProtocol,
 } from "@/types/auth-protocols";
-import { mapCredentials } from "@/sidebar/HostManagerData";
-import { getConnectedRemoteApi } from "@/api/remote-server-api";
-import { LoadingState } from "@/components/loading-state";
-import { useTranslation } from "@/app-api";
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
-import { authProtocolLabel } from "@/hosts/editor/host-permissions";
-import { DeviceLoginField } from "./DeviceLoginField";
-import { useDeviceLogin } from "@/sidebar/use-device-login";
+import { type Host } from "@/types/ui-types";
+import { LoginOverrideView } from "./LoginOverrideView";
 
-import { kit } from "@/components/kit-looks";
 export function HostAuthOverrideModal({
   open,
   onOpenChange,
@@ -37,12 +27,7 @@ export function HostAuthOverrideModal({
   protocol: AuthOverrideProtocol;
 }) {
   const { t } = useTranslation();
-  const [credentials, setCredentials] = useState<Credential[]>([]);
-  const [selectedId, setSelectedId] = useState("");
-  const [initialId, setInitialId] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [loadError, setLoadError] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const hostId = Number(host.id);
   const overrideState = host.authOverrides?.[protocol];
   // Set when the login comes from the folder.
   const inheritedFolder = (overrideState as { folder?: string } | undefined)
@@ -55,179 +40,63 @@ export function HostAuthOverrideModal({
   const sharedCopySyncId = host.sharedCopy ? (host.syncId ?? null) : null;
   const deviceLogin = useDeviceLogin(
     open && !!host.sharedCopy && isElectron(),
-    () => getHostDeviceAuth(Number(host.id), protocol),
-    (credentialId) =>
-      setHostDeviceAuth(Number(host.id), protocol, credentialId),
+    () => getHostDeviceAuth(hostId, protocol),
+    (credentialId) => setHostDeviceAuth(hostId, protocol, credentialId),
   );
+  const clearedText = ownerAuthShared
+    ? "hosts.sharing.authOverrideClearedToShared"
+    : "hosts.sharing.authOverrideCleared";
 
-  useEffect(() => {
-    if (!open) return;
-    let cancelled = false;
-    setLoading(true);
-    setLoadError(false);
-
-    const credentialsRequest = sharedCopySyncId
-      ? getConnectedRemoteApi().then((api) => {
-          if (!api) throw new Error("The linked server is not reachable");
-          return api.get("/credentials").then((response) => response.data);
-        })
-      : getCredentials();
-
-    Promise.all([
-      credentialsRequest,
-      getHostAuthOverride(Number(host.id), protocol, sharedCopySyncId),
-    ])
-      .then(([credentialResult, overrideResult]) => {
-        if (cancelled) return;
-        const nextCredentials = mapCredentials(credentialResult);
-        const nextId =
-          overrideResult.credentialId == null
-            ? ""
-            : String(overrideResult.credentialId);
-        setCredentials(nextCredentials);
-        setSelectedId(nextId);
-        setInitialId(nextId);
-      })
-      .catch(() => {
-        if (!cancelled) setLoadError(true);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [host.id, open, protocol, sharedCopySyncId]);
-
-  const handleSave = async () => {
-    setSaving(true);
-    try {
-      if (deviceLogin.dirty) {
-        await deviceLogin.save();
-      }
-      const credentialId = selectedId ? Number(selectedId) : null;
-      if (selectedId !== initialId) {
-        await setHostAuthOverride(
-          Number(host.id),
-          protocol,
-          credentialId,
-          sharedCopySyncId,
-        );
-      }
-      toast.success(
-        selectedId === initialId
-          ? t("sharing.deviceLogin.saved")
-          : credentialId === null
-            ? t(
-                ownerAuthShared
-                  ? "hosts.sharing.authOverrideClearedToShared"
-                  : "hosts.sharing.authOverrideCleared",
-              )
-            : t("hosts.sharing.authOverrideSaved"),
-      );
-      hostsChanged.notify();
-      onOpenChange(false);
-    } catch {
-      toast.error(t("hosts.sharing.authOverrideSaveError"));
-    } finally {
-      setSaving(false);
-    }
-  };
   return (
-    <span
-      className="contents"
-      onClick={(event) => event.stopPropagation()}
-      onPointerDown={(event) => event.stopPropagation()}
-    >
-      <InlineView
-        open={open}
-        onOpenChange={onOpenChange}
-        title={
-          <>
-            {t("hosts.sharing.authOverrideTitleProtocol", {
-              protocol: authProtocolLabel(protocol, t),
-            })}
-          </>
-        }
-        footer={
-          <FormFooter
-            onCancel={() => onOpenChange(false)}
-            onSave={() => void handleSave()}
-            saving={saving}
-            disabled={
-              loading ||
-              (selectedId === initialId && !deviceLogin.dirty) ||
-              (loadError && selectedId !== initialId)
-            }
-          />
-        }
-      >
-        <p className="text-small text-fg-dim">
-          {t(
-            ownerAuthShared
-              ? "hosts.sharing.authOverrideDescriptionShared"
-              : "hosts.sharing.authOverrideDescriptionPrivate",
-            { host: host.name },
-          )}
-        </p>
-        {loading ? (
-          <LoadingState label={t("common.loading")} />
-        ) : loadError ? (
-          <p className={`p-3 text-error ${kit.errorBox}`}>
-            {t("hosts.sharing.authOverrideLoadError")}
-          </p>
-        ) : (
-          <div className="flex flex-col gap-2">
-            <label
-              htmlFor={`auth-override-${host.id}`}
-              className="text-small font-strong text-fg-dim"
-            >
-              {t("hosts.sharing.authOverrideCredentialLabel")}
-            </label>
-            <Select
-              id={`auth-override-${host.id}`}
-              value={selectedId}
-              onChange={(event) => setSelectedId(event.target.value)}
-              className="w-full"
-            >
-              <option value="">
-                {t(
-                  ownerAuthShared
-                    ? "hosts.sharing.useSharedAuthentication"
-                    : "hosts.sharing.noPersonalCredential",
-                )}
-              </option>
-              {credentials.map((credential) => (
-                <option key={credential.id} value={credential.id}>
-                  {credential.username
-                    ? `${credential.name} (${credential.username})`
-                    : credential.name}
-                </option>
-              ))}
-            </Select>
-            {credentials.length === 0 && (
-              <p className="text-small text-fg-dim">
-                {t("hosts.sharing.authOverrideNoCredentials")}
-              </p>
-            )}
-            {overrideState?.required && selectedId === "" && (
-              <p className={`p-2 text-small text-warn ${kit.lineBox}`}>
-                {t("hosts.sharing.authOverrideRequired")}
-              </p>
-            )}
-            {inheritedFolder && selectedId === "" && (
-              <p className="text-small text-fg-dim">
-                {t("sharing.folderLogin.inUse", { folder: inheritedFolder })}
-              </p>
-            )}
-            <p className="text-small text-fg-dim">
-              {t("hosts.sharing.authOverridePrivateHint")}
+    <LoginOverrideView
+      open={open}
+      onOpenChange={onOpenChange}
+      id={String(host.id)}
+      title={t("hosts.sharing.authOverrideTitleProtocol", {
+        protocol: authProtocolLabel(protocol, t),
+      })}
+      intro={t(
+        ownerAuthShared
+          ? "hosts.sharing.authOverrideDescriptionShared"
+          : "hosts.sharing.authOverrideDescriptionPrivate",
+        { host: host.name },
+      )}
+      noneLabel={t(
+        ownerAuthShared
+          ? "hosts.sharing.useSharedAuthentication"
+          : "hosts.sharing.noPersonalCredential",
+      )}
+      hints={(picked) => (
+        <>
+          {overrideState?.required && !picked && (
+            <p className={`p-2 text-small text-warn ${kit.lineBox}`}>
+              {t("hosts.sharing.authOverrideRequired")}
             </p>
-          </div>
-        )}
-        <DeviceLoginField id={`device-login-${host.id}`} login={deviceLogin} />
-      </InlineView>
-    </span>
+          )}
+          {inheritedFolder && !picked && (
+            <p className="text-small text-fg-dim">
+              {t("sharing.folderLogin.inUse", { folder: inheritedFolder })}
+            </p>
+          )}
+          <p className="text-small text-fg-dim">
+            {t("hosts.sharing.authOverridePrivateHint")}
+          </p>
+        </>
+      )}
+      loadKey={JSON.stringify([host.id, protocol, sharedCopySyncId])}
+      onLinkedServer={!!sharedCopySyncId}
+      load={() => getHostAuthOverride(hostId, protocol, sharedCopySyncId)}
+      save={(credentialId) =>
+        setHostAuthOverride(hostId, protocol, credentialId, sharedCopySyncId)
+      }
+      savedText={(credentialId) =>
+        t(
+          credentialId === null
+            ? clearedText
+            : "hosts.sharing.authOverrideSaved",
+        )
+      }
+      deviceLogin={deviceLogin}
+    />
   );
 }

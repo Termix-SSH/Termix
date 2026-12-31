@@ -1,7 +1,7 @@
 import type { TFunction } from "i18next";
 import type { EditShape } from "@/edit-conflict/merge";
 import type { ValueText } from "@/edit-conflict/EditConflictView";
-import { isSecretManagerReference } from "@/lib/secret-reference";
+import { isSecretManagerReference } from "@/types/secret-reference";
 import type { Credential } from "@/types/ui-types";
 import {
   credentialToForm,

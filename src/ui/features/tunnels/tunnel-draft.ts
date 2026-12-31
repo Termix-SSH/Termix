@@ -11,10 +11,10 @@ import {
 } from "./c2s-tunnel-config-utils";
 import {
   endpointHostOf,
-  isValidPort,
   type TunnelPlace,
   type TunnelRow,
 } from "./tunnel-model";
+import { isValidPort } from "@/lib/values";
 
 export const NO_HOST = "none";
 

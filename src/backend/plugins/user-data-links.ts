@@ -5,6 +5,7 @@
  */
 
 import { mapLayoutItemIds } from "../features/homepage/layout-item-ids.js";
+import { isRecord } from "../utils/values.js";
 
 /** An id in the file to the id it has here. */
 export type IdMap = Map<unknown, unknown>;
@@ -44,9 +45,6 @@ export function idsFor(target: string, ids: ImportedIds): IdMap {
 type Json = Record<string, unknown>;
 type Rewrite = (value: unknown, ids: ImportedIds) => unknown | Promise<unknown>;
 
-const isObject = (value: unknown): value is Json =>
-  !!value && typeof value === "object" && !Array.isArray(value);
-
 function idList(value: unknown, map: IdMap): unknown {
   return Array.isArray(value)
     ? value.map((id) => map.get(id)).filter((id) => id !== undefined)
@@ -57,7 +55,7 @@ function idList(value: unknown, map: IdMap): unknown {
 function tunnelList(value: unknown, ids: ImportedIds): unknown {
   if (!Array.isArray(value)) return value;
   return value.map((entry) => {
-    if (!isObject(entry)) return entry;
+    if (!isRecord(entry)) return entry;
     const out = { ...entry };
     if (out.sourceHostId !== undefined) {
       out.sourceHostId = ids.hosts.get(out.sourceHostId);
@@ -71,7 +69,7 @@ function tunnelList(value: unknown, ids: ImportedIds): unknown {
 
 /** Homepage widgets hold one host or a list of them. */
 function widgetConfig(value: unknown, ids: ImportedIds): unknown {
-  if (!isObject(value)) return value;
+  if (!isRecord(value)) return value;
   const out = { ...value };
   if (out.hostId) out.hostId = ids.hosts.get(out.hostId) ?? 0;
   if (out.hostIds !== undefined) out.hostIds = idList(out.hostIds, ids.hosts);
@@ -79,11 +77,11 @@ function widgetConfig(value: unknown, ids: ImportedIds): unknown {
 }
 
 function workspacePayload(value: unknown, ids: ImportedIds): unknown {
-  if (!isObject(value) || !Array.isArray(value.tabs)) return value;
+  if (!isRecord(value) || !Array.isArray(value.tabs)) return value;
   return {
     ...value,
     tabs: value.tabs.map((tab) =>
-      isObject(tab) && typeof tab.hostSyncId === "string"
+      isRecord(tab) && typeof tab.hostSyncId === "string"
         ? {
             ...tab,
             hostSyncId: ids.hostSyncIds.get(tab.hostSyncId) ?? tab.hostSyncId,

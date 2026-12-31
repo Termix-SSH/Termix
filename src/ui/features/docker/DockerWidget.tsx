@@ -3,13 +3,13 @@ import { ContainerIcon } from "@/components/icons";
 import { useHost, useTranslation } from "@/app-api";
 import { WidgetTitle } from "@/components/widget-title";
 import { DockerWidgetEditForm } from "./DockerWidgetEditForm";
+import { type DockerWidgetConfig } from "./homepage";
+import { dockerEnabled, toDockerHost } from "./types";
 import {
   GRID_SIZE,
-  type DockerWidgetConfig,
   type WidgetComponentProps,
   type WidgetDefinition,
-} from "./homepage";
-import { dockerEnabled, toDockerHost } from "./types";
+} from "@/registry/homepage-widget";
 
 const DockerScreen = lazy(() =>
   import("./DockerScreen").then((m) => ({ default: m.DockerScreen })),

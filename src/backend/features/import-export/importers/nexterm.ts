@@ -22,6 +22,7 @@ import {
   type ParsedHost,
   type ParseOutput,
 } from "./types.js";
+import { asObject } from "../../../utils/values.js";
 
 const TABLES = [
   "entries",
@@ -63,17 +64,12 @@ export function looksLikeNexterm(text: string): boolean {
   );
 }
 
-const record = (value: unknown): Config =>
-  value && typeof value === "object" && !Array.isArray(value)
-    ? (value as Config)
-    : {};
-
 const str = (value: unknown): string =>
   typeof value === "string" || typeof value === "number" ? String(value) : "";
 
 function json(value: string): Config {
   try {
-    return record(JSON.parse(value));
+    return asObject(JSON.parse(value));
   } catch {
     return {};
   }
@@ -172,8 +168,8 @@ function readDatabase(text: string) {
   const profiles = new Map(
     rows("folders").map((row) => [
       sqlText(row.id),
-      record(
-        record(json(sqlText(row.config)).__nextermInheritance).profiles ?? {},
+      asObject(
+        asObject(json(sqlText(row.config)).__nextermInheritance).profiles ?? {},
       ),
     ]),
   );
@@ -212,7 +208,7 @@ function settingsOf(db: Database, entry: SqlRow): Config {
   const protocol = str(own.protocol);
   const out: Config = {};
   for (const id of folderChain(sqlText(entry.folderid), db.folders)) {
-    const profile = record(db.profiles.get(id)?.[protocol]);
+    const profile = asObject(db.profiles.get(id)?.[protocol]);
     for (const [key, value] of Object.entries(profile)) {
       if (!NOT_INHERITED.has(key)) out[key] = value;
     }

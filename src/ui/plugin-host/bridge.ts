@@ -56,6 +56,7 @@ import { usePluginShell } from "@/shell/controller/plugin-shell";
 import { useOptionalHostStatusEntry } from "@/lib/server-status";
 import { getLiveHostStatus } from "@/lib/server-status";
 import { getForeignRuntime } from "@/registry/foreign-runtime";
+import { useOwnOrForeignComponent } from "./component-registry";
 
 /**
  * Core permission groups, mirroring RESERVED_PERMISSION_PREFIXES in the SDK
@@ -189,12 +190,6 @@ function usePageComponent(id: string) {
     ? useOwnOrForeignComponent
     : usePluginComponent;
   return useSource(id);
-}
-
-function useOwnOrForeignComponent(id: string) {
-  const own = usePluginComponent(id);
-  const foreign = getForeignRuntime()!.useComponent(id);
-  return own ?? foreign;
 }
 
 export const pluginHostBridge: PluginHostBridge = {

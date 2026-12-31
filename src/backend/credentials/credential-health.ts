@@ -5,7 +5,7 @@ import {
   createCurrentCredentialRepository,
   createCurrentHostRepository,
 } from "../database/repositories/factory.js";
-import { isSecretManagerReference } from "../hosts/secret-references.js";
+import { isSecretManagerReference } from "../../types/secret-reference.js";
 import { keyCostError } from "../hosts/key-cost.js";
 import {
   keyWarnings,

@@ -16,12 +16,9 @@ import {
   MIN_HEALTH_INTERVAL,
   parseChecks,
 } from "./managers/health.js";
-import {
-  sqlTimestamp,
-  type HealthHistoryRow,
-  type MetricsHistoryRow,
-} from "./repository.js";
+import { type HealthHistoryRow, type MetricsHistoryRow } from "./repository.js";
 import type { RouteDeps } from "./route-deps.js";
+import { formatSqlTimestamp } from "../../database/repositories/sql-timestamp.js";
 
 const EXPORT_SCHEMA = 1;
 const MAX_HISTORY_ROWS = 50_000;
@@ -77,7 +74,7 @@ function metricRow(raw: unknown): MetricsHistoryRow | null {
   const ts = parseTs(row.ts);
   if (!ts) return null;
   return {
-    ts: sqlTimestamp(ts),
+    ts: formatSqlTimestamp(ts),
     cpuPercent: num(row.cpuPercent),
     memPercent: num(row.memPercent),
     swapPercent: num(row.swapPercent),
@@ -95,7 +92,7 @@ function healthRow(raw: unknown): HealthHistoryRow | null {
     return null;
   return {
     checkId: row.checkId,
-    ts: sqlTimestamp(ts),
+    ts: formatSqlTimestamp(ts),
     ok: row.ok === true,
     latencyMs: num(row.latencyMs),
     detail: typeof row.detail === "string" ? row.detail.slice(0, 2000) : null,
@@ -225,8 +222,8 @@ async function exportHistory(
     budget > 0
       ? await repository.listSamples(
           hostId,
-          sqlTimestamp(from),
-          sqlTimestamp(to),
+          formatSqlTimestamp(from),
+          formatSqlTimestamp(to),
           budget,
         )
       : [];

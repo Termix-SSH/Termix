@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
 import { downloadSSHFile } from "../api/ssh-file-operations-api";
 import type { FileItem, SSHHost } from "../host-types";
+import { saveFile } from "@/lib/save-file";
 
 interface DragToSystemState {
   isDragging: boolean;
@@ -70,17 +71,6 @@ export function useDragToSystemDesktop({ sshSessionId }: UseDragToSystemProps) {
     }
 
     return await zip.generateAsync({ type: "blob" });
-  };
-
-  const fallbackDownload = (blob: Blob, fileName: string) => {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
   };
 
   const handleDragToSystem = useCallback(
@@ -167,7 +157,7 @@ export function useDragToSystemDesktop({ sshSessionId }: UseDragToSystemProps) {
           await writable.write(blob);
           await writable.close();
         } else {
-          fallbackDownload(blob, fileName);
+          saveFile(fileName, blob);
           if (enableToast) {
             toast.info(t("fileManager.savedToDownloads"));
           }

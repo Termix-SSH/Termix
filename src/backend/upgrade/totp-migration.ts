@@ -23,6 +23,7 @@ import { LazyFieldEncryption } from "../crypto/lazy-field-encryption.js";
 import { sealForPlugin } from "../plugins/plugin-seal.js";
 import { runStatement, selectRows } from "../crypto/migration/raw-rows.js";
 import { getErrorMessage } from "../utils/error-message.js";
+import { isOn } from "./stored-rows.js";
 
 const PLUGIN_ID = "totp";
 const FACTOR_ID = "totp";
@@ -49,10 +50,6 @@ async function tryRows<T>(query: ReturnType<typeof sql>): Promise<T[] | null> {
     // A fresh install never had the column or the table.
     return null;
   }
-}
-
-function isOn(value: unknown): boolean {
-  return value === true || value === 1 || value === "1" || value === "t";
 }
 
 function readBackupCodes(

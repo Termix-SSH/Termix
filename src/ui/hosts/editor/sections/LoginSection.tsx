@@ -5,7 +5,7 @@ import { FormRow } from "@/components/form-row";
 import { Input } from "@/components/input";
 import { useSshAuthProviders } from "@/hooks/useSshAuthProviders";
 import { SshAuthProviderFields } from "@/hosts/SshAuthProviderFields";
-import { isSecretManagerReference } from "@/lib/secret-reference";
+import { isSecretManagerReference } from "@/types/secret-reference";
 import {
   PluginComponent,
   usePluginComponent,

@@ -6,6 +6,7 @@ import { DownloadIcon, UploadIcon } from "@/components/icons";
 import { getDatabaseTransferUrl } from "@/lib/database-transfer-url";
 import { isElectron } from "@/lib/electron";
 import { Block, SettingRow } from "../parts";
+import { saveFile } from "@/lib/save-file";
 
 function transferUrl(kind: "export" | "import"): string {
   return getDatabaseTransferUrl(kind, {
@@ -40,12 +41,7 @@ export function YourData() {
         response.headers
           .get("content-disposition")
           ?.match(/filename="([^"]+)"/)?.[1] || "termix-export.sqlite";
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = name;
-      link.click();
-      URL.revokeObjectURL(url);
+      saveFile(name, blob);
       toast.success(t("settings.account.exported"));
     } catch {
       toast.error(t("settings.account.exportFailed"));

@@ -17,6 +17,7 @@ import {
 } from "./types.js";
 import { childElements, parseXml } from "./xml.js";
 import { parseYaml } from "./yaml.js";
+import { asObject } from "../../../utils/values.js";
 
 interface Connection {
   name: string;
@@ -204,11 +205,6 @@ function groupPath(value: string): string[] {
 const scalar = (value: unknown): string =>
   ["string", "number", "boolean"].includes(typeof value) ? String(value) : "";
 
-const record = (value: unknown): Record<string, unknown> =>
-  value && typeof value === "object" && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : {};
-
 function fromList(value: unknown): Connection[] {
   if (!Array.isArray(value)) {
     throw new ImportFormatError(
@@ -217,12 +213,12 @@ function fromList(value: unknown): Connection[] {
     );
   }
   return value.map((item) => {
-    const entry = record(item);
+    const entry = asObject(item);
     return {
       name: scalar(entry.name),
       protocol: scalar(entry.protocol),
       folder: groupPath(scalar(entry.group)),
-      params: Object.entries(record(entry.parameters)).map(([key, param]) => [
+      params: Object.entries(asObject(entry.parameters)).map(([key, param]) => [
         key,
         scalar(param),
       ]),

@@ -5,10 +5,10 @@ import type {
   MetricsChartConfig,
   MetricsChartMetric,
   MetricsChartRange,
-  WidgetEditFormProps,
 } from "../../../types/host-metrics/homepage.js";
 
 import { kit } from "@/components/kit-looks";
+import { type WidgetEditFormProps } from "@/registry/homepage-widget";
 const METRICS: { id: MetricsChartMetric; label: string }[] = [
   { id: "cpu", label: "CPU" },
   { id: "memory", label: "Memory" },

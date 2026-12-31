@@ -8,13 +8,13 @@ import { List, ListRow, ListRowAction } from "@/components/list";
 import { WidgetTitle } from "@/components/widget-title";
 import { LoadingState } from "@/components/loading-state";
 import { copyToClipboard } from "@/lib/clipboard";
-import type {
-  SnippetsWidgetConfig,
-  WidgetComponentProps,
-  WidgetEditFormProps,
-} from "./homepage";
+import type { SnippetsWidgetConfig } from "./homepage";
 import { createSnippetsApi } from "./snippets-api";
 import type { Snippet } from "./types";
+import {
+  type WidgetComponentProps,
+  type WidgetEditFormProps,
+} from "@/registry/homepage-widget";
 
 export function SnippetsWidget({
   widget,

@@ -1,5 +1,7 @@
 /** Saves an exported SSH config, zipped with its key files when it has any. */
 
+import { saveFile } from "@/lib/save-file";
+
 export interface SshConfigExport {
   config: string;
   keys: Array<{ path: string; content: string }>;
@@ -8,17 +10,6 @@ export interface SshConfigExport {
 
 /** Not "config", so unzipping into ~/.ssh never replaces the one there. */
 export const SSH_CONFIG_NAME = "termix_config";
-
-export function downloadBlob(blob: Blob, name: string): void {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-}
 
 /** ssh refuses a key others can read, so the zip carries the file modes. */
 export async function zipSshConfig(data: SshConfigExport): Promise<Uint8Array> {
@@ -33,15 +24,15 @@ export async function zipSshConfig(data: SshConfigExport): Promise<Uint8Array> {
 
 export async function downloadSshConfig(data: SshConfigExport): Promise<void> {
   if (!data.keys.length) {
-    downloadBlob(
-      new Blob([data.config], { type: "application/octet-stream" }),
+    saveFile(
       SSH_CONFIG_NAME,
+      new Blob([data.config], { type: "application/octet-stream" }),
     );
     return;
   }
   const bytes = await zipSshConfig(data);
-  downloadBlob(
-    new Blob([bytes as BlobPart], { type: "application/zip" }),
+  saveFile(
     "termix-ssh-config.zip",
+    new Blob([bytes as BlobPart], { type: "application/zip" }),
   );
 }

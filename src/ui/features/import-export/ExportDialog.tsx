@@ -26,11 +26,11 @@ import {
   type FieldGroup,
 } from "./export-payload";
 import {
-  downloadBlob,
   downloadSshConfig,
   SSH_CONFIG_NAME,
   type SshConfigExport,
 } from "./ssh-config-download";
+import { saveFile } from "@/lib/save-file";
 
 const GROUPS: { key: FieldGroup; label: string }[] = [
   { key: "connection", label: "groupConnection" },
@@ -286,11 +286,11 @@ export function ExportDialog({
       return;
     }
     if (!payload) return;
-    downloadBlob(
+    saveFile(
+      withCredentials ? "termix-hosts.json" : "termix-hosts-share.json",
       new Blob([JSON.stringify(payload, null, 2)], {
         type: "application/json",
       }),
-      withCredentials ? "termix-hosts.json" : "termix-hosts-share.json",
     );
     toast.success(t("hosts.hostsExported"));
     onClose();

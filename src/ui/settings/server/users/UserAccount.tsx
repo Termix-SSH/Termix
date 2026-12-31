@@ -46,7 +46,7 @@ import { ToolbarSelect } from "@/components/panel-layout";
 import { Block, LoadFailed, Muted } from "../../parts";
 import { LinkedLogin } from "./LinkedLogin";
 import { type AdminUser } from "./shared";
-import { saveBlob } from "@/settings/server/users/admin-user";
+import { saveFile } from "@/lib/save-file";
 import { rolePermissions } from "@/settings/server/users/role-permissions";
 import { useSettings } from "../../context";
 import { apiErrorMessage } from "@/lib/error-message";
@@ -534,9 +534,9 @@ function Export({ user }: { user: AdminUser }) {
     setBusy(true);
     try {
       const data = await adminExportUserData(user.id);
-      saveBlob(
-        new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+      saveFile(
         `termix-user-${user.username}-export.json`,
+        new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
       );
       toast.success(t("admin.exportUserDataSuccess"));
     } catch (error) {

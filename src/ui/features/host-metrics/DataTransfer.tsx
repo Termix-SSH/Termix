@@ -7,6 +7,7 @@ import { DownloadIcon } from "@/components/icons";
 import { useHostMetricsApi } from "./host-metrics-api";
 
 import { kit } from "@/components/kit-looks";
+import { saveFile } from "@/lib/save-file";
 /** Export and import of the user's layouts, checks, templates and history. */
 export function DataTransfer({ onClose }: { onClose: () => void }) {
   const api = useHostMetricsApi();
@@ -36,14 +37,10 @@ export function DataTransfer({ onClose }: { onClose: () => void }) {
   const download = () =>
     run(async () => {
       const data = await api.exportData(history);
-      const url = URL.createObjectURL(
+      saveFile(
+        `host-metrics-${new Date().toISOString().slice(0, 10)}.json`,
         new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
       );
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `host-metrics-${new Date().toISOString().slice(0, 10)}.json`;
-      link.click();
-      URL.revokeObjectURL(url);
     });
 
   const upload = (file: File) =>

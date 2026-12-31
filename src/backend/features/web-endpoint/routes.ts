@@ -24,14 +24,9 @@ import type { CertificateWatch } from "./certificate-watch.js";
 import { createCertificateStore } from "./certificates.js";
 import { parseWebUiConfig, wayTo, type WebEndpoint } from "./config.js";
 import { peerCertificate, serverDial, type Dial } from "./connect.js";
-import {
-  cleanBase,
-  createPages,
-  PAGE_PATH,
-  SOCKET_PATH,
-  urlHost,
-} from "./pages.js";
+import { cleanBase, createPages, PAGE_PATH, SOCKET_PATH } from "./pages.js";
 import { getErrorMessage } from "../../utils/error-message.js";
+import { urlHost } from "../../utils/url-host.js";
 
 /** Marks a page made from a running tunnel rather than saved on a host. */
 const TUNNEL_PAGE_PREFIX = "tunnel:";

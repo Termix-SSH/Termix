@@ -1,17 +1,7 @@
 import { FileManagerContextMenu } from "../FileManagerContextMenu";
 import { canOpenInExternalEditor } from "../lib/local-files";
 import type { FilesScreenModel } from "./useFilesScreen";
-
-function pickFiles(onPicked: (files: FileList) => void) {
-  const input = document.createElement("input");
-  input.type = "file";
-  input.multiple = true;
-  input.onchange = (event) => {
-    const { files } = event.target as HTMLInputElement;
-    if (files) onPicked(files);
-  };
-  input.click();
-}
+import { pickFiles } from "../lib/grid-keys";
 
 /** What an entry needs on the host, so FTP, WebDAV and SMB don't have it. */
 function sshActions(screen: FilesScreenModel) {

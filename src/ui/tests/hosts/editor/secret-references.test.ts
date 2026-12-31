@@ -3,7 +3,7 @@ import {
   buildHostEditorPayload,
   createHostEditorForm,
 } from "@/hosts/editor/host-form-data";
-import { isSecretManagerReference } from "@/lib/secret-reference";
+import { isSecretManagerReference } from "@/types/secret-reference";
 import type { Host } from "@/types/ui-types";
 
 const host = (extra: Partial<Host>) =>

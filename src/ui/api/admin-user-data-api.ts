@@ -1,5 +1,6 @@
 import { authApi, handleApiError, sshHostApi } from "@/api/client";
 import type { SSHHost, SSHHostData } from "@/types/index";
+import { hostBody } from "./ssh-host-management-api";
 
 // Wrappers over the regular data-plane endpoints that act on another user's
 // data via the X-Admin-Target-User header (admin only, audited server-side).
@@ -41,20 +42,7 @@ export async function adminCreateUserHost(
   hostData: SSHHostData,
 ): Promise<SSHHost> {
   try {
-    if (hostData.authType === "key" && hostData.key instanceof File) {
-      const formData = new FormData();
-      formData.append("key", hostData.key);
-      const dataWithoutFile = { ...hostData, key: undefined };
-      formData.append("data", JSON.stringify(dataWithoutFile));
-      const response = await sshHostApi.post("/db/host", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-          ...adminHeaders(targetUserId),
-        },
-      });
-      return response.data;
-    }
-    const response = await sshHostApi.post("/db/host", hostData, {
+    const response = await sshHostApi.post("/db/host", hostBody(hostData), {
       headers: adminHeaders(targetUserId),
     });
     return response.data;
@@ -69,22 +57,13 @@ export async function adminUpdateUserHost(
   hostData: SSHHostData,
 ): Promise<SSHHost> {
   try {
-    if (hostData.authType === "key" && hostData.key instanceof File) {
-      const formData = new FormData();
-      formData.append("key", hostData.key);
-      const dataWithoutFile = { ...hostData, key: undefined };
-      formData.append("data", JSON.stringify(dataWithoutFile));
-      const response = await sshHostApi.put(`/db/host/${hostId}`, formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-          ...adminHeaders(targetUserId),
-        },
-      });
-      return response.data;
-    }
-    const response = await sshHostApi.put(`/db/host/${hostId}`, hostData, {
-      headers: adminHeaders(targetUserId),
-    });
+    const response = await sshHostApi.put(
+      `/db/host/${hostId}`,
+      hostBody(hostData),
+      {
+        headers: adminHeaders(targetUserId),
+      },
+    );
     return response.data;
   } catch (error) {
     throw handleApiError(error, "update user's host");

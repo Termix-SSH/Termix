@@ -192,7 +192,7 @@ function sanitizeBarActions(input: unknown): Record<string, boolean> {
   return out;
 }
 
-function sanitizeStringArray(input: unknown): string[] {
+export function sanitizeStringArray(input: unknown): string[] {
   if (!Array.isArray(input)) return [];
   return input.filter((v): v is string => typeof v === "string");
 }

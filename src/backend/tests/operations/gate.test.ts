@@ -35,6 +35,7 @@ vi.mock("../../logging/logger.js", () => ({
   },
 }));
 vi.mock("../../audit/audit-logger.js", () => ({
+  getAuditUsername: async (userId: string) => userId,
   logAudit: async (entry: Record<string, unknown>) => {
     state.audits.push(entry);
   },

@@ -72,22 +72,6 @@ interface SSHConnectResult {
   label?: string;
 }
 
-function triggerBlobDownload(blob: Blob, fileName: string): void {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = fileName;
-  link.style.display = "none";
-
-  document.body.appendChild(link);
-  link.click();
-
-  window.setTimeout(() => {
-    link.remove();
-    URL.revokeObjectURL(url);
-  }, 1000);
-}
-
 // SSH FILE OPERATIONS
 // ============================================================================
 
@@ -603,7 +587,7 @@ export async function downloadSSHFileStream(
     },
   );
   const blob = response.data;
-  triggerBlobDownload(blob, fileName);
+  saveFile(fileName, blob);
   return "done";
 }
 
@@ -645,11 +629,12 @@ export async function downloadSSHFolder(
         : undefined,
     },
   );
-  triggerBlobDownload(response.data as Blob, data.fileName);
+  saveFile(data.fileName, response.data as Blob);
   return "done";
 }
 
 import { hostLogin, type ConnectConfig } from "../connect-login";
+import { saveFile } from "@/lib/save-file";
 export * from "./ssh-file-mutations";
 
 export type HostConnectionState =

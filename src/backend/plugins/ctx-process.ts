@@ -135,10 +135,6 @@ async function saveAndHash(
   return hash.digest("hex");
 }
 
-function errorMessage(error: unknown): string {
-  return getErrorMessage(error);
-}
-
 export function createPluginProcess(deps: Deps): PluginProcess {
   const pluginId = deps.manifest.id;
   const declared = deps.manifest.capabilities;
@@ -159,7 +155,7 @@ export function createPluginProcess(deps: Deps): PluginProcess {
     } catch (error) {
       await deps.audit(action, details, {
         success: false,
-        errorMessage: errorMessage(error),
+        errorMessage: getErrorMessage(error),
       });
       throw error;
     }

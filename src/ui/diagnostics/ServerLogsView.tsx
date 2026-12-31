@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { getServerLogs, type ServerLogLine } from "./diagnostics-api";
 
 import { kit } from "@/components/kit-looks";
+import { saveFile } from "@/lib/save-file";
 const POLL_MS = 2000;
 const KEEP_LINES = 5000;
 // Radix selects refuse an empty value.
@@ -103,14 +104,10 @@ export function ServerLogsView() {
     const text = shown
       .map((line) => `${line.at} ${line.level.toUpperCase()} ${line.text}`)
       .join("\n");
-    const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `termix-server-log-${new Date().toISOString().replace(/[:]/g, "-").replace(/\..+$/, "")}.log`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    saveFile(
+      `termix-server-log-${new Date().toISOString().replace(/[:]/g, "-").replace(/\..+$/, "")}.log`,
+      new Blob([text], { type: "text/plain" }),
+    );
   };
 
   return (

@@ -1,7 +1,7 @@
 import type { Request, Response, Router } from "express";
 import type { FeatureContext } from "../types.js";
 import type { SnippetRepository } from "./repository.js";
-import { paramId, shareExpiry } from "./route-helpers.js";
+import { paramId, readShare } from "./route-helpers.js";
 import { actor, logError } from "../shared/requests.js";
 import { isNonEmptyString } from "../../utils/values.js";
 import { syncedRowsChanged } from "../../sync/changed.js";
@@ -122,23 +122,8 @@ export function registerSharingRoutes(
       if (isNaN(snippetId))
         return res.status(400).json({ error: "Invalid snippet ID" });
 
-      const { targetType, targetUserId, targetRoleId, expiresAt } =
-        req.body ?? {};
-      if (targetType !== "user" && targetType !== "role") {
-        return res
-          .status(400)
-          .json({ error: "targetType must be user or role" });
-      }
-      if (targetType === "user" && !isNonEmptyString(targetUserId)) {
-        return res.status(400).json({ error: "targetUserId is required" });
-      }
-      if (targetType === "role" && typeof targetRoleId !== "number") {
-        return res.status(400).json({ error: "targetRoleId is required" });
-      }
-      const expiry = shareExpiry(expiresAt);
-      if (expiry === undefined) {
-        return res.status(400).json({ error: "expiresAt must be a date" });
-      }
+      const share = readShare(req.body);
+      if ("error" in share) return res.status(400).json(share);
 
       try {
         const snippet = await repo.findOwnedById(userId, snippetId);
@@ -148,16 +133,13 @@ export function registerSharingRoutes(
         await repo.upsertSnippetAccess({
           snippetId,
           grantedBy: userId,
-          expiresAt: expiry,
-          ...(targetType === "user"
-            ? { targetType: "user" as const, targetUserId }
-            : { targetType: "role" as const, targetRoleId }),
+          ...share,
         });
         syncedRowsChanged();
 
         res.json({
           success: true,
-          message: `Snippet shared successfully with ${targetType}`,
+          message: `Snippet shared successfully with ${share.targetType}`,
         });
       } catch (err) {
         logError(ctx, "Failed to share snippet", err, "snippet_share_failed");
@@ -203,27 +185,13 @@ export function registerSharingRoutes(
     ctx.rbac.require("share") as never,
     async (req: Request, res: Response) => {
       const userId = actor(ctx);
-      const { folder, targetType, targetUserId, targetRoleId, expiresAt } =
-        req.body ?? {};
+      const { folder } = req.body ?? {};
 
       if (!isNonEmptyString(folder)) {
         return res.status(400).json({ error: "folder is required" });
       }
-      if (targetType !== "user" && targetType !== "role") {
-        return res
-          .status(400)
-          .json({ error: "targetType must be user or role" });
-      }
-      if (targetType === "user" && !isNonEmptyString(targetUserId)) {
-        return res.status(400).json({ error: "targetUserId is required" });
-      }
-      if (targetType === "role" && typeof targetRoleId !== "number") {
-        return res.status(400).json({ error: "targetRoleId is required" });
-      }
-      const expiry = shareExpiry(expiresAt);
-      if (expiry === undefined) {
-        return res.status(400).json({ error: "expiresAt must be a date" });
-      }
+      const share = readShare(req.body);
+      if ("error" in share) return res.status(400).json(share);
 
       try {
         const snippetsInFolder = await repo.listOwnedSnippetsInFolder(
@@ -234,10 +202,7 @@ export function registerSharingRoutes(
           await repo.upsertSnippetAccess({
             snippetId: snippet.id,
             grantedBy: userId,
-            expiresAt: expiry,
-            ...(targetType === "user"
-              ? { targetType: "user" as const, targetUserId }
-              : { targetType: "role" as const, targetRoleId }),
+            ...share,
           });
         }
         syncedRowsChanged();
