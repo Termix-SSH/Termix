@@ -72,6 +72,9 @@ vi.mock("../../hosts/protocol-auth/protocol-auth.js", () => ({
 vi.mock("../../plugins/user-data.js", () => ({
   writeUserPluginTables: async () => 0,
 }));
+vi.mock("../../database/user-extras.js", () => ({
+  writeUserExtras: async () => {},
+}));
 vi.mock("../../hosts/defaults/user-export.js", () => ({
   writeHostDefaultsToExport: async () => {},
 }));
