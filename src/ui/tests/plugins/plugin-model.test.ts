@@ -209,6 +209,14 @@ describe("mergePlugins", () => {
     },
   );
 
+  it.each(["blocked", "failed"])(
+    "shows a %s plugin as on, so it can be turned off",
+    (state) => {
+      const [row] = mergePlugins([summary({ enabled: false, state })], null);
+      expect(row.enabled).toBe(true);
+    },
+  );
+
   it("keeps installed plugins when the registry is unreachable", () => {
     const rows = mergePlugins([summary()], null);
     expect(rows).toHaveLength(1);

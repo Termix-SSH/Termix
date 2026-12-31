@@ -139,8 +139,11 @@ export function pluginStatus(summary: PluginSummary): PluginStatus {
   return summary.state === "active" ? "running" : "notRunning";
 }
 
-function wantsUpdate(summary: PluginSummary): boolean {
-  return summary.state === "blocked" || summary.state === "failed";
+/** On, even if it could not start. The server tries those again when it starts. */
+function isOn(summary: PluginSummary): boolean {
+  return (
+    summary.enabled || summary.state === "blocked" || summary.state === "failed"
+  );
 }
 
 /** What a plugin that is not installed has in common, listed or uploaded. */
@@ -227,7 +230,7 @@ function offersUpdate(
   entry: RegistryPluginEntry | undefined,
 ): boolean {
   if (summary.runsOnServer) return false;
-  if (!summary.enabled && !wantsUpdate(summary)) return false;
+  if (!isOn(summary)) return false;
   return entry?.updateAvailable ?? false;
 }
 
@@ -252,7 +255,7 @@ function installedRow(
     updateAvailable: offersUpdate(summary, entry),
     capabilities,
     status: pluginStatus(summary),
-    enabled: summary.enabled,
+    enabled: isOn(summary),
     lastError: summary.lastError ?? null,
     autoUpdate: summary.autoUpdate ?? entry?.autoUpdate ?? false,
     pinnedVersion: summary.pinnedVersion ?? entry?.pinnedVersion ?? null,
