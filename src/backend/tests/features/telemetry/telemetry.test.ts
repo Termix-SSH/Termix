@@ -263,6 +263,8 @@ describe("reporting", () => {
     await usage.add({ "tab.terminal": 1 });
     await mock.runScheduled();
     expect(Object.keys(sent[0].body.properties).sort()).toEqual([
+      "$geoip_disable",
+      "$process_person_profile",
       "host_count",
       "user_count",
       "version",
@@ -342,6 +344,24 @@ describe("reporting", () => {
     });
     await mock.runScheduled();
     expect(sent[0].body.distinct_id).toBe("legacy-id");
+  });
+
+  it("asks PostHog for no location and no person, also in the preview", async () => {
+    const { mock, reporter, sent } = await setup();
+    const asked = { $geoip_disable: true, $process_person_profile: false };
+    expect((await reporter.preview()).properties).toMatchObject(asked);
+    await mock.runScheduled();
+    expect(sent[0].body.properties).toMatchObject(asked);
+  });
+
+  it("says once that it can't be reached, not every hour", async () => {
+    const { mock, reporter, sent } = await setup({ status: 500 });
+    const warn = vi.spyOn(mock.ctx.log, "warn");
+    for (let i = 0; i < 3; i++) {
+      await reporter.send().catch(() => undefined);
+    }
+    expect(sent).toHaveLength(3);
+    expect(warn).toHaveBeenCalledTimes(1);
   });
 
   it("records a failed send and keeps the counts", async () => {

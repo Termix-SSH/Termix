@@ -82,8 +82,10 @@ export function createReporter(
       return { sent: true };
     } catch (error) {
       const message = getErrorMessage(error);
+      // Tried every hour, so an offline server says it once.
+      const known = (await state()).lastError === message;
       await saveState({ lastAttemptAt: attemptAt, lastError: message });
-      ctx.log.warn(`Could not send usage statistics: ${message}`);
+      if (!known) ctx.log.warn(`Could not send usage statistics: ${message}`);
       throw error;
     }
   }

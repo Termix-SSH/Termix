@@ -102,6 +102,9 @@ export async function buildPayload(
     version: env.VERSION || "unknown",
     user_count: userCount,
     host_count: hostCount,
+    // PostHog looks up no place for the address and makes no person profile.
+    $geoip_disable: true,
+    $process_person_profile: false,
   };
 
   if (settings.includePlatform) {
