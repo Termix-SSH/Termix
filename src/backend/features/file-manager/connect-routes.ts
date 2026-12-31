@@ -6,8 +6,8 @@ import { endQuietly } from "../../utils/end-quietly.js";
 import { createLogger } from "../shared/logger.js";
 import type { FeatureContext } from "../types.js";
 import { runConnectLogin } from "./connect-login.js";
+import { ConnectInputError } from "./host-identity.js";
 import {
-  ConnectInputError,
   resolveConnectTarget,
   type ConnectBody,
   type ConnectLog,

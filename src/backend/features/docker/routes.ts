@@ -27,6 +27,7 @@ import {
   type ConnectionLogLine,
 } from "./helpers.js";
 import { getErrorMessage } from "../../utils/error-message.js";
+import { HOST_LOGIN_REQUIRED_MESSAGE } from "../shared/host-identity.js";
 import { type FeatureLogger } from "../shared/logger.js";
 import type { FeatureContext } from "../types.js";
 import type { SshConnectHost } from "../../hosts/connect/types.js";
@@ -170,7 +171,7 @@ export function registerRoutes(router: Router, { ctx, sessions, log }: Deps) {
    *       200:
    *         description: Connected, or a prompt the user has to answer.
    *       400:
-   *         description: Missing sessionId or hostId.
+   *         description: Missing sessionId or hostId, or no login for this shared host.
    *       403:
    *         description: Docker is not enabled for this host, or the user lacks docker.use.
    *       404:
@@ -217,14 +218,15 @@ export function registerRoutes(router: Router, { ctx, sessions, log }: Deps) {
     );
 
     try {
-      const host = await ctx.ssh.resolveHost(numericHostId);
-      if (!host) {
-        logs.push(
-          connectionLog("error", "docker_connecting", "Host not found"),
-        );
-        return res
-          .status(404)
-          .json({ error: "Host not found", connectionLogs: logs });
+      const host = await ctx.ssh.resolveHost(numericHostId, {
+        allowMissingLogin: true,
+      });
+      if (!host || host.loginRequired === true) {
+        const [status, error] = host
+          ? [400, HOST_LOGIN_REQUIRED_MESSAGE]
+          : [404, "Host not found"];
+        logs.push(connectionLog("error", "docker_connecting", error));
+        return res.status(status).json({ error, connectionLogs: logs });
       }
 
       const settings = await readDockerHostSettings(ctx, numericHostId);

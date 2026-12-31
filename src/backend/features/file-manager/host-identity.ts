@@ -36,14 +36,17 @@ export function createConnectionLog(
   return { type, stage, message, details };
 }
 
-export class HostAddressMismatchError extends Error {
+/** The person has to send something else, and the message says what. */
+export class ConnectInputError extends Error {}
+
+export class HostAddressMismatchError extends ConnectInputError {
   constructor() {
     super(HOST_ADDRESS_MISMATCH_MESSAGE);
     this.name = "HostAddressMismatchError";
   }
 }
 
-export class HostNotOnThisServerError extends Error {
+export class HostNotOnThisServerError extends ConnectInputError {
   constructor() {
     super(HOST_NOT_ON_THIS_SERVER_MESSAGE);
     this.name = "HostNotOnThisServerError";

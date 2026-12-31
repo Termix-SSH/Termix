@@ -1,6 +1,7 @@
 import { isAskUsername, isValidLoginName } from "../shared/ask-username.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 import {
+  ConnectInputError,
   HostAddressMismatchError,
   HostLoginRequiredError,
   HostNotOnThisServerError,
@@ -47,9 +48,6 @@ export interface ConnectTarget {
   sudoPassword?: string;
   scpLegacy: boolean;
 }
-
-/** The person has to send something else, and the message says what. */
-export class ConnectInputError extends Error {}
 
 type ResolvedHost = NonNullable<
   Awaited<ReturnType<FeatureContext["ssh"]["resolveHost"]>>
@@ -203,12 +201,7 @@ export async function resolveConnectTarget(
       );
       if (saved) target = await savedTarget(ctx, body, saved, log);
     } catch (error) {
-      if (
-        error instanceof HostAddressMismatchError ||
-        error instanceof HostNotOnThisServerError ||
-        error instanceof ConnectInputError
-      )
-        throw error;
+      if (error instanceof ConnectInputError) throw error;
       fileLogger.warn(`Failed to resolve host credentials for ${body.hostId}`, {
         operation: "ssh_credentials",
         hostId: body.hostId,
