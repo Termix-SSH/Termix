@@ -48,6 +48,15 @@ function fieldState(
   return { savedSecrets, ready };
 }
 
+/** The settings, with a login chosen for a new source that has none yet. */
+function withLogin(
+  settings: SourceSettings,
+  credentials: number,
+): SourceSettings {
+  const fallback = credentials ? "credential" : "none";
+  return { ...settings, authType: settings.authType || fallback };
+}
+
 /** What the sign in choice still asks for. */
 function loginState(
   settings: SourceSettings,
@@ -126,10 +135,7 @@ export function SourceForm({
   );
   const [chosen, setSettings] = useState(() => sourceSettings(source));
   // With no saved login to pick, a new source starts without one.
-  const settings = {
-    ...chosen,
-    authType: chosen.authType || (credentials.length ? "credential" : "none"),
-  };
+  const settings = withLogin(chosen, credentials.length);
   const changeSettings = (patch: Partial<SourceSettings>) =>
     setSettings((current) => ({ ...current, ...patch }));
   const [saveError, setSaveError] = useState("");
@@ -137,13 +143,15 @@ export function SourceForm({
 
   const type = types.find((entry) => entry.id === typeId);
   const { savedSecrets, ready } = fieldState(type, config, source);
+  // A source left unnamed is called after its type.
+  const sentName = name.trim() || t(type?.nameKey ?? "");
 
   const read = (values: Record<string, unknown>) => {
     setWrongField(null);
     void preview.read({
       ...(source ? { id: source.id } : {}),
       type: typeId,
-      name,
+      name: sentName,
       config: values,
     });
   };
@@ -189,7 +197,7 @@ export function SourceForm({
       await saveHostSource(source?.id ?? null, {
         ...settings,
         type: typeId,
-        name: name.trim(),
+        name: sentName,
         config,
         credentialId: login.credentialId,
         username: sentUsername(settings, login, type?.defaultUsername ?? ""),
@@ -215,9 +223,7 @@ export function SourceForm({
         <Button
           variant="primary"
           busy={saving}
-          disabled={
-            !ready || !name.trim() || login.needsCredential || preview.reading
-          }
+          disabled={!ready || login.needsCredential || preview.reading}
           onClick={() => void save()}
         >
           {picks?.length
@@ -330,6 +336,7 @@ function SourceIdentity({
           {main.map(fieldFor)}
           <TextField
             label={t("hostSources.name")}
+            placeholder={t(type.nameKey)}
             value={name}
             error={wrong("name")}
             onChange={onName}

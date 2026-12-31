@@ -393,7 +393,7 @@ describe("adding one", () => {
     expect(await screen.findByText("alpha")).toBeTruthy();
     expect(m.preview).toHaveBeenCalledWith({
       type: "fake",
-      name: " Mine ",
+      name: "Mine",
       config: { url: "https://lab", token: "s3cret" },
     });
     expect(screen.getByText(/hostSources.folderHint Lab one/)).toBeTruthy();
@@ -424,6 +424,23 @@ describe("adding one", () => {
     );
     // Back on the list.
     expect(await screen.findByText("hostSources.title")).toBeTruthy();
+  });
+
+  it("is named after its type when no name is given", async () => {
+    await add();
+    type("hostSources.type", "fake");
+    type("fake.url", "https://lab");
+    fireEvent.change(document.querySelector("input[type=password]")!, {
+      target: { value: "s3cret" },
+    });
+    type("hosts.credential", "5");
+    fireEvent.click(screen.getByText("common.save"));
+    await waitFor(() =>
+      expect(m.save).toHaveBeenCalledWith(
+        null,
+        expect.objectContaining({ name: "fake.name" }),
+      ),
+    );
   });
 
   it("starts without a login when none is saved", async () => {
