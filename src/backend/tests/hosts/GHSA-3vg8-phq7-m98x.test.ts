@@ -73,7 +73,7 @@ describe("GHSA-3vg8-phq7-m98x text from a host never keeps the server busy", () 
       "a battery",
       () =>
         readBsdBattery(
-          { BATTERY: fill("InternalBattery\t1%;") } as never,
+          { BATTERY: `InternalBattery\t1%;${fill(" ")}` } as never,
           "darwin",
         ),
     ],

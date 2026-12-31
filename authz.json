@@ -5123,14 +5123,17 @@
       "permission": "sso.manage"
     },
     "POST /plugin-api/sso/providers": {
-      "access": "user"
+      "access": "user",
+      "permission": "sso.manage"
     },
     "DELETE /plugin-api/sso/providers/:id": {
       "access": "user",
+      "permission": "sso.manage",
       "destructive": true
     },
     "PUT /plugin-api/sso/providers/:id": {
-      "access": "user"
+      "access": "user",
+      "permission": "sso.manage"
     },
     "GET /plugin-api/sso/start": {
       "access": "public"
