@@ -40,6 +40,8 @@ export type SignIn =
   | { ok: false; reason: SignInFailure };
 
 const SIGN_IN_TIMEOUT_MS = 25_000;
+/** Windows makes the profile at an account's first login, which is slow. */
+const FIRST_COMMAND_TIMEOUT_MS = 60_000;
 const PASSWORD_PROMPT = /password/i;
 const NEW_PASSWORD_PROMPT = /new|current|again|retype|chang|expired/i;
 
@@ -173,7 +175,7 @@ async function runsCommands(
     const { stdout, stderr } = await runExec(
       client as unknown as ExecClient,
       `echo ${mark}`,
-      { timeoutMs: 15_000 },
+      { timeoutMs: FIRST_COMMAND_TIMEOUT_MS },
     );
     if (stdout.includes(mark)) return "yes";
     return /password.*(change|expired)|change your password/i.test(

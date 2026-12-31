@@ -64,7 +64,7 @@ describe.runIf(wanted).each([
       user === "tadmin"
         ? "C:\\ProgramData\\ssh\\administrators_authorized_keys"
         : `C:\\Users\\${user}\\.ssh\\authorized_keys`;
-  }, 60_000);
+  }, 90_000);
 
   it("gets a new password and its old one back", async () => {
     const next = passwordLogin(`N3w pass'"$x%;|&-long ü`);
