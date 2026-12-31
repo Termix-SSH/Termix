@@ -107,14 +107,17 @@ describe("entity aliases", () => {
   });
 
   it("keeps core-only options away from plugins", () => {
-    registerEntity(
-      "demo",
-      { type: "thing", table: {} },
-      { readOnly: true, load: async () => [] },
-    );
+    const entity = {
+      type: "thing",
+      table: {},
+      prepareSerialize: async () => (row: Record<string, unknown>) => row,
+      onReplace: async () => {},
+    };
+    registerEntity("demo", entity);
 
-    expect(getEntity("thing")?.readOnly).toBeUndefined();
-    expect(getEntity("thing")?.load).toBeUndefined();
+    expect(getEntity("thing")?.type).toBe("thing");
+    expect(getEntity("thing")?.prepareSerialize).toBeUndefined();
+    expect(getEntity("thing")?.onReplace).toBeUndefined();
   });
 
   it("lets a plugin sync rows it builds as read only copies", () => {

@@ -31,6 +31,7 @@ const api = vi.hoisted(() => ({
   adminUpdateUserProfile: vi.fn(async () => ({})),
   getAccessReview: vi.fn(async () => ({ shares: [], total: 0 })),
   downloadAccessReviewCsv: vi.fn(async () => new Blob()),
+  getUserSecondFactors: vi.fn(async () => []),
   usePermissions: vi.fn(() => ({
     permissions: ["*"],
     isAdmin: true,
@@ -72,6 +73,10 @@ vi.mock("@/api/user-lifecycle-api", async (importOriginal) => ({
   adminUpdateUserProfile: api.adminUpdateUserProfile,
   getAccessReview: api.getAccessReview,
   downloadAccessReviewCsv: api.downloadAccessReviewCsv,
+}));
+vi.mock("@/api/auth-methods-api", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getUserSecondFactors: api.getUserSecondFactors,
 }));
 vi.mock("@/hooks/use-permissions", async (importOriginal) => ({
   ...(await importOriginal<object>()),

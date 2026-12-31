@@ -14,7 +14,7 @@ import http from "node:http";
 import type { AddressInfo } from "node:net";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
-import { setDatabase } from "../../database/db/connection.js";
+import * as connection from "../../database/db/connection.js";
 import type { PortableDatabase } from "../../database/repositories/database-context.js";
 import express, { type Router } from "express";
 import type { PluginNotification } from "../../plugins/sdk/backend.js";
@@ -297,7 +297,10 @@ export async function startFeature(
 
   const id = options.manifest.id;
   const client = drizzle(sqlite);
-  setDatabase(client as unknown as PortableDatabase, sqlite);
+  // A test file may mock the connection with only the part it needs.
+  if ("setDatabase" in connection) {
+    connection.setDatabase(client as unknown as PortableDatabase, sqlite);
+  }
   const settings = new Map<string, unknown>();
   for (const entry of options.manifest.contributes?.settings?.admin ?? []) {
     if ("default" in entry) settings.set(entry.key, entry.default);
