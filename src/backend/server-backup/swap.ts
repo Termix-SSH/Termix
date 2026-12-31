@@ -5,11 +5,12 @@
  *
  * A backup is unpacked to DATA_DIR/.restore/new first. Each step here can be
  * cut off at any moment and goes on at the next start. Runs from the Docker
- * entrypoint too, so this file only uses Node's own modules.
+ * entrypoint too, so this file loads nothing big.
  */
 
 import fs from "node:fs";
 import path from "node:path";
+import { publishFile } from "../utils/sync-to-disk.js";
 
 const DIR = ".restore";
 const STATE = "state.json";
@@ -24,6 +25,7 @@ const DATABASE_FILES = [
   "db.sqlite.pages",
   "db.sqlite.pages-wal",
   "db.sqlite.pages-shm",
+  "db.sqlite.pages-journal",
   "db.sqlite.pages.lock",
   "db.sqlite.pages.source",
   "db.sqlite-wal",
@@ -73,14 +75,8 @@ function readState(dataDir: string): SwapState | null {
 
 function writeJson(file: string, value: unknown): void {
   const temp = `${file}.tmp`;
-  const handle = fs.openSync(temp, "w", 0o600);
-  try {
-    fs.writeFileSync(handle, JSON.stringify(value));
-    fs.fsyncSync(handle);
-  } finally {
-    fs.closeSync(handle);
-  }
-  fs.renameSync(temp, file);
+  fs.writeFileSync(temp, JSON.stringify(value), { mode: 0o600 });
+  publishFile(temp, file);
 }
 
 const writeState = (dataDir: string, state: SwapState) =>

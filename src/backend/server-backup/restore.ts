@@ -13,6 +13,7 @@ import type { DatabaseDialect } from "../database/db/dialect.js";
 import type { PortableDatabase } from "../database/repositories/database-context.js";
 import { makeTreeReadable } from "../plugins/readable-tree.js";
 import { isOlderVersion } from "../upgrade/before-upgrade.js";
+import { syncFile } from "../utils/sync-to-disk.js";
 import { freeBytes, isLeftOut, RESTORE_DIR } from "./files.js";
 import { keyId, mergeSettingsFile } from "./keys.js";
 import type { BackupStart } from "./make-backup.js";
@@ -208,9 +209,7 @@ async function sqliteTarget(fresh: string): Promise<Target> {
       }
       db.close();
       fs.chmodSync(file, 0o600);
-      const handle = fs.openSync(file, "r+");
-      fs.fsyncSync(handle);
-      fs.closeSync(handle);
+      syncFile(file);
       ready();
       return leftOut;
     },
@@ -352,11 +351,13 @@ export async function restoreBackup(
       key,
       async (entry) => {
         if (entry.type === "settings") {
+          const settings = path.join(fresh, ".env");
           await fs.promises.writeFile(
-            path.join(fresh, ".env"),
+            settings,
             mergeSettingsFile(entry.text, dataDir, chosenKey),
             { mode: 0o600 },
           );
+          syncFile(settings);
         } else if (entry.type === "file") {
           await stageFile(fresh, entry);
         } else {

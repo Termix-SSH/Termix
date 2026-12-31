@@ -9,6 +9,7 @@ import { Readable, type Writable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import zlib from "node:zlib";
 import { SystemCrypto } from "../crypto/system-crypto.js";
+import { publishFile } from "../utils/sync-to-disk.js";
 import { endOfEntries, writeEntry, type EntryHead } from "./container.js";
 import { fileKey, newHeader, SealStream } from "./envelope.js";
 import {
@@ -298,9 +299,9 @@ export async function writeBackupFile(
   try {
     const result = await writeBackup(
       options,
-      fs.createWriteStream(temp, { flags: "wx", mode: 0o600, flush: true }),
+      fs.createWriteStream(temp, { flags: "wx", mode: 0o600 }),
     );
-    await fs.promises.rename(temp, target);
+    publishFile(temp, target);
     return { ...result, size: (await fs.promises.stat(target)).size };
   } catch (error) {
     await fs.promises.rm(temp, { force: true });
