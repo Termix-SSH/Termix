@@ -1036,6 +1036,14 @@ describe("HostItem open mark", () => {
     expect(close).not.toHaveBeenCalled();
   });
 
+  it("keeps a middle click from pasting when it opens another tab", () => {
+    renderOpen({ showClose: false });
+    const row = screen.getByText("web-01").closest("[data-host-id]")!;
+    // False means the default, the Linux paste, was cancelled.
+    expect(fireEvent.mouseDown(row, { button: 1 })).toBe(false);
+    expect(fireEvent.mouseUp(row, { button: 1 })).toBe(false);
+  });
+
   it("opens the host menu from the menu button at the row end", () => {
     const onMenuOpenChange = vi.fn();
     const value: HostRowFrame = {

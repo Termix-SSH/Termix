@@ -23,16 +23,21 @@ export function hostMiddleClick({
   if (frame?.showClose && frame.openCount(hostId) > 0)
     return middleClickClose(() => frame.close(hostId));
   if (isTouchOnly) return {};
+  // A dialog the row opened is in a portal; its clicks are not the row's.
+  const middle = (event: MouseEvent<HTMLElement>) => {
+    if (
+      event.button !== 1 ||
+      !event.currentTarget.contains(event.target as Node)
+    )
+      return false;
+    event.preventDefault();
+    return true;
+  };
   return {
     onMouseDown: (event: MouseEvent<HTMLElement>) => {
-      // A dialog the row opened is in a portal; its clicks are not the row's.
-      if (
-        event.button !== 1 ||
-        !event.currentTarget.contains(event.target as Node)
-      )
-        return;
-      event.preventDefault();
-      openNew();
+      if (middle(event)) openNew();
     },
+    // Linux pastes the selection into the focused terminal on release.
+    onMouseUp: (event: MouseEvent<HTMLElement>) => void middle(event),
   };
 }
