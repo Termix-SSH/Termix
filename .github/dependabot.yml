@@ -16,11 +16,18 @@ updates:
           - minor
           - patch
     # Held by hand: nodemailer 11 refuses saved addresses 10 repaired, and
-    # fontsource 6 ships other font files.
+    # fontsource 6 ships other font files. Scoped names are listed one by
+    # one because the wildcard did not match them.
     ignore:
       - dependency-name: nodemailer
         update-types: ["version-update:semver-major"]
-      - dependency-name: "@fontsource*"
+      - dependency-name: "@fontsource/fira-code"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@fontsource/jetbrains-mono"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@fontsource/source-code-pro"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@fontsource-variable/jetbrains-mono"
         update-types: ["version-update:semver-major"]
     open-pull-requests-limit: 10
     commit-message:
