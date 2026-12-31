@@ -4,6 +4,11 @@ import path from "node:path";
 import Database from "better-sqlite3";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
+  contentOf,
+  differences,
+  type Content,
+} from "../fixtures/compare-databases.js";
+import {
   oldDatabase,
   oldEncryptionKey,
   type OldVersion,
@@ -117,25 +122,9 @@ async function start(data: Buffer): Promise<void> {
   db.closeDatabase();
 }
 
-type Content = Record<string, string[]>;
-
-const DATES =
-  /20\d\d-\d\d-\d\d[T ]\d\d:\d\d:\d\d(?:\.\d+)?Z?|\b1[78]\d{11}\b|\b1[78]\d{8}\b/g;
-
-/** Every table's columns, indexes and rows, with today's times taken out. */
+/** Every table's columns, indexes and rows. */
 function content(): { schema: string[]; rows: Content } {
   const db = new Database(file, { readonly: true });
-  const day = Date.now() - 86_400_000;
-  const steady = (text: string) =>
-    text.replace(DATES, (found) => {
-      const number = Number(found);
-      const at = Number.isNaN(number)
-        ? Date.parse(/Z$/.test(found) ? found : `${found.replace(" ", "T")}Z`)
-        : number < 1e11
-          ? number * 1000
-          : number;
-      return at > day ? "<now>" : found;
-    });
   const tables = db
     .prepare(
       "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
@@ -143,24 +132,16 @@ function content(): { schema: string[]; rows: Content } {
     .pluck()
     .all() as string[];
   const schema: string[] = [];
-  const rows: Content = {};
+  const rows: Record<string, Array<Record<string, unknown>>> = {};
   for (const table of tables) {
     const columns = db.pragma(`table_xinfo("${table}")`) as Array<{
       name: string;
       type: string;
     }>;
     schema.push(...columns.map(({ name, type }) => `${table}.${name} ${type}`));
-    const keyed = /^(settings|plugin_\w+)$/.test(table);
-    for (const row of db.prepare(`SELECT * FROM "${table}"`).all() as Array<
+    rows[table] = db.prepare(`SELECT * FROM "${table}"`).all() as Array<
       Record<string, unknown>
-    >) {
-      for (const [name, value] of Object.entries(row)) {
-        const at = `${table}.${name}${keyed ? `[${row.plugin_id ?? ""} ${row.key ?? ""}]` : ""}`;
-        (rows[at] ??= []).push(
-          value === null ? "<null>" : steady(String(value)) || "<empty>",
-        );
-      }
-    }
+    >;
   }
   schema.push(
     ...(db
@@ -173,7 +154,6 @@ function content(): { schema: string[]; rows: Content } {
   expect(db.pragma("integrity_check", { simple: true })).toBe("ok");
   expect(db.pragma("foreign_key_check")).toEqual([]);
   db.close();
-  for (const values of Object.values(rows)) values.sort();
   return {
     // A second start adds these. Their columns are unique without them.
     schema: schema
@@ -181,21 +161,8 @@ function content(): { schema: string[]; rows: Content } {
         (line) => !/^index idx_p_(homepage|vault)_\w+_sync_id$/.test(line),
       )
       .sort(),
-    rows,
+    rows: contentOf(rows),
   };
-}
-
-/** Ids and sealed values are new each time: only set or not is compared. */
-function differences(good: Content, other: Content, random: Set<string>) {
-  const plain = (key: string, values: string[] = []) =>
-    random.has(key)
-      ? values.map((v) => (/^<(null|empty)>$/.test(v) ? v : "<set>")).sort()
-      : values;
-  return [...new Set([...Object.keys(good), ...Object.keys(other)])].filter(
-    (key) =>
-      JSON.stringify(plain(key, good[key])) !==
-      JSON.stringify(plain(key, other[key])),
-  );
 }
 
 describe.each<OldVersion>(["26.10.0", "26.11.3", "26.12.2"])(
@@ -211,7 +178,7 @@ describe.each<OldVersion>(["26.10.0", "26.11.3", "26.12.2"])(
         const good = content();
         await start(oldDatabase(version));
         const twin = content();
-        const random = new Set(differences(good.rows, twin.rows, new Set()));
+        const random = new Set(differences(good.rows, twin.rows));
         expect(steps.length).toBeGreaterThan(20);
 
         const every = EVERY_STEP

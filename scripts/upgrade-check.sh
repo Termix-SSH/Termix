@@ -1,100 +1,153 @@
 #!/usr/bin/env bash
 # Upgrades the 26.12.2 databases in src/backend/tests/fixtures/upgrade to this
-# tree on real Postgres and MySQL servers, checks a database from before
-# 26.10 is refused, then runs the dialect-aware backend tests against both.
+# tree on real Postgres, MySQL and MariaDB servers, checks a database from
+# before 26.10 is refused, kills upgrades half way and starts them again, then
+# runs the dialect-aware backend tests against each.
 #
 # Needs Docker. Run from anywhere:
-#   bash scripts/upgrade-check.sh            # both engines
+#   bash scripts/upgrade-check.sh            # all three, side by side
 #   bash scripts/upgrade-check.sh mysql      # one engine
+#   KILL_STEPS=all bash scripts/upgrade-check.sh postgres
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 FIXTURES="$ROOT/src/backend/tests/fixtures/upgrade"
-PG="termix-upgrade-check-pg"
-MY="termix-upgrade-check-mysql"
+SHARDS=3
 if [ "$#" -gt 0 ]; then
-  DIALECTS=("$@")
+  ENGINES=("$@")
 else
-  DIALECTS=(postgres mysql)
+  ENGINES=(postgres mysql mariadb)
 fi
 
 cd "$ROOT"
 
 WORK="$(mktemp -d)"
 cleanup() {
-  docker rm -f "$PG" "$MY" >/dev/null 2>&1 || true
+  for engine in postgres mysql mariadb; do
+    docker rm -f "termix-upgrade-check-$engine" >/dev/null 2>&1 || true
+  done
   rm -rf "$WORK"
 }
 trap cleanup EXIT
 
-docker rm -f "$PG" "$MY" >/dev/null 2>&1 || true
-docker run -d --name "$PG" -e POSTGRES_USER=termix -e POSTGRES_PASSWORD=termix \
-  -e POSTGRES_DB=termix -p 127.0.0.1:55433:5432 postgres:17 >/dev/null
-docker run -d --name "$MY" -e MYSQL_ROOT_PASSWORD=termix -e MYSQL_DATABASE=termix \
-  -p 127.0.0.1:33307:3306 mysql:8.4 >/dev/null
-
-wait_for() {
-  for _ in $(seq 1 60); do
-    if "$@" >/dev/null 2>&1; then return 0; fi
-    sleep 2
-  done
-  echo "Timed out waiting for: $*" >&2
-  exit 1
-}
-# Over TCP: both images first start a server for setup that only has a socket.
-pg() { docker exec -i -e PGPASSWORD=termix "$PG" psql -q -v ON_ERROR_STOP=1 -h 127.0.0.1 -U termix "$@"; }
-my() { docker exec -i -e MYSQL_PWD=termix "$MY" mysql -h127.0.0.1 -uroot "$@"; }
-wait_for pg -d termix -c "SELECT 1"
-wait_for my -e "SELECT 1"
-
-# A fresh copy of the 26.12.2 database under the given name.
-restore() {
+# The data is in memory: nothing here has to outlive a power cut.
+start_server() {
+  local name="termix-upgrade-check-$1"
+  docker rm -f "$name" >/dev/null 2>&1 || true
   case "$1" in
     postgres)
-      pg -d postgres -c "DROP DATABASE IF EXISTS $2" -c "CREATE DATABASE $2" 2>/dev/null
-      gunzip -c "$FIXTURES/26.12.2.postgres.sql.gz" | pg -d "$2" >/dev/null
+      docker run -d --name "$name" -e POSTGRES_USER=termix \
+        -e POSTGRES_PASSWORD=termix -p 127.0.0.1::5432 \
+        --tmpfs /var/lib/postgresql/data postgres:17
       ;;
     mysql)
-      my -e "DROP DATABASE IF EXISTS $2; CREATE DATABASE $2"
-      gunzip -c "$FIXTURES/26.12.2.mysql.sql.gz" | my "$2"
+      docker run -d --name "$name" -e MYSQL_ROOT_PASSWORD=termix \
+        -p 127.0.0.1::3306 --tmpfs /var/lib/mysql mysql:8.4 --skip-log-bin
+      ;;
+    mariadb)
+      docker run -d --name "$name" -e MARIADB_ROOT_PASSWORD=termix \
+        -p 127.0.0.1::3306 --tmpfs /var/lib/mysql mariadb:11.8
+      ;;
+    *)
+      echo "Unknown engine $1 (postgres, mysql or mariadb)" >&2
+      return 2
       ;;
   esac
+}
+
+# Over TCP: the images first start a server for setup that only has a socket.
+query() {
+  local engine="$1" name="termix-upgrade-check-$1"
+  shift
+  case "$engine" in
+    postgres) docker exec -i -e PGPASSWORD=termix "$name" \
+      psql -q -v ON_ERROR_STOP=1 -h 127.0.0.1 -U termix -d "$@" ;;
+    *) docker exec -i -e MYSQL_PWD=termix "$name" \
+      "$engine" -h127.0.0.1 -uroot "$@" ;;
+  esac
+}
+
+create() {
+  case "$1" in
+    postgres) query postgres postgres -c "CREATE DATABASE $2" ;;
+    *) query "$1" -e "CREATE DATABASE $2" ;;
+  esac
+}
+
+# A copy of the 26.12.2 database under the given name.
+restore() {
+  create "$1" "$2"
+  case "$1" in
+    postgres) gunzip -c "$FIXTURES/26.12.2.postgres.sql.gz" | query postgres "$2" >/dev/null ;;
+    *) query "$1" "$2" <"$WORK/mysql.sql" ;;
+  esac
+}
+
+check_engine() {
+  local engine="$1" dialect=mysql base port status=0
+  start_server "$engine" >/dev/null || return 2
+  port="$(docker port "termix-upgrade-check-$engine" | head -1 | sed 's/.*://')"
+  if [ "$engine" = postgres ]; then
+    dialect=postgres
+    base="postgres://termix:termix@127.0.0.1:$port"
+  else
+    base="mysql://root:termix@127.0.0.1:$port"
+  fi
+  for _ in $(seq 1 60); do
+    if create "$engine" termix_ready >/dev/null 2>&1; then break; fi
+    sleep 1
+  done
+
+  for mode in upgrade refuse; do
+    echo "== $mode on $engine"
+    mkdir -p "$WORK/$engine-$mode"
+    restore "$engine" "termix_$mode"
+    DATA_DIR="$WORK/$engine-$mode" npx tsx scripts/upgrade-check.mjs \
+      "$mode" "$dialect" "$base/termix_$mode" || status=1
+  done
+
+  echo "== kill the upgrade on $engine"
+  local dump="$WORK/mysql.sql"
+  if [ "$engine" = postgres ]; then
+    dump=termix_dump
+    restore postgres "$dump"
+  fi
+  npx tsx scripts/upgrade-kill.mjs "$dialect" "$base" "$dump" || status=1
+
+  echo "== dialect tests on $engine"
+  # The files of one part share a database and wipe it between tests.
+  local parts=() part
+  for part in $(seq 1 "$SHARDS"); do
+    create "$engine" "termix_test_$part"
+    # shellcheck disable=SC2086
+    TEST_DIALECT="$dialect" TEST_DATABASE_URL="$base/termix_test_$part" \
+      npx vitest run --project backend --no-file-parallelism \
+      --shard="$part/$SHARDS" $TESTS >"$WORK/$engine-tests-$part.log" 2>&1 &
+    parts+=("$!")
+  done
+  for part in $(seq 1 "$SHARDS"); do
+    if wait "${parts[$((part - 1))]}"; then
+      tail -5 "$WORK/$engine-tests-$part.log"
+    else
+      status=1
+      cat "$WORK/$engine-tests-$part.log"
+    fi
+  done
+  return "$status"
 }
 
 TESTS=$(grep -rl "test-support" src/backend/tests --include="*.test.ts")
+gunzip -c "$FIXTURES/26.12.2.mysql.sql.gz" >"$WORK/mysql.sql"
 
-status=0
-for dialect in "${DIALECTS[@]}"; do
-  case "$dialect" in
-    postgres) base="postgres://termix:termix@127.0.0.1:55433" ;;
-    mysql) base="mysql://root:termix@127.0.0.1:33307" ;;
-    *)
-      echo "Unknown dialect $dialect (postgres or mysql)" >&2
-      exit 2
-      ;;
-  esac
-  for mode in upgrade refuse; do
-    echo
-    echo "== $mode on $dialect"
-    mkdir -p "$WORK/$dialect-$mode"
-    restore "$dialect" "termix_$mode"
-    if ! DATA_DIR="$WORK/$dialect-$mode" npx tsx scripts/upgrade-check.mjs \
-      "$mode" "$dialect" "$base/termix_$mode"; then
-      status=1
-    fi
-  done
-  echo
-  echo "== dialect tests on $dialect"
-  case "$dialect" in
-    postgres) pg -d postgres -c "CREATE DATABASE termix_test" ;;
-    mysql) my -e "CREATE DATABASE termix_test" ;;
-  esac
-  # One file at a time: they share the database and wipe it between tests.
-  # shellcheck disable=SC2086
-  if ! TEST_DIALECT="$dialect" TEST_DATABASE_URL="$base/termix_test" \
-    npx vitest run --project backend --no-file-parallelism $TESTS; then
-    status=1
-  fi
+pids=()
+for engine in "${ENGINES[@]}"; do
+  check_engine "$engine" >"$WORK/$engine.log" 2>&1 &
+  pids+=("$!")
 done
-
+status=0
+for i in "${!ENGINES[@]}"; do
+  wait "${pids[$i]}" || status=1
+  echo
+  cat "$WORK/${ENGINES[$i]}.log"
+done
 exit "$status"
