@@ -19,7 +19,10 @@ const { createMainWindow } = createRequire(import.meta.url)(
 );
 
 const shell = fs.readFileSync(
-  new URL("../../../ui/shell/controller/use-tabs.ts", import.meta.url),
+  new URL(
+    "../../../ui/shell/controller/use-tab-persistence.ts",
+    import.meta.url,
+  ),
   "utf8",
 );
 
@@ -55,7 +58,14 @@ function harness(
   app.on("before-quit", () => {
     state.isQuitting = true;
   });
-  const context = vm.createContext({ hasActiveConnection: () => active });
+  const session = {
+    type: "terminal",
+    terminalRef: { current: { isConnected: () => true } },
+  };
+  const context = vm.createContext({
+    store: { get: () => ({ tabs: active ? [session] : [] }) },
+    isSessionTabType: () => true,
+  });
   const unload = shell.slice(
     shell.indexOf("    const handleBeforeUnload ="),
     shell.indexOf('    window.addEventListener("beforeunload"'),
