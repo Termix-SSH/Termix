@@ -1,5 +1,8 @@
-import { afterEach, describe, expect, it } from "vitest";
-import type { Request } from "express";
+import { once } from "node:events";
+import type { Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import express, { type Request } from "express";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
   createCorsMiddleware,
   isCorsCredentialedOrigin,
@@ -71,9 +74,10 @@ describe("isCorsOriginAllowed", () => {
     expect(isCorsOriginAllowed(req, "https://termix.example")).toBe(true);
   });
 
-  it("allows any origin when no allowlist is configured (self-hosted default)", () => {
+  it("knows no other origin when no allowlist is configured", () => {
     const req = request({ host: "termix.example" });
-    expect(isCorsOriginAllowed(req, "https://anything.example")).toBe(true);
+    expect(isCorsOriginAllowed(req, "https://anything.example")).toBe(false);
+    expect(isCorsOriginAllowed(req, "https://termix.example.evil")).toBe(false);
   });
 
   it("allows an explicitly configured origin", () => {
@@ -135,38 +139,81 @@ describe("isDesktopAppOrigin", () => {
 });
 
 describe("createCorsMiddleware", () => {
-  it("answers 403 to an origin it refuses", () => {
-    const before = process.env.ELECTRON_EMBEDDED;
+  let server: Server;
+  let base: string;
+
+  beforeAll(async () => {
+    const app = express();
+    app.use(createCorsMiddleware());
+    app.use((_req, res) => {
+      res.json({ ok: true });
+    });
+    server = app.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  });
+  afterAll(() => {
+    server.close();
+  });
+
+  const ask = (origin: string | null, path = "/version", method = "GET") =>
+    fetch(base + path, { method, headers: origin ? { origin } : {} });
+  const corsHeaders = (res: Response) =>
+    [...res.headers.keys()].filter((name) => name.startsWith("access-control"));
+
+  it("gives an unknown origin no CORS headers", async () => {
+    for (const origin of ["https://evil.example", "null"]) {
+      const res = await ask(origin);
+      // Not refused: it may be this server's own page behind a proxy that
+      // changes Host.
+      expect(res.status).toBe(200);
+      expect(corsHeaders(res)).toEqual([]);
+      expect(res.headers.get("vary")).toContain("Origin");
+
+      const preflight = await ask(origin, "/version", "OPTIONS");
+      expect(preflight.status).toBe(204);
+      expect(corsHeaders(preflight)).toEqual([]);
+    }
+  });
+
+  it("lets desktop apps of every age in with cookies", async () => {
+    for (const origin of ["app://termix", "file://"]) {
+      const res = await ask(origin);
+      expect(res.headers.get("access-control-allow-origin")).toBe(origin);
+      expect(res.headers.get("access-control-allow-credentials")).toBe("true");
+      const preflight = await ask(origin, "/version", "OPTIONS");
+      expect(preflight.headers.get("access-control-allow-headers")).toContain(
+        "X-Electron-App",
+      );
+    }
+  });
+
+  it("serves the phone app, which sends no Origin", async () => {
+    const res = await ask(null);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true });
+  });
+
+  it("lets plugin frames and proxied pages in without cookies", async () => {
+    for (const path of ["/plugin-api/docker/x", "/plugin-assets/docker/a.js"]) {
+      const res = await ask("null", path);
+      expect(res.headers.get("access-control-allow-origin")).toBe("null");
+      expect(res.headers.has("access-control-allow-credentials")).toBe(false);
+    }
+  });
+
+  it("answers 403 to an unlisted origin once there is a list", async () => {
+    process.env.CORS_ALLOWED_ORIGINS = "https://portal.example";
+    const refused = await ask("https://evil.example");
+    expect(refused.status).toBe(403);
+    expect(corsHeaders(refused)).toEqual([]);
+    const listed = await ask("https://portal.example");
+    expect(listed.headers.get("access-control-allow-credentials")).toBe("true");
+  });
+
+  it("answers 403 to a website on the embedded backend", async () => {
     process.env.ELECTRON_EMBEDDED = "true";
-    const middleware = createCorsMiddleware();
-    const res = {
-      statusCode: 200,
-      body: undefined as unknown,
-      setHeader() {},
-      getHeader() {},
-      status(code: number) {
-        this.statusCode = code;
-        return this;
-      },
-      json(body: unknown) {
-        this.body = body;
-        return this;
-      },
-    };
-    let nextCalled = false;
-    middleware(
-      Object.assign(
-        request({ origin: "https://evil.example", host: "termix.test" }),
-        { method: "GET" },
-      ),
-      res as never,
-      () => {
-        nextCalled = true;
-      },
-    );
-    if (before === undefined) delete process.env.ELECTRON_EMBEDDED;
-    else process.env.ELECTRON_EMBEDDED = before;
-    expect(nextCalled).toBe(false);
-    expect(res.statusCode).toBe(403);
+    expect((await ask("https://evil.example")).status).toBe(403);
+    expect((await ask("app://termix")).status).toBe(200);
   });
 });

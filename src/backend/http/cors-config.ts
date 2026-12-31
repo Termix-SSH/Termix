@@ -56,17 +56,23 @@ export function isCorsOriginAllowed(
     );
   }
   if (origin === LEGACY_DESKTOP_ORIGIN) return true;
-  if (configured.length === 0) return true;
   if (configured.some((entry) => entry === origin)) return true;
 
   return origin === getRequestOrigin(req);
 }
 
 /**
- * Origins that may send cookies and read the answer. Any other origin a server
- * lets in without an allowlist only gets CORS for requests without cookies,
- * so a page on a sibling subdomain can't read what the login cookie unlocks.
+ * Whether an unknown origin is turned away with a 403. Without an allowlist it
+ * only gets no CORS headers: behind a proxy that changes Host, the server's
+ * own page looks unknown too, and the browser needs no CORS for that one.
  */
+function refusesUnknownOrigins(): boolean {
+  return (
+    process.env.ELECTRON_EMBEDDED === "true" || getAllowedOrigins().length > 0
+  );
+}
+
+/** Origins that may send cookies and read the answer. */
 export function isCorsCredentialedOrigin(
   req: Request,
   origin: string | undefined,
@@ -106,27 +112,24 @@ export function createCorsMiddleware(
 
   return (req: Request, res: Response, next: NextFunction) => {
     const origin = req.headers.origin;
-    const handler = cors((_req, callback) => {
-      if (!isCorsOriginAllowed(req, origin)) {
-        callback(new Error("Not allowed by CORS"));
-        return;
-      }
-      callback(null, {
-        origin: true,
-        credentials: isCorsCredentialedOrigin(req, origin),
-        methods,
-        allowedHeaders,
-        // The desktop app reads it from another origin (host status off).
-        exposedHeaders: ["X-Termix-Host-Status"],
-      });
-    });
-    // A refused origin is a 403, not a server error.
-    handler(req, res, (error?: unknown) => {
-      if (error) {
+    if (!isCorsOriginAllowed(req, origin)) {
+      res.vary("Origin");
+      if (refusesUnknownOrigins()) {
         res.status(403).json({ error: "Origin not allowed" });
-        return;
+      } else if (req.method === "OPTIONS") {
+        res.status(204).end();
+      } else {
+        next();
       }
-      next();
-    });
+      return;
+    }
+    cors({
+      origin: true,
+      credentials: isCorsCredentialedOrigin(req, origin),
+      methods,
+      allowedHeaders,
+      // The desktop app reads it from another origin (host status off).
+      exposedHeaders: ["X-Termix-Host-Status"],
+    })(req, res, next);
   };
 }
