@@ -178,7 +178,11 @@ const content = async (id: number) =>
 describe("an upgrade from 26.12", () => {
   it("lists and plays every recording", async () => {
     await upgrade();
-    expect(server.applied).toEqual(["0003_keep_without_host", "0004_notes"]);
+    expect(server.applied).toEqual([
+      "0003_keep_without_host",
+      "0004_notes",
+      "0005_started_index",
+    ]);
     const { body } = await server.request("GET", "/");
     expect(body.logs).toHaveLength(4);
     const byId = Object.fromEntries(

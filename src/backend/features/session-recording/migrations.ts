@@ -22,6 +22,10 @@ export const migrations: FeatureMigrations = {
       id: "0004_notes",
       sql: '-- session-recording 0004: notes\n\nCREATE TABLE IF NOT EXISTS "p_session_recording_notes" (\n  "id" integer PRIMARY KEY AUTOINCREMENT,\n  "recording_id" integer NOT NULL,\n  "user_id" text,\n  "username" text,\n  "at" integer NOT NULL,\n  "note" text NOT NULL\n);\nCREATE INDEX IF NOT EXISTS "idx_session_recording_notes_rec" ON "p_session_recording_notes" ("recording_id");\n',
     },
+    {
+      id: "0005_started_index",
+      sql: '-- session-recording 0005: started_index\n-- The list of all recordings is sorted by it.\n\nCREATE INDEX IF NOT EXISTS "idx_session_recordings_started" ON "p_session_recording_session_recordings" ("started_at");\n',
+    },
   ],
   postgres: [
     {
@@ -40,6 +44,10 @@ export const migrations: FeatureMigrations = {
       id: "0004_notes",
       sql: '-- session-recording 0004: notes\n\nCREATE TABLE IF NOT EXISTS "p_session_recording_notes" (\n  "id" serial PRIMARY KEY,\n  "recording_id" integer NOT NULL,\n  "user_id" varchar(255),\n  "username" text,\n  "at" integer NOT NULL,\n  "note" text NOT NULL\n);\nCREATE INDEX IF NOT EXISTS "idx_session_recording_notes_rec" ON "p_session_recording_notes" ("recording_id");\n',
     },
+    {
+      id: "0005_started_index",
+      sql: '-- session-recording 0005: started_index\n-- The list of all recordings is sorted by it.\n\nCREATE INDEX IF NOT EXISTS "idx_session_recordings_started" ON "p_session_recording_session_recordings" ("started_at");\n',
+    },
   ],
   mysql: [
     {
@@ -57,6 +65,10 @@ export const migrations: FeatureMigrations = {
     {
       id: "0004_notes",
       sql: "-- session-recording 0004: notes\n\nCREATE TABLE IF NOT EXISTS `p_session_recording_notes` (\n  `id` int AUTO_INCREMENT PRIMARY KEY,\n  `recording_id` int NOT NULL,\n  `user_id` varchar(255),\n  `username` longtext,\n  `at` int NOT NULL,\n  `note` longtext NOT NULL\n);\nCREATE INDEX `idx_session_recording_notes_rec` ON `p_session_recording_notes` (`recording_id`);\n",
+    },
+    {
+      id: "0005_started_index",
+      sql: "-- session-recording 0005: started_index\n-- The list of all recordings is sorted by it.\n\nCREATE INDEX `idx_session_recordings_started` ON `p_session_recording_session_recordings` (`started_at`);\n",
     },
   ],
 };

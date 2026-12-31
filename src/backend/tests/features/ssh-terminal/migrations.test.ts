@@ -56,6 +56,7 @@ describe("adopting command_history", () => {
     expect(db.applied).toEqual([
       "0001_adopt_command_history",
       "0002_history_newest_first",
+      "0003_history_host_index",
     ]);
     expect(tableExists("command_history")).toBe(false);
     expect(
@@ -81,6 +82,7 @@ describe("adopting command_history", () => {
     expect(indexesOn("p_ssh_terminal_command_history")).toEqual([
       "idx_command_history_user_host",
       "idx_command_history_user_newest",
+      "idx_command_history_host",
     ]);
   });
 
@@ -90,6 +92,7 @@ describe("adopting command_history", () => {
     expect(indexesOn("p_ssh_terminal_command_history")).toEqual([
       "idx_command_history_user_host",
       "idx_command_history_user_newest",
+      "idx_command_history_host",
     ]);
   });
 
@@ -111,5 +114,13 @@ describe("adopting command_history", () => {
         .prepare("SELECT command FROM p_ssh_terminal_command_history")
         .all(),
     ).toEqual([{ command: "b" }]);
+  });
+
+  it("finds the history of a deleted host through an index", async () => {
+    db = await createHistoryDb();
+    const plan = db.sqlite
+      .prepare("EXPLAIN QUERY PLAN DELETE FROM ssh_data WHERE id = 1")
+      .all() as { detail: string }[];
+    expect(plan.map((step) => step.detail).join("\n")).not.toContain("SCAN");
   });
 });

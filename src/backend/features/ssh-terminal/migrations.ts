@@ -11,6 +11,10 @@ export const migrations: FeatureMigrations = {
       id: "0002_history_newest_first",
       sql: '-- ssh-terminal 0002: history_newest_first\n\nCREATE INDEX IF NOT EXISTS "idx_command_history_user_newest" ON "p_ssh_terminal_command_history" ("user_id", "id");\n',
     },
+    {
+      id: "0003_history_host_index",
+      sql: '-- ssh-terminal 0003: history_host_index\n-- Deleting a host deletes its history.\n\nCREATE INDEX IF NOT EXISTS "idx_command_history_host" ON "p_ssh_terminal_command_history" ("host_id");\n',
+    },
   ],
   postgres: [
     {
@@ -21,6 +25,10 @@ export const migrations: FeatureMigrations = {
       id: "0002_history_newest_first",
       sql: '-- ssh-terminal 0002: history_newest_first\n\nCREATE INDEX IF NOT EXISTS "idx_command_history_user_newest" ON "p_ssh_terminal_command_history" ("user_id", "id");\n',
     },
+    {
+      id: "0003_history_host_index",
+      sql: '-- ssh-terminal 0003: history_host_index\n-- Deleting a host deletes its history.\n\nCREATE INDEX IF NOT EXISTS "idx_command_history_host" ON "p_ssh_terminal_command_history" ("host_id");\n',
+    },
   ],
   mysql: [
     {
@@ -30,6 +38,10 @@ export const migrations: FeatureMigrations = {
     {
       id: "0002_history_newest_first",
       sql: "-- ssh-terminal 0002: history_newest_first\n\nCREATE INDEX `idx_command_history_user_newest` ON `p_ssh_terminal_command_history` (`user_id`, `id`);\n",
+    },
+    {
+      id: "0003_history_host_index",
+      sql: "-- ssh-terminal 0003: history_host_index\n-- Deleting a host deletes its history.\n\nCREATE INDEX `idx_command_history_host` ON `p_ssh_terminal_command_history` (`host_id`);\n",
     },
   ],
 };
