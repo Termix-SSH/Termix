@@ -9,7 +9,10 @@ import {
   user,
   userInfo,
 } from "./helpers/client.ts";
+import { Socket } from "./helpers/socket.ts";
 import { totpCode } from "./helpers/totp.ts";
+
+const TERMINAL = "/plugin-ws/ssh-terminal/terminal";
 
 const PASSWORD = "E2e-Passw0rd!api";
 
@@ -119,7 +122,21 @@ describe("two step codes", () => {
     });
     expect(sessionToken(asked)).toBeNull();
     // The half login opens nothing on its own.
-    await new Client(asked.json.temp_token).want(401, "GET", "/host/db/host");
+    const half = new Client(asked.json.temp_token);
+    for (const [method, path] of [
+      ["GET", "/users/me"],
+      ["GET", "/host/db/host"],
+      ["GET", "/users/sessions"],
+      ["POST", "/users/api-keys"],
+      ["POST", "/users/change-password"],
+      ["POST", "/plugin-api/totp/disable"],
+      ["POST", "/sync/v2/link"],
+    ] as const)
+      await half.want(401, method, path, {
+        body: method === "POST" ? {} : undefined,
+      });
+    const socket = await Socket.open(TERMINAL, half.token).catch(() => null);
+    if (socket) await expect.poll(() => socket.closed?.code).toBe(1008);
 
     const verify = (temp_token: string, code: string, path: string) =>
       anonymous().call("POST", path, {
@@ -261,6 +278,26 @@ describe("sessions and users", () => {
     const [left] = (await client.get("/users/sessions")).sessions;
     await client.delete(`/users/sessions/${left.id}`);
     await client.want(401, "GET", "/users/me");
+    await remove(username);
+  });
+
+  it("cuts a turned off account off at once, open sockets too", async () => {
+    const { username, client } = await account();
+    const { userId } = await client.get("/users/me");
+    const socket = await Socket.open(TERMINAL, client.token);
+    expect(socket.closed).toBeNull();
+
+    await admin().post(`/users/admin/${userId}/disable`);
+    // Well under the half minute between two looks at open sockets.
+    await expect.poll(() => socket.closed?.code, { timeout: 3_000 }).toBe(1008);
+    await client.want(401, "GET", "/users/me");
+    const again = await Socket.open(TERMINAL, client.token).catch(() => null);
+    if (again) await expect.poll(() => again.closed?.code).toBe(1008);
+    const login = await anonymous().call("POST", "/users/login", {
+      body: { username, password: PASSWORD },
+    });
+    expect(login.status).toBeGreaterThanOrEqual(400);
+    expect(sessionToken(login)).toBeNull();
     await remove(username);
   });
 

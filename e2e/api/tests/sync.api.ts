@@ -41,6 +41,7 @@ async function pull(device: Client, from = 0) {
       entityTypes: expect.arrayContaining([
         expect.objectContaining({ type: "hosts", order: expect.any(Number) }),
       ]),
+      unread: [],
     });
     changes.push(...page.changes);
     cursor = page.nextCursor;

@@ -82,7 +82,11 @@ describe("file sessions", () => {
       query: { sessionId, path: "/" },
     });
     expect([400, 403, 404]).toContain(list.status);
-    await other().want(403, "GET", `${FILES}/status`, { query: { sessionId } });
+    // A session id only means something to the person who opened it.
+    expect(await other().get(`${FILES}/status`, { sessionId })).toEqual({
+      status: "success",
+      connected: false,
+    });
   });
 
   it("wants a waiting session for a code or a browser sign in", async () => {
