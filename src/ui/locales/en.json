@@ -11727,7 +11727,7 @@
       "withSpeed": "{{amount}} | {{speed}}/s",
       "withLeft": "{{amount}} | {{left}}",
       "dockerFailed": "The Docker command failed",
-      "snippetRunFailed": "Failed on {{failed}} of {{total}} hosts",
+      "snippetRunFailed": "{{failed}} of {{total}} hosts",
       "credentialChange": {
         "done": "Changed on {{done}} of {{total}} hosts",
         "unsure": "Changed on {{done}} of {{total}} hosts, not sure about {{unsure}}",
