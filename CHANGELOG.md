@@ -379,6 +379,10 @@
 - The Homepage is part of the dashboard: one page and one grid with the dashboard cards and the Homepage widgets. Saved Homepage widgets show under the saved dashboard cards, and plugin widgets and cards keep working
 - Every plugin screen now runs in its own sandboxed frame. Only the built-in features run in the page
 - A new login page: one small form, with single sign-on, passkeys, the second factor, sign up, invites and password reset on the same page. It loads much less code, so it shows faster
+- A single sign-on login that was refused says why in plain words, like an account that waits for approval
+- Adding an authenticator app, a security key or a passkey asks for the second step you already use first
+- A window goes back to the login page right away when its account is turned off or signed out from somewhere else
+- On a desktop app linked to a server, API keys and sessions say to look on the server instead of listing the app's own
 - A new install asks for at most two short screens after making the account: add a first host (or import or link a server), then done. Both can be skipped. Admins see that usage statistics are on, what is sent, and a switch to turn them off
 - The desktop first run starts with a choice between adding a first host and linking a remote server
 - The account menu on the desktop has Sync, which opens the Sync panel
@@ -628,6 +632,10 @@
 - Hosts behind an HTTP or SOCKS proxy no longer time out now and then when the server answers right away
 - A proxy chain with a single SOCKS proxy works
 - Losing a role through single sign-on or a login proxy also takes back what the role shared, the same as when an admin removes it
+- Signing in for the first time from two tabs at once makes one account, not two
+- OIDC sign in works when the clocks of the provider and Termix are a little apart
+- Signing in through a login proxy counts for the alert about a sign-in from a new device
+- The login page shows every way to sign in when it is opened right after a restart
 - Saving a credential as a new one from a host updates the people the host is shared with, and a folder login no longer replaces it
 - Servers on SQLite and the desktop app never got the ready made Viewer, Operator, Auditor and Helpdesk roles
 - Importing a data export pointed jump hosts at the wrong hosts. They now follow the hosts they came with
