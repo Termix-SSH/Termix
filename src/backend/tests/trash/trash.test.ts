@@ -374,6 +374,48 @@ describe("a deleted folder", () => {
     });
   });
 
+  run("comes back when one of its hosts lives again already", async () => {
+    makeFolder();
+    const [{ sync_id: syncId }] = world.rows(
+      "SELECT sync_id FROM ssh_data WHERE id = 2",
+    );
+    const { trashId } = await folders.deleteFolderWithHosts(
+      TEST_USER,
+      "Production / Web",
+    );
+    world.sqlite.exec(
+      `INSERT INTO ssh_data (user_id, name, ip, port, username, sync_id, auth_type) VALUES ('${TEST_USER}', 'newer', '10.0.0.9', 22, 'root', '${syncId}', 'none')`,
+    );
+    const restored = await restoreHost(trashId!);
+    expect(restored?.hosts).toEqual([3]);
+    expect(
+      world.rows("SELECT name FROM ssh_data WHERE sync_id = ?", syncId),
+    ).toEqual([{ name: "newer" }]);
+    // The older version is still there to look at.
+    expect(await trash.listTrash(TEST_USER, ["host", "folder"])).toMatchObject([
+      { kind: "host" },
+    ]);
+  });
+
+  run(
+    "comes back when a folder in it lives again under a new name",
+    async () => {
+      makeFolder();
+      const { trashId } = await folders.deleteFolderWithHosts(
+        TEST_USER,
+        "Production",
+      );
+      world.sqlite.exec(
+        `INSERT INTO ssh_folders (user_id, name, color, sync_id) VALUES ('${TEST_USER}', 'Renamed', 'green', 'folder-b')`,
+      );
+      expect((await restoreHost(trashId!))?.hosts).toHaveLength(3);
+      expect(world.rows("SELECT name FROM ssh_folders ORDER BY name")).toEqual([
+        { name: "Production" },
+        { name: "Renamed" },
+      ]);
+    },
+  );
+
   run("joins a folder of that name made since", async () => {
     makeFolder();
     const { trashId } = await folders.deleteFolderWithHosts(

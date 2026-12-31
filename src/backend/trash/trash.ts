@@ -313,24 +313,27 @@ async function missingOnly(
 
 /**
  * A folder of the same name made since then keeps its own look: the trashed
- * row and its defaults stay out, the hosts join the new one.
+ * row and its defaults stay out, the hosts join the new one. So does a folder
+ * that sync brought back under another name.
  */
 async function withoutTakenFolders(
   userId: string,
   payloads: TrashPayload[],
 ): Promise<TrashPayload[]> {
-  const live = new Set(
-    (
-      await selectRows(createCurrentRepositoryContext(), FOLDERS, "user_id", [
-        userId,
-      ])
-    ).map((row) => String(row.name)),
+  const live = await selectRows(
+    createCurrentRepositoryContext(),
+    FOLDERS,
+    "user_id",
+    [userId],
   );
-  return payloads.filter(
-    (payload) =>
-      payload.rows[0].table !== FOLDERS ||
-      !live.has(String(payload.rows[0].row.name)),
-  );
+  const names = new Set(live.map((row) => row.name));
+  const syncIds = new Set(live.map((row) => row.sync_id));
+  return payloads.filter(({ rows: [{ table, row }] }) => {
+    if (table !== FOLDERS) return true;
+    return (
+      !names.has(row.name) && !(row.sync_id != null && syncIds.has(row.sync_id))
+    );
+  });
 }
 
 async function folderWasGone(
@@ -443,6 +446,29 @@ async function restoreItem(
   };
 }
 
+/**
+ * Hosts of a trashed folder without the ones sync brought back on their own.
+ * Those stay in the trash as items of their own, with their older version.
+ */
+async function withoutLiving(
+  userId: string,
+  children: TrashRecord[],
+): Promise<TrashRecord[]> {
+  const context = createCurrentRepositoryContext();
+  const living = new Set<number>();
+  for (const child of children) {
+    const root = payloadsOf(child)[0]?.rows[0];
+    if (!root || typeof root.row.sync_id !== "string") continue;
+    const { table, row } = root;
+    const [live] = await selectRows(context, table, "sync_id", [row.sync_id]);
+    if (live && String(live.user_id) === userId && live.id !== row.id) {
+      living.add(child.id);
+    }
+  }
+  await createCurrentTrashRepository().setParent([...living], null);
+  return children.filter((child) => !living.has(child.id));
+}
+
 /** Null when the item is not in this user's trash. */
 export function restoreFromTrash(
   userId: string,
@@ -453,7 +479,8 @@ export function restoreFromTrash(
     const repository = createCurrentTrashRepository();
     const item = await repository.find(userId, id);
     if (!item || !kinds.includes(item.kind as TrashKind)) return null;
-    return restoreItem(userId, item, await repository.listChildren(item.id));
+    const children = await repository.listChildren(item.id);
+    return restoreItem(userId, item, await withoutLiving(userId, children));
   });
 }
 
