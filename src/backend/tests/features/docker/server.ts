@@ -1,5 +1,7 @@
 import http from "node:http";
 import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import express, { type Router } from "express";
 import {
   createMockCtx,
@@ -74,6 +76,8 @@ export async function startServer(
     permissions: options.permissions ?? ["docker.use"],
     sshHosts: [sshHost(7), sshHost(8)],
     sshClient: client,
+    // The default is a folder every user of the machine shares.
+    dataDir: join(tmpdir(), manifest.id),
     hosts: [
       {
         id: 7,
