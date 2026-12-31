@@ -13,7 +13,7 @@ import { ListDetailLayout } from "@/components/layouts/layouts";
 import { LoadingState } from "@/components/loading-state";
 import { ActionRow, Pane } from "@/components/pane";
 import { RowMenuButton } from "@/components/row-actions";
-import { SearchBox } from "@/components/search-box";
+import { DeferredSearchBox } from "@/components/search-box";
 import { ViewTabs } from "@/components/view-tabs";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { docsUrl } from "@/lib/docs";
@@ -222,7 +222,7 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
           <ListDetailLayout
             widerList
             listHeader={
-              <SearchBox
+              <DeferredSearchBox
                 value={search}
                 onChange={setSearch}
                 placeholder={t("searchPlaceholder")}

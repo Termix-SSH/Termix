@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { SearchBox } from "@/components/search-box";
+import { DeferredSearchBox, SearchBox } from "@/components/search-box";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -60,5 +60,17 @@ describe("SearchBox", () => {
     expect(ref.current).toBe(screen.getByRole("searchbox"));
     expect(ref.current?.disabled).toBe(true);
     expect(screen.queryByLabelText("common.clear")).toBeNull();
+  });
+});
+
+describe("DeferredSearchBox", () => {
+  it("shows what is typed before the list takes it", () => {
+    // The caller never sends the value back, like a list still catching up.
+    const onChange = vi.fn();
+    render(<DeferredSearchBox value="" onChange={onChange} />);
+    const input = screen.getByRole<HTMLInputElement>("searchbox");
+    fireEvent.change(input, { target: { value: "web" } });
+    expect(input.value).toBe("web");
+    expect(onChange).toHaveBeenCalledWith("web");
   });
 });

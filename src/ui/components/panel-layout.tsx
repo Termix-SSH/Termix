@@ -9,7 +9,7 @@ import { Separator } from "@/components/separator";
 import { DocsLink } from "@/components/docs-link";
 import { Select } from "@/components/select";
 import { AddButton, Button, ButtonGroup } from "@/components/button";
-import { SearchBox } from "@/components/search-box";
+import { DeferredSearchBox } from "@/components/search-box";
 import { PANEL } from "@/components/panel-sizes";
 
 /** Makes every control in a toolbar row the same 32px height. */
@@ -303,7 +303,7 @@ export function PanelToolbar({
             className="me-1"
           />
         )}
-        <SearchBox
+        <DeferredSearchBox
           value={search}
           onChange={onSearchChange}
           placeholder={searchPlaceholder}

@@ -108,3 +108,25 @@ export function SearchBox({
     </div>
   );
 }
+
+/**
+ * For long lists: the typed text shows at once and the list catches up.
+ * `value` is only read when the box appears.
+ */
+export function DeferredSearchBox({
+  value,
+  onChange,
+  ...props
+}: React.ComponentProps<typeof SearchBox>) {
+  const [text, setText] = React.useState(value);
+  return (
+    <SearchBox
+      {...props}
+      value={text}
+      onChange={(next) => {
+        setText(next);
+        React.startTransition(() => onChange(next));
+      }}
+    />
+  );
+}
