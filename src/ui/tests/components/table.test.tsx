@@ -357,3 +357,59 @@ it("tints only the unread rows", () => {
     "bg-unread",
   );
 });
+
+const list = ["a", "b", "c", "d"];
+
+function selectable(rows: string[], onChange: (next: Set<string>) => void) {
+  return (
+    <Table
+      {...props}
+      rows={rows}
+      selected={new Set<string>()}
+      onSelectedChange={onChange}
+    />
+  );
+}
+
+const tabStops = () =>
+  screen
+    .getAllByRole("row")
+    .filter((row) => row.getAttribute("tabindex") === "0");
+
+it("keeps a row to Tab to after the focused one is filtered away", () => {
+  const { rerender } = render(<Table {...props} rows={list} />);
+  fireEvent.focus(screen.getByRole("row", { name: "d" }));
+  rerender(<Table {...props} rows={["a", "b"]} />);
+  expect(tabStops().map((row) => row.textContent)).toEqual(["a"]);
+});
+
+it("does not select a row past the end with Shift and an arrow", () => {
+  const change = vi.fn();
+  render(selectable(list, change));
+  fireEvent.keyDown(screen.getByText("d").closest("tr")!, {
+    key: "ArrowDown",
+    shiftKey: true,
+  });
+  expect(change).not.toHaveBeenCalledWith(new Set([undefined]));
+  for (const [next] of change.mock.calls)
+    expect([...next].every((key) => list.includes(key as string))).toBe(true);
+});
+
+it("selects from the row it started on with Shift and an arrow", () => {
+  const change = vi.fn();
+  render(selectable(list, change));
+  fireEvent.keyDown(screen.getByText("b").closest("tr")!, {
+    key: "ArrowDown",
+    shiftKey: true,
+  });
+  expect(change).toHaveBeenLastCalledWith(new Set(["b", "c"]));
+});
+
+it("keeps the range start on its row when the list is filtered", () => {
+  const change = vi.fn();
+  const { rerender } = render(selectable(list, change));
+  fireEvent.click(screen.getByText("c"));
+  rerender(selectable(["b", "c", "d"], change));
+  fireEvent.click(screen.getByText("d"), { shiftKey: true });
+  expect(change).toHaveBeenLastCalledWith(new Set(["c", "d"]));
+});
