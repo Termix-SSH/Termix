@@ -75,20 +75,11 @@ interface EndpointOptions {
   strict?: boolean;
   /** Called with a message that could not be read. */
   onBadMessage?: (reason: string) => void;
-}
-
-/** Values with a prototype that may still cross in strict mode. */
-function isAllowedInstance(value: object): boolean {
-  return (
-    value instanceof Date ||
-    value instanceof Uint8Array ||
-    value instanceof ArrayBuffer ||
-    value instanceof Error ||
-    value instanceof Map ||
-    value instanceof Set ||
-    value instanceof URL ||
-    value instanceof RegExp
-  );
+  /**
+   * Core only: the other side sent something no honest runtime sends. The
+   * line is dead from here on.
+   */
+  onAbuse?: (reason: string) => void;
 }
 
 /** What a signal aborts with when its own reason can't cross. */
@@ -115,7 +106,19 @@ class SandboxValueError extends Error {
   code = "SANDBOX_VALUE";
 }
 
+/** Only a runtime somebody changed sends this. */
+class AbuseError extends Error {}
+
 const MAX_DEPTH = 32;
+
+/**
+ * How many values one message to core may unfold to. A message can name the
+ * same object in many places, so a small one can unfold without end.
+ */
+const MAX_VALUES = 5_000_000;
+
+/** Streams a plugin may have opened towards core at once. */
+const MAX_REMOTE_STREAMS = 5000;
 
 /** A frame chunk: bytes, or a small object (stream heads, ws message flags). */
 type StreamChunk = Uint8Array | { [key: string]: unknown };
@@ -138,6 +141,8 @@ type Listener = Parameters<Duplex["on"]>[1];
 export class StreamPort extends Duplex {
   credit = STREAM_WINDOW;
   owed = 0;
+  /** Bytes that came in and were not granted again yet. */
+  private unread = 0;
   endMeta: unknown = undefined;
   private waiting: (() => void) | null = null;
   private remoteEnded = false;
@@ -200,8 +205,13 @@ export class StreamPort extends Duplex {
     if (this.owed > 0) {
       const amount = this.owed;
       this.owed = 0;
-      this.sendFrame({ t: "s", s: this.sid, op: "c", d: amount });
+      this.grant(amount);
     }
+  }
+
+  private grant(amount: number): void {
+    this.unread -= amount;
+    this.sendFrame({ t: "s", s: this.sid, op: "c", d: amount });
   }
 
   override _destroy(
@@ -251,7 +261,9 @@ export class StreamPort extends Duplex {
   /** Called by the endpoint for frames from the other side. */
   receive(op: "d" | "e" | "x" | "a" | "c", data: unknown): void {
     if (op === "c") {
-      this.credit += data as number;
+      // Never more than one window, whatever the other side says.
+      if (typeof data !== "number" || !(data > 0)) return;
+      this.credit = Math.min(this.credit + data, STREAM_WINDOW);
       if (this.waiting && this.credit > 0) {
         const go = this.waiting;
         this.waiting = null;
@@ -262,8 +274,13 @@ export class StreamPort extends Duplex {
     if (op === "d") {
       const chunk = asBuffers(data as StreamChunk);
       const size = chunkSize(chunk);
+      // A sender that waits for credit never gets here with a full window.
+      if (size > 0 && this.unread >= STREAM_WINDOW) {
+        throw new AbuseError("more data than a stream may hold");
+      }
+      this.unread += size;
       if (this.push(chunk)) {
-        if (size) this.sendFrame({ t: "s", s: this.sid, op: "c", d: size });
+        if (size) this.grant(size);
       } else {
         this.owed += size;
       }
@@ -318,6 +335,7 @@ export class Endpoint {
   >();
   private readonly fnIds = new WeakMap<object, string>();
   private readonly streams = new Map<string, StreamPort>();
+  private remoteStreams = 0;
   /** Recently closed remote stream ids, so late frames don't reopen them. */
   private readonly closedRemoteStreams = new Set<string>();
   private readonly released =
@@ -329,6 +347,8 @@ export class Endpoint {
         })
       : null;
   private closed = false;
+  /** Values read from the message being handled. */
+  private valuesRead = 0;
 
   constructor(
     private readonly transport: Transport,
@@ -450,6 +470,13 @@ export class Endpoint {
   private port(sid: string): StreamPort {
     let port = this.streams.get(sid);
     if (!port) {
+      const remote = !sid.startsWith(this.options.side);
+      if (remote && this.options.strict) {
+        if (this.remoteStreams >= MAX_REMOTE_STREAMS) {
+          throw new AbuseError("more streams than a plugin may open");
+        }
+        this.remoteStreams++;
+      }
       port = new StreamPort(sid, (frame) => this.post(frame));
       // A stream the other side fails must never take this process down.
       port.on("error", () => {});
@@ -457,6 +484,7 @@ export class Endpoint {
       const drop = () => {
         if (this.streams.get(sid) === port) {
           this.streams.delete(sid);
+          if (remote && this.options.strict) this.remoteStreams--;
           this.rememberClosedRemote(sid);
         }
       };
@@ -485,26 +513,38 @@ export class Endpoint {
     if (value === null || value === undefined) return value;
     if (typeof value === "symbol") return undefined;
     if (typeof value === "function") {
-      let id = this.fnIds.get(value);
-      if (!id || !this.localFns.has(id)) {
-        id = `${this.options.side}f${this.nextId++}`;
-        this.fnIds.set(value, id);
-        this.localFns.set(id, value as (...a: unknown[]) => unknown);
-      }
-      return { $f: id };
+      return { $f: this.localFnId(value as (...a: unknown[]) => unknown) };
     }
     if (typeof value !== "object") return value;
     const hooked = this.options.marshalHook?.(value);
     if (hooked !== undefined) return hooked;
     if (value instanceof StreamPort) return { $s: value.sid };
-    if (value instanceof Uint8Array) return value;
+    if (value instanceof Uint8Array || value instanceof Date) return value;
+    if (Array.isArray(value)) {
+      return value.map((item) => this.marshal(item, depth + 1));
+    }
+    const proto = Object.getPrototypeOf(value);
+    if (proto === Object.prototype || proto === null) {
+      return this.marshalFields(value, depth);
+    }
+    return this.marshalInstance(value, depth);
+  }
+
+  /** The id the other side calls a function by, the same one every time. */
+  private localFnId(fn: (...a: unknown[]) => unknown): string {
+    const known = this.fnIds.get(fn);
+    if (known && this.localFns.has(known)) return known;
+    const id = `${this.options.side}f${this.nextId++}`;
+    this.fnIds.set(fn, id);
+    this.localFns.set(id, fn);
+    return id;
+  }
+
+  private marshalInstance(value: object, depth: number): unknown {
     if (value instanceof ArrayBuffer) return new Uint8Array(value);
-    if (value instanceof Date) return value;
     if (value instanceof RegExp) return { $re: [value.source, value.flags] };
     if (value instanceof URL) return value.href;
-    if (value instanceof Error) {
-      return { $e: toWireError(value, this.options.side === "c") };
-    }
+    if (value instanceof Error) return { $e: this.wireError(value) };
     if (value instanceof AbortSignal) {
       return { $abort: this.marshalSignal(value, depth + 1) };
     }
@@ -519,27 +559,28 @@ export class Endpoint {
     if (value instanceof Set) {
       return { $set: [...value].map((v) => this.marshal(v, depth + 1)) };
     }
-    if (Array.isArray(value)) {
-      return value.map((item) => this.marshal(item, depth + 1));
-    }
-    const proto = Object.getPrototypeOf(value);
-    const plain = proto === Object.prototype || proto === null;
-    if (!plain && this.options.strict && !isAllowedInstance(value)) {
+    if (this.options.strict) {
+      const name = Object.getPrototypeOf(value)?.constructor?.name ?? "class";
       throw new SandboxValueError(
-        `a ${proto?.constructor?.name ?? "class"} value can't be sent to a plugin process`,
+        `a ${name} value can't be sent to a plugin process`,
       );
     }
+    return this.marshalFields(value, depth);
+  }
+
+  private marshalFields(value: object, depth: number): Record<string, unknown> {
     const out: Record<string, unknown> = {};
-    for (const key of Object.keys(value)) {
-      const item = (value as Record<string, unknown>)[key];
-      if (item === undefined) continue;
-      out[key] = this.marshal(item, depth + 1);
+    for (const [key, item] of Object.entries(value)) {
+      if (item !== undefined) out[key] = this.marshal(item, depth + 1);
     }
     return out;
   }
 
   unmarshal(value: unknown, depth = 0): unknown {
     if (depth > MAX_DEPTH) throw new SandboxValueError("value nests too deep");
+    if (this.options.strict && ++this.valuesRead > MAX_VALUES) {
+      throw new AbuseError("a message with too many values");
+    }
     if (value === null || typeof value !== "object") return value;
     if (value instanceof Uint8Array) {
       return Buffer.from(value.buffer, value.byteOffset, value.byteLength);
@@ -654,10 +695,18 @@ export class Endpoint {
   }
 
   private onMessage(message: Wire): void {
+    if (this.closed) return;
+    this.valuesRead = 0;
     try {
       this.dispatch(message);
     } catch (error) {
-      this.options.onBadMessage?.((error as Error).message);
+      const reason = (error as Error).message;
+      if (error instanceof AbuseError && this.options.onAbuse) {
+        this.close(`The plugin process was ended: ${reason}`);
+        this.options.onAbuse(reason);
+        return;
+      }
+      this.options.onBadMessage?.(reason);
     }
   }
 
@@ -667,103 +716,101 @@ export class Endpoint {
     }
     switch (message.t) {
       case "ok":
-      case "err": {
-        const waiter = this.pending.get(message.id);
-        if (!waiter) return;
-        this.pending.delete(message.id);
-        if (message.t === "err") {
-          waiter.reject(fromWireError(message.e ?? { message: "failed" }));
-          return;
-        }
-        try {
-          waiter.resolve(this.unmarshal(message.v));
-        } catch (error) {
-          waiter.reject(error);
-        }
+      case "err":
+        this.settle(message);
         return;
-      }
       case "rel":
         if (typeof message.f === "string") this.localFns.delete(message.f);
         return;
       case "s":
-        if (typeof message.s !== "string") throw new Error("bad stream id");
-        if (!["d", "e", "x", "a", "c"].includes(message.op)) {
-          throw new Error("bad stream op");
-        }
-        // Late frames for a stream that already closed (ours or theirs) are
-        // dropped instead of reopening a zombie port nobody will ever close.
-        if (!this.streams.has(message.s)) {
-          if (
-            message.op === "e" ||
-            message.op === "a" ||
-            message.op === "c" ||
-            message.s.startsWith(this.options.side) ||
-            this.closedRemoteStreams.has(message.s)
-          ) {
-            return;
-          }
-        }
-        this.port(message.s).receive(message.op, message.d);
+        this.streamFrame(message);
         return;
       case "call":
-      case "fn": {
-        if (typeof message.id !== "number" || !Array.isArray(message.a)) {
-          throw new Error("bad call");
-        }
-        if (message.k !== undefined && typeof message.k !== "string") {
-          throw new Error("bad token");
-        }
-        const target =
-          message.t === "call"
-            ? this.handlers.get(message.m)
-            : (this.localFns.get(message.f) as Handler | undefined);
-        if (!target) {
-          this.post({
-            t: "err",
-            id: message.id,
-            e: {
-              message:
-                message.t === "call"
-                  ? `Unknown method ${message.m}`
-                  : "That function is gone",
-              code: "SANDBOX_UNKNOWN",
-            },
-          });
-          return;
-        }
-        let result: unknown;
-        try {
-          const args = this.unmarshal(message.a) as unknown[];
-          result = this.options.inbound(
-            message.k,
-            () =>
-              message.t === "call"
-                ? (target as Handler)(args, message.k)
-                : (target as (...a: unknown[]) => unknown)(...args),
-            message.u,
-          );
-        } catch (error) {
-          this.post({ t: "err", id: message.id, e: this.wireError(error) });
-          return;
-        }
-        Promise.resolve(result).then(
-          (v) => {
-            let out: unknown;
-            try {
-              out = this.marshal(v);
-            } catch (error) {
-              this.post({ t: "err", id: message.id, e: this.wireError(error) });
-              return;
-            }
-            this.post({ t: "ok", id: message.id, v: out });
-          },
-          (e) => this.post({ t: "err", id: message.id, e: this.wireError(e) }),
-        );
+      case "fn":
+        this.answer(message);
         return;
-      }
       default:
         throw new Error("unknown message");
     }
+  }
+
+  /** An answer to a call of ours. */
+  private settle(message: Extract<Wire, { t: "ok" | "err" }>): void {
+    const waiter = this.pending.get(message.id);
+    if (!waiter) return;
+    this.pending.delete(message.id);
+    try {
+      if (message.t === "ok") waiter.resolve(this.unmarshal(message.v));
+      else waiter.reject(fromWireError(message.e ?? { message: "failed" }));
+    } catch (error) {
+      waiter.reject(error);
+      if (error instanceof AbuseError) throw error;
+    }
+  }
+
+  private streamFrame(message: Extract<Wire, { t: "s" }>): void {
+    const { s: sid, op, d } = message;
+    if (typeof sid !== "string") throw new Error("bad stream id");
+    if (!["d", "e", "x", "a", "c"].includes(op)) {
+      throw new Error("bad stream op");
+    }
+    // Late frames for a stream that already closed (ours or theirs) are
+    // dropped instead of reopening a zombie port nobody will ever close.
+    const late =
+      ["e", "a", "c"].includes(op) ||
+      sid.startsWith(this.options.side) ||
+      this.closedRemoteStreams.has(sid);
+    if (late && !this.streams.has(sid)) return;
+    this.port(sid).receive(op, d);
+  }
+
+  /** Runs what the other side asked for and sends back what came of it. */
+  private answer(message: Extract<Wire, { t: "call" | "fn" }>): void {
+    const { id } = message;
+    if (typeof id !== "number" || !Array.isArray(message.a)) {
+      throw new Error("bad call");
+    }
+    if (message.k !== undefined && typeof message.k !== "string") {
+      throw new Error("bad token");
+    }
+    const fail = (error: unknown) =>
+      this.post({ t: "err", id, e: this.wireError(error) });
+    const run = this.target(message);
+    if (!run) {
+      const text =
+        message.t === "call"
+          ? `Unknown method ${message.m}`
+          : "That function is gone";
+      this.post({
+        t: "err",
+        id,
+        e: { message: text, code: "SANDBOX_UNKNOWN" },
+      });
+      return;
+    }
+    let result: unknown;
+    try {
+      const args = this.unmarshal(message.a) as unknown[];
+      result = this.options.inbound(message.k, () => run(args), message.u);
+    } catch (error) {
+      if (error instanceof AbuseError) throw error;
+      fail(error);
+      return;
+    }
+    Promise.resolve(result)
+      .then((v) => this.post({ t: "ok", id, v: this.marshal(v) }))
+      .catch(fail);
+  }
+
+  private target(
+    message: Extract<Wire, { t: "call" | "fn" }>,
+  ): ((args: unknown[]) => unknown) | null {
+    if (message.t === "call") {
+      const handler = this.handlers.get(message.m);
+      return handler ? (args) => handler(args, message.k) : null;
+    }
+    const fn = this.localFns.get(message.f);
+    return fn ? (args) => fn(...args) : null;
   }
 }
 

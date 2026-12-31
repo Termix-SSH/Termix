@@ -203,6 +203,8 @@ export class DurableRegistrations {
       };
       entry.release = () => registry.revoke(String(args[0]), wrapped[1]);
     }
+    // Turned off or registered again while core was still at it.
+    if (this.entries.get(key) !== entry) this.drop(entry);
     return this.childRelease(key);
   }
 

@@ -47,8 +47,6 @@
   "src/backend/plugins/sandbox/launcher/adopt.ts > repairPluginDataOwnership: 28",
   "src/backend/plugins/sandbox/launcher/policy.ts > validateSpawn: 35",
   "src/backend/plugins/sandbox/login-bridge.ts > readIdentity: 31",
-  "src/backend/plugins/sandbox/rpc.ts > Endpoint > dispatch: 30",
-  "src/backend/plugins/sandbox/rpc.ts > Endpoint > marshal: 32",
   "src/backend/plugins/sandbox/wire-codec.ts > decodeValue: 26",
   "src/backend/plugins/sandbox/wire-codec.ts > encodeValue: 27",
   "src/backend/plugins/ws.ts > handlePluginUpgrade: 27",

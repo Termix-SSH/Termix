@@ -305,6 +305,8 @@ class PluginProcess {
   private lastPong = 0;
   private lastHealthAt = 0;
   private stopping = false;
+  /** Turned off for good; a start still on its way must not finish. */
+  private off = false;
   private logCount = 0;
   private logWindow = 0;
   private dropped = 0;
@@ -404,6 +406,7 @@ class PluginProcess {
 
   /** Turned off: stops it and undoes what outlived the process. */
   async shutdown(): Promise<void> {
+    this.off = true;
     await this.stop();
     this.durable?.dispose();
     const kept = this.durableContext;
@@ -434,7 +437,7 @@ class PluginProcess {
   /** Starts the process if it is not running. True when it is ready. */
   ensureRunning(): Promise<boolean> {
     if (this.state === "ready") return Promise.resolve(true);
-    if (this.state === "failed") return Promise.resolve(false);
+    if (this.state === "failed" || this.off) return Promise.resolve(false);
     if (this.starting) return this.starting;
     const start = async () => {
       // A request that came in while it stopped starts it once it is down.
@@ -443,6 +446,7 @@ class PluginProcess {
       if (this.state === "failed") return false;
       const wait = this.notBefore - Date.now();
       if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+      if (this.off) return false;
       try {
         await this.start();
         this.startError = null;
@@ -489,7 +493,7 @@ class PluginProcess {
     this.stopping = false;
     this.startedAt = Date.now();
     await this.makeRoom();
-    if (this.stopping) throw new Error("turned off while it was starting");
+    this.checkStillWanted();
     const manifest = this.spec.manifest;
     const paths = this.config.paths;
     const flags = buildChildFlags({
@@ -514,6 +518,8 @@ class PluginProcess {
       dataDir: getPluginDataDir(this.id),
       firewall: flags.firewall,
     });
+    if (this.stopping) child.kill();
+    this.checkStillWanted();
     this.child = child;
     child.onOutput((stream, line) => this.output(stream, line));
     // A process that failed to start exits after the next one may already be
@@ -531,6 +537,10 @@ class PluginProcess {
       dialect: this.dialect,
       touch: (reason) => this.touch(reason),
       log: (line) => this.log("warn", line),
+      onAbuse: (reason) => {
+        this.log("warn", `sent ${reason}, restarting it`);
+        child.kill();
+      },
       durable: this.durable,
       keepAwake: (reason, awake) => this.setAwake(reason, awake),
     });
@@ -554,6 +564,10 @@ class PluginProcess {
     this.touch();
     this.startHealth();
     this.log("info", `ready in ${this.readyMs} ms`);
+  }
+
+  private checkStillWanted(): void {
+    if (this.stopping) throw new Error("turned off while it was starting");
   }
 
   private startHealth(): void {
@@ -903,7 +917,14 @@ export class SandboxSupervisor {
    * is in use. One start at a time, so two do not free the same memory twice.
    */
   private makeRoom(): Promise<void> {
-    this.roomQueue = this.roomQueue.then(() => this.freeMemory());
+    this.roomQueue = this.roomQueue
+      .then(() => this.freeMemory())
+      .catch((error) => {
+        pluginLogger.warn(
+          `Could not free memory for a plugin: ${(error as Error).message}`,
+          { operation: "plugin_sandbox" },
+        );
+      });
     return this.roomQueue;
   }
 

@@ -28,7 +28,11 @@ import {
   lookup,
   readPath,
 } from "./bridge-paths.js";
-import { type BridgeOptions, BridgeCore } from "./bridge-core.js";
+import {
+  type BridgeOptions,
+  BridgeCore,
+  MAX_PENDING_TIMERS,
+} from "./bridge-core.js";
 import { installHttpCalls } from "./calls/http.js";
 import { installLoginCalls } from "./calls/login.js";
 import { installOperationCalls } from "./calls/operations.js";
@@ -143,6 +147,13 @@ export class PluginBridge extends BridgeCore {
     self: unknown,
     args: unknown[],
   ): () => void {
+    if (this.pendingTimers >= MAX_PENDING_TIMERS) {
+      throw new SandboxError(
+        `ctx.schedule.after has ${MAX_PENDING_TIMERS} jobs waiting already`,
+        "SANDBOX_LIMIT",
+        429,
+      );
+    }
     let done = false;
     const finish = () => {
       if (done) return;

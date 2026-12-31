@@ -942,6 +942,91 @@ export async function deactivate() {
     }
   }, 30_000);
 
+  it("never finishes a start that was still waiting when it was turned off", async () => {
+    const entry = plugin("off-early", "export function activate() {}");
+    const normal = getSpawner();
+    let exits = 0;
+    let spawned = 0;
+    let release: () => void = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    setSpawner({
+      mode: "fork",
+      spawn: async (request) => {
+        spawned++;
+        const child = await normal.spawn(request);
+        child.onExit(() => exits++);
+        await held;
+        return child;
+      },
+    });
+    const supervisor = new SandboxSupervisor(config());
+    try {
+      await supervisor.register(spec("off-early", entry));
+      const waking = supervisor.wake("off-early");
+      await until(() => spawned === 1);
+      await supervisor.unregister("off-early");
+      release();
+      await expect(waking).resolves.toBe(false);
+      await until(() => exits === 1);
+    } finally {
+      setSpawner(null);
+      await supervisor.shutdown();
+    }
+  });
+
+  it("does not start a plugin turned off while it waits after a crash", async () => {
+    const entry = plugin(
+      "off-waiting",
+      "export function activate() { throw new Error('no'); }",
+    );
+    const normal = getSpawner();
+    let spawned = 0;
+    setSpawner({
+      mode: "fork",
+      spawn: (request) => {
+        spawned++;
+        return normal.spawn(request);
+      },
+    });
+    const supervisor = new SandboxSupervisor(config({ backoffStartMs: 300 }));
+    try {
+      await supervisor.register(spec("off-waiting", entry));
+      await expect(supervisor.wake("off-waiting")).resolves.toBe(false);
+      const again = supervisor.wake("off-waiting");
+      await supervisor.unregister("off-waiting");
+      await expect(again).resolves.toBe(false);
+      expect(spawned).toBe(1);
+    } finally {
+      setSpawner(null);
+      await supervisor.shutdown();
+    }
+  });
+
+  it("ends a plugin that floods core past its limits, then gives up on it", async () => {
+    const entry = plugin(
+      "flooder",
+      `export function activate() {
+        let value = { x: 1 };
+        for (let i = 0; i < 28; i++) value = { a: value, b: value };
+        setTimeout(() => process.send({ t: "call", id: 9, m: "x.y", a: [value] }), 20);
+        setTimeout(() => process.send({ t: "call", id: 9, m: "ctx.report", a: [value] }), 40);
+      }`,
+    );
+    let failed = "";
+    const supervisor = new SandboxSupervisor(
+      config({ backoffStartMs: 10, alwaysOn: new Set(["flooder"]) }),
+    );
+    try {
+      await supervisor.register(
+        spec("flooder", entry, { onFailed: (m) => (failed = m) }),
+      );
+      await until(() => failed !== "", 20_000);
+      expect(failed).toContain("stopped 5 times");
+    } finally {
+      await supervisor.shutdown();
+    }
+  });
+
   it("kills a plugin that stops answering and starts it again", async () => {
     let starts = 0;
     const supervisor = new SandboxSupervisor(config({ healthTimeoutMs: 400 }));

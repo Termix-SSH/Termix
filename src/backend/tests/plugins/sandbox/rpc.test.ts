@@ -469,6 +469,79 @@ describe("sandbox rpc", () => {
   });
 });
 
+describe("a plugin that sends what no runtime sends", () => {
+  function strictHost() {
+    let receive: (m: Wire) => void = () => {};
+    const abuse: string[] = [];
+    const sent: Wire[] = [];
+    const host = new Endpoint(
+      { send: (m) => sent.push(m), onMessage: (h) => (receive = h) },
+      {
+        side: "h",
+        strict: true,
+        outboundToken: () => undefined,
+        inbound: (_token, run) => run(),
+        onAbuse: (reason) => abuse.push(reason),
+      },
+    );
+    return { host, abuse, sent, receive: (m: Wire) => receive(m) };
+  }
+
+  it("ends the line for a small message that unfolds without end", () => {
+    const { host, abuse, receive } = strictHost();
+    let ran = 0;
+    host.handle("take", () => ran++);
+    let value: unknown = { x: 1 };
+    for (let i = 0; i < 28; i++) value = { a: value, b: value };
+    const before = Date.now();
+    receive({ t: "call", id: 1, m: "take", a: [value] });
+    expect(Date.now() - before).toBeLessThan(5000);
+    expect(abuse).toEqual(["a message with too many values"]);
+    receive({ t: "call", id: 2, m: "take", a: [] });
+    expect(ran).toBe(0);
+  });
+
+  it("does so for an answer too, and lets go of who waited", async () => {
+    const { host, abuse, receive } = strictHost();
+    const waiting = host.call("ask");
+    let value: unknown = { x: 1 };
+    for (let i = 0; i < 28; i++) value = { a: value, b: value };
+    receive({ t: "ok", id: 1, v: value });
+    await expect(waiting).rejects.toThrow("too many values");
+    expect(abuse).toHaveLength(1);
+  });
+
+  it("ends the line when a stream ignores its window", () => {
+    const { host, abuse, receive } = strictHost();
+    const port = host.openStream();
+    const chunk = Buffer.alloc(STREAM_WINDOW / 4);
+    for (let i = 0; i < 20; i++) {
+      receive({ t: "s", s: port.sid, op: "d", d: chunk });
+    }
+    expect(abuse).toEqual(["more data than a stream may hold"]);
+  });
+
+  it("ends the line when streams are opened without end", () => {
+    const { host, abuse, receive } = strictHost();
+    for (let i = 0; i < 6000; i++) {
+      receive({ t: "s", s: `c${i}`, op: "d", d: { d: "x" } });
+    }
+    expect(abuse).toEqual(["more streams than a plugin may open"]);
+    expect(host.streamCount).toBe(0);
+  });
+
+  it("never believes more credit than one window", () => {
+    const { host, sent, receive } = strictHost();
+    const port = host.openStream();
+    for (const d of [Infinity, 1e12, "lots", NaN, -5]) {
+      receive({ t: "s", s: port.sid, op: "c", d });
+    }
+    const chunk = Buffer.alloc(STREAM_WINDOW / 4);
+    for (let i = 0; i < 20; i++) port.write(chunk);
+    expect(sent.filter((m) => m.t === "s" && m.op === "d")).toHaveLength(4);
+  });
+});
+
 describe("process transport", () => {
   it("drops a message for a process that is gone instead of throwing", async () => {
     const { processTransport } =

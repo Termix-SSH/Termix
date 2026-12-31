@@ -28,6 +28,9 @@ import {
 } from "./bridge-values.js";
 import { readPath } from "./bridge-paths.js";
 
+/** One-off jobs (schedule.after) a plugin may have waiting at once. */
+export const MAX_PENDING_TIMERS = 10_000;
+
 /** Grace after a call ends before its token stops working. */
 const REQUEST_TOKEN_GRACE_MS = 30_000;
 
@@ -39,6 +42,8 @@ export interface BridgeOptions {
   /** Called when the plugin's process was asked to do work. */
   touch?: (reason: string) => void;
   log?: (line: string) => void;
+  /** The process sent something no honest runtime sends. */
+  onAbuse?: (reason: string) => void;
   /**
    * Registrations that outlive this process, for plugins that stop when
    * idle. Without it they go through ctx and end with the process.
@@ -132,6 +137,7 @@ export class BridgeCore {
           : undefined,
       onBadMessage: (reason) =>
         this.log(`[sandbox] ${this.pluginId} sent a bad message: ${reason}`),
+      onAbuse: options.onAbuse,
     });
   }
 
