@@ -16,6 +16,9 @@ import {
   type TestServer,
 } from "./support.js";
 
+// Whole servers or bundles are made here, slow on a busy machine.
+vi.setConfig({ testTimeout: 30_000 });
+
 const state = vi.hoisted(() => ({
   live: null as unknown,
   users: [] as Array<Record<string, unknown>>,

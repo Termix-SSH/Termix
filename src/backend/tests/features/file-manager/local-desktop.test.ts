@@ -497,7 +497,8 @@ describe("external editor", () => {
     });
     expect(res.body).toMatchObject({ success: false });
     expect(String(res.body.error)).toMatch(/external editor/);
-    await new Promise((r) => setTimeout(r, 20));
-    expect(fs.readdirSync(path.join(harness.tmp, "editor"))).toEqual([]);
+    await vi.waitFor(() =>
+      expect(fs.readdirSync(path.join(harness.tmp, "editor"))).toEqual([]),
+    );
   });
 });

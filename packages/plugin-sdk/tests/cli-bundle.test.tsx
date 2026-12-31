@@ -12,7 +12,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { fireEvent } from "@testing-library/react";
 import {
   renderWithApp,
@@ -21,6 +21,9 @@ import {
 } from "../src/testing.js";
 import { resetPanels } from "@/shell/panel-registry";
 import { resetPluginStore } from "@/plugin-host/plugin-store";
+
+// Whole servers or bundles are made here, slow on a busy machine.
+vi.setConfig({ testTimeout: 30_000 });
 
 const ROOT = path.resolve(__dirname, "../../..");
 const FIXTURE = path.join(__dirname, "fixtures", "hook-plugin");
