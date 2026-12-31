@@ -436,6 +436,7 @@
 - Bundled libraries are updated, with security fixes for the HTTP and MySQL ones
 - Hosts that go offline at the same time send one alert, and a host that keeps going up and down sends one and then waits until it settles
 - When a share or role ends or a host is deleted, the SSH sessions the person still had open there close within 30 seconds
+- Bundled libraries are updated, with security fixes for the file matching, YAML and archive ones
 
 ### Fixed
 
