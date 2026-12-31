@@ -9,9 +9,10 @@
 
 import { spawn } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { createReadStream } from "node:fs";
+import { createReadStream, createWriteStream } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { pipeline } from "node:stream/promises";
 import type {
   PluginBinarySpec,
   PluginProcess,
@@ -105,6 +106,33 @@ async function guardedDownload(
     }
   }
   throw new Error("Too many redirects");
+}
+
+/** Writes a download to a file as it comes in, and gives its SHA-256. */
+async function saveAndHash(
+  body: ReadableStream<Uint8Array>,
+  file: string,
+  name: string,
+): Promise<string> {
+  const hash = createHash("sha256");
+  let total = 0;
+  await pipeline(
+    body,
+    async function* (source: AsyncIterable<Uint8Array>) {
+      for await (const chunk of source) {
+        total += chunk.byteLength;
+        if (total > MAX_PREBUILT_BYTES) {
+          throw new Error(
+            `Binary download for ${name} exceeds ${MAX_PREBUILT_BYTES} bytes`,
+          );
+        }
+        hash.update(chunk);
+        yield chunk;
+      }
+    },
+    createWriteStream(file, { flags: "wx", mode: 0o755 }),
+  );
+  return hash.digest("hex");
 }
 
 function errorMessage(error: unknown): string {
@@ -232,31 +260,19 @@ export function createPluginProcess(deps: Deps): PluginProcess {
         `Binary download for ${spec.name} exceeds ${MAX_PREBUILT_BYTES} bytes`,
       );
     }
-    const reader = response.body.getReader();
-    const chunks: Uint8Array[] = [];
-    let total = 0;
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      total += value.byteLength;
-      if (total > MAX_PREBUILT_BYTES) {
-        await reader.cancel().catch(() => {});
+    const temp = `${target}.download-${randomUUID()}`;
+    try {
+      const actual = await saveAndHash(response.body, temp, spec.name);
+      if (actual !== spec.sha256.toLowerCase()) {
         throw new Error(
-          `Binary download for ${spec.name} exceeds ${MAX_PREBUILT_BYTES} bytes`,
+          `Checksum mismatch for ${spec.name}: expected ${spec.sha256}, got ${actual}`,
         );
       }
-      chunks.push(value);
+      await fs.rename(temp, target);
+    } catch (error) {
+      await fs.rm(temp, { force: true }).catch(() => {});
+      throw error;
     }
-    const data = Buffer.concat(chunks, total);
-    const actual = createHash("sha256").update(data).digest("hex");
-    if (actual !== spec.sha256.toLowerCase()) {
-      throw new Error(
-        `Checksum mismatch for ${spec.name}: expected ${spec.sha256}, got ${actual}`,
-      );
-    }
-    const temp = `${target}.download-${randomUUID()}`;
-    await fs.writeFile(temp, data, { mode: 0o755 });
-    await fs.rename(temp, target);
   };
 
   const ensureBinary: PluginProcess["ensureBinary"] = (spec) =>

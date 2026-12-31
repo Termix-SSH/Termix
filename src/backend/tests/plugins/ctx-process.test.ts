@@ -174,7 +174,66 @@ describe("ctx.process.ensureBinary", () => {
         prebuilt: [],
       }),
     ).rejects.toThrow(/Checksum mismatch/);
-    await expect(fs.access(path.join(dir, "bin", "tool"))).rejects.toThrow();
+    expect(await fs.readdir(path.join(dir, "bin"))).toEqual([]);
+  });
+
+  it("writes a download to disk as it comes in", async () => {
+    const bin = path.join(dir, "bin");
+    const parts = [Buffer.alloc(200_000, 1), Buffer.alloc(200_000, 2)];
+    let onDisk = 0;
+    const body = new ReadableStream<Uint8Array>(
+      {
+        async pull(controller) {
+          const next = parts.shift();
+          if (next) return controller.enqueue(next);
+          for (let i = 0; i < 100 && onDisk < 400_000; i++) {
+            const [part] = await fs.readdir(bin);
+            if (part) onDisk = (await fs.stat(path.join(bin, part))).size;
+            await new Promise((resolve) => setTimeout(resolve, 10));
+          }
+          controller.close();
+        },
+      },
+      { highWaterMark: 0 },
+    );
+    const whole = createHash("sha256")
+      .update(Buffer.concat(parts))
+      .digest("hex");
+    const { process: proc } = create({
+      fetch: vi.fn(async () => new Response(body)) as never,
+    });
+    const target = await proc.ensureBinary({
+      name: "tool",
+      version: "1",
+      url: "https://example.test/tool",
+      sha256: whole,
+    });
+    expect(onDisk).toBe(400_000);
+    expect(await fs.readdir(bin)).toEqual(["tool"]);
+    if (globalThis.process.platform !== "win32") {
+      expect((await fs.stat(target)).mode & 0o111).not.toBe(0);
+    }
+  });
+
+  it("leaves nothing behind when the connection drops", async () => {
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(Buffer.from("half"));
+        setTimeout(() => controller.error(new Error("connection lost")), 20);
+      },
+    });
+    const { process: proc } = create({
+      fetch: vi.fn(async () => new Response(body)) as never,
+    });
+    await expect(
+      proc.ensureBinary({
+        name: "tool",
+        version: "1",
+        url: "https://example.test/tool",
+        sha256: sha256(contents),
+      }),
+    ).rejects.toThrow(/connection lost/);
+    expect(await fs.readdir(path.join(dir, "bin"))).toEqual([]);
   });
 
   it("needs network:outbound only to download", async () => {
