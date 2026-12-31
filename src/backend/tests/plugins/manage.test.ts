@@ -213,9 +213,10 @@ function registryEntry(
 async function stageArtifact(
   id: string,
   manifestOverrides: Record<string, unknown> = {},
+  backendSource?: string,
 ) {
   const build = tempRoot("termix-build-");
-  createFixturePlugin({ id, root: build, manifestOverrides });
+  createFixturePlugin({ id, root: build, manifestOverrides, backendSource });
   const staging = path.join(data, "plugins", ".downloads");
   fs.mkdirSync(staging, { recursive: true });
   const file = path.join(staging, `${id}-staged.tmxplug`);
@@ -527,6 +528,35 @@ describe("updates", () => {
       version: "1.0.0",
     });
     expect(fs.readdirSync(downloads())).toEqual([]);
+  });
+
+  it("says the registry can't be reached when an update of all needs it", async () => {
+    await installedWithUpdate();
+    (registry.index as { plugins: unknown }).plugins = "not a list";
+    await expect(
+      manage.updateAllPlugins({ userId: "admin" }),
+    ).rejects.toMatchObject({ status: 502, code: "REGISTRY_UNREACHABLE" });
+  });
+
+  it("says which new version does not start after an update of all", async () => {
+    await installedWithUpdate();
+    registry.download.mockImplementation(() =>
+      stageArtifact(
+        "notes",
+        { version: "1.1.0" },
+        'export async function activate() { throw new Error("boom"); }',
+      ),
+    );
+    expect(await manage.updateAllPlugins({ userId: "admin" })).toMatchObject({
+      updated: [],
+      failed: [
+        {
+          id: "notes",
+          version: "1.1.0",
+          error: expect.stringContaining("boom"),
+        },
+      ],
+    });
   });
 
   it("keeps the old copy running when there is no room for the update", async () => {

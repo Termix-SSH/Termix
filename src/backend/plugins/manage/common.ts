@@ -66,7 +66,9 @@ export async function assertOwnPrefix(pluginId: string): Promise<void> {
   );
   if (!other) return;
   throw new PluginManageError(
-    `The id ${pluginId} is too close to ${other}, which has data on this server. Remove ${other} first`,
+    isBuiltInFeatureId(other)
+      ? `The id ${pluginId} is too close to ${other}, which is part of Termix`
+      : `The id ${pluginId} is too close to ${other}, which has data on this server. Remove ${other} first`,
     409,
     "ID_OVERLAP",
   );

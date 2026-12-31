@@ -91,7 +91,11 @@ export function registerInstallRoutes(router: Router): void {
         const { updateAllPlugins } = await import("../manage.js");
         const userId = (req as AuthenticatedRequest).userId as string;
         const result = await updateAllPlugins({ userId });
-        for (const done of result.updated) {
+        const inPlace = [
+          ...result.updated,
+          ...result.failed.filter((failed) => failed.version),
+        ];
+        for (const done of inPlace) {
           await auditPluginAction(req, "update_plugin", done.id, {
             version: done.version,
           });

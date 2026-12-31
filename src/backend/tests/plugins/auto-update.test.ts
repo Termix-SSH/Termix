@@ -62,6 +62,25 @@ describe("runPluginAutoUpdate", () => {
     );
   });
 
+  it("alerts admins when a new version does not start", async () => {
+    manage.updateAllPlugins.mockResolvedValue({
+      updated: [],
+      needsReview: [],
+      failed: [
+        { id: "docker", version: "1.2.0", error: "boom" },
+        { id: "uptime", error: "Download failed" },
+      ],
+    });
+    await runPluginAutoUpdate();
+    expect(notify.sendCoreAlert).toHaveBeenCalledOnce();
+    expect(notify.sendCoreAlert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        audience: "admins",
+        body: expect.stringContaining("docker 1.2.0"),
+      }),
+    );
+  });
+
   it("does nothing on a linked desktop", async () => {
     manage.isLinkedDesktop.mockResolvedValue(true);
     await runPluginAutoUpdate();

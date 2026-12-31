@@ -546,7 +546,8 @@ async function assertNoNewerData(
 interface UpdateAllResult {
   updated: Array<{ id: string; version: string }>;
   needsReview: Array<{ id: string; capabilities: string[] }>;
-  failed: Array<{ id: string; error: string }>;
+  /** With a version when the new copy is in place but does not start. */
+  failed: Array<{ id: string; error: string; version?: string }>;
 }
 
 /**
@@ -563,7 +564,11 @@ export function updateAllPlugins(options: {
       needsReview: [],
       failed: [],
     };
-    const listing = await listRegistry({ force: true });
+    const { createCurrentPluginRepository } = await repos();
+    const repository = createCurrentPluginRepository();
+    const listing = await listRegistry({ force: true }).catch((error) => {
+      throw unreachable(error);
+    });
     for (const entry of listing.plugins) {
       if (!entry.updateAvailable || entry.pinnedVersion) continue;
       if (options.onlyAutoUpdate && !entry.autoUpdate) continue;
@@ -576,7 +581,16 @@ export function updateAllPlugins(options: {
       }
       try {
         const done = await updateUnlocked(entry.id, { userId: options.userId });
-        result.updated.push({ id: done.id, version: done.version });
+        if (done.state === "failed") {
+          const record = await repository.findById(done.id);
+          result.failed.push({
+            id: done.id,
+            version: done.version,
+            error: record?.lastError ?? "It did not start",
+          });
+        } else {
+          result.updated.push({ id: done.id, version: done.version });
+        }
       } catch (error) {
         result.failed.push({
           id: entry.id,
