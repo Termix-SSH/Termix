@@ -1,11 +1,5 @@
-import { setAccent } from "@/theme/accent";
-import type { FontSizeId, UiFontId } from "@/types/ui-types";
+import type { FontSizeId } from "@/types/ui-types";
 import { desktopBridge } from "@/lib/desktop-bridge";
-
-/** Shows a saved accent color over the theme (Settings, Look). */
-export function applyAccentColor(colorValue: string | null) {
-  setAccent(colorValue);
-}
 
 export const FONT_SIZES: { id: FontSizeId; label: string }[] = [
   { id: "xs", label: "XS" },
@@ -31,42 +25,4 @@ export function applyFontSize(id: string) {
   // Every length is in rem, so the root size scales the whole interface. An
   // earlier desktop build zoomed the window instead; undo that if it did.
   desktopBridge()?.setZoomFactor?.(1);
-}
-
-const UI_FONTS: { id: UiFontId; label: string; family: string }[] = [
-  {
-    id: "jetbrains-mono",
-    label: "JetBrains Mono",
-    family: '"JetBrains Mono Variable", monospace',
-  },
-  {
-    id: "system-sans",
-    label: "System Sans",
-    family: "ui-sans-serif, system-ui, sans-serif",
-  },
-  {
-    id: "fira-code",
-    label: "Fira Code",
-    family: '"Fira Code", monospace',
-  },
-  {
-    id: "source-code-pro",
-    label: "Source Code Pro",
-    family: '"Source Code Pro", monospace',
-  },
-  {
-    id: "caskaydia-cove",
-    label: "Caskaydia Cove",
-    family: '"Caskaydia Cove Nerd Font Mono", monospace',
-  },
-];
-
-/**
- * The interface font comes from the theme since 27.1. The choice is still
- * kept for the theme editor to carry over; the page is not changed.
- */
-export function applyUiFont(id: UiFontId) {
-  const font = UI_FONTS.find((candidate) => candidate.id === id) ?? UI_FONTS[0];
-  document.documentElement.style.removeProperty("--font-ui");
-  localStorage.setItem("termix-ui-font", font.id);
 }

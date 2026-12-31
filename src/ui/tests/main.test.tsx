@@ -294,6 +294,13 @@ describe("full-screen view links", () => {
 });
 
 describe("opening the app", () => {
+  it("keeps the interface font picked for this browser", async () => {
+    localStorage.setItem("termix-ui-font", "inter");
+    await openPage("/");
+    await screen.findByText("sign in");
+    expect(localStorage.getItem("termix-ui-font")).toBe("inter");
+  });
+
   it("reads plugins only once the desktop app's server has listed them", async () => {
     let listed!: (state: string) => void;
     mocks.waitForEmbeddedPlugins.mockReturnValue(

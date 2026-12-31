@@ -3,7 +3,8 @@ import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import type { FontSizeId, ThemeId } from "@/types/ui-types";
 import { resetPermissionsCache } from "@/hooks/use-permissions";
-import { applyAccentColor, applyFontSize } from "@/theme/saved-choices";
+import { applyFontSize } from "@/theme/saved-choices";
+import { setAccent } from "@/theme/accent";
 import { setUiFont } from "@/theme/ui-font";
 import { useTheme } from "@/look/use-theme";
 import { getUserInfo } from "@/api/auth-api";
@@ -59,7 +60,7 @@ function applyLook(prefs: UserPreferences, setTheme: (theme: ThemeId) => void) {
     if (prefs.accentColor)
       localStorage.setItem("termix-accent", prefs.accentColor);
     else localStorage.removeItem("termix-accent");
-    applyAccentColor(prefs.accentColor);
+    setAccent(prefs.accentColor);
   }
   // Same for the interface font. Empty means the theme's own, null means
   // the profile never set one and this browser keeps what it has.

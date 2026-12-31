@@ -240,12 +240,6 @@ export type Tab = {
 
 export type ThemeId = string;
 export type FontSizeId = "xs" | "sm" | "md" | "lg" | "xl";
-export type UiFontId =
-  | "jetbrains-mono"
-  | "system-sans"
-  | "fira-code"
-  | "source-code-pro"
-  | "caskaydia-cove";
 
 /** "row" lays children side by side, "column" stacks them. */
 export type SplitDirection = "row" | "column";

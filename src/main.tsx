@@ -39,13 +39,9 @@ import {
   SECOND_FACTOR_SETUP,
   needsSecondFactorSetup,
 } from "@/auth/second-factor-setup";
-import {
-  applyAccentColor,
-  applyFontSize,
-  applyUiFont,
-} from "@/theme/saved-choices";
+import { applyFontSize } from "@/theme/saved-choices";
 import { installElectronWheelZoomGuard } from "@/lib/electron-wheel-zoom";
-import type { FontSizeId, UiFontId } from "@/types/ui-types";
+import type { FontSizeId } from "@/types/ui-types";
 import type { UiPreferences } from "@/types/ui-preferences";
 import { useServiceWorker } from "@/hooks/use-service-worker";
 import { BrandingProvider } from "@/contexts/BrandingContext";
@@ -148,14 +144,8 @@ function App() {
   const loggingOutRef = useRef(false);
 
   useEffect(() => {
-    const accent = localStorage.getItem("termix-accent");
-    if (accent) applyAccentColor(accent);
     applyFontSize(
       (localStorage.getItem("termix-font-size") as FontSizeId | null) ?? "md",
-    );
-    applyUiFont(
-      (localStorage.getItem("termix-ui-font") as UiFontId | null) ??
-        "jetbrains-mono",
     );
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
