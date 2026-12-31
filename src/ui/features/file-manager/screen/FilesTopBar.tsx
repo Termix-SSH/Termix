@@ -1,7 +1,7 @@
 import { ToolbarSelect } from "@/components/panel-layout";
 import { FileManagerToolbar } from "../FileManagerToolbar";
 import type { SSHHost } from "../host-types";
-import { setEditLocked } from "../lib/edit-lock";
+import { isReadOnlyHost, setEditLocked } from "../lib/edit-lock";
 import { setPreferredProtocol, type FileProtocol } from "../lib/file-protocol";
 import { OpenFilesSelect } from "./OpenFilesSelect";
 import type { FilesScreenModel } from "./useFilesScreen";
@@ -21,7 +21,11 @@ export function FilesTopBar({
     <FileManagerToolbar
       t={t}
       editLocked={state.editLocked}
-      onToggleEditLock={() => setEditLocked(host.id, !state.editLocked)}
+      onToggleEditLock={
+        isReadOnlyHost(host)
+          ? undefined
+          : () => setEditLocked(host.id, !state.editLocked)
+      }
       currentPath={state.currentPath}
       navIndex={state.navIndex}
       navHistoryLength={state.navHistory.length}

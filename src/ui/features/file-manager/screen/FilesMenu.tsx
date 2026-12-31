@@ -1,5 +1,6 @@
 import { FileManagerContextMenu } from "../FileManagerContextMenu";
 import { canOpenInExternalEditor } from "../lib/local-files";
+import { isReadOnlyHost } from "../lib/edit-lock";
 import type { FilesScreenModel } from "./useFilesScreen";
 import { pickFiles } from "../lib/grid-keys";
 
@@ -27,13 +28,29 @@ function sshActions(screen: FilesScreenModel) {
   };
 }
 
+/** What changes the files, so a Docker image doesn't have it. */
+function changeActions(screen: FilesScreenModel) {
+  if (isReadOnlyHost(screen.state.currentHost)) return {};
+  const { clipboard, edit } = screen;
+  return {
+    onRename: edit.handleRenameFile,
+    onCut: clipboard.handleCutFiles,
+    onPaste: clipboard.handlePasteFiles,
+    onDelete: screen.deletion.handleDeleteFiles,
+    onUpload: () => pickFiles(screen.transfers.handleFilesDropped),
+    onNewFolder: edit.handleCreateNewFolder,
+    onNewFile: edit.handleCreateNewFile,
+  };
+}
+
 /** The right click menu of the file grid and the sidebar. */
 export function FilesMenu({ screen }: { screen: FilesScreenModel }) {
-  const { state, directory, clipboard, edit, bookmarks, opening } = screen;
+  const { state, directory, clipboard, bookmarks, opening } = screen;
   const { contextMenu, setContextMenu } = state;
   return (
     <FileManagerContextMenu
       {...sshActions(screen)}
+      {...changeActions(screen)}
       x={contextMenu.x}
       y={contextMenu.y}
       files={contextMenu.files}
@@ -52,13 +69,6 @@ export function FilesMenu({ screen }: { screen: FilesScreenModel }) {
       onOpenExternally={
         canOpenInExternalEditor() ? opening.handleOpenExternally : undefined
       }
-      onRename={edit.handleRenameFile}
-      onCut={clipboard.handleCutFiles}
-      onPaste={clipboard.handlePasteFiles}
-      onDelete={screen.deletion.handleDeleteFiles}
-      onUpload={() => pickFiles(screen.transfers.handleFilesDropped)}
-      onNewFolder={edit.handleCreateNewFolder}
-      onNewFile={edit.handleCreateNewFile}
       onRefresh={directory.handleRefreshDirectory}
       hasClipboard={!!state.clipboard}
       onPinFile={bookmarks.handlePinFile}

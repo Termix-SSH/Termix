@@ -1,5 +1,6 @@
 import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore } from "react";
+import type { SSHHost } from "../host-types";
 
 /**
  * A per host guard against misclicks: while locked, the file manager only
@@ -12,8 +13,14 @@ function key(hostId: number | string | null | undefined): string | null {
   return hostId == null ? null : KEY_PREFIX + hostId;
 }
 
-export function isEditLocked(hostId: number | string | null | undefined) {
-  const k = key(hostId);
+/** The files of a Docker image can only be looked at. */
+export const isReadOnlyHost = (host: SSHHost | null | undefined) =>
+  host?.quickConnectLogin?.protocol === "container" &&
+  host.quickConnectLogin.fields?.kind === "image";
+
+export function isEditLocked(host: SSHHost | null | undefined) {
+  if (isReadOnlyHost(host)) return true;
+  const k = key(host?.id);
   if (!k) return false;
   try {
     return localStorage.getItem(k) === "1";
@@ -37,6 +44,6 @@ export function setEditLocked(
   listeners.emit();
 }
 
-export function useEditLocked(hostId: number | string | null | undefined) {
-  return useSyncExternalStore(listeners.subscribe, () => isEditLocked(hostId));
+export function useEditLocked(host: SSHHost | null | undefined) {
+  return useSyncExternalStore(listeners.subscribe, () => isEditLocked(host));
 }

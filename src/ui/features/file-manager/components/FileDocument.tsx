@@ -104,7 +104,7 @@ export function FileDocument({
   const [sudoRead, setSudoRead] = useState(false);
   const [readAttempt, setReadAttempt] = useState(0);
   const sudoTriedFor = useRef("");
-  const editLocked = useEditLocked(sshHost?.id);
+  const editLocked = useEditLocked(sshHost);
   const saveCheck = useSaveCheck();
   const confirm = useConfirm();
   // null means no unsaved edit, so an emptied file still counts as a change.
@@ -271,7 +271,7 @@ export function FileDocument({
     return saves.current;
   }
   const save = async (newContent: string, auto: boolean) => {
-    if (isEditLocked(sshHost?.id)) {
+    if (isEditLocked(sshHost)) {
       if (!auto) toast.info(t("fileManager.lockedNotice"));
       return;
     }

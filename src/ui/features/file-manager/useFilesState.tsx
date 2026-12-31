@@ -64,10 +64,10 @@ export function useFilesState({
   const protocol = fileProtocol(currentHost, preferredProtocol);
   const isFtp = !!protocol && protocol !== "sftp";
   const protocolOptions = availableProtocols(currentHost);
-  const editLocked = useEditLocked(currentHost?.id);
+  const editLocked = useEditLocked(currentHost);
   // Reads storage each time so callbacks made before a toggle still see it.
   const blockedByLock = () => {
-    if (!isEditLocked(currentHost?.id)) return false;
+    if (!isEditLocked(currentHost)) return false;
     toast.info(t("fileManager.lockedNotice"));
     return true;
   };
