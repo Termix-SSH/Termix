@@ -144,7 +144,7 @@ export function TerminalTabContent({
                   ? async () => shell.saveQuickConnect?.(tabRecord, hostRecord)
                   : undefined
               }
-              onEditHost={editHostAction(shell, host?.id)}
+              onEditHost={editHostAction(shell, host)}
               host={host}
               onOpenTab={(type) => shell.openTab(hostRecord!, type)}
               isFocusedPane={isFocusedPane}

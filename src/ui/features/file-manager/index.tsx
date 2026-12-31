@@ -64,7 +64,7 @@ function FilesTab({ tab, host, sshHost, isVisible, shell }: TabProps) {
             ? (path) => void invokeAction("terminal.open", host, { path })
             : undefined
         }
-        onEditHost={editHostAction(shell, host?.id)}
+        onEditHost={editHostAction(shell, host)}
       />
     </Suspense>
   );

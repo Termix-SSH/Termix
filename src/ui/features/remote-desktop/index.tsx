@@ -231,7 +231,7 @@ function RemoteDesktopTab({
         tabId={tab.id}
         protocol={tab.type as Protocol}
         isVisible={isVisible}
-        onEditHost={editHostAction(shell, host?.id)}
+        onEditHost={editHostAction(shell, host)}
         quickConnectHost={
           record && isQuickConnectHost(record)
             ? quickConnectGuacHost(record, tab.type as Protocol)
@@ -285,7 +285,7 @@ function MoonlightTab({ tab, host, isVisible, handleRef, shell }: TabProps) {
         hostId={String(host?.id ?? "")}
         tabId={tab.id}
         isVisible={isVisible}
-        onEditHost={editHostAction(shell, host?.id)}
+        onEditHost={editHostAction(shell, host)}
       />
     </Suspense>
   );

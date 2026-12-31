@@ -36,7 +36,7 @@ function DockerTab({ host, sshHost, isVisible, tab, shell }: TabProps) {
         focus={focus}
         host={record ? toDockerHost(record) : undefined}
         isVisible={isVisible}
-        onEditHost={editHostAction(shell, record?.id)}
+        onEditHost={editHostAction(shell, record)}
         onOpenTerminal={
           host && (() => void invokeAction("terminal.open", host))
         }

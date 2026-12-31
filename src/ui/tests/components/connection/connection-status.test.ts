@@ -118,20 +118,32 @@ describe("connectionTarget", () => {
 describe("editHostAction", () => {
   it("opens the editor of a saved host", () => {
     const editHost = vi.fn();
-    editHostAction({ editHost }, "12")?.();
-    editHostAction({ editHost }, 7)?.();
+    editHostAction({ editHost }, { id: "12" })?.();
+    editHostAction({ editHost }, { id: 7 })?.();
     expect(editHost.mock.calls).toEqual([[12], [7]]);
   });
 
   it("gives nothing for quick connect hosts or a shell without the editor", () => {
     const editHost = vi.fn();
-    expect(editHostAction({ editHost }, "quick-connect-1")).toBeUndefined();
-    expect(editHostAction({ editHost }, 0)).toBeUndefined();
-    expect(editHostAction({ editHost }, undefined)).toBeUndefined();
-    expect(editHostAction({}, 3)).toBeUndefined();
-    expect(editHostAction(null, 3)).toBeUndefined();
     expect(
-      editHostAction({ editHost }, "99999999999999999999"),
+      editHostAction({ editHost }, { id: "quick-connect-1" }),
     ).toBeUndefined();
+    expect(editHostAction({ editHost }, { id: 0 })).toBeUndefined();
+    expect(editHostAction({ editHost }, undefined)).toBeUndefined();
+    expect(editHostAction({}, { id: 3 })).toBeUndefined();
+    expect(editHostAction(null, { id: 3 })).toBeUndefined();
+    expect(
+      editHostAction({ editHost }, { id: "99999999999999999999" }),
+    ).toBeUndefined();
+  });
+
+  it.each([
+    ["connect", false],
+    ["view", false],
+    ["edit", true],
+    ["manage", true],
+  ] as const)("knows what a %s share allows", (permissionLevel, allowed) => {
+    const host = { id: 3, isShared: true, permissionLevel };
+    expect(!!editHostAction({ editHost: vi.fn() }, host)).toBe(allowed);
   });
 });

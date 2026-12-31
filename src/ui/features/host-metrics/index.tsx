@@ -49,7 +49,7 @@ function MetricsTab({ sshHost, host, label, isVisible, shell, tab }: TabProps) {
         hostConfig={sshHost as unknown as HostMetricsTabConfig}
         title={label}
         isVisible={isVisible}
-        onEditHost={editHostAction(shell, host?.id)}
+        onEditHost={editHostAction(shell, host)}
         onOpenTerminal={
           host ? () => void invokeAction("terminal.open", host) : undefined
         }

@@ -1,4 +1,8 @@
 import type { LogEntry } from "@/types/connection-log";
+import {
+  canOpenHostEditor,
+  type Editable,
+} from "@/hosts/editor/host-permissions";
 
 export type ConnectionStatus =
   "connecting" | "connected" | "error" | "disconnected";
@@ -125,14 +129,16 @@ export function connectionTarget(host: {
 
 /**
  * Opens the host editor from a connection screen. Only saved hosts have one,
- * so a quick connect host gets no button.
+ * so a quick connect host gets no button, and neither does a host shared
+ * without the right to edit it.
  */
 export function editHostAction(
   shell: { editHost?: (hostId: number) => void } | null | undefined,
-  hostId: unknown,
+  host: (Editable & { id: string | number }) | null | undefined,
 ): (() => void) | undefined {
   const edit = shell?.editHost;
-  if (!edit || !/^[1-9]\d*$/.test(String(hostId ?? ""))) return undefined;
-  const id = Number(hostId);
+  if (!edit || !host || !/^[1-9]\d*$/.test(String(host.id))) return undefined;
+  if (!canOpenHostEditor(host)) return undefined;
+  const id = Number(host.id);
   return Number.isSafeInteger(id) ? () => edit(id) : undefined;
 }

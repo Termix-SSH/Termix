@@ -34,10 +34,7 @@ const HostWebPagesSection = lazyPart(() =>
 function WebPagesTab({ host, tab, isVisible, shell }: TabProps) {
   // The saved host, so an edited page is not the one the tab was opened with.
   const saved = useHost(host?.id) ?? host;
-  const edit = useMemo(
-    () => editHostAction(shell, saved?.id),
-    [shell, saved?.id],
-  );
+  const edit = useMemo(() => editHostAction(shell, saved), [shell, saved]);
   const endpointId = tab.data?.endpointId;
   if (!saved) return null;
   return (

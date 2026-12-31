@@ -17,6 +17,7 @@ const LEVEL_RANK: Record<SharePermissionLevel, number> = {
 };
 
 type Shared = Pick<Host, "isShared" | "permissionLevel">;
+export type Editable = Shared & Partial<Pick<Host, "lock">>;
 
 function sharedLevelRank(host: Shared): number {
   return LEVEL_RANK[host.permissionLevel ?? "connect"] ?? 1;
@@ -31,17 +32,17 @@ export function shareAllows(
 }
 
 /** A plugin manages this host, so it is read only for everyone. */
-function isLockedHost(host: Host): boolean {
+function isLockedHost(host: Editable): boolean {
   return !!host.lock;
 }
 
-export function canEditHost(host: Host): boolean {
+export function canEditHost(host: Editable): boolean {
   if (isLockedHost(host)) return false;
   return shareAllows(host, "edit");
 }
 
 /** The editor opens read only for a managed host. */
-export function canOpenHostEditor(host: Host): boolean {
+export function canOpenHostEditor(host: Editable): boolean {
   return canEditHost(host) || isLockedHost(host);
 }
 
