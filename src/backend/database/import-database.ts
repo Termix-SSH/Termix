@@ -1,12 +1,25 @@
 import type Database from "better-sqlite3";
 import { storedCustomFields } from "../../types/custom-fields.js";
 import {
+  CORE_NAMESPACE,
+  parseDefaultOverrides,
+  type DefaultOverrides,
+} from "../../types/host-defaults.js";
+import {
   applyDefaultsAfterHostWrites,
   applyHostDefaultsToWrite,
 } from "../hosts/defaults/index.js";
+import { changeHostOverrides } from "../hosts/defaults/overrides.js";
 import { recompute } from "../hosts/defaults/recompute.js";
 import { importHostDefaults } from "../hosts/defaults/user-export.js";
 import { applyPluginHostImportSettings } from "../hosts/host-plugin-settings.js";
+import { setSetting } from "../plugins/settings.js";
+import {
+  LINKED_HOST_SETTINGS,
+  SERVER_HOST_SETTINGS,
+} from "../plugins/user-data-links.js";
+import { activeManifests } from "../sync/entities.js";
+import { importUserExtras } from "./user-extras.js";
 import { remapImportedJumpHosts } from "../hosts/import/host-import-order.js";
 import {
   keepUsableProtocolCredentials,
@@ -192,6 +205,8 @@ async function importCredentials(
         secretChangedAt: row.secret_changed_at ?? null,
         secretReminder: row.secret_reminder ?? null,
         usageCount: row.usage_count || 0,
+        pin: Boolean(row.pin),
+        sortOrder: row.sort_order ?? null,
         lastUsed: row.last_used,
         createdAt: row.created_at || new Date().toISOString(),
         updatedAt: new Date().toISOString(),
@@ -251,9 +266,135 @@ function hostFromRow(row: Row, userId: string, credentialIds: IdMap): Row {
     socks5Password: row.socks5_password,
     socks5ProxyChain: row.socks5_proxy_chain,
     portKnockSequence: row.port_knock_sequence,
+    ...hostTrust(row),
     createdAt: row.created_at || new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
+}
+
+/** A core field the host set itself on the old server stays its own here. */
+function keepOwnKeys(
+  overrides: DefaultOverrides,
+  stored: unknown,
+): DefaultOverrides {
+  const before = parseDefaultOverrides(stored)?.[CORE_NAMESPACE] ?? [];
+  const core = new Set([...(overrides[CORE_NAMESPACE] ?? []), ...before]);
+  return { ...overrides, [CORE_NAMESPACE]: [...core].sort() };
+}
+
+/** Columns exports from before 27.1 lack, which leaves their defaults. */
+function hostTrust(row: Row): Row {
+  const columns = [
+    "share_ssh_auth",
+    "connection_origin",
+    "host_key_fingerprint",
+    "host_key_type",
+    "host_key_algorithm",
+    "host_key_first_seen",
+    "host_key_last_verified",
+    "host_key_changed_count",
+    "host_key_changed_at",
+  ];
+  const out: Row = {};
+  for (const column of columns) {
+    const value = row[column];
+    if (value === undefined || value === null) continue;
+    const field = column.replace(/_([a-z])/g, (_, c: string) =>
+      c.toUpperCase(),
+    );
+    out[field] = column === "share_ssh_auth" ? Boolean(value) : value;
+  }
+  return out;
+}
+
+/** Drops the host settings that name a row by number, to be linked after. */
+function withoutLinkedSettings(rows: Row[]): Row[] {
+  return rows.filter(
+    (row) =>
+      !LINKED_HOST_SETTINGS[String(row.plugin_id)]?.[String(row.key)] &&
+      !SERVER_HOST_SETTINGS[String(row.plugin_id)]?.includes(String(row.key)),
+  );
+}
+
+/** The plugin settings each new host set itself on the old server. */
+function ownPluginKeys(
+  importDb: Database.Database,
+  created: IdMap,
+): Map<number, Array<[string, string]>> {
+  const own = new Map<number, Array<[string, string]>>();
+  for (const row of readTable(importDb, "ssh_data")) {
+    const hostId = created.get(row.id) as number | undefined;
+    if (hostId === undefined) continue;
+    const overrides = parseDefaultOverrides(row.default_overrides) ?? {};
+    own.set(
+      hostId,
+      Object.entries(overrides)
+        .filter(([namespace]) => namespace !== CORE_NAMESPACE)
+        .flatMap(([namespace, keys]) =>
+          keys.map((key): [string, string] => [namespace, key]),
+        ),
+    );
+  }
+  return own;
+}
+
+/**
+ * Points each new host's settings at the rows imported with it, and keeps them
+ * and the other settings the host set itself from following the defaults.
+ */
+async function linkHostSettings(
+  importDb: Database.Database,
+  created: IdMap,
+  rows: Map<string, IdMap>,
+): Promise<void> {
+  const manifests = new Map(
+    activeManifests().map((manifest) => [manifest.id, manifest]),
+  );
+  const own = ownPluginKeys(importDb, created);
+  for (const row of readTable(importDb, "plugin_settings")) {
+    const pluginId = String(row.plugin_id);
+    const key = String(row.key);
+    const table = LINKED_HOST_SETTINGS[pluginId]?.[key];
+    const manifest = manifests.get(pluginId);
+    const hostId = created.get(row.host_id) as number | undefined;
+    if (!table || !manifest || hostId === undefined) continue;
+    let fileId: unknown;
+    try {
+      fileId = JSON.parse(String(row.value));
+    } catch {
+      continue;
+    }
+    // A row that did not come along is left unset, never guessed by number.
+    const ours = rows.get(table)?.get(fileId);
+    if (ours === undefined) continue;
+    await setSetting(manifest, "host", hostId, key, ours);
+    own.get(hostId)?.push([pluginId, key]);
+  }
+  for (const [hostId, keys] of own) {
+    if (keys.length > 0) await changeHostOverrides([hostId], { own: keys });
+  }
+}
+
+interface ImportedHosts {
+  /** File host id to ours, for every host in the file we have. */
+  ids: IdMap;
+  syncIds: Map<unknown, unknown>;
+  created: IdMap;
+}
+
+/** Saved workspaces name hosts by sync id, which is new on this server. */
+async function noteSyncId(
+  syncIds: Map<unknown, unknown>,
+  row: Row,
+  userId: string,
+  hostId: number,
+): Promise<void> {
+  if (!row.sync_id) return;
+  const host = await createCurrentHostRepository().findByIdForUser(
+    userId,
+    hostId,
+  );
+  if (host?.syncId) syncIds.set(row.sync_id, host.syncId);
 }
 
 async function importHosts(
@@ -261,8 +402,10 @@ async function importHosts(
   userId: string,
   credentialIds: IdMap,
   summary: ImportSummary,
-): Promise<void> {
+): Promise<ImportedHosts> {
   const repository = createCurrentHostRepository();
+  const syncIds = new Map<unknown, unknown>();
+  const created = new Map<unknown, number>();
   const logins = byHostId(readTable(importDb, "host_protocol_auth"));
   const pluginSettings = byHostId(readTable(importDb, "plugin_settings"));
   const ids: IdMap = new Map();
@@ -279,29 +422,36 @@ async function importHosts(
       );
       if (existingId !== null) {
         ids.set(row.id, existingId);
+        await noteSyncId(syncIds, row, userId, existingId);
         summary.skippedItems++;
         continue;
       }
 
       const host = hostFromRow(row, userId, credentialIds);
+      const overrides = await applyHostDefaultsToWrite({
+        ownerId: userId,
+        hostId: null,
+        columns: host,
+        body: host,
+      });
       host.defaultOverrides = JSON.stringify(
-        await applyHostDefaultsToWrite({
-          ownerId: userId,
-          hostId: null,
-          columns: host,
-          body: host,
-        }),
+        keepOwnKeys(overrides, row.default_overrides),
       );
       host.jumpHosts = null;
-      const created = await repository.createEncryptedForUser(userId, host);
-      const hostId = Number(created.id);
+      const saved = await repository.createEncryptedForUser(userId, host);
+      const hostId = Number(saved.id);
       ids.set(row.id, hostId);
+      created.set(row.id, hostId);
       createdIds.push(hostId);
+      await noteSyncId(syncIds, row, userId, hostId);
       if (row.jump_hosts || row.parent_host_id)
         linked.push({ id: hostId, row });
       await applyPluginHostImportSettings(
         hostId,
-        importedHostPluginSettings(row, pluginSettings.get(row.id) ?? []),
+        importedHostPluginSettings(
+          row,
+          withoutLinkedSettings(pluginSettings.get(row.id) ?? []),
+        ),
         userId,
       );
       await importHostProtocolLogins(
@@ -340,6 +490,7 @@ async function importHosts(
   for (const hostId of createdIds) {
     pluginEvents.emit(TOPICS.hostCreated, { hostId, userId });
   }
+  return { ids, syncIds, created };
 }
 
 async function importSettings(
@@ -377,16 +528,41 @@ export async function importDatabase(
   };
 
   const credentialIds = await importCredentials(importDb, user.id, summary);
-  await importHosts(importDb, user.id, credentialIds, summary);
+  // Before the hosts, so what they inherited is not saved as their own.
+  const plainDefaults = await importHostDefaults(
+    importDb,
+    user.id,
+    { hosts: new Map(), credentials: credentialIds, rows: new Map() },
+    false,
+  );
+  const hosts = await importHosts(importDb, user.id, credentialIds, summary);
 
-  const pluginRows = await importUserPluginRows(importDb, user.id);
+  // Filled in with what each feature row became.
+  const rows = new Map<string, IdMap>();
+  const links = { hosts: hosts.ids, credentials: credentialIds, rows };
+  const pluginRows = await importUserPluginRows(importDb, user.id, {
+    ...links,
+    hostSyncIds: hosts.syncIds,
+  });
   summary.pluginItemsImported += pluginRows.imported;
   summary.skippedItems += pluginRows.skipped;
   summary.errors.push(...pluginRows.errors);
+  await linkHostSettings(importDb, hosts.created, rows);
 
-  const hostDefaults = await importHostDefaults(importDb, user.id);
-  summary.skippedItems += hostDefaults.skipped;
-  if (hostDefaults.imported > 0) await recompute({ userIds: [user.id] });
+  const extras = await importUserExtras(importDb, user.id, links);
+  summary.pluginItemsImported += extras.imported;
+  summary.skippedItems += extras.skipped;
+  summary.errors.push(...extras.errors);
+
+  const linkedDefaults = await importHostDefaults(
+    importDb,
+    user.id,
+    links,
+    true,
+  );
+  summary.skippedItems += plainDefaults.skipped + linkedDefaults.skipped;
+  if (plainDefaults.imported + linkedDefaults.imported > 0)
+    await recompute({ userIds: [user.id] });
 
   // Settings are for the whole server, so only an admin brings them along.
   if (user.isAdmin) await importSettings(importDb, summary);

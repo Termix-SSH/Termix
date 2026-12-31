@@ -546,7 +546,7 @@ async function dropInvalidParent(userId: string, hostId: number) {
   }
 }
 
-function activeManifests(): PluginManifest[] {
+export function activeManifests(): PluginManifest[] {
   try {
     return loadedPlugins()
       .list()

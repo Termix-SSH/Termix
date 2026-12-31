@@ -3,7 +3,9 @@ import { writeHostDefaultsToExport } from "../hosts/defaults/user-export.js";
 import { toPortableLogins } from "../hosts/protocol-auth/protocol-auth.js";
 import { listProtocolLoginsForHosts } from "../hosts/protocol-auth/logins.js";
 import { writeUserPluginTables } from "../plugins/user-data.js";
+import { decryptSystemSecret } from "../crypto/system-secret-crypto.js";
 import { selectExportableSettings } from "./export-settings.js";
+import { writeUserExtras } from "./user-extras.js";
 import {
   createCurrentCredentialRepository,
   createCurrentHostRepository,
@@ -65,6 +67,17 @@ const EXPORT_TABLES = `
     socks5_password TEXT,
     socks5_proxy_chain TEXT,
     port_knock_sequence TEXT,
+    share_ssh_auth INTEGER,
+    connection_origin TEXT,
+    host_key_fingerprint TEXT,
+    host_key_type TEXT,
+    host_key_algorithm TEXT,
+    host_key_first_seen TEXT,
+    host_key_last_verified TEXT,
+    host_key_changed_count INTEGER,
+    host_key_changed_at TEXT,
+    sync_id TEXT,
+    default_overrides TEXT,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
@@ -107,6 +120,8 @@ const EXPORT_TABLES = `
     secret_reminder TEXT,
     usage_count INTEGER NOT NULL DEFAULT 0,
     last_used TEXT,
+    pin INTEGER NOT NULL DEFAULT 0,
+    sort_order INTEGER,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
@@ -154,6 +169,14 @@ function insertRecords(
   }
 }
 
+/** A secret setting's stored JSON, with the value inside it readable. */
+async function openSecretSetting(stored: string): Promise<string> {
+  const sealed: unknown = JSON.parse(stored);
+  return typeof sealed === "string"
+    ? JSON.stringify(await decryptSystemSecret(sealed))
+    : stored;
+}
+
 /** Writes what a user owns to a new SQLite file, with secrets in plain text. */
 export async function writeExportDatabase(
   file: string,
@@ -177,8 +200,8 @@ export async function writeExportDatabase(
     );
     insertRecords(db, "ssh_data", hosts);
 
-    // Host-scope plugin settings travel with their hosts. Secrets are sealed
-    // with this server's key, which the importing server does not have.
+    // Host-scope plugin settings travel with their hosts. Secrets are opened,
+    // since the importing server does not have this server's key.
     const pluginSettings =
       await createCurrentPluginSettingsRepository().getAllForScopeIds(
         "host",
@@ -187,9 +210,16 @@ export async function writeExportDatabase(
     insertRecords(
       db,
       "plugin_settings",
-      pluginSettings
-        .filter((row) => !row.encrypted)
-        .map((row) => ({ ...row, hostId: Number(row.scopeId) })),
+      await Promise.all(
+        pluginSettings.map(async (row) => ({
+          ...row,
+          value:
+            row.encrypted && row.value !== null
+              ? await openSecretSetting(row.value)
+              : row.value,
+          hostId: Number(row.scopeId),
+        })),
+      ),
     );
 
     // Plugin protocol logins, decrypted like the host's own secrets.
@@ -233,6 +263,7 @@ export async function writeExportDatabase(
       })),
     );
     await writeHostDefaultsToExport(db, user.id);
+    await writeUserExtras(db, user.id);
   } finally {
     db.close();
   }
