@@ -30,6 +30,7 @@ vi.mock("../../../database/repositories/factory.js", () => ({
     listByUserId: mocks.credentials,
     createEncryptedForUser: mocks.createCredential,
     findByIdForUser: mocks.findCredential,
+    findDecryptedByIdForUser: mocks.findCredential,
   }),
   createCurrentHostRepository: () => ({
     createEncryptedForUser: mocks.create,
@@ -393,6 +394,27 @@ describe("runBulkImport", () => {
       credentialId: null,
       password: "own",
     });
+  });
+
+  it("does not link a saved login from another server by its number", async () => {
+    // Login 3 here is someone else's key, not the one the file was made with.
+    mocks.credentials.mockResolvedValue([{ id: 3, name: "root" }]);
+    mocks.findCredential.mockResolvedValue({ id: 3, key: "OTHER-KEY" });
+    mocks.create.mockResolvedValue({ id: 11 });
+    const row = { ...good, authType: "credential", credentialId: 3 };
+    const result = await runBulkImport("u1", {
+      hosts: [
+        { ...row, key: "FILE-KEY" },
+        { ...row, ip: "192.0.2.2", credentialAlias: "gone", password: "pw" },
+        { ...row, ip: "192.0.2.3", credentialAlias: "ROOT", key: "OTHER-KEY" },
+      ],
+    });
+    expect(result).toMatchObject({ success: 3, failed: 0, errors: [] });
+    expect(mocks.create.mock.calls.map((call) => call[1])).toMatchObject([
+      { authType: "key", credentialId: null, key: "FILE-KEY" },
+      { authType: "password", credentialId: null, password: "pw" },
+      { authType: "credential", credentialId: 3, key: null },
+    ]);
   });
 
   it("leaves what the file does not mention alone when overwriting", async () => {

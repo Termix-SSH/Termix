@@ -45,6 +45,8 @@ type ProtocolAuthType = (typeof PROTOCOL_AUTH_TYPES)[number];
 interface ProtocolAuthInput {
   authType?: unknown;
   credentialId?: unknown;
+  /** The saved login's name, in an export file. */
+  credentialAlias?: unknown;
   username?: unknown;
   password?: unknown;
   fields?: Record<string, unknown>;

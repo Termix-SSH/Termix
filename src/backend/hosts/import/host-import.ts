@@ -20,6 +20,7 @@ import {
   keepUsableProtocolCredentials,
   readProtocolAuthPayload,
   writeProtocolAuth,
+  type ProtocolAuthPatch,
 } from "../protocol-auth/protocol-auth.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 import { pluginEvents, TOPICS } from "../../plugins/events.js";
@@ -346,20 +347,73 @@ function hostKey(
 }
 
 /**
- * Whether the row brings a login. A credential of another account is not one:
- * its id means nothing here, so the row falls back to its own key or password.
+ * Whether a saved login is the one a file was written from. The file may come
+ * from another server, where the same number or name is something else.
+ */
+function isSameLogin(
+  saved: Record<string, unknown>,
+  inFile: { key?: unknown; password?: unknown },
+): boolean {
+  if (isNonEmptyString(inFile.key)) {
+    return inFile.key === saved.key || inFile.key === saved.privateKey;
+  }
+  return (
+    !isNonEmptyString(inFile.password) ||
+    !saved.password ||
+    inFile.password === saved.password
+  );
+}
+
+/**
+ * The protocol logins of a row, linked to the user's saved logins of the same
+ * name. One that is not there keeps the name and password the file has.
+ */
+async function linkProtocolLogins(
+  run: ImportRun,
+  patch: ProtocolAuthPatch,
+): Promise<ProtocolAuthPatch> {
+  const linked: ProtocolAuthPatch = new Map();
+  for (const [protocol, input] of patch) {
+    const alias = textValue(input?.credentialAlias);
+    if (!input || !alias) {
+      linked.set(protocol, input);
+      continue;
+    }
+    const { password, ...login } = input;
+    const id = run.credentials.get(alias.toLowerCase());
+    const saved = id
+      ? await createCurrentCredentialRepository().findDecryptedByIdForUser(
+          run.userId,
+          id,
+        )
+      : null;
+    linked.set(
+      protocol,
+      saved && isSameLogin(saved, { password })
+        ? { ...login, credentialId: id }
+        : { ...login, password, authType: "direct", credentialId: null },
+    );
+  }
+  return keepUsableProtocolCredentials(linked, run.userId);
+}
+
+/**
+ * Whether the row brings a login. A credential that is not the user's is not
+ * one, so the row falls back to its own key or password.
  */
 async function readLogin(run: ImportRun, host: ImportedHost): Promise<boolean> {
   if (host.authType === "credential") {
     // The host is refused without one, the same as in the host editor.
-    if (!host.credentialId) {
+    if (!host.credentialId && !host.credentialAlias) {
       throw new Error("credentialId required for credential authentication");
     }
-    const found = await createCurrentCredentialRepository().findByIdForUser(
-      run.userId,
-      host.credentialId,
-    );
-    if (found) return true;
+    const found = host.credentialId
+      ? await createCurrentCredentialRepository().findDecryptedByIdForUser(
+          run.userId,
+          host.credentialId,
+        )
+      : null;
+    if (found && isSameLogin(found, host)) return true;
     host.credentialId = undefined;
     host.authType = isNonEmptyString(host.key) ? "key" : "password";
     return isNonEmptyString(host.key) || isNonEmptyString(host.password);
@@ -545,15 +599,14 @@ async function saveImported(
 function checkRow(run: ImportRun, { host, exportId }: ImportEntry): string {
   const connectionType = host.connectionType || "ssh";
   const { authType, credentialAlias } = host;
-  // A share export names its credential by alias; the id in it belongs to the
-  // account it came from.
+  // An export names its credential by alias; the id in it belongs to the
+  // server it came from.
   if (
     connectionType === "ssh" &&
     authType === "credential" &&
     credentialAlias
   ) {
-    const byAlias = run.credentials.get(credentialAlias.toLowerCase());
-    if (byAlias || !host.credentialId) host.credentialId = byAlias;
+    host.credentialId = run.credentials.get(credentialAlias.toLowerCase());
   }
   if (!isNonEmptyString(host.ip) || !isValidPort(host.port)) {
     throw new Error("Missing required fields (ip, port)");
@@ -633,7 +686,7 @@ async function importRow(
     await writeProtocolAuth(
       userId,
       id,
-      await keepUsableProtocolCredentials(protocolAuth, userId),
+      await linkProtocolLogins(run, protocolAuth),
       { isOwner: true },
     );
   }

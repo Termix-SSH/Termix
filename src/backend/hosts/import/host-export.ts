@@ -90,6 +90,33 @@ function sshFields(
   };
 }
 
+/**
+ * The saved logins the protocols of a host point at, by name and with what
+ * they hold. A login's number means nothing on another server.
+ */
+function namedLogins(
+  logins: ReturnType<typeof toPortableLogins>,
+  names: Map<number, string>,
+  credentials: UsableCredentials,
+): Row {
+  const out: Row = {};
+  for (const [protocol, login] of Object.entries(logins)) {
+    const id = Number(login.credentialId);
+    const alias = login.authType === "credential" ? names.get(id) : undefined;
+    const credential = credentials.get(id);
+    out[protocol] =
+      alias === undefined
+        ? login
+        : {
+            ...login,
+            credentialAlias: alias,
+            username: credential?.username || login.username,
+            password: credential?.password || login.password,
+          };
+  }
+  return out;
+}
+
 /** One host as the Termix JSON export carries it. */
 async function exportRow(
   stored: Row,
@@ -98,6 +125,7 @@ async function exportRow(
   pluginSettings: Awaited<ReturnType<typeof loadHostPluginSettings>>,
   protocolLogins: Awaited<ReturnType<typeof listProtocolLoginsForHosts>>,
   credentials: UsableCredentials,
+  names: Map<number, string>,
 ): Promise<{ data: Row; isRemoteDesktop: boolean; resolved: Row }> {
   const unresolvable =
     shareMode ||
@@ -109,6 +137,8 @@ async function exportRow(
   const isRemoteDesktop = connectionType !== "ssh";
   const secret = (value: unknown) => (shareMode ? null : value || null);
   const id = stored.id as number;
+  const logins = toPortableLogins(protocolLogins.get(id) ?? []);
+  const alias = names.get(Number(stored.credentialId));
 
   const data = {
     exportId: host.id,
@@ -137,13 +167,17 @@ async function exportRow(
     // Every plugin's host settings, secrets redacted, for import to hand back.
     pluginSettings: pluginSettings.get(id) ?? {},
     // Each plugin protocol's login, secrets included like the SSH ones.
-    protocolAuth: shareableLogins(
-      toPortableLogins(protocolLogins.get(id) ?? []),
-      shareMode,
-    ),
+    protocolAuth: shareMode
+      ? shareableLogins(logins, shareMode)
+      : namedLogins(logins, names, credentials),
     ...(isRemoteDesktop
       ? { sshPort: host.sshPort }
       : sshFields(host, shareMode, secret)),
+    ...(!isRemoteDesktop &&
+    alias !== undefined &&
+    host.authType === "credential"
+      ? { credentialAlias: alias }
+      : {}),
   };
   return { data, isRemoteDesktop, resolved: host };
 }
@@ -180,9 +214,15 @@ export async function exportAllHosts(
   const credentials = shareMode
     ? (new Map() as UsableCredentials)
     : await findUsableCredentials(
-        allHosts.flatMap((host) => host.credentialId ?? []),
+        [
+          ...allHosts.flatMap((host) => host.credentialId ?? []),
+          ...[...logins.values()].flat().flatMap((l) => l.credentialId ?? []),
+        ],
         userId,
       );
+  const names = new Map(
+    [...credentials].map(([id, credential]) => [id, String(credential.name)]),
+  );
   // A credential shared at use level is exported by reference only.
   for (const [id, credential] of credentials) {
     if (credential.userId === userId) continue;
@@ -200,6 +240,7 @@ export async function exportAllHosts(
       settings,
       logins,
       credentials,
+      names,
     );
     if (
       shareMode &&

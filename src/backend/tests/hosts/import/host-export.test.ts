@@ -24,7 +24,8 @@ vi.mock("../../../hosts/host-plugin-settings.js", () => ({
   loadHostPluginSettings: async () => new Map(),
 }));
 vi.mock("../../../hosts/protocol-auth/logins.js", () => ({
-  listProtocolLoginsForHosts: async () => new Map(),
+  listProtocolLoginsForHosts: async () =>
+    new Map([[1, [{ protocol: "rdp", credentialId: 4 }]]]),
 }));
 vi.mock("../../../hosts/protocol-auth/protocol-auth.js", () => ({
   toPortableLogins: () => ({
@@ -45,7 +46,17 @@ vi.mock("../../../hosts/protocol-auth/registry.js", () => ({
 vi.mock("../../../hosts/usable-credential.js", () => ({
   canRevealCredential: async () => state.reveal,
   findUsableCredentials: async (ids: number[]) =>
-    new Map(ids.map((id) => [id, { id, userId: "someone-else" }])),
+    new Map(
+      ids.map((id) => [
+        id,
+        {
+          id,
+          name: `login-${id}`,
+          userId: "someone-else",
+          password: `saved-${id}`,
+        },
+      ]),
+    ),
 }));
 vi.mock("../../../hosts/resolve-host-credentials.js", () => ({
   resolveHostCredentials: state.resolve,
@@ -189,6 +200,16 @@ describe("exportAllHosts", () => {
     } finally {
       state.reveal = true;
     }
+  });
+
+  it("names the saved logins, so another server does not go by number", async () => {
+    const result = await exportAllHosts("u1", false);
+    expect(result.hosts[0]).toMatchObject({
+      credentialAlias: "login-7",
+      protocolAuth: {
+        rdp: { credentialAlias: "login-4", password: "saved-4" },
+      },
+    });
   });
 
   it("leaves out every secret and credential id in share mode", async () => {
