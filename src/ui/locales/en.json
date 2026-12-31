@@ -12116,8 +12116,8 @@
       "label": "When a machine is gone",
       "keep": "Keep the host",
       "tag": "Keep and tag it",
-      "delete": "Delete the host",
-      "deleteHint": "The host, its settings and its history are deleted for good."
+      "delete": "Move the host to the trash",
+      "deleteHint": "It can be restored from the trash with its notes and login. With the trash off the host is kept and tagged instead."
     },
     "inOther": "In another source",
     "linkedTo": "Host {{name}}",

@@ -18,6 +18,7 @@ import type {
   HostSourceRecord,
   HostSourceRepository,
 } from "../../database/repositories/host-source-repository.js";
+import { trashDays } from "../../trash/trash.js";
 import {
   DEFAULT_USERNAME,
   type SourceMachine,
@@ -582,7 +583,10 @@ async function syncMachine(
   result.waiting++;
 }
 
-/** Tags or deletes the host of a machine the source no longer lists. */
+/**
+ * Tags the host of a machine the source no longer lists, or moves it to the
+ * trash. With the trash off it is only tagged, so no login is ever lost.
+ */
 async function syncGone(
   run: SyncRun,
   link: HostSourceLinkRecord,
@@ -593,7 +597,8 @@ async function syncGone(
   if (
     source.onGone === "delete" &&
     listing.machines.length > 0 &&
-    !written.linked
+    !written.linked &&
+    trashDays() > 0
   ) {
     await type.hosts.delete(host.id);
     await store.deleteLink(link.id);
