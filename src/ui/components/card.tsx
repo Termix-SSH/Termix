@@ -43,9 +43,71 @@ type CardProps = Omit<React.ComponentProps<"div">, "title"> & {
   maxBodyHeight?: number;
   bodyClassName?: string;
   as?: "div" | "section";
-  /** Kept for old callers. */
-  size?: "default" | "sm";
 };
+
+/** What the body shows: the content, or why there is none yet. */
+function CardContent({
+  loading = false,
+  loadingLabel,
+  error,
+  empty,
+  children,
+}: Pick<
+  CardProps,
+  "loading" | "loadingLabel" | "error" | "empty" | "children"
+>) {
+  if (!loading && error == null && empty == null) return children;
+  return (
+    <CardState
+      loading={loading}
+      loadingLabel={loadingLabel}
+      error={error}
+      empty={empty}
+    />
+  );
+}
+
+function CardHeader({
+  title,
+  icon,
+  actions,
+  onTitleClick,
+  titleAs: Title = "span",
+  slotRef,
+}: Pick<
+  CardProps,
+  "title" | "icon" | "actions" | "onTitleClick" | "titleAs"
+> & { slotRef: (node: HTMLSpanElement | null) => void }) {
+  return (
+    <div data-slot="card-header" className={cardHeadClass}>
+      {icon != null && (
+        <span className="flex shrink-0 text-fg-dim [&_svg]:size-icon">
+          {icon}
+        </span>
+      )}
+      {onTitleClick ? (
+        <button
+          type="button"
+          onClick={onTitleClick}
+          className="min-w-0 flex-1 truncate text-start text-normal font-strong text-fg hover:text-link"
+        >
+          {title}
+        </button>
+      ) : (
+        <Title className="min-w-0 flex-1 truncate text-normal font-strong text-fg">
+          {title}
+        </Title>
+      )}
+      <span
+        data-slot="card-actions"
+        ref={slotRef}
+        className="flex shrink-0 items-center gap-1 empty:hidden"
+      >
+        {actions}
+      </span>
+    </div>
+  );
+}
 
 /**
  * The one card: a rounded box in the frame color with one line around it,
@@ -54,35 +116,33 @@ type CardProps = Omit<React.ComponentProps<"div">, "title"> & {
  * a card draws no second box and no second header; its header actions move
  * into the outer header.
  */
-export function Card({
-  title,
-  icon,
-  actions,
-  toolbar,
-  footer,
-  onTitleClick,
-  titleAs = "span",
-  loading = false,
-  loadingLabel,
-  error,
-  empty,
-  flush = false,
-  scroll = true,
-  maxBodyHeight,
-  bodyClassName,
-  as = "div",
-  size = "default",
-  className,
-  children,
-  ...props
-}: CardProps) {
+export function Card(cardProps: CardProps) {
+  const {
+    title,
+    icon,
+    actions,
+    toolbar,
+    footer,
+    onTitleClick,
+    titleAs,
+    loading,
+    loadingLabel,
+    error,
+    empty,
+    flush = false,
+    scroll = true,
+    maxBodyHeight,
+    bodyClassName,
+    as: Frame = "div",
+    className,
+    children,
+    ...props
+  } = cardProps;
   const parent = React.useContext(CardContext);
   const [slot, setSlot] = React.useState<HTMLSpanElement | null>(null);
   const nested = parent !== null;
-  const ownHeader =
-    (title != null || icon != null || actions != null) &&
-    !(nested && parent.header);
-  const Frame = as;
+  const headed = [title, icon, actions].some((part) => part != null);
+  const ownHeader = headed && !parent?.header;
   const frame = !nested && cardFrameClass;
   const context = React.useMemo<CardContextValue>(
     () => ({ header: ownHeader, actions: ownHeader ? slot : null, flush }),
@@ -93,47 +153,40 @@ export function Card({
   const body = React.useRef<HTMLDivElement>(null);
   useFocusableWhileScrolling(body, scroll && !simple);
 
+  const content = (
+    <CardContext.Provider value={context}>
+      <CardContent
+        loading={loading}
+        loadingLabel={loadingLabel}
+        error={error}
+        empty={empty}
+      >
+        {children}
+      </CardContent>
+    </CardContext.Provider>
+  );
+
   // A card with only a body keeps the old simple look: padded children.
   if (simple) {
-    const plain = loading || error != null || empty != null;
     return (
       <Frame
         data-slot="card"
-        data-size={size}
         className={cn(
           "group/card flex min-w-0 flex-col overflow-hidden text-normal text-fg",
-          !flush && "gap-3 p-3 data-[size=sm]:gap-2",
+          !flush && "gap-3 p-3",
           frame,
           className,
         )}
         {...props}
       >
-        <CardContext.Provider value={context}>
-          {plain ? (
-            <CardState
-              loading={loading}
-              loadingLabel={loadingLabel}
-              error={error}
-              empty={empty}
-            />
-          ) : (
-            children
-          )}
-        </CardContext.Provider>
+        {content}
       </Frame>
     );
   }
 
-  const Title = titleAs;
-  const movedActions =
-    nested && parent.header && actions != null && parent.actions
-      ? createPortal(actions, parent.actions)
-      : null;
-
   return (
     <Frame
       data-slot="card"
-      data-size={size}
       className={cn(
         "group/card flex min-h-0 min-w-0 flex-col text-normal text-fg",
         frame,
@@ -143,35 +196,18 @@ export function Card({
       {...props}
     >
       {ownHeader && (
-        <div data-slot="card-header" className={cardHeadClass}>
-          {icon != null && (
-            <span className="flex shrink-0 text-fg-dim [&_svg]:size-icon">
-              {icon}
-            </span>
-          )}
-          {onTitleClick ? (
-            <button
-              type="button"
-              onClick={onTitleClick}
-              className="min-w-0 flex-1 truncate text-start text-normal font-strong text-fg hover:text-link"
-            >
-              {title}
-            </button>
-          ) : (
-            <Title className="min-w-0 flex-1 truncate text-normal font-strong text-fg">
-              {title}
-            </Title>
-          )}
-          <span
-            data-slot="card-actions"
-            ref={setSlot}
-            className="flex shrink-0 items-center gap-1 empty:hidden"
-          >
-            {actions}
-          </span>
-        </div>
+        <CardHeader
+          title={title}
+          icon={icon}
+          actions={actions}
+          onTitleClick={onTitleClick}
+          titleAs={titleAs}
+          slotRef={setSlot}
+        />
       )}
-      {movedActions}
+      {actions != null && parent?.header && parent.actions
+        ? createPortal(actions, parent.actions)
+        : null}
       {toolbar != null && (
         <div
           data-slot="card-toolbar"
@@ -191,18 +227,7 @@ export function Card({
         )}
         style={maxBodyHeight ? { maxHeight: maxBodyHeight } : undefined}
       >
-        <CardContext.Provider value={context}>
-          {loading || error != null || empty != null ? (
-            <CardState
-              loading={loading}
-              loadingLabel={loadingLabel}
-              error={error}
-              empty={empty}
-            />
-          ) : (
-            children
-          )}
-        </CardContext.Provider>
+        {content}
       </div>
       {footer != null && (
         <div
