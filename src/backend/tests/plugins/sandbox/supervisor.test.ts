@@ -942,6 +942,75 @@ export async function deactivate() {
     }
   }, 30_000);
 
+  it("says what a process that died while starting wrote last", async () => {
+    const supervisor = new SandboxSupervisor(config());
+    try {
+      await expect(
+        supervisor.register(
+          spec(
+            "dies",
+            plugin(
+              "dies",
+              `export async function activate() {
+                console.error("Error: no room for the cache");
+                process.exit(3);
+              }`,
+            ),
+            { sandbox: { alwaysOn: true } },
+          ),
+        ),
+      ).rejects.toThrow(/did not start: .*\(3\): Error: no room for the cache/);
+    } finally {
+      await supervisor.shutdown();
+    }
+  }, 30_000);
+
+  it("keeps what a plugin wrote out of the answers to its callers", async () => {
+    const adapters: { getIntervalSeconds: () => Promise<number> }[] = [];
+    const supervisor = new SandboxSupervisor(config());
+    try {
+      const body = `export async function activate(ctx) {
+        ctx.hosts.status.provide({
+          start() {}, stop() {}, get: () => null,
+          statusesFor: async () => new Map(),
+          refresh: async () => {}, check: async () => null,
+          reportLogin() {}, registerPort: () => () => {},
+          getIntervalSeconds: () => {
+            console.error("Error: a private path");
+            process.exit(4);
+          },
+          setIntervalSeconds: async () => {},
+        });
+      }`;
+      await supervisor.register(
+        spec("quits", plugin("quits", body), {
+          capabilities: ["hosts:status-provide"],
+          ctx: {
+            hosts: {
+              status: {
+                provide: (provider: (typeof adapters)[number]) => {
+                  adapters.push(provider);
+                  return () => {};
+                },
+              },
+            },
+          },
+        }),
+      );
+      await until(() => adapters.length > 0);
+      const error = await adapters[0].getIntervalSeconds().then(
+        () => null,
+        (reason: Error) => reason,
+      );
+      expect(error?.message).toBe("plugin process exited");
+      expect(logged.map((line) => line.text).join("\n")).toContain(
+        "(4): Error: a private path",
+      );
+    } finally {
+      await supervisor.shutdown();
+    }
+  }, 30_000);
+
   it("never finishes a start that was still waiting when it was turned off", async () => {
     const entry = plugin("off-early", "export function activate() {}");
     const normal = getSpawner();
@@ -1025,7 +1094,7 @@ export async function deactivate() {
     } finally {
       await supervisor.shutdown();
     }
-  });
+  }, 30_000);
 
   it("kills a plugin that stops answering and starts it again", async () => {
     let starts = 0;

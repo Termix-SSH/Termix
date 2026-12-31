@@ -594,6 +594,7 @@
 - A plugin that opens many SSH connections, like the old Snippets plugin with thousands of runs, no longer grows until it runs out of memory
 - A plugin that prints far too much no longer slows down the other plugins
 - Admins get an alert when an automatic plugin update installs a version that does not start, and Update all says so
+- The Plugins page says why a plugin process ended while it started, with the error it wrote, instead of only that it ended
 - RustDesk direct IP sessions no longer end with a bare Offline error
 - In Docker, a new or renewed HTTPS certificate is used right away. The web page stopped answering until the container was restarted, and TRUSTED_PROXIES was forgotten
 - A certificate upload that fails halfway keeps the old certificate and key together

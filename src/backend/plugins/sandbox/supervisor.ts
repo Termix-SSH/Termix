@@ -97,6 +97,11 @@ const CRASH_WINDOW_MS = 10 * 60_000;
 const CRASH_LIMIT = 5;
 const LOG_LINES_PER_MINUTE = 200;
 
+/** Lines that say why a process ended: an error, or its fence. */
+const ERROR_LINE = /^(?:\w*Error\b|FATAL ERROR|termix-plugin-jail:)/;
+/** An older error line has nothing to do with the end of the process. */
+const ERROR_LINE_MS = 5_000;
+
 /** Room a starting plugin needs under the container's memory limit. */
 const START_HEADROOM_MB = 120;
 /** A plugin used more recently than this is never stopped to make room. */
@@ -297,6 +302,9 @@ class PluginProcess {
   private stopDone: Promise<void> | null = null;
   private exitDone: Promise<void> | null = null;
   private crashes: number[] = [];
+  private errorLine: { at: number; text: string } | null = null;
+  /** Why it ended by itself. Holds its output, so only admins may see it. */
+  private exitReason: string | null = null;
   private backoffMs = 0;
   private notBefore = 0;
   private restartTimer: NodeJS.Timeout | null = null;
@@ -454,7 +462,10 @@ class PluginProcess {
         this.startError = null;
         return true;
       } catch (error) {
-        const why = explainStartError(this.id, (error as Error).message);
+        const why = explainStartError(
+          this.id,
+          this.exitReason ?? (error as Error).message,
+        );
         this.startError = why;
         this.log("error", `did not start: ${why}`);
         // A failed init or activate, or its timeout, leaves the process
@@ -490,6 +501,8 @@ class PluginProcess {
 
   private async start(): Promise<void> {
     this.state = "starting";
+    this.exitReason = null;
+    this.errorLine = null;
     // Before any await: a job firing mid start must not call the old process.
     this.durable?.beginRun();
     this.stopping = false;
@@ -800,14 +813,23 @@ class PluginProcess {
     const why = reason ?? `exited (${code ?? signal ?? "unknown"})`;
     // A child exit can also reject its in-flight activation call.
     this.state = "waiting";
-    this.exitDone = this.finishExit(why).finally(() => {
+    this.exitDone = this.finishExit(why, !reason).finally(() => {
       this.exitDone = null;
     });
     return this.exitDone;
   }
 
-  private async finishExit(why: string): Promise<void> {
+  private async finishExit(why: string, byItself: boolean): Promise<void> {
+    if (byItself) {
+      // The last lines it wrote can come in after its exit.
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      const error = this.errorLine;
+      if (error && Date.now() - error.at < ERROR_LINE_MS) {
+        why += `: ${error.text}`;
+      }
+    }
     this.log("warn", why);
+    this.exitReason = byItself ? why : null;
     await this.cleanup("exited");
     if (this.stopping) return;
     const now = Date.now();
@@ -847,6 +869,9 @@ class PluginProcess {
   }
 
   private output(stream: "out" | "err", line: string): void {
+    if (stream === "err" && ERROR_LINE.test(line)) {
+      this.errorLine = { at: Date.now(), text: line.slice(0, 300) };
+    }
     if (!this.lines.take()) return;
     this.log(stream === "err" ? "warn" : "info", line.slice(0, 2000));
   }
