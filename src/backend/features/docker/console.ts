@@ -232,13 +232,13 @@ export function registerConsole(ctx: FeatureContext, log: FeatureLogger): void {
     live.clear();
   });
 
-  const onConnection = async (connection: PluginWebSocketConnection) => {
+  const onConnection = (connection: PluginWebSocketConnection) => {
     const ws = connection.socket as WebSocket;
     const userId = connection.userId;
-    if (!userId || !(await ctx.rbac.hasFor(userId, "use"))) {
-      ws.close(1008, "Authentication required");
-      return;
-    }
+    // Asked while the listeners below already take the first message.
+    const allowed = userId
+      ? ctx.rbac.hasFor(userId, "use").catch(() => false)
+      : Promise.resolve(false);
 
     let session: ConsoleSession | null = null;
     // Bumped by every connect and disconnect, so a slow connect that lost
@@ -430,6 +430,7 @@ export function registerConsole(ctx: FeatureContext, log: FeatureLogger): void {
           send({ type: "error", message: getErrorMessage(error) });
           return;
         }
+        if (type === "connect" && !(await allowed)) return;
 
         switch (type) {
           case "connect":
@@ -482,6 +483,9 @@ export function registerConsole(ctx: FeatureContext, log: FeatureLogger): void {
     ws.on("error", (error: Error) => {
       log.error("Docker console socket error", error);
       cleanup();
+    });
+    void allowed.then((ok) => {
+      if (!ok) ws.close(1008, "Authentication required");
     });
   };
 

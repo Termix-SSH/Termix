@@ -192,13 +192,15 @@ describe("a text console", () => {
   let server: http.Server;
   let url: string;
   let allowed: boolean;
+  let permission: Promise<boolean> | null;
   let stop: () => void;
 
   beforeEach(async () => {
     allowed = true;
+    permission = null;
     const ctx = {
       ...t.ctx,
-      rbac: { hasFor: async () => allowed },
+      rbac: { hasFor: () => permission ?? Promise.resolve(allowed) },
       disposables: { add: (fn: () => void) => (stop = fn) },
       ws: {
         route: (_path: string, handler: (connection: object) => unknown) => {
@@ -368,6 +370,18 @@ describe("a text console", () => {
     expect(c.messages).toEqual([
       { type: "error", key: "features.proxmox.errors.noAccess" },
     ]);
+  });
+
+  it("keeps a connect sent while the permission is still being read", async () => {
+    let answer!: (ok: boolean) => void;
+    permission = new Promise<boolean>((resolve) => (answer = resolve));
+    const c = open();
+    await c.connect({ vmid: 101, kind: "shell" });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    answer(true);
+    await vi.waitFor(() =>
+      expect(c.messages).toContainEqual({ type: "connected" }),
+    );
   });
 
   it("closes on someone signed out or without the permission", async () => {

@@ -245,13 +245,13 @@ export function registerConsole(ctx: FeatureContext): void {
     for (const end of [...live]) end();
   });
 
-  const onConnection = async (connection: PluginWebSocketConnection) => {
+  const onConnection = (connection: PluginWebSocketConnection) => {
     const ws = connection.socket as WebSocket;
     const userId = connection.userId;
-    if (!userId || !(await ctx.rbac.hasFor(userId, "guests"))) {
-      ws.close(1008, "Not allowed");
-      return;
-    }
+    // Asked while the listeners below already take the first message.
+    const allowed = userId
+      ? ctx.rbac.hasFor(userId, "guests").catch(() => false)
+      : Promise.resolve(false);
 
     let stream: ClientChannel | null = null;
     let recorder: TerminalRecorder | null = null;
@@ -280,6 +280,7 @@ export function registerConsole(ctx: FeatureContext): void {
     live.add(end);
 
     const start = async (data: Record<string, unknown>) => {
+      if (!(await allowed)) return;
       const { hostId, vmid, kind } = data;
       const size = {
         cols: toTerminalDimension(data.cols) || 80,
@@ -387,6 +388,9 @@ export function registerConsole(ctx: FeatureContext): void {
     );
     ws.on("close", cleanup);
     ws.on("error", cleanup);
+    void allowed.then((ok) => {
+      if (!ok) ws.close(1008, "Not allowed");
+    });
   };
 
   ctx.ws.route("/console", onConnection, { public: true, optionalAuth: true });
