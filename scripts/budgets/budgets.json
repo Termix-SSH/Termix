@@ -14,7 +14,7 @@
   "allHostsMs": 1000,
   "bigDatabase": {
     "upgradeMs": 15000,
-    "upgradePeakMb": 1100,
+    "upgradePeakMb": 400,
     "secondStartMs": 5000,
     "secondStartPeakMb": 200
   },
