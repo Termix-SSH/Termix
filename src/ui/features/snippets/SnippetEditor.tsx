@@ -38,6 +38,52 @@ function valueText(
   return value[part as "name" | "content" | "description" | "folder"];
 }
 
+/** The command or note itself. Ctrl+Enter saves. */
+function ContentField({
+  content,
+  isNote,
+  error,
+  onChange,
+  onSave,
+}: {
+  content: string;
+  isNote: boolean;
+  error: string | null;
+  onChange: (content: string) => void;
+  onSave: () => void;
+}) {
+  const { t } = useTranslation();
+  const secretNames = extractSecretNames(content);
+  return (
+    <FormRow
+      label={t(isNote ? "noteLabel" : "commandLabel")}
+      htmlFor="snippet-content"
+      error={error}
+      hint={
+        secretNames.length > 0
+          ? `${t("secrets.usesSecrets")}: ${secretNames.join(", ")}`
+          : t("variablesHint", { secret: "{{NAME}}" })
+      }
+    >
+      <Textarea
+        id="snippet-content"
+        value={content}
+        placeholder={t(isNote ? "notePlaceholder" : "commandPlaceholder")}
+        aria-invalid={!!error || undefined}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+            e.preventDefault();
+            onSave();
+          }
+        }}
+        rows={8}
+        className="resize-y font-mono"
+      />
+    </FormRow>
+  );
+}
+
 /**
  * Add or edit one snippet, in the place it was opened from: the detail side
  * of the Snippets page, or the side list beside a terminal.
@@ -80,7 +126,6 @@ export function SnippetEditor({
   const folderNames = Array.from(
     new Set([...knownFolders, ...(values.folder ? [values.folder] : [])]),
   ).sort((a, b) => a.localeCompare(b));
-  const secretNames = extractSecretNames(values.content);
 
   async function handleSave() {
     setTried(true);
@@ -92,8 +137,6 @@ export function SnippetEditor({
       setSaving(false);
     }
   }
-
-  const contentLabel = t(values.isNote ? "noteLabel" : "commandLabel");
 
   return (
     <FormPage
@@ -185,34 +228,13 @@ export function SnippetEditor({
               ]}
             />
           </FormRow>
-          <FormRow
-            label={contentLabel}
-            htmlFor="snippet-content"
+          <ContentField
+            content={values.content}
+            isNote={values.isNote}
             error={tried ? contentError : null}
-            hint={
-              secretNames.length > 0
-                ? `${t("secrets.usesSecrets")}: ${secretNames.join(", ")}`
-                : t("variablesHint", { secret: "{{NAME}}" })
-            }
-          >
-            <Textarea
-              id="snippet-content"
-              value={values.content}
-              placeholder={t(
-                values.isNote ? "notePlaceholder" : "commandPlaceholder",
-              )}
-              aria-invalid={(tried && !!contentError) || undefined}
-              onChange={(e) => set("content", e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
-                  e.preventDefault();
-                  void handleSave();
-                }
-              }}
-              rows={8}
-              className="resize-y font-mono"
-            />
-          </FormRow>
+            onChange={(content) => set("content", content)}
+            onSave={() => void handleSave()}
+          />
         </SectionCard>
       </SectionColumns>
       {question && (
