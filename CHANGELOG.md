@@ -843,6 +843,12 @@
 - A large download through a tunnel from this computer is no longer cut off at the end
 - A tunnel down alert calls the tunnel by its name instead of an internal code
 - Wake-on-LAN also reaches hosts on the server's other network cards, and says what to try when Termix runs in a container and the host does not come up
+- A snippet that prints a very large amount no longer fills up the server's memory, its output is cut at 1 MB with a note
+- A snippet command that is killed on the host now shows as failed
+- Snippet folders with % in the name can be changed again, and renaming a folder no longer moves ones whose names only look like it
+- Snippet notes stay notes after an export and import
+- A shortcut bound to a snippet note pastes it without running it
+- Command history no longer keeps a line that holds one of your saved snippet secrets
 
 ### Removed
 
