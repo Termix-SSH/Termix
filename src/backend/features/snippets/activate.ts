@@ -1,4 +1,5 @@
 import type { FeatureContext } from "../types.js";
+import { isLinked } from "../../sync/client/link-store.js";
 import {
   snippetAccess,
   snippetFolders,
@@ -132,6 +133,11 @@ export async function activate(ctx: FeatureContext) {
     type: "snippetFolders",
     table: foldersTable,
     order: 40,
+    // Two devices can make the same folder before they hear of each other.
+    afterWrite: async ({ id, userId }) => {
+      if (id === null || (await isLinked(userId))) return;
+      await repo.dropNamesakes(userId, id);
+    },
   });
   ctx.sync.registerEntity(
     {

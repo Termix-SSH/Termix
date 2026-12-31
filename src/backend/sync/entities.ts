@@ -256,6 +256,13 @@ export function registerCoreSyncEntities(): void {
         update: "hosts.edit",
         delete: "hosts.delete",
       },
+      // Two devices can make the same folder before they hear of each other.
+      afterWrite: async ({ id, userId }) => {
+        if (id === null || (await ownerIsLinked(userId))) return;
+        const { createCurrentHostFolderRepository } =
+          await import("../database/repositories/factory.js");
+        await createCurrentHostFolderRepository().dropNamesakes(userId, id);
+      },
       remove: async (row, userId, mode) => {
         const { deleteFolderRow } = await import("../hosts/delete-folder.js");
         await deleteFolderRow(userId, String(row.name), { mode });
@@ -325,6 +332,13 @@ export function registerCoreSyncEntities(): void {
       // A server whose plugin rejects a setting (another version, a field the
       // user may not write) skips it without failing the write.
       verifyFields: ["pluginSettings"],
+      mergeIgnore: [
+        "defaultOverrides",
+        "hostKeyFingerprint",
+        "hostKeyType",
+        "hostKeyAlgorithm",
+        "hostKeyFirstSeen",
+      ],
       onReplace: (current, next) => ({
         ...replacedHostKey(current, next),
         ...keptCarefulMark(current, next),

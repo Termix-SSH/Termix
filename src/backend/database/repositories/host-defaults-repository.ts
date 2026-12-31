@@ -39,10 +39,14 @@ interface HostDefaultsEntry {
   value: string;
 }
 
+export const folderScopeKey = (
+  folderId: HostDefaultsScope["folderId"],
+): string => `f:${folderId}`;
+
 function scopeKeyFor(scope: HostDefaultsScope): string {
   if (scope.level === "admin") return "admin";
   if (scope.level === "user") return `u:${scope.userId}`;
-  return `f:${scope.folderId}`;
+  return folderScopeKey(scope.folderId);
 }
 
 const CHUNK = 500;

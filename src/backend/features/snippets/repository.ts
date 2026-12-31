@@ -717,6 +717,25 @@ export function createSnippetRepository(
       return { status: "renamed" };
     },
 
+    /** Snippets name their folder, so others with the name of this one go. */
+    async dropNamesakes(userId: string, keptId: number): Promise<void> {
+      const mine = await this.listFolders(userId);
+      const kept = mine.find((folder) => folder.id === keptId);
+      const extra = mine.filter(
+        ({ id, name }) => id !== keptId && name === kept?.name,
+      );
+      if (extra.length === 0) return;
+      await db
+        .client()
+        .delete(folders)
+        .where(
+          inArray(
+            folders.id,
+            extra.map(({ id }) => id),
+          ),
+        );
+    },
+
     async deleteFolder(
       userId: string,
       name: string,

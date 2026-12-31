@@ -2,12 +2,15 @@ import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
 import {
+  hostDefaults,
   hosts,
   pluginSettings,
   sshCredentials,
   sshFolders,
 } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
+import { joinDefaultKey } from "../../../types/host-defaults.js";
+import { folderScopeKey } from "./host-defaults-repository.js";
 import { likePrefix } from "./like-prefix.js";
 import { rowsAffected } from "./mutation-result.js";
 import {
@@ -68,14 +71,59 @@ export class HostFolderRepository {
         ),
       );
 
+    const renamed = (name: string) =>
+      name === oldName
+        ? newName
+        : name.startsWith(oldPrefix)
+          ? newPrefix + name.slice(oldPrefix.length)
+          : null;
+    const folders = await this.listFolders(userId);
+    const taken = new Set(folders.map((folder) => renamed(folder.name)));
     await this.context.drizzle
       .update(sshFolders)
       .set({ name: renameExpr(sshFolders.name), updatedAt: now })
       .where(and(eq(sshFolders.userId, userId), folderMatch(sshFolders.name)));
+    // Renamed to one that exists: the two become that one.
+    for (const { id, name } of folders) {
+      if (renamed(name) === null && taken.has(name)) {
+        await this.dropNamesakes(userId, id);
+      }
+    }
     return {
       updatedHosts: rowsAffected(updatedHosts),
       updatedCredentials: rowsAffected(updatedCredentials),
     };
+  }
+
+  /**
+   * A folder is its name, so a name has one row. Others with the name of this
+   * one go, and what they set for their hosts stays where it sets nothing.
+   */
+  async dropNamesakes(userId: string, keptId: number): Promise<void> {
+    const folders = await this.listFolders(userId);
+    const kept = folders.find((folder) => folder.id === keptId);
+    if (!kept) return;
+    const { drizzle } = this.context;
+    for (const { id, name } of folders) {
+      if (id === keptId || name !== kept.name) continue;
+      const defaults = await drizzle
+        .select()
+        .from(hostDefaults)
+        .where(inArray(hostDefaults.folderId, [keptId, id]));
+      const keyOf = (row: { namespace: string; key: string }) =>
+        joinDefaultKey(row.namespace, row.key);
+      const set = new Set(
+        defaults.filter((row) => row.folderId === keptId).map(keyOf),
+      );
+      for (const row of defaults) {
+        if (row.folderId === keptId || set.has(keyOf(row))) continue;
+        await drizzle
+          .update(hostDefaults)
+          .set({ folderId: keptId, scopeKey: folderScopeKey(keptId) })
+          .where(eq(hostDefaults.id, row.id));
+      }
+      await drizzle.delete(sshFolders).where(eq(sshFolders.id, id));
+    }
   }
 
   async listFolders(userId: string): Promise<HostFolderRecord[]> {
