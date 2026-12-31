@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { stripTypeScriptTypes } from "node:module";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it, vi } from "vitest";
 
@@ -12,9 +13,15 @@ const starter = readFileSync(
   new URL("../src/backend/starter.ts", import.meta.url),
   "utf8",
 );
+// The steps start-up is split into, which the slice below calls.
+const steps = starter.slice(
+  starter.indexOf("async function loadLogLevel("),
+  starter.indexOf("\n(async () => {"),
+);
 // Start-up from the HTTP server to the end, with its imports stubbed.
-const boot = starter
-  .slice(
+const boot = (
+  stripTypeScriptTypes(steps) +
+  starter.slice(
     starter.indexOf(
       'const { serverReady } = await import("./database/database.js");',
     ),
@@ -23,7 +30,7 @@ const boot = starter
       starter.indexOf("const { listenForDevReloads }"),
     ),
   )
-  .replaceAll(/\bimport\(/g, "load(");
+).replaceAll(/\bimport\(/g, "load(");
 
 function gate() {
   let open!: () => void;
