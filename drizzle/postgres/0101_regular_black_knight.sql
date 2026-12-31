@@ -1,0 +1,1 @@
+ALTER TABLE "ssh_data" ADD COLUMN "careful" boolean DEFAULT false NOT NULL;

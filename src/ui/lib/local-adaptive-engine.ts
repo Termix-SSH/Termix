@@ -1,3 +1,4 @@
+import { readLocalJson, saveLocalJson } from "@/lib/local-storage";
 export const LOCAL_ADAPTIVE_ENGINE_KEY = "termix.local.adaptive-engine.v1";
 
 const VERSION = 1;
@@ -9,14 +10,14 @@ const DEFAULT_MIN_SHARE = 0.6;
 const DEFAULT_MIN_MARGIN = 1;
 const EWMA_ALPHA = 0.25;
 
-export interface LocalAdaptiveOutcome {
+interface LocalAdaptiveOutcome {
   success?: boolean;
   latencyMs?: number;
   cancelled?: boolean;
   fallback?: boolean;
 }
 
-export interface LocalAdaptiveActionStats {
+interface LocalAdaptiveActionStats {
   weight: number;
   updatedAt: number;
   observations: number;
@@ -36,7 +37,7 @@ interface AdaptiveStore {
   scopes: Record<string, AdaptiveScope>;
 }
 
-export interface LocalAdaptiveDecision<T extends string> {
+interface LocalAdaptiveDecision<T extends string> {
   action: T;
   confidence: number;
   reason: "fallback" | "insufficient-evidence" | "learned";
@@ -120,22 +121,12 @@ function sanitizeStore(value: unknown): AdaptiveStore {
 
 function readStore(): AdaptiveStore {
   if (typeof localStorage === "undefined") return emptyStore();
-  try {
-    return sanitizeStore(
-      JSON.parse(localStorage.getItem(LOCAL_ADAPTIVE_ENGINE_KEY) ?? "null"),
-    );
-  } catch {
-    return emptyStore();
-  }
+  return sanitizeStore(readLocalJson(LOCAL_ADAPTIVE_ENGINE_KEY));
 }
 
 function writeStore(store: AdaptiveStore): void {
   if (typeof localStorage === "undefined") return;
-  try {
-    localStorage.setItem(LOCAL_ADAPTIVE_ENGINE_KEY, JSON.stringify(store));
-  } catch {
-    // Local adaptation is optional and must never block the requested action.
-  }
+  saveLocalJson(LOCAL_ADAPTIVE_ENGINE_KEY, store);
 }
 
 function decayedWeight(stat: LocalAdaptiveActionStats, now: number): number {

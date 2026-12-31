@@ -20,7 +20,7 @@ const state = vi.hoisted(() => ({
   providerCalls: [] as string[],
 }));
 
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   pluginLogger: {
     debug: vi.fn(),
     info: vi.fn(),
@@ -30,14 +30,14 @@ vi.mock("../../utils/logger.js", () => ({
   },
 }));
 
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: vi.fn(async (params: Record<string, unknown>) => {
     state.auditEntries.push(params);
   }),
   getAuditUsername: vi.fn(async (userId: string) => `user:${userId}`),
 }));
 
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       hasPermission: async (_userId: string, permission: string) =>
@@ -59,7 +59,7 @@ const { createFixturePlugin } = await import("./fixture-plugin.js");
 
 const SERVICE = "testplugin.greet";
 // Registered as <pluginId>.<name>, so it carries the provider fixture id.
-const PERMISSION = "ssh-terminal.greet.use";
+const PERMISSION = "sample-bundle.greet.use";
 
 /**
  * The provider publishes a greet service and records every delegated call to
@@ -94,7 +94,7 @@ export async function activate(ctx) {
 
 function providerFixture(): Fixture {
   return createFixturePlugin({
-    id: "ssh-terminal",
+    id: "sample-bundle",
     capabilities: ["kv:own"],
     manifestOverrides: {
       category: "Terminal",
@@ -120,7 +120,7 @@ function consumerFixture(
   ],
 ): Fixture {
   return createFixturePlugin({
-    id: "docker",
+    id: "container-tool",
     capabilities: ["kv:own", "users:impersonate"],
     backendSource: CONSUMER_SOURCE,
     manifestOverrides: { category: "Infrastructure", requires },
@@ -201,7 +201,7 @@ describe("plugin service contracts", () => {
 
     const registration = getRegistration(SERVICE);
     expect(registration?.version).toBe("1.2.0");
-    expect(registration?.pluginId).toBe("ssh-terminal");
+    expect(registration?.pluginId).toBe("sample-bundle");
     expect(registration?.permission).toBe(PERMISSION);
   });
 
@@ -240,10 +240,10 @@ describe("plugin service contracts", () => {
 
     const entry = state.auditEntries.at(-1);
     expect(entry?.success).toBe(true);
-    expect(entry?.username).toBe("plugin:docker");
+    expect(entry?.username).toBe("plugin:container-tool");
     expect(entry?.userId).toBe("alice");
     expect(entry?.action).toBe("plugin_service_testplugin_greet_hello");
-    expect(entry?.resourceId).toBe("ssh-terminal");
+    expect(entry?.resourceId).toBe("sample-bundle");
   });
 
   it("denies a user without the permission, with the standard shape", async () => {
@@ -302,7 +302,7 @@ describe("plugin service contracts", () => {
 
     await expect(live.hello("before")).resolves.toBe("hello before");
 
-    await loader!.deactivate("ssh-terminal");
+    await loader!.deactivate("sample-bundle");
 
     expect(getRegistration(SERVICE)).toBeUndefined();
 
@@ -325,7 +325,7 @@ describe("plugin service contracts", () => {
 
   it("refuses to provide a service the manifest never declared", async () => {
     provider = createFixturePlugin({
-      id: "ssh-terminal",
+      id: "sample-bundle",
       capabilities: ["kv:own"],
       backendSource: `
 export async function activate(ctx) {

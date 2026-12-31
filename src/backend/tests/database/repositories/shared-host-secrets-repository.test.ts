@@ -12,9 +12,7 @@ describe("SharedHostSecretsRepository", () => {
     }
   });
 
-  async function createRepository(
-    onWrite?: () => void | Promise<void>,
-  ): Promise<{
+  async function createRepository(): Promise<{
     repository: SharedHostSecretsRepository;
   }> {
     adapter = new TestSqliteDatabase();
@@ -46,15 +44,12 @@ describe("SharedHostSecretsRepository", () => {
     `);
 
     return {
-      repository: new SharedHostSecretsRepository(context, onWrite),
+      repository: new SharedHostSecretsRepository(context),
     };
   }
 
   it("upserts snapshots per protocol and finds them by host/user/protocol", async () => {
-    let writeCount = 0;
-    const { repository } = await createRepository(() => {
-      writeCount += 1;
-    });
+    const { repository } = await createRepository();
 
     await repository.upsert({
       hostAccessId: 1,
@@ -104,7 +99,6 @@ describe("SharedHostSecretsRepository", () => {
     await expect(
       repository.findForHostUserProtocol(43, "user-1", "ssh"),
     ).resolves.toBeNull();
-    expect(writeCount).toBe(2);
   });
 
   it("deletes stale protocols while keeping the listed ones", async () => {
@@ -133,7 +127,7 @@ describe("SharedHostSecretsRepository", () => {
     ).resolves.toBeNull();
   });
 
-  it("deletes by host access, target user, credential and role membership", async () => {
+  it("deletes by target user, credential and role membership", async () => {
     const { repository } = await createRepository();
 
     await repository.upsert({
@@ -162,16 +156,9 @@ describe("SharedHostSecretsRepository", () => {
 
     // Role-membership cleanup: only grant 2 targets role 7.
     expect(await repository.deleteForRoleMember(7, "user-1")).toBe(1);
-    await expect(
-      repository.existsForHostAccessAndTargetUser(2, "user-1"),
-    ).resolves.toBe(false);
-    await expect(
-      repository.existsForHostAccessAndTargetUser(1, "user-1"),
-    ).resolves.toBe(true);
 
-    expect(await repository.deleteByHostAccessId(1)).toBe(1);
     expect(await repository.deleteByTargetUserId("user-2")).toBe(1);
-    expect(await repository.deleteByOriginalCredentialId(123)).toBe(0);
+    expect(await repository.deleteByOriginalCredentialId(123)).toBe(1);
   });
 
   it("finds host ids referencing a credential for the owner", async () => {

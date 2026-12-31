@@ -1,0 +1,27 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/Termix-SSH/Termix/blob/main/openvex.json",
+  "author": "Termix maintainers",
+  "timestamp": "2026-12-28T00:00:00Z",
+  "version": 3,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "GHSA-2p57-rm9w-gvfp"
+      },
+      "products": [
+        {
+          "@id": "pkg:github/Termix-SSH/Termix",
+          "subcomponents": [
+            {
+              "@id": "pkg:npm/ip@1.1.9"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "impact_statement": "Nothing depends on it any more. It came with a test server in development dependencies and was never in a release."
+    }
+  ]
+}

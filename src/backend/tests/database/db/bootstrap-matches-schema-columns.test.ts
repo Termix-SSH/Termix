@@ -11,13 +11,13 @@ import * as schema from "../../../database/db/schema.js";
  *
  * SQLite never runs the drizzle migrations at all -- runRemoteMigrations
  * throws for sqlite, and the live schema comes from hand-written DDL in
- * db/index.ts (a CREATE TABLE plus addColumnIfNotExists calls). So adding a
+ * db/sqlite-tables.ts and db/sqlite-upgrade.ts. So adding a
  * column to schema.ts and running `schema:migrations` type-checks, produces a
  * migration file, passes every repository test (their fixtures are built from
  * the schema), and still fails at runtime on the default dialect with "no such
  * column" -- breaking every write to that table.
  *
- * A grep- or token-based guard cannot catch this: db/index.ts refers to
+ * A grep- or token-based guard cannot catch this: the DDL refers to
  * columns as snake_case string arguments, never by the camelCase names the
  * schema uses. Only booting a real database and reading PRAGMA table_info
  * compares the two things that actually have to agree.
@@ -42,8 +42,9 @@ describe("bootstrap creates every column in the drizzle schema", () => {
 
   it("leaves no schema column missing from a fresh database", async () => {
     const db = await import("../../../database/db/index.js");
+    const { getSqlite } = await import("../../../database/db/connection.js");
     await db.initializeDatabase();
-    const sqlite = db.getSqlite();
+    const sqlite = getSqlite();
 
     const missing: string[] = [];
 

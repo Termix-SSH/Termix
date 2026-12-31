@@ -1,0 +1,59 @@
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0574"
+ignoreUntil = 2027-04-01
+reason = "heapless 0.7 is only pulled in by the smart card code of sspi, which this engine never calls. iso7816 needs heapless 0.7, so there is no newer one to take."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0575"
+ignoreUntil = 2027-04-01
+reason = "heapless 0.7 is only pulled in by the smart card code of sspi, which this engine never calls. iso7816 needs heapless 0.7, so there is no newer one to take."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0576"
+ignoreUntil = 2027-04-01
+reason = "heapless 0.7 is only pulled in by the smart card code of sspi, which this engine never calls. iso7816 needs heapless 0.7, so there is no newer one to take."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0577"
+ignoreUntil = 2027-04-01
+reason = "heapless 0.7 is only pulled in by the smart card code of sspi, which this engine never calls. iso7816 needs heapless 0.7, so there is no newer one to take."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0578"
+ignoreUntil = 2027-04-01
+reason = "heapless 0.7 is only pulled in by the smart card code of sspi, which this engine never calls. iso7816 needs heapless 0.7, so there is no newer one to take."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0579"
+ignoreUntil = 2027-04-01
+reason = "heapless 0.7 is only pulled in by the smart card code of sspi, which this engine never calls. iso7816 needs heapless 0.7, so there is no newer one to take."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0580"
+ignoreUntil = 2027-04-01
+reason = "heapless 0.7 is only pulled in by the smart card code of sspi, which this engine never calls. iso7816 needs heapless 0.7, so there is no newer one to take."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0581"
+ignoreUntil = 2027-04-01
+reason = "heapless 0.7 is only pulled in by the smart card code of sspi, which this engine never calls. iso7816 needs heapless 0.7, so there is no newer one to take."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0582"
+ignoreUntil = 2027-04-01
+reason = "heapless 0.7 is only pulled in by the smart card code of sspi, which this engine never calls. iso7816 needs heapless 0.7, so there is no newer one to take."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2023-0089"
+ignoreUntil = 2027-04-01
+reason = "atomic-polyfill comes with heapless 0.7 for small chips. It is not compiled into the WebAssembly build."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0441"
+ignoreUntil = 2027-04-01
+reason = "pin-utils comes from async-dnssd on Apple systems. It is not compiled into the WebAssembly build. Unmaintained, no known hole."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2023-0071"
+ignoreUntil = 2027-04-01
+reason = "IronRDP pins rsa 0.10.0-rc.18, which has the constant time math of 0.10. The engine only uses it for public key work, it holds no RSA private key."

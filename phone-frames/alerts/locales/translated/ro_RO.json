@@ -1,0 +1,238 @@
+{
+  "nav": {
+    "alerts": "Alerte"
+  },
+  "permissions": {
+    "use": {
+      "title": "Utilizarea alertelor",
+      "description": "Primiți alerte în inbox și le trimiteți către propriile canale."
+    }
+  },
+  "settings": {
+    "group": {
+      "general": "General",
+      "email": "Email",
+      "mobile": "Aplicație mobilă"
+    },
+    "mobileHint": "Un telefon conectat din aplicația Termix. Dezactivați-l sau modificați ce alerte primește în setările aplicației.",
+    "admin": {
+      "announcements": {
+        "label": "Anunțuri Termix",
+        "description": "Afișează știrile de la echipa Termix, cum ar fi notificările de securitate și lansările, în inbox-ul tuturor utilizatorilor."
+      },
+      "retentionDays": {
+        "label": "Păstrează alertele (zile)",
+        "description": "Alertele mai vechi sunt șterse din toate inbox-urile."
+      },
+      "smtpHost": {
+        "label": "Server SMTP",
+        "description": "Necesar pentru canalele de email. Lăsați gol pentru a dezactiva emailul.",
+        "placeholder": "smtp.example.com"
+      },
+      "smtpPort": {
+        "label": "Port SMTP",
+        "description": "De obicei 587 cu STARTTLS sau 465 cu TLS."
+      },
+      "smtpSecure": {
+        "label": "Folosește TLS de la început",
+        "description": "Activați pentru portul 465. Lăsați dezactivat pentru 587, care trece automat la TLS."
+      },
+      "smtpUser": {
+        "label": "Nume de utilizator SMTP",
+        "description": "Lăsați gol dacă serverul nu necesită autentificare."
+      },
+      "smtpPassword": {
+        "label": "Parolă SMTP",
+        "description": "Stocată criptată."
+      },
+      "smtpFrom": {
+        "label": "Adresă de expediere",
+        "description": "Adresa de la care sunt trimise alertele.",
+        "placeholder": "Termix <alerts@example.com>"
+      }
+    },
+    "user": {
+      "popups": {
+        "label": "Pop-up-uri de alertă",
+        "description": "Care alerte noi apar ca pop-up în timp ce folosiți Termix. Ele ajung întotdeauna în inbox.",
+        "all": "Toate alertele",
+        "warning": "Avertismente și critice",
+        "critical": "Doar critice",
+        "off": "Niciuna"
+      },
+      "alwaysShowActions": {
+        "label": "Afișează mereu butoanele",
+        "description": "Păstrează vizibile butoanele de sub fiecare alertă, canal și regulă. Dezactivați pentru a le afișa doar la trecerea cu mouse-ul."
+      }
+    }
+  },
+  "sections": {
+    "inbox": "Inbox",
+    "channels": "Canale",
+    "rules": "Reguli de livrare"
+  },
+  "severity": {
+    "info": "Informații",
+    "success": "Succes",
+    "warning": "Avertisment",
+    "critical": "Critic"
+  },
+  "inbox": {
+    "sourceTermix": "Termix",
+    "openLink": "Deschide",
+    "view": "Vizualizează",
+    "viewInInbox": "Vizualizează în inbox",
+    "close": "Închide",
+    "unread": "Necitite",
+    "deliveryFailed_one": "{{count}} canal a eșuat",
+    "deliveryFailed_few": "{{count}} canale au eșuat",
+    "deliveryFailed_other": "{{count}} canale au eșuat",
+    "markRead": "Marchează ca citit",
+    "markUnread": "Marchează ca necitit",
+    "markAllRead": "Marchează toate ca citite",
+    "delete": "Șterge",
+    "clearRead": "Șterge alertele citite",
+    "cleared_one": "Șters {{count}} alertă",
+    "cleared_few": "Șterse {{count}} alerte",
+    "cleared_other": "Șterse {{count}} alerte",
+    "filterAll": "Toate",
+    "filterUnread": "Necitite",
+    "anySeverity": "Orice severitate",
+    "anySource": "Orice sursă",
+    "openAll": "Deschide într-o filă",
+    "empty": "Încă nu există alerte.",
+    "emptyUnread": "Ați rămas la curent.",
+    "loadMore": "Încarcă mai multe",
+    "deleteConfirm": "Ștergeți alerta {{title}}?",
+    "clearReadConfirm": "Ștergeți toate alertele citite?",
+    "search": "Caută alerte",
+    "noMatches": "Nicio alertă nu corespunde căutării."
+  },
+  "channels": {
+    "intro": "Canalele sunt destinațiile pentru alertele din afara Termix. Regulile de livrare decid care alerte le folosesc.",
+    "add": "Adaugă canal",
+    "edit": "Editează canalul",
+    "test": "Trimite un test",
+    "testSent": "Alerta de test a fost trimisă",
+    "testFailed": "Testul a eșuat: {{error}}",
+    "deleteConfirm": "Ștergeți canalul „{{name}}”?",
+    "deleted": "Canal șters",
+    "empty": "Încă nu există canale.",
+    "enabled": "Activat",
+    "needsSave": "Acest canal trebuie deschis și salvat din nou înainte de a putea trimite.",
+    "name": "Nume",
+    "nameRequired": "Numele este obligatoriu",
+    "type": "Tip",
+    "types": {
+      "webhook": "Webhook",
+      "ntfy": "ntfy",
+      "discord": "Discord",
+      "telegram": "Telegram",
+      "slack": "Slack",
+      "teams": "Teams",
+      "gotify": "Gotify",
+      "pushover": "Pushover",
+      "matrix": "Matrix",
+      "email": "Email"
+    },
+    "emailUnavailable": "Email necesită un server SMTP, configurat de un administrator în setările de Alertă.",
+    "webhookUrl": "URL",
+    "webhookHint": "Primește un corp JSON pentru fiecare alertă.",
+    "method": "Metodă",
+    "headers": "Antete",
+    "headersHint": "Câte unul pe linie, de genul Nume: valoare. O valoare salvată este ascunsă; lăsați câmpul gol pentru a o păstra.",
+    "savedKeep": "Salvat. Lăsați gol pentru a păstra.",
+    "savedUrl": "Salvat pentru {{origin}}. Lăsați gol pentru a păstra.",
+    "bodyTemplate": "Șablonul corpului (opțional)",
+    "bodyTemplateHint": "Corp JSON propriu, pentru servicii precum Mattermost. Puneți valorile între ghilimele: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Dacă este gol, se trimite corpul standard.",
+    "telegramToken": "Token bot",
+    "telegramTokenHint": "Creați un bot cu BotFather în Telegram și lipiți tokenul pe care vi-l oferă.",
+    "telegramChat": "ID chat",
+    "telegramChatHint": "Chatul, grupul sau canalul în care să postați, de exemplu -1001234567890 sau @mychannel. Adăugați mai întâi botul în acesta.",
+    "ntfyServer": "URL server",
+    "ntfyTopic": "Subiect",
+    "ntfyToken": "Token de acces (opțional)",
+    "slackUrl": "URL webhook Slack",
+    "slackHint": "Adăugați o aplicație Incoming Webhooks în spațiul de lucru Slack și selectați un canal.",
+    "teamsUrl": "URL workflow Teams",
+    "teamsHint": "În canalul Teams, adăugați workflow-ul „Post to a channel when a webhook request is received” și lipiți URL-ul său.",
+    "gotifyServer": "URL server",
+    "gotifyToken": "Token aplicație",
+    "gotifyTokenHint": "Creați o aplicație în Gotify, la secțiunea Apps, și lipiți token-ul său.",
+    "pushoverToken": "Token aplicație",
+    "pushoverTokenHint": "Creați o aplicație pe pushover.net și lipiți token-ul API.",
+    "pushoverUser": "Cheie utilizator sau grup",
+    "pushoverUserHint": "Afișată pe panoul de control pushover.net.",
+    "matrixServer": "URL homeserver",
+    "matrixRoom": "ID cameră",
+    "matrixRoomHint": "Setări cameră, Avansat, de genul !abcdef:matrix.org. Invitați mai întâi contul bot în cameră.",
+    "matrixToken": "Token de acces",
+    "matrixTokenHint": "Token-ul de acces al contului care postează. Folosiți un cont bot separat.",
+    "discordUrl": "URL webhook Discord",
+    "discordHint": "Din setările canalului în Discord, la Integrations.",
+    "discordUsername": "Nume afișat (opțional)",
+    "discordAvatar": "URL avatar (opțional)",
+    "emailTo": "Trimite către",
+    "emailHint": "Separați mai multe adrese prin virgule.",
+    "privateNetwork": "Permite o adresă de rețea privată",
+    "privateNetworkHint": "Funcționează doar pentru host-uri permise de un administrator în lista de endpoint-uri private."
+  },
+  "rules": {
+    "intro": "O regulă de livrare trimite alertele care corespund către canalele tale. Alertele rămân și în inbox.",
+    "add": "Adaugă regulă",
+    "edit": "Editează regula",
+    "empty": "Încă nu există reguli, așa că alertele apar doar în inbox.",
+    "needChannel": "Adăugați mai întâi un canal.",
+    "enabled": "Activat",
+    "name": "Nume",
+    "nameRequired": "Numele este obligatoriu",
+    "match": "Alerte de trimis",
+    "matchHint": "* pentru toate, automations.* pentru toate de la automatizări, sau un tip exact.",
+    "minSeverity": "Cel puțin",
+    "channels": "Trimite către",
+    "channelRequired": "Alegeți cel puțin un canal",
+    "deleteConfirm": "Ștergeți regula „{{name}}”?",
+    "everything": "Totul",
+    "summary": "{{match}}, {{severity}} sau mai sever, către {{channels}}"
+  },
+  "actions": {
+    "cancel": "Anulează",
+    "save": "Salvează",
+    "delete": "Șterge"
+  },
+  "widget": {
+    "name": "Flux de alerte",
+    "description": "Cele mai recente alerte, cu o modalitate rapidă de a le marca ca citite",
+    "maxItems": "Număr maxim de elemente",
+    "showRead": "Afișează alertele citite",
+    "allClear": "Toate clare",
+    "loading": "Se încarcă..."
+  },
+  "plugin": {
+    "name": "Alerte",
+    "description": "O singură căsuță de primire pentru fiecare alertă din Termix, cu livrare către webhook-uri, ntfy, Discord și e-mail."
+  },
+  "alertSettings": {
+    "title": "Setări alerte",
+    "display": "Afișare"
+  },
+  "card": {
+    "title": "Alerte",
+    "denied": "Nu puteți vizualiza alertele."
+  },
+  "operations": {
+    "unread": {
+      "title": "Alerte necitite"
+    },
+    "send": {
+      "title": "Trimite-mi o alertă",
+      "alertTitle": "Titlu",
+      "body": "Mesaj",
+      "severity": "Severitate",
+      "info": "Informații",
+      "success": "Succes",
+      "warning": "Avertisment",
+      "critical": "Critic"
+    }
+  }
+}

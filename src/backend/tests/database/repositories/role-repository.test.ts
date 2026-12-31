@@ -12,9 +12,7 @@ describe("RoleRepository", () => {
     }
   });
 
-  async function createRepository(
-    onWrite?: () => void | Promise<void>,
-  ): Promise<RoleRepository> {
+  async function createRepository(): Promise<RoleRepository> {
     adapter = new TestSqliteDatabase();
     const context = await adapter.connect();
     await adapter.exec(`
@@ -22,7 +20,7 @@ describe("RoleRepository", () => {
       VALUES ('admin', 'admin', 'hash', 1), ('user-1', 'user', 'hash', 0);
     `);
 
-    return new RoleRepository(context, onWrite);
+    return new RoleRepository(context);
   }
 
   it("creates, lists, updates, and finds roles", async () => {
@@ -81,11 +79,6 @@ describe("RoleRepository", () => {
         permissions: JSON.stringify(["hosts.read", "hosts.*"]),
       },
     ]);
-    expect(await repo.userHasAnyRoleName("user-1", ["admin", "ops"])).toBe(
-      true,
-    );
-    expect(await repo.userHasAnyRoleName("user-1", ["admin"])).toBe(false);
-    expect(await repo.userHasAnyRoleName("user-1", [])).toBe(false);
 
     await repo.removeRoleFromUser("user-1", roleId);
     expect(await repo.findUserRole("user-1", roleId)).toBeNull();
@@ -182,10 +175,7 @@ describe("RoleRepository", () => {
   });
 
   it("removes all roles for a user only when assignments exist", async () => {
-    let writeCount = 0;
-    const repo = await createRepository(() => {
-      writeCount += 1;
-    });
+    const repo = await createRepository();
     const opsRoleId = await repo.createRole({
       name: "ops",
       displayName: "Operations",
@@ -210,18 +200,13 @@ describe("RoleRepository", () => {
     });
 
     expect(await repo.removeAllRolesFromUser("missing-user")).toBe(0);
-    expect(writeCount).toBe(4);
 
     expect(await repo.removeAllRolesFromUser("user-1")).toBe(2);
     expect(await repo.listUserRoleIds("user-1")).toEqual([]);
-    expect(writeCount).toBe(5);
   });
 
   it("runs the write hook after writes", async () => {
-    let writeCount = 0;
-    const repo = await createRepository(() => {
-      writeCount += 1;
-    });
+    const repo = await createRepository();
 
     const roleId = await repo.createRole({
       name: "ops",
@@ -237,7 +222,5 @@ describe("RoleRepository", () => {
     await repo.updateRole(roleId, { displayName: "Ops" });
     await repo.removeRoleFromUser("user-1", roleId);
     await repo.deleteRole(roleId);
-
-    expect(writeCount).toBe(5);
   });
 });

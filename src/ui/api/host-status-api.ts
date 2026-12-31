@@ -1,21 +1,16 @@
 import axios, { type AxiosRequestConfig } from "axios";
-import {
-  handleApiError,
-  getRemoteCoreApi,
-  isElectron,
-  sshHostApi,
-} from "@/main-axios";
-import type { ServerStatus } from "@/main-axios";
-import { getCachedServerStatuses } from "@/lib/hosts-request-cache";
-import { resolveConnectionOrigin } from "@/lib/connection-origin";
-import { getLinkedSession } from "@/lib/linked-server";
+import { handleApiError, sshHostApi } from "@/api/client";
+import { getRemoteCoreApi } from "@/api/remote-server-api";
+import { isElectron } from "@/lib/electron";
+import type { ServerStatus } from "@/api/types";
+
+import { getCachedServerStatuses } from "@/api/hosts-request-cache";
+import { resolveConnectionOrigin } from "@/api/connection-origin";
+import { getLinkedSession } from "@/api/linked-server";
 import type { SSHHost } from "@/types/index";
 
 // Core's host status checks (/host/status). On a linked desktop, hosts that
 // connect through the server take their status from it, matched by sync id.
-
-// HOST STATUS
-// ============================================================================
 
 /**
  * Progressive retry schedule for the background /status poll.
@@ -162,43 +157,3 @@ export async function getAllServerStatuses(): Promise<
     return localStatuses;
   });
 }
-
-export async function getServerStatusById(id: number): Promise<ServerStatus> {
-  try {
-    const response = await sshHostApi.get(`/status/${id}`);
-    return response.data;
-  } catch (error) {
-    handleApiError(error, "fetch server status");
-  }
-}
-
-export async function refreshServerPolling(): Promise<void> {
-  try {
-    await sshHostApi.post("/status/refresh");
-  } catch (error) {
-    console.warn("Failed to refresh status checks:", error);
-  }
-}
-
-export async function getStatusCheckSettings(): Promise<{
-  statusCheckInterval: number;
-}> {
-  try {
-    const response = await sshHostApi.get("/status/settings");
-    return response.data;
-  } catch (error) {
-    handleApiError(error, "fetch status check settings");
-  }
-}
-
-export async function updateStatusCheckSettings(settings: {
-  statusCheckInterval: number;
-}): Promise<void> {
-  try {
-    await sshHostApi.put("/status/settings", settings);
-  } catch (error) {
-    handleApiError(error, "update status check settings");
-  }
-}
-
-// ============================================================================

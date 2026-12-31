@@ -12,7 +12,7 @@ import { Duplex } from "node:stream";
 import type { StreamPort } from "./rpc.js";
 
 /** What a refused key turns into, read from the stand-in client. */
-export const SSH2_REFUSAL_TEXT = "Host denied (verification failed)";
+const SSH2_REFUSAL_TEXT = "Host denied (verification failed)";
 
 /** Bytes the far end may send before its "SSH-" line. */
 export const GREETING_LIMIT = 8 * 1024;

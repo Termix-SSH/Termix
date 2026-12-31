@@ -1,5 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { copyToClipboard, readFromClipboard } from "../../lib/clipboard";
+import {
+  copyToClipboard,
+  readFromClipboard,
+  readImageFromClipboard,
+} from "../../lib/clipboard";
 
 describe("copyToClipboard", () => {
   const originalClipboard = navigator.clipboard;
@@ -58,6 +62,42 @@ describe("copyToClipboard", () => {
     expect(execCommand).toHaveBeenCalledWith("copy");
   });
 
+  it("copies selected text inside a modal menu and restores focus", async () => {
+    setClipboard(undefined);
+    const menu = document.createElement("div");
+    menu.setAttribute("role", "menu");
+    const item = menu.appendChild(document.createElement("button"));
+    document.body.appendChild(menu);
+    item.focus();
+    const trap = (event: FocusEvent) => {
+      if (!menu.contains(event.target as Node)) item.focus();
+    };
+    document.addEventListener("focusin", trap);
+    const execCommand = vi.fn(() => {
+      const field = document.activeElement;
+      return (
+        field instanceof HTMLTextAreaElement &&
+        menu.contains(field) &&
+        field.value.slice(field.selectionStart, field.selectionEnd) ===
+          "public key"
+      );
+    });
+    Object.defineProperty(document, "execCommand", {
+      value: execCommand,
+      configurable: true,
+      writable: true,
+    });
+    try {
+      expect(await copyToClipboard("public key")).toBe(true);
+      expect(execCommand).toHaveBeenCalledWith("copy");
+      expect(document.activeElement).toBe(item);
+      expect(menu.querySelector("textarea")).toBeNull();
+    } finally {
+      document.removeEventListener("focusin", trap);
+      menu.remove();
+    }
+  });
+
   it("falls back to execCommand when the async write throws", async () => {
     setClipboard({
       writeText: vi.fn().mockRejectedValue(new Error("denied")),
@@ -82,6 +122,7 @@ describe("copyToClipboard", () => {
     const ok = await copyToClipboard("nope");
 
     expect(ok).toBe(false);
+    expect(document.querySelector("textarea")).toBeNull();
   });
 });
 
@@ -178,5 +219,30 @@ describe("readFromClipboard", () => {
     const text = await readFromClipboard();
 
     expect(text).toBe("");
+  });
+});
+
+describe("readImageFromClipboard", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("finds the picture among what was copied", async () => {
+    const png = new Blob(["png"], { type: "image/png" });
+    const items = [
+      { types: ["text/html"], getType: vi.fn() },
+      { types: ["text/html", "image/png"], getType: async () => png },
+    ];
+    vi.stubGlobal("navigator", { clipboard: { read: async () => items } });
+    expect(await readImageFromClipboard()).toBe(png);
+    vi.stubGlobal("navigator", {
+      clipboard: { read: async () => items.slice(0, 1) },
+    });
+    expect(await readImageFromClipboard()).toBeNull();
+  });
+
+  it("is nothing where the browser doesn't allow it", async () => {
+    vi.stubGlobal("navigator", {});
+    expect(await readImageFromClipboard()).toBeNull();
   });
 });

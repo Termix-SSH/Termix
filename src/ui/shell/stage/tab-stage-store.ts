@@ -1,5 +1,7 @@
+import { createListeners } from "@/lib/listeners";
 import type { Tab } from "@/types/ui-types";
 
+import { kit } from "@/components/kit-looks";
 /**
  * Where tab content lives in the DOM.
  *
@@ -28,21 +30,45 @@ export interface TabStageStore {
   version: () => number;
 }
 
+function moveInto(parent: HTMLElement, node: HTMLElement) {
+  const target = parent as HTMLElement & {
+    moveBefore?: (node: Node, child: Node | null) => void;
+  };
+  if (target.moveBefore && parent.isConnected && node.isConnected) {
+    try {
+      target.moveBefore(node, null);
+      return;
+    } catch {
+      // Fall back to a normal move.
+    }
+  }
+  parent.appendChild(node);
+}
+
+function pinSize(node: HTMLElement, width: number, height: number) {
+  if (!width || !height) return;
+  node.style.inset = "0 auto auto 0";
+  node.style.width = `${width}px`;
+  node.style.height = `${height}px`;
+}
+
+function unpinSize(node: HTMLElement) {
+  node.style.inset = "0";
+  node.style.width = "";
+  node.style.height = "";
+}
+
 export function createTabStageStore(): TabStageStore {
   const nodes = new Map<string, HTMLDivElement>();
   const paneEls = new Map<string, HTMLDivElement>();
-  const listeners = new Set<() => void>();
+  const listeners = createListeners();
   let normalView: HTMLDivElement | null = null;
   let version = 0;
   let order: string[] = [];
-  // Tab id the enter animation has already played for, so a re-render while
-  // the tab stays active (there can be several right after a switch) doesn't
-  // replay it, only a genuine switch to a different tab should.
-  let lastAnimatedTabId: string | null = null;
 
   const bump = () => {
     version += 1;
-    for (const listener of listeners) listener();
+    listeners.emit();
   };
 
   function getNode(tabId: string, ownBackground: boolean) {
@@ -51,8 +77,9 @@ export function createTabStageStore(): TabStageStore {
       el = document.createElement("div");
       el.style.position = "absolute";
       el.style.inset = "0";
-      el.style.overflow = "hidden";
-      if (!ownBackground) el.classList.add("bg-background");
+      // Hidden can still be scrolled by a jump to something inside.
+      el.style.overflow = "clip";
+      if (!ownBackground) el.classList.add(kit.content);
       nodes.set(tabId, el);
     }
     return el;
@@ -84,8 +111,16 @@ export function createTabStageStore(): TabStageStore {
       if (paneEls.get(paneId) === el) return;
       paneEls.set(paneId, el);
     } else {
-      if (!paneEls.has(paneId)) return;
+      const old = paneEls.get(paneId);
+      if (!old) return;
       paneEls.delete(paneId);
+      if (normalView?.isConnected && old.isConnected) {
+        for (const node of nodes.values()) {
+          if (node.parentElement !== old) continue;
+          pinSize(node, old.offsetWidth, old.offsetHeight);
+          moveInto(normalView, node);
+        }
+      }
     }
     bump();
   }
@@ -120,8 +155,10 @@ export function createTabStageStore(): TabStageStore {
       const inPane = !!paneId;
       const activeInline = !inPane && tab.id === activeTabId;
 
+      if ((inPane && paneEl) || activeInline) unpinSize(node);
+
       if (inPane && paneEl) {
-        if (node.parentElement !== paneEl) paneEl.appendChild(node);
+        if (node.parentElement !== paneEl) moveInto(paneEl, node);
         node.style.visibility = "visible";
         node.style.pointerEvents = "auto";
         node.style.display = "";
@@ -131,7 +168,7 @@ export function createTabStageStore(): TabStageStore {
       }
       // With no stage mounted the node stays where it is, still rendered.
       if (normalView && node.parentElement !== normalView) {
-        normalView.appendChild(node);
+        moveInto(normalView, node);
       }
       if (isTerminal) {
         node.style.display = "";
@@ -145,28 +182,6 @@ export function createTabStageStore(): TabStageStore {
         // fitAddon.fit() still sees correct dimensions once it's shown again.
         node.style.contentVisibility = activeInline ? "" : "hidden";
       } else {
-        // Plays a quick opacity fade-in on the tab that just became active.
-        // Only play it on an actual switch into this tab -- gating on the
-        // class alone replayed the animation on every unrelated re-render
-        // that happened while the tab was still active (any render after
-        // animationend had stripped the class), which looked like the
-        // panel kept growing for up to a second after switching.
-        if (activeInline && lastAnimatedTabId !== tab.id) {
-          lastAnimatedTabId = tab.id;
-          node.classList.remove("motion-workspace-enter");
-          // Force a reflow so re-adding the class restarts the animation
-          // instead of no-oping because it was already removed this tick.
-          void node.offsetWidth;
-          node.classList.add("motion-workspace-enter");
-          node.addEventListener(
-            "animationend",
-            () => node.classList.remove("motion-workspace-enter"),
-            { once: true },
-          );
-        } else if (!activeInline) {
-          node.classList.remove("motion-workspace-enter");
-          if (lastAnimatedTabId === tab.id) lastAnimatedTabId = null;
-        }
         node.style.visibility = "";
         node.style.pointerEvents = "";
         node.style.zIndex = activeInline ? "2" : "";
@@ -183,12 +198,7 @@ export function createTabStageStore(): TabStageStore {
     normalView: () => normalView,
     setNormalView,
     place,
-    subscribe: (listener) => {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
+    subscribe: listeners.subscribe,
     version: () => version,
   };
 }

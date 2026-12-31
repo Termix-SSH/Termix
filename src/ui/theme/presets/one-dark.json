@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "name": "One Dark",
+  "author": "Termix",
+  "base": "dark",
+  "tokens": {
+    "content": "#282c34",
+    "frame": "#2e333c",
+    "field": "#21252b",
+    "group": "#323741",
+    "hover": "#373c47",
+    "line": "#3e4451",
+    "fg": "#d2d6dd",
+    "fg-dim": "#a7aebb",
+    "selected": "#2c3f5e",
+    "selected-fg": "#ffffff",
+    "primary": "#4b5263",
+    "primary-fg": "#ffffff",
+    "accent": "#61afef",
+    "accent-fg": "#1b1d23",
+    "link": "#6cb6f2",
+    "ok": "#98c379",
+    "warn": "#e5c07b",
+    "error": "#f0989e",
+    "focus": "#61afef",
+    "scrollbar": "#4b5263"
+  }
+}

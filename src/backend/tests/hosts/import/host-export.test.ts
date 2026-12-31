@@ -17,14 +17,16 @@ vi.mock("../../../database/repositories/factory.js", () => ({
     listDecryptedByUserId: async () => state.credentials,
   }),
 }));
-vi.mock("../../../database/routes/host-normalizers.js", () => ({
+vi.mock("../../../hosts/host-normalizers.js", () => ({
   hostTerminalExport: () => ({ terminalConfig: null, sshOptions: null }),
 }));
-vi.mock("../../../database/routes/host-plugin-settings.js", () => ({
+vi.mock("../../../hosts/host-plugin-settings.js", () => ({
   loadHostPluginSettings: async () => new Map(),
 }));
+vi.mock("../../../hosts/protocol-auth/logins.js", () => ({
+  listProtocolLoginsForHosts: async () => new Map(),
+}));
 vi.mock("../../../hosts/protocol-auth/protocol-auth.js", () => ({
-  listProtocolLogins: async () => [],
   toPortableLogins: () => ({
     rdp: {
       authType: "credential",
@@ -42,6 +44,8 @@ vi.mock("../../../hosts/protocol-auth/registry.js", () => ({
 }));
 vi.mock("../../../hosts/usable-credential.js", () => ({
   canRevealCredential: async () => state.reveal,
+  findUsableCredentials: async (ids: number[]) =>
+    new Map(ids.map((id) => [id, { id, userId: "someone-else" }])),
 }));
 vi.mock("../../../hosts/resolve-host-credentials.js", () => ({
   resolveHostCredentials: state.resolve,
@@ -152,6 +156,12 @@ describe("exportAllHosts", () => {
       });
     },
   );
+
+  it("carries the careful mark", async () => {
+    state.hosts = [{ ...sshHost, careful: true }];
+    const result = await exportAllHosts("u1", false);
+    expect(result.hosts[0]).toMatchObject({ careful: true });
+  });
 
   it("includes decrypted secrets without share mode", async () => {
     const result = await exportAllHosts("u1", false);

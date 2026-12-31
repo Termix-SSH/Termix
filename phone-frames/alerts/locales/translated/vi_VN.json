@@ -1,0 +1,234 @@
+{
+  "nav": {
+    "alerts": "Cảnh báo"
+  },
+  "permissions": {
+    "use": {
+      "title": "Sử dụng cảnh báo",
+      "description": "Nhận cảnh báo trong hộp thư đến và gửi chúng đến các kênh của riêng bạn."
+    }
+  },
+  "settings": {
+    "group": {
+      "general": "Chung",
+      "email": "Email",
+      "mobile": "Ứng dụng di động"
+    },
+    "mobileHint": "Một điện thoại được liên kết từ ứng dụng Termix. Tắt hoặc thay đổi các cảnh báo mà nó nhận được trong cài đặt của ứng dụng.",
+    "admin": {
+      "announcements": {
+        "label": "Thông báo từ Termix",
+        "description": "Hiển thị tin tức từ đội ngũ Termix, như các thông báo bảo mật và bản phát hành, trong hộp thư đến của mọi người."
+      },
+      "retentionDays": {
+        "label": "Giữ cảnh báo trong (ngày)",
+        "description": "Các cảnh báo cũ sẽ bị xóa khỏi mọi hộp thư đến."
+      },
+      "smtpHost": {
+        "label": "Máy chủ SMTP",
+        "description": "Cần thiết cho các kênh email. Để trống để tắt email.",
+        "placeholder": "smtp.example.com"
+      },
+      "smtpPort": {
+        "label": "Cổng SMTP",
+        "description": "Thường là 587 với STARTTLS hoặc 465 với TLS."
+      },
+      "smtpSecure": {
+        "label": "Sử dụng TLS ngay từ đầu",
+        "description": "Bật cho cổng 465. Tắt cho 587, cổng này sẽ tự nâng cấp lên TLS."
+      },
+      "smtpUser": {
+        "label": "Tên người dùng SMTP",
+        "description": "Để trống nếu máy chủ không yêu cầu đăng nhập."
+      },
+      "smtpPassword": {
+        "label": "Mật khẩu SMTP",
+        "description": "Được lưu trữ dưới dạng mã hóa."
+      },
+      "smtpFrom": {
+        "label": "Địa chỉ gửi",
+        "description": "Người gửi mà các cảnh báo xuất phát từ đó.",
+        "placeholder": "Termix <alerts@example.com>"
+      }
+    },
+    "user": {
+      "popups": {
+        "label": "Cảnh báo dạng popup",
+        "description": "Những cảnh báo mới nào sẽ hiện lên dạng popup khi bạn sử dụng Termix. Chúng luôn được đưa vào hộp thư đến.",
+        "all": "Tất cả cảnh báo",
+        "warning": "Cảnh báo và nghiêm trọng",
+        "critical": "Chỉ nghiêm trọng",
+        "off": "Không có"
+      },
+      "alwaysShowActions": {
+        "label": "Luôn hiển thị nút",
+        "description": "Giữ các nút dưới mỗi cảnh báo, kênh và quy tắc luôn hiển thị. Tắt để chỉ hiển thị chúng khi di chuột qua."
+      }
+    }
+  },
+  "sections": {
+    "inbox": "Hộp thư đến",
+    "channels": "Kênh",
+    "rules": "Quy tắc phân phối"
+  },
+  "severity": {
+    "info": "Thông tin",
+    "success": "Thành công",
+    "warning": "Cảnh báo",
+    "critical": "Nghiêm trọng"
+  },
+  "inbox": {
+    "sourceTermix": "Termix",
+    "openLink": "Mở",
+    "view": "Xem",
+    "viewInInbox": "Xem trong hộp thư đến",
+    "close": "Đóng",
+    "unread": "Chưa đọc",
+    "deliveryFailed_other": "{{count}} kênh thất bại",
+    "markRead": "Đánh dấu là đã đọc",
+    "markUnread": "Đánh dấu là chưa đọc",
+    "markAllRead": "Đánh dấu tất cả là đã đọc",
+    "delete": "Xóa",
+    "clearRead": "Xóa cảnh báo đã đọc",
+    "cleared_other": "Đã xóa {{count}} cảnh báo",
+    "filterAll": "Tất cả",
+    "filterUnread": "Chưa đọc",
+    "anySeverity": "Mọi mức độ nghiêm trọng",
+    "anySource": "Mọi nguồn",
+    "openAll": "Mở trong tab",
+    "empty": "Chưa có cảnh báo nào.",
+    "emptyUnread": "Bạn đã cập nhật hết rồi.",
+    "loadMore": "Tải thêm",
+    "deleteConfirm": "Xóa cảnh báo {{title}}?",
+    "clearReadConfirm": "Xóa tất cả cảnh báo đã đọc?",
+    "search": "Tìm kiếm cảnh báo",
+    "noMatches": "Không có cảnh báo nào khớp với tìm kiếm của bạn."
+  },
+  "channels": {
+    "intro": "Kênh là nơi gửi cảnh báo ra ngoài Termix. Quy tắc phân phối sẽ quyết định kênh nào được sử dụng cho từng cảnh báo.",
+    "add": "Thêm kênh",
+    "edit": "Chỉnh sửa kênh",
+    "test": "Gửi thử nghiệm",
+    "testSent": "Đã gửi cảnh báo thử nghiệm",
+    "testFailed": "Thử nghiệm thất bại: {{error}}",
+    "deleteConfirm": "Xóa kênh \"{{name}}\"?",
+    "deleted": "Đã xóa kênh",
+    "empty": "Chưa có kênh nào.",
+    "enabled": "Đã bật",
+    "needsSave": "Kênh này cần được mở và lưu lại trước khi có thể gửi cảnh báo.",
+    "name": "Tên",
+    "nameRequired": "Tên là bắt buộc",
+    "type": "Loại",
+    "types": {
+      "webhook": "Webhook",
+      "ntfy": "ntfy",
+      "discord": "Discord",
+      "telegram": "Telegram",
+      "slack": "Slack",
+      "teams": "Teams",
+      "gotify": "Gotify",
+      "pushover": "Pushover",
+      "matrix": "Matrix",
+      "email": "Email"
+    },
+    "emailUnavailable": "Email cần máy chủ SMTP, do quản trị viên thiết lập trong cài đặt Cảnh báo.",
+    "webhookUrl": "URL",
+    "webhookHint": "Nhận nội dung JSON cho mỗi cảnh báo.",
+    "method": "Phương thức",
+    "headers": "Headers",
+    "headersHint": "Mỗi dòng một mục, theo định dạng Tên: giá trị. Giá trị đã lưu sẽ bị ẩn, hãy để trống để giữ nguyên.",
+    "savedKeep": "Đã lưu. Để trống để giữ nguyên",
+    "savedUrl": "Đã lưu cho {{origin}}. Để trống để giữ nguyên",
+    "bodyTemplate": "Mẫu nội dung (tùy chọn)",
+    "bodyTemplateHint": "Nội dung JSON tùy chỉnh, dành cho các dịch vụ như Mattermost. Đặt giá trị trong dấu ngoặc kép: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Để trống sẽ gửi nội dung mặc định.",
+    "telegramToken": "Mã token bot",
+    "telegramTokenHint": "Tạo bot với BotFather trên Telegram và dán mã token mà nó cung cấp.",
+    "telegramChat": "ID cuộc trò chuyện",
+    "telegramChatHint": "Cuộc trò chuyện, nhóm hoặc kênh để đăng tin, ví dụ: -1001234567890 hoặc @mychannel. Hãy thêm bot vào đó trước.",
+    "ntfyServer": "URL máy chủ",
+    "ntfyTopic": "Chủ đề",
+    "ntfyToken": "Access token (tùy chọn)",
+    "slackUrl": "URL webhook Slack",
+    "slackHint": "Thêm ứng dụng Incoming Webhooks vào không gian làm việc Slack của bạn và chọn một kênh.",
+    "teamsUrl": "URL quy trình làm việc Teams",
+    "teamsHint": "Trong kênh Teams, thêm quy trình làm việc \"Post to a channel when a webhook request is received\" và dán URL của nó.",
+    "gotifyServer": "URL máy chủ",
+    "gotifyToken": "Mã thông báo ứng dụng",
+    "gotifyTokenHint": "Tạo một ứng dụng trong Gotify ở mục Apps và dán mã thông báo của nó.",
+    "pushoverToken": "Mã thông báo ứng dụng",
+    "pushoverTokenHint": "Tạo một ứng dụng trên pushover.net và dán mã thông báo API của nó.",
+    "pushoverUser": "Khóa người dùng hoặc nhóm",
+    "pushoverUserHint": "Hiển thị trên bảng điều khiển pushover.net của bạn.",
+    "matrixServer": "URL Homeserver",
+    "matrixRoom": "ID phòng",
+    "matrixRoomHint": "Cài đặt phòng, Nâng cao, dạng !abcdef:matrix.org. Mời tài khoản bot vào phòng trước.",
+    "matrixToken": "Mã thông báo truy cập",
+    "matrixTokenHint": "Mã thông báo truy cập của tài khoản đăng bài. Hãy sử dụng một tài khoản bot riêng biệt.",
+    "discordUrl": "URL webhook Discord",
+    "discordHint": "Từ cài đặt của kênh trong Discord, mục Integrations.",
+    "discordUsername": "Tên hiển thị (tùy chọn)",
+    "discordAvatar": "URL avatar (tùy chọn)",
+    "emailTo": "Gửi đến",
+    "emailHint": "Tách nhiều địa chỉ bằng dấu phẩy.",
+    "privateNetwork": "Cho phép địa chỉ mạng riêng",
+    "privateNetworkHint": "Chỉ hoạt động với các host được quản trị viên cho phép trong danh sách endpoint riêng."
+  },
+  "rules": {
+    "intro": "Quy tắc phân phối sẽ gửi các cảnh báo khớp đến kênh của bạn. Cảnh báo vẫn luôn hiển thị trong hộp thư đến.",
+    "add": "Thêm quy tắc",
+    "edit": "Chỉnh sửa quy tắc",
+    "empty": "Chưa có quy tắc nào, nên cảnh báo chỉ hiển thị trong hộp thư đến.",
+    "needChannel": "Hãy thêm kênh trước.",
+    "enabled": "Đã bật",
+    "name": "Tên",
+    "nameRequired": "Tên là bắt buộc",
+    "match": "Cảnh báo cần gửi",
+    "matchHint": "* cho tất cả, automations.* cho tất cả từ tự động hóa, hoặc một loại cụ thể.",
+    "minSeverity": "Ít nhất",
+    "channels": "Gửi đến",
+    "channelRequired": "Chọn ít nhất một kênh",
+    "deleteConfirm": "Xóa quy tắc \"{{name}}\"?",
+    "everything": "Tất cả",
+    "summary": "{{match}}, {{severity}} trở lên, gửi đến {{channels}}"
+  },
+  "actions": {
+    "cancel": "Hủy",
+    "save": "Lưu",
+    "delete": "Xóa"
+  },
+  "widget": {
+    "name": "Dòng cảnh báo",
+    "description": "Các cảnh báo mới nhất của bạn, với cách nhanh để đánh dấu đã đọc",
+    "maxItems": "Số mục tối đa",
+    "showRead": "Hiển thị cảnh báo đã đọc",
+    "allClear": "Tất cả đã ổn",
+    "loading": "Đang tải..."
+  },
+  "plugin": {
+    "name": "Cảnh báo",
+    "description": "Một hộp thư chung cho mọi cảnh báo trong Termix, với khả năng gửi đến webhooks, ntfy, Discord và email."
+  },
+  "alertSettings": {
+    "title": "Cài đặt cảnh báo",
+    "display": "Hiển thị"
+  },
+  "card": {
+    "title": "Cảnh báo",
+    "denied": "Bạn không thể xem cảnh báo."
+  },
+  "operations": {
+    "unread": {
+      "title": "Cảnh báo chưa đọc"
+    },
+    "send": {
+      "title": "Gửi cảnh báo cho tôi",
+      "alertTitle": "Tiêu đề",
+      "body": "Nội dung",
+      "severity": "Mức độ nghiêm trọng",
+      "info": "Thông tin",
+      "success": "Thành công",
+      "warning": "Cảnh báo",
+      "critical": "Nghiêm trọng"
+    }
+  }
+}

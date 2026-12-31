@@ -5,7 +5,7 @@ const keys = vi.hoisted(() => ({
   current: Buffer.alloc(32, 1),
   previous: [] as Buffer[],
 }));
-vi.mock("../../utils/system-crypto.js", () => ({
+vi.mock("../../crypto/system-crypto.js", () => ({
   SystemCrypto: {
     getInstance: () => ({
       getEncryptionKey: async () => keys.current,

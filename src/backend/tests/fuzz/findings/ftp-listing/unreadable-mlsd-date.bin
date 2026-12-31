@@ -1,0 +1,3 @@
+type=dir;modify=20261224101500;perm=el;UNIX.mode=0755; photos
+type=file;size=120;modify=Feb 30 99:9920251231235900.123;UNIX.owner=1000; notes.txt
+type=OS.unix=slink:/srv/files;modify=20260301000000; now

@@ -6,10 +6,7 @@
  * terminal's, so they are core's and have a column of their own.
  */
 
-import type {
-  HostIpFamily,
-  HostSshOptions,
-} from "@termix-ssh/plugin-sdk/backend";
+import type { HostIpFamily, HostSshOptions } from "../plugins/sdk/backend.js";
 
 export type { HostIpFamily, HostSshOptions };
 
@@ -19,17 +16,6 @@ const IP_FAMILIES: readonly HostIpFamily[] = [
   "prefer-ipv4",
   "prefer-ipv6",
 ];
-
-export const SSH_OPTION_KEYS = [
-  "keepaliveInterval",
-  "keepaliveCountMax",
-  "allowLegacyAlgorithms",
-  "agentSocketPath",
-  "agentIdentity",
-  "agentForwarding",
-  "environmentVariables",
-  "ipFamily",
-] as const satisfies readonly (keyof HostSshOptions)[];
 
 function asObject(value: unknown): Record<string, unknown> | null {
   let parsed = value;
@@ -84,6 +70,7 @@ export function parseSshOptions(value: unknown): HostSshOptions {
   if (typeof source.agentForwarding === "boolean") {
     options.agentForwarding = source.agentForwarding;
   }
+  if (typeof source.agentAsk === "boolean") options.agentAsk = source.agentAsk;
   if (Array.isArray(source.environmentVariables)) {
     options.environmentVariables = source.environmentVariables
       .filter(
@@ -99,6 +86,20 @@ export function parseSshOptions(value: unknown): HostSshOptions {
     options.ipFamily = source.ipFamily as HostIpFamily;
   }
   return options;
+}
+
+/**
+ * A write that turns agent forwarding on makes the server ask before each
+ * use. A client that doesn't know the option leaves it as it was.
+ */
+export function agentAskForWrite(
+  sent: unknown,
+  stored: unknown,
+): boolean | undefined {
+  const asked = parseSshOptions(sent).agentAsk;
+  if (asked !== undefined) return asked;
+  const before = parseSshOptions(stored);
+  return before.agentAsk ?? (before.agentForwarding ? undefined : true);
 }
 
 /** Whether a value carries any SSH option at all. */

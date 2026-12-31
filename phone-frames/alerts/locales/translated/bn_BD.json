@@ -1,0 +1,236 @@
+{
+  "nav": {
+    "alerts": "অ্যালার্ট"
+  },
+  "permissions": {
+    "use": {
+      "title": "অ্যালার্ট ব্যবহার করুন",
+      "description": "ইনবক্সে অ্যালার্ট পান এবং এগুলো আপনার নিজস্ব চ্যানেলে পাঠান।"
+    }
+  },
+  "settings": {
+    "group": {
+      "general": "সাধারণ",
+      "email": "ইমেইল",
+      "mobile": "মোবাইল অ্যাপ"
+    },
+    "mobileHint": "টার্মিক্স অ্যাপ থেকে সংযুক্ত একটি ফোন। অ্যাপের সেটিংস থেকে এটি বন্ধ করুন বা কোন সতর্কতা পাওয়া যাবে তা পরিবর্তন করুন।",
+    "admin": {
+      "announcements": {
+        "label": "Termix ঘোষণা",
+        "description": "সবার ইনবক্সে Termix টিমের নিউজ, যেমন নিরাপত্তা নোটিশ এবং রিলিজ, দেখান।"
+      },
+      "retentionDays": {
+        "label": "অ্যালার্ট সংরক্ষণের সময় (দিন)",
+        "description": "পুরনো অ্যালার্টগুলো সব ইনবক্স থেকে সরিয়ে ফেলা হয়।"
+      },
+      "smtpHost": {
+        "label": "SMTP সার্ভার",
+        "description": "ইমেইল চ্যানেলের জন্য প্রয়োজন। ইমেইল বন্ধ করতে খালি রাখুন।",
+        "placeholder": "smtp.example.com"
+      },
+      "smtpPort": {
+        "label": "SMTP পোর্ট",
+        "description": "সাধারণত STARTTLS সহ 587 অথবা TLS সহ 465।"
+      },
+      "smtpSecure": {
+        "label": "শুরু থেকেই TLS ব্যবহার করুন",
+        "description": "পোর্ট 465-এর জন্য চালু করুন। 587-এর জন্য বন্ধ রাখুন, যা নিজে থেকেই TLS-তে আপগ্রেড হয়।"
+      },
+      "smtpUser": {
+        "label": "SMTP ব্যবহারকারীর নাম",
+        "description": "যদি সার্ভার লগইন না চায় তবে খালি রাখুন।"
+      },
+      "smtpPassword": {
+        "label": "SMTP পাসওয়ার্ড",
+        "description": "এনক্রিপ্টেড অবস্থায় সংরক্ষিত।"
+      },
+      "smtpFrom": {
+        "label": "প্রেরকের ঠিকানা",
+        "description": "অ্যালার্টগুলো এই ঠিকানা থেকে পাঠানো হয়।",
+        "placeholder": "Termix <alerts@example.com>"
+      }
+    },
+    "user": {
+      "popups": {
+        "label": "অ্যালার্ট পপআপ",
+        "description": "আপনি Termix ব্যবহার করার সময় কোন নতুন অ্যালার্ট পপআপ হবে। এগুলো সবসময় ইনবক্সে আসবে।",
+        "all": "সব অ্যালার্ট",
+        "warning": "সতর্কতা এবং গুরুতর",
+        "critical": "শুধুমাত্র গুরুতর",
+        "off": "কোনোটিই নয়"
+      },
+      "alwaysShowActions": {
+        "label": "সবসময় বাটন দেখান",
+        "description": "প্রতিটি অ্যালার্ট, চ্যানেল এবং নিয়মের নিচে বাটনগুলো সর্বদা দৃশ্যমান রাখুন। শুধুমাত্র হোভার করলে দেখানোর জন্য বন্ধ করুন।"
+      }
+    }
+  },
+  "sections": {
+    "inbox": "ইনবক্স",
+    "channels": "চ্যানেল",
+    "rules": "ডেলিভারি নিয়ম"
+  },
+  "severity": {
+    "info": "তথ্য",
+    "success": "সফল",
+    "warning": "সতর্কতা",
+    "critical": "গুরুতর"
+  },
+  "inbox": {
+    "sourceTermix": "Termix",
+    "openLink": "খুলুন",
+    "view": "দেখুন",
+    "viewInInbox": "ইনবক্সে দেখুন",
+    "close": "বন্ধ করুন",
+    "unread": "অপঠিত",
+    "deliveryFailed_one": "{{count}}টি চ্যানেল ব্যর্থ হয়েছে",
+    "deliveryFailed_other": "{{count}}টি চ্যানেল ব্যর্থ হয়েছে",
+    "markRead": "পঠিত হিসেবে চিহ্নিত করুন",
+    "markUnread": "অপঠিত হিসেবে চিহ্নিত করুন",
+    "markAllRead": "সব পঠিত হিসেবে চিহ্নিত করুন",
+    "delete": "মুছে ফেলুন",
+    "clearRead": "পঠিত অ্যালার্ট মুছে ফেলুন",
+    "cleared_one": "{{count}}টি অ্যালার্ট মুছে ফেলা হয়েছে",
+    "cleared_other": "{{count}}টি অ্যালার্ট মুছে ফেলা হয়েছে",
+    "filterAll": "সব",
+    "filterUnread": "অপঠিত",
+    "anySeverity": "যেকোনো গুরুত্ব",
+    "anySource": "যেকোনো উৎস",
+    "openAll": "ট্যাবে খুলুন",
+    "empty": "এখনো কোনো অ্যালার্ট নেই।",
+    "emptyUnread": "আপনি সব আপডেট পেয়েছেন।",
+    "loadMore": "আরও লোড করুন",
+    "deleteConfirm": "অ্যালার্ট {{title}} মুছে ফেলবেন?",
+    "clearReadConfirm": "প্রতিটি পড়া সতর্কতা মুছে ফেলবেন?",
+    "search": "সতর্কতা খুঁজুন",
+    "noMatches": "আপনার অনুসন্ধানের সাথে কোনো সতর্কতা মিলছে না।"
+  },
+  "channels": {
+    "intro": "চ্যানেল হলো যেখানে Termix-এর বাইরে সতর্কতা পাঠানো যায়। ডেলিভারি নিয়ম নির্ধারণ করে কোন সতর্কতাগুলো এগুলো ব্যবহার করবে।",
+    "add": "চ্যানেল যোগ করুন",
+    "edit": "চ্যানেল সম্পাদনা করুন",
+    "test": "একটি পরীক্ষা পাঠান",
+    "testSent": "পরীক্ষামূলক সতর্কতা পাঠানো হয়েছে",
+    "testFailed": "পরীক্ষা ব্যর্থ: {{error}}",
+    "deleteConfirm": "চ্যানেল \"{{name}}\" মুছে ফেলবেন?",
+    "deleted": "চ্যানেল মুছে ফেলা হয়েছে",
+    "empty": "এখনো কোনো চ্যানেল নেই।",
+    "enabled": "সক্রিয়",
+    "needsSave": "পাঠানোর আগে এই চ্যানেলটি খুলে আবার সেভ করতে হবে।",
+    "name": "নাম",
+    "nameRequired": "নাম আবশ্যক",
+    "type": "ধরন",
+    "types": {
+      "webhook": "Webhook",
+      "ntfy": "ntfy",
+      "discord": "Discord",
+      "telegram": "Telegram",
+      "slack": "Slack",
+      "teams": "Teams",
+      "gotify": "Gotify",
+      "pushover": "Pushover",
+      "matrix": "Matrix",
+      "email": "ইমেইল"
+    },
+    "emailUnavailable": "ইমেইলের জন্য একটি SMTP সার্ভার প্রয়োজন, যা একজন অ্যাডমিন সতর্কতা সেটিংসে সেটআপ করে।",
+    "webhookUrl": "URL",
+    "webhookHint": "প্রতিটি সতর্কতার জন্য একটি JSON বডি পায়।",
+    "method": "পদ্ধতি",
+    "headers": "হেডার",
+    "headersHint": "প্রতি লাইনে একটি করে, যেমন Name: value। সংরক্ষিত মান লুকানো থাকে; এটি রাখতে খালি রাখুন।",
+    "savedKeep": "সংরক্ষিত হয়েছে। এটি বজায় রাখতে খালি রাখুন",
+    "savedUrl": "{{origin}} এর জন্য সংরক্ষিত। এটি বজায় রাখতে খালি রাখুন",
+    "bodyTemplate": "বডি টেমপ্লেট (ঐচ্ছিক)",
+    "bodyTemplateHint": "আপনার নিজস্ব JSON বডি, Mattermost-এর মতো সার্ভিসের জন্য। মানগুলো উদ্ধৃতিতে দিন: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}। খালি রাখলে স্ট্যান্ডার্ড বডি পাঠানো হবে।",
+    "telegramToken": "বট টোকেন",
+    "telegramTokenHint": "Telegram-এ BotFather দিয়ে একটি বট তৈরি করুন এবং যে টোকেনটি দেয় তা এখানে পেস্ট করুন।",
+    "telegramChat": "চ্যাট আইডি",
+    "telegramChatHint": "যে চ্যাট, গ্রুপ বা চ্যানেলে পোস্ট করতে চান, যেমন -1001234567890 বা @mychannel। আগে বটটিকে সেখানে যোগ করুন।",
+    "ntfyServer": "সার্ভার URL",
+    "ntfyTopic": "টপিক",
+    "ntfyToken": "অ্যাক্সেস টোকেন (ঐচ্ছিক)",
+    "slackUrl": "Slack webhook URL",
+    "slackHint": "আপনার Slack ওয়ার্কস্পেসে একটি Incoming Webhooks অ্যাপ যোগ করুন এবং একটি চ্যানেল নির্বাচন করুন।",
+    "teamsUrl": "Teams workflow URL",
+    "teamsHint": "Teams চ্যানেলে, 'Post to a channel when a webhook request is received' ওয়ার্কফ্লো যোগ করুন এবং এর URL পেস্ট করুন।",
+    "gotifyServer": "সার্ভার URL",
+    "gotifyToken": "অ্যাপ টোকেন",
+    "gotifyTokenHint": "Gotify-তে Apps-এর অধীনে একটি অ্যাপ তৈরি করুন এবং এর টোকেন পেস্ট করুন।",
+    "pushoverToken": "অ্যাপ্লিকেশন টোকেন",
+    "pushoverTokenHint": "pushover.net-এ একটি অ্যাপ্লিকেশন তৈরি করুন এবং এর API টোকেন পেস্ট করুন।",
+    "pushoverUser": "ব্যবহারকারী বা গ্রুপ কী",
+    "pushoverUserHint": "আপনার pushover.net ড্যাশবোর্ডে দেখানো হয়।",
+    "matrixServer": "Homeserver URL",
+    "matrixRoom": "রুম আইডি",
+    "matrixRoomHint": "রুম সেটিংস, Advanced, যেমন !abcdef:matrix.org। প্রথমে বট অ্যাকাউন্টটিকে রুমে আমন্ত্রণ জানান।",
+    "matrixToken": "অ্যাক্সেস টোকেন",
+    "matrixTokenHint": "যে অ্যাকাউন্টটি পোস্ট করে তার অ্যাক্সেস টোকেন। একটি আলাদা বট অ্যাকাউন্ট ব্যবহার করুন।",
+    "discordUrl": "Discord webhook URL",
+    "discordHint": "Discord-এর চ্যানেলের সেটিংস থেকে, Integrations-এর নিচে।",
+    "discordUsername": "ডিসপ্লে নাম (ঐচ্ছিক)",
+    "discordAvatar": "অ্যাভাটার URL (ঐচ্ছিক)",
+    "emailTo": "পাঠানোর ঠিকানা",
+    "emailHint": "একাধিক ঠিকানা কমা দিয়ে আলাদা করুন।",
+    "privateNetwork": "প্রাইভেট নেটওয়ার্ক ঠিকানা অনুমতি দিন",
+    "privateNetworkHint": "শুধুমাত্র সেই হোস্টগুলোর জন্য কাজ করে যা অ্যাডমিন প্রাইভেট এন্ডপয়েন্ট তালিকায় অনুমতি দিয়েছেন।"
+  },
+  "rules": {
+    "intro": "একটি ডেলিভারি নিয়ম মিলে যাওয়া সতর্কতাগুলো আপনার চ্যানেলে পাঠায়। সতর্কতাগুলো সবসময় ইনবক্সেও থাকে।",
+    "add": "নিয়ম যোগ করুন",
+    "edit": "নিয়ম সম্পাদনা করুন",
+    "empty": "এখনো কোনো নিয়ম নেই, তাই সতর্কতাগুলো শুধুমাত্র ইনবক্সে দেখা যাবে।",
+    "needChannel": "প্রথমে একটি চ্যানেল যোগ করুন।",
+    "enabled": "সক্রিয়",
+    "name": "নাম",
+    "nameRequired": "নাম আবশ্যক",
+    "match": "পাঠাতে হবে এমন সতর্কতা",
+    "matchHint": "সবকিছুর জন্য *, অটোমেশন থেকে সবকিছুর জন্য automations.*, অথবা একটি নির্দিষ্ট ধরন।",
+    "minSeverity": "কমপক্ষে",
+    "channels": "পাঠানোর ঠিকানা",
+    "channelRequired": "কমপক্ষে একটি চ্যানেল নির্বাচন করুন",
+    "deleteConfirm": "নিয়ম \"{{name}}\" মুছে ফেলবেন?",
+    "everything": "সবকিছু",
+    "summary": "{{match}}, {{severity}} বা তার বেশি, {{channels}}-এ"
+  },
+  "actions": {
+    "cancel": "বাতিল",
+    "save": "সেভ",
+    "delete": "মুছুন"
+  },
+  "widget": {
+    "name": "সতর্কতা ফিড",
+    "description": "আপনার সর্বশেষ সতর্কতা, যা দ্রুত পড়া হিসেবে চিহ্নিত করা যায়",
+    "maxItems": "সর্বোচ্চ আইটেম",
+    "showRead": "পঠিত সতর্কতা দেখান",
+    "allClear": "সব পরিষ্কার",
+    "loading": "লোড হচ্ছে..."
+  },
+  "plugin": {
+    "name": "সতর্কতা",
+    "description": "Termix-এর প্রতিটি অ্যালার্টের জন্য একটি ইনবক্স, যা ওয়েবহুক, ntfy, Discord এবং ইমেলে ডেলিভারি করে।"
+  },
+  "alertSettings": {
+    "title": "সতর্কতার সেটিংস",
+    "display": "ডিসপ্লে"
+  },
+  "card": {
+    "title": "সতর্কতা",
+    "denied": "আপনি সতর্কতা দেখতে পারবেন না।"
+  },
+  "operations": {
+    "unread": {
+      "title": "অপঠিত সতর্কতা"
+    },
+    "send": {
+      "title": "আমাকে একটি সতর্কতা পাঠান",
+      "alertTitle": "শিরোনাম",
+      "body": "বার্তা",
+      "severity": "গুরুত্ব",
+      "info": "তথ্য",
+      "success": "সফল",
+      "warning": "সতর্কতা",
+      "critical": "গুরুতর"
+    }
+  }
+}

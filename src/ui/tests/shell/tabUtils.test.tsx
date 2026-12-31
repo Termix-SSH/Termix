@@ -2,12 +2,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { renderTabContent } from "@/shell/tabUtils";
-import { registerPanel, resetPanels } from "@/shell/panel-registry";
+import { registerPanel, resetPanels } from "@/registry/panel-registry";
 import {
   registerTabType,
   resetTabTypes,
   type TabShellCallbacks,
-} from "@/shell/tab-registry";
+} from "@/registry/tab-registry";
 import {
   promotableIds,
   registerRailItem,
@@ -48,6 +48,23 @@ describe("renderTabContent", () => {
 
     expect(screen.getByText("tab")).toBeInTheDocument();
     expect(screen.queryByText("panel")).toBeNull();
+  });
+
+  it("opens the rail panel before starting a session with the same type", () => {
+    registerPanel({ id: "device", component: () => <div>choose device</div> });
+    registerRailItem({
+      id: "device",
+      labelKey: "device",
+      icon: () => null,
+    } as never);
+    registerTabType({ id: "device", component: () => <div>connected</div> });
+    const tab = tabOf("device");
+    const view = render(<>{renderTabContent(tab, { shell })}</>);
+    expect(screen.getByText("choose device")).toBeInTheDocument();
+    view.rerender(
+      <>{renderTabContent({ ...tab, data: { port: 1 } }, { shell })}</>,
+    );
+    expect(screen.getByText("connected")).toBeInTheDocument();
   });
 
   it("draws nothing for the home tab when no layout gave it a type", () => {

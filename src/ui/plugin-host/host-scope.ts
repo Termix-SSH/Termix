@@ -1,4 +1,4 @@
-import { shellHost } from "./shell-bridge";
+import { shellHost } from "@/registry/shell-bridge";
 
 type SettingsBag = Record<string, Record<string, unknown> | undefined>;
 type HostLike = { id: string | number; pluginSettings?: SettingsBag };
@@ -12,7 +12,7 @@ type HostLike = { id: string | number; pluginSettings?: SettingsBag };
  * host one plugin hands another (through an action or a tab) is re-read for
  * the receiver instead of arriving with the sender's slice.
  */
-export function isHostLike(value: unknown): value is HostLike {
+function isHostLike(value: unknown): value is HostLike {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   if (!("id" in value)) return false;
   return "pluginSettings" in value || ("ip" in value && "port" in value);
@@ -74,10 +74,9 @@ export function scopeHostFields<T>(value: T, pluginId: string): T {
 }
 
 /** Wraps a plugin callback so any host it is called with is scoped. */
-export function scopeHostCallback<F extends (...args: never[]) => unknown>(
-  fn: F | undefined,
-  pluginId: string,
-): F | undefined {
+export function scopeHostCallback<
+  F extends ((...args: never[]) => unknown) | undefined,
+>(fn: F, pluginId: string): F {
   if (!fn) return fn;
   return ((...args: never[]) =>
     fn(...(scopeHostArgs(args as unknown[], pluginId) as never[]))) as F;

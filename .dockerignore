@@ -65,5 +65,8 @@ pids
 .cache
 .parcel-cache
 *.tgz
+
+# Only drizzle-kit reads the schema snapshots; migrations need the journal.
+drizzle/*/meta/*_snapshot.json
 .node_repl_history
 sbom.cdx.json

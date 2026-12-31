@@ -2,49 +2,71 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const settings = new Map<string, unknown>();
 
-vi.mock("../../plugins/index.js", () => ({
-  getPluginRuntime: () => ({
-    loader: {
-      list: () => [
-        {
+vi.mock("../../plugins/loaded.js", () => ({
+  loadedPlugins: () => ({
+    list: () => [
+      {
+        id: "docker",
+        dir: "/nowhere",
+        state: "active",
+        official: true,
+        manifest: {
           id: "docker",
-          dir: "/nowhere",
-          state: "active",
-          official: true,
-          manifest: {
-            id: "docker",
-            name: "Docker",
-            version: "1.0.0",
-            contributes: {
-              operations: {
-                actions: [
-                  {
-                    id: "docker.restart",
-                    titleKey: "ops.restart",
-                    scope: "host",
-                    risk: "change",
-                    when: { settings: { enableDocker: true } },
-                  },
-                  {
-                    id: "docker.list",
-                    titleKey: "ops.list",
-                    scope: "host",
-                    risk: "read",
-                  },
-                  {
-                    id: "docker.prune-all",
-                    titleKey: "ops.pruneAll",
-                    scope: "server",
-                    risk: "destructive",
-                    when: { settings: { enableDocker: true } },
-                  },
-                ],
-              },
+          name: "Docker",
+          version: "1.0.0",
+          contributes: {
+            operations: {
+              actions: [
+                {
+                  id: "docker.restart",
+                  titleKey: "ops.restart",
+                  scope: "host",
+                  risk: "change",
+                  when: { settings: { enableDocker: true } },
+                },
+                {
+                  id: "docker.list",
+                  titleKey: "ops.list",
+                  scope: "host",
+                  risk: "read",
+                },
+                {
+                  id: "docker.prune-all",
+                  titleKey: "ops.pruneAll",
+                  scope: "server",
+                  risk: "destructive",
+                  when: { settings: { enableDocker: true } },
+                },
+              ],
             },
           },
         },
-      ],
-    },
+      },
+      {
+        id: "host-status",
+        dir: "/nowhere",
+        state: "active",
+        source: "builtin",
+        manifest: {
+          id: "host-status",
+          name: "Host Status",
+          version: "27.1.0",
+          contributes: {
+            operations: {
+              actions: [
+                {
+                  id: "host-status.check",
+                  titleKey: "operations.check.title",
+                  scope: "host",
+                  risk: "read",
+                  surfaces: { assistant: true },
+                },
+              ],
+            },
+          },
+        },
+      },
+    ],
   }),
 }));
 
@@ -53,17 +75,20 @@ vi.mock("../../plugins/ctx-probe.js", () => ({
 }));
 
 vi.mock("../../plugins/settings.js", () => ({
-  getSetting: vi.fn(
-    async (_manifest: unknown, _scope: string, hostId: number, key: string) =>
-      settings.get(`${hostId}:${key}`),
-  ),
+  getAllHostSettings: async (_manifest: unknown, hostIds: number[]) =>
+    new Map(
+      hostIds.map((id) => [
+        id,
+        { enableDocker: settings.get(`${id}:enableDocker`) },
+      ]),
+    ),
 }));
 
 vi.mock("../../operations/registry.js", () => ({
   getAction: () => ({}),
 }));
 
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({ hasPermission: async () => true }),
   },
@@ -97,5 +122,15 @@ describe("buildCatalog", () => {
     expect(
       catalog.actions.find((a) => a.id === "docker.prune-all")?.hostIds,
     ).toBeUndefined();
+  });
+
+  it("reads a built-in feature's text from core's locale and counts it official", async () => {
+    const catalog = await buildCatalog({ userId: "u1", surface: "assistant" });
+    expect(
+      catalog.actions.find((a) => a.id === "host-status.check"),
+    ).toMatchObject({
+      title: "Check host status",
+      official: true,
+    });
   });
 });

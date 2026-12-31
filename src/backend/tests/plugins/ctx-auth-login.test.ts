@@ -5,7 +5,7 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+import type { PluginManifest } from "../../plugins/sdk/manifest.js";
 import {
   createAuthState,
   fakeAuthManager,
@@ -40,21 +40,21 @@ vi.mock("../../database/repositories/factory.js", async () => {
     ]),
   );
 });
-vi.mock("../../utils/auth-manager.js", () => ({
+vi.mock("../../auth/auth-manager.js", () => ({
   AuthManager: { getInstance: () => h.manager },
 }));
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: async (entry: Record<string, unknown>) => {
     h.state.audits.push(entry);
   },
   getRequestMeta: () => ({ ipAddress: "10.0.0.1", userAgent: "test" }),
 }));
-vi.mock("../../utils/trusted-proxy-auth.js", () => ({
+vi.mock("../../auth/trusted-proxy-auth.js", () => ({
   isTrustedProxyAuthEnabled: () => h.trustedProxy,
 }));
 vi.mock("../../plugins/permissions.js", async () => {
   const { PluginCapabilityError } =
-    await import("@termix-ssh/plugin-sdk/backend");
+    await import("../../plugins/sdk/backend.js");
   return {
     assertCapability: async (
       pluginId: string,
@@ -70,7 +70,7 @@ vi.mock("../../plugins/permissions.js", async () => {
 vi.mock("../../hosts/internal-events.js", () => ({
   emitInternalEvent: vi.fn(),
 }));
-vi.mock("../../utils/logger.js", () => {
+vi.mock("../../logging/logger.js", () => {
   const log = {
     info: vi.fn(),
     warn: vi.fn(),
@@ -83,23 +83,20 @@ vi.mock("../../utils/logger.js", () => {
     databaseLogger: log,
     sshLogger: log,
     pluginLogger: log,
-    logger: log,
+    systemLogger: log,
   };
 });
-vi.mock("../../utils/database-save-trigger.js", () => ({
-  DatabaseSaveTrigger: { forceSave: vi.fn(async () => {}) },
-}));
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({ invalidateUserPermissionCache: vi.fn() }),
   },
 }));
-vi.mock("../../utils/shared-host-secrets-manager.js", () => ({
+vi.mock("../../rbac/shared-host-secrets-manager.js", () => ({
   SharedHostSecretsManager: {
     getInstance: () => ({ snapshotForUserRoles: async () => {} }),
   },
 }));
-vi.mock("../../utils/shared-credential-secrets-manager.js", () => ({
+vi.mock("../../rbac/shared-credential-secrets-manager.js", () => ({
   SharedCredentialSecretsManager: {
     getInstance: () => ({ snapshotForUserRoles: async () => {} }),
   },
@@ -107,18 +104,14 @@ vi.mock("../../utils/shared-credential-secrets-manager.js", () => ({
 
 const { createPluginAuth } = await import("../../plugins/ctx-ssh-auth.js");
 const { DisposableBag } = await import("../../plugins/disposables.js");
-const { loginRateLimiter } = await import("../../utils/login-rate-limiter.js");
-const {
-  listPublicLoginMethods,
-  listLegacySsoProviders,
-  startRedirectLogin,
-  verifyFormLogin,
-} = await import("../../database/routes/auth-routes.js");
+const { loginRateLimiter } = await import("../../auth/login-rate-limiter.js");
+const { listPublicLoginMethods, startRedirectLogin, verifyFormLogin } =
+  await import("../../auth/routes/auth-routes.js");
 const { runLogin } = await import("../../auth/login-pipeline.js");
 const { resetAuthRegistryForTests, getLoginMethod } =
   await import("../../auth/registry.js");
 const { resetCoreLoginProvidersForTests } =
-  await import("../../auth/core-auth.js");
+  await import("../../auth/builtin-login-methods.js");
 
 const manifest = {
   id: "corp",
@@ -172,7 +165,7 @@ function setup() {
           "4:bob",
         );
         throw new (
-          await import("@termix-ssh/plugin-sdk/backend")
+          await import("../../plugins/sdk/backend.js")
         ).LoginMethodError("Invalid username or password", 401);
       }
       return {
@@ -377,16 +370,12 @@ describe("the other ctx.auth helpers", () => {
 });
 
 describe("a disabled plugin", () => {
-  it("lists its instances while active, for the login screen and 2.8 clients", async () => {
+  it("lists its instances while active, for the login screen", async () => {
     setup();
     const methods = await listPublicLoginMethods();
     expect(methods.map((method) => method.id)).toEqual(
       expect.arrayContaining(["corp-sso", "corp-dir"]),
     );
-    expect(await listLegacySsoProviders()).toEqual([
-      { id: 3, name: "Corp", type: "oidc", displayOrder: 0 },
-      { id: 4, name: "Directory", type: "corp-dir", displayOrder: 1 },
-    ]);
   });
 
   it("passes autoStart through for redirect methods only", async () => {
@@ -406,7 +395,6 @@ describe("a disabled plugin", () => {
 
     const methods = await listPublicLoginMethods();
     expect(methods.map((method) => method.id)).toEqual(["password"]);
-    expect(await listLegacySsoProviders()).toEqual([]);
 
     const start = fakeResponse();
     await startRedirectLogin(

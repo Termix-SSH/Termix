@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../../database/db/index.js", () => ({
+vi.mock("../../../database/db/connection.js", () => ({
   getDb: () => null,
   getSqlite: () => null,
 }));

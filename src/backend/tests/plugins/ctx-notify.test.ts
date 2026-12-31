@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   PluginNotification,
   PluginNotifyHub,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../../plugins/sdk/backend.js";
 
 const grants = new Map<string, string[]>();
 const auditEntries: Array<Record<string, unknown>> = [];
@@ -45,7 +45,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
   }),
 }));
 
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       hasPermission: async (userId: string, permission: string) =>
@@ -54,13 +54,13 @@ vi.mock("../../utils/permission-manager.js", () => ({
   },
 }));
 
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: async (entry: Record<string, unknown>) => {
     auditEntries.push(entry);
   },
 }));
 
-vi.mock("../../utils/safe-outbound-fetch.js", () => ({
+vi.mock("../../network/safe-outbound-fetch.js", () => ({
   safeOutboundFetch: async (
     url: string,
     init: RequestInit,
@@ -81,7 +81,7 @@ import { createPluginContext, createPluginHandle } from "../../plugins/ctx.js";
 import { invalidatePluginPermissionCache } from "../../plugins/permissions.js";
 import { runAsActor } from "../../plugins/actor.js";
 import { clearNotifyHub } from "../../plugins/notify-hub.js";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+import type { PluginManifest } from "../../plugins/sdk/manifest.js";
 
 function contextFor(
   capabilities: string[],

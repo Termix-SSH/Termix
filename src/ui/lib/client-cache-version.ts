@@ -1,3 +1,4 @@
+import { saveLocal } from "@/lib/local-storage";
 const CLIENT_CACHE_VERSION_KEY = "termix_client_cache_version";
 const CURRENT_CLIENT_VERSION = import.meta.env.VITE_APP_VERSION || "0.0.0";
 
@@ -13,16 +14,19 @@ async function clearServiceWorkers(): Promise<void> {
 
   const registrations = await navigator.serviceWorker.getRegistrations();
   await Promise.all(
-    registrations.map((registration) => registration.unregister()),
+    registrations.map(async (registration) => {
+      // Unregistering would silently end the alerts pushed to this browser.
+      const push = await registration.pushManager
+        ?.getSubscription()
+        .catch(() => null);
+      if (push) await registration.update();
+      else await registration.unregister();
+    }),
   );
 }
 
 function storeCurrentVersion(): void {
-  try {
-    localStorage.setItem(CLIENT_CACHE_VERSION_KEY, CURRENT_CLIENT_VERSION);
-  } catch {
-    // expected - storage can be unavailable in restricted contexts
-  }
+  saveLocal(CLIENT_CACHE_VERSION_KEY, CURRENT_CLIENT_VERSION);
 }
 
 export async function prepareClientCacheVersion(): Promise<void> {

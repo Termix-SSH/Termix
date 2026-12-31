@@ -5,8 +5,9 @@
  * core so turning a plugin off can't silence it.
  */
 
-import { onAuditEntry, type AuditHookEntry } from "../utils/audit-hooks.js";
+import { onAuditEntry, type AuditHookEntry } from "../audit/audit-hooks.js";
 import { sendCoreAlert } from "./core-notify.js";
+import { loadedPlugins } from "../plugins/loaded.js";
 
 const BATCH_MS = 3000;
 const MAX_LINES = 20;
@@ -32,9 +33,8 @@ function target(entry: AuditHookEntry): string {
 /** Whether a running or installed plugin can change how people sign in. */
 async function isSignInPlugin(pluginId: string): Promise<boolean> {
   try {
-    const { getPluginRuntime } = await import("../plugins/index.js");
-    const plugin = getPluginRuntime()
-      .loader.list()
+    const plugin = loadedPlugins()
+      .list()
       .find((item) => item.id === pluginId);
     return !!plugin?.manifest.capabilities.some((capability) =>
       SIGN_IN_CAPABILITIES.includes(capability),
@@ -64,10 +64,20 @@ const DESCRIBE: Record<string, Describe> = {
     `${e.username} gave the role ${target(e)} to a user (${detail(e, "targetUserId")})`,
   remove_role: (e) =>
     `${e.username} took the role ${target(e)} from a user (${detail(e, "targetUserId")})`,
+  create_server_backup: (e) =>
+    `${e.username} made a full backup of the server (${target(e)})`,
+  download_server_backup: (e) =>
+    `${e.username} downloaded the server backup ${target(e)}`,
+  delete_server_backup: (e) =>
+    `${e.username} deleted the server backup ${target(e)}`,
+  restore_server_backup: (e) =>
+    `The server was restored from a backup made on ${String(detail(e, "createdAt")).slice(0, 10)}`,
   install_plugin: (e) => `${e.username} installed the plugin ${target(e)}`,
   install_plugin_from_file: (e) =>
     `${e.username} installed the plugin ${target(e)} from a file`,
   update_plugin: (e) => `${e.username} updated the plugin ${target(e)}`,
+  switch_plugin_registry: (e) =>
+    `${e.username} moved the plugin ${target(e)} to the ${detail(e, "registryId")} registry`,
   restore_bundled_plugin: (e) =>
     `${e.username} restored the bundled plugin ${target(e)}`,
   enable_plugin: (e) => `${e.username} turned on the plugin ${target(e)}`,
@@ -81,14 +91,16 @@ const DESCRIBE: Record<string, Describe> = {
     detail(e, "enabled") === true
       ? `${e.username} turned on plugin developer mode`
       : null,
-  plugin_community_looks: (e) =>
-    detail(e, "enabled") === true
-      ? `${e.username} let community layouts and themes run outside the sandbox`
-      : null,
   update_auth_setting: (e) =>
     `${e.username} set ${target(e)} to ${detail(e, "value")}`,
   create_api_key: (e) =>
     `${e.username} created the API key ${target(e)} for ${detail(e, "targetUsername") ?? "a user"}`,
+  change_credential_on_hosts: (e) =>
+    `${e.username} is changing the ${detail(e, "kind") === "key" ? "key" : "password"} ${target(e)} on ${detail(e, "hosts") === 1 ? "1 host" : `${detail(e, "hosts")} hosts`}`,
+  update_allowed_addresses: (e) =>
+    `${e.username} changed the addresses this server can be used from`,
+  recovery_allow_all_addresses: () =>
+    "Someone on the server removed the allowed address list",
   revoke_everyone_sessions: (e) => `${e.username} signed everyone out`,
   user_pending_approval: (e) =>
     `${target(e)} signed in for the first time and is waiting for approval`,

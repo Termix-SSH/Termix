@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 
 /** The mouse's back and forward side buttons. */
-export function isMouseHistoryButton(event: MouseEvent): boolean {
+function isMouseHistoryButton(event: MouseEvent): boolean {
   return event.button === 3 || event.button === 4;
 }
 

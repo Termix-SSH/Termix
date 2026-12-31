@@ -63,10 +63,6 @@ export class JumpProbePool {
       lease.release();
     }
   }
-
-  closeAll(): void {
-    this.pool.clear();
-  }
 }
 
 /** One pool for core's checks and for plugins probing through ctx. */

@@ -1,7 +1,4 @@
-import { authApi, handleApiError } from "@/main-axios";
-
-// DASHBOARD API
-// ============================================================================
+import { authApi, handleApiError } from "@/api/client";
 
 export interface UptimeInfo {
   uptimeMs: number;

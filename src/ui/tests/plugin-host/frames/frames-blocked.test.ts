@@ -84,9 +84,9 @@ describe("framesBlocked", () => {
 });
 
 describe("frame page mark", () => {
-  it("is still in core's frame page", async () => {
+  it("is still in the kit frame page", async () => {
     const { readFileSync } = await import("node:fs");
-    expect(readFileSync("frame.html", "utf8")).toContain(
+    expect(readFileSync("packages/plugin-kit/frame.html", "utf8")).toContain(
       "<title>Termix plugin</title>",
     );
   });

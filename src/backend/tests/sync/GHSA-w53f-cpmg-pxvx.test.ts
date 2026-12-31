@@ -12,20 +12,22 @@ vi.mock("../../database/repositories/factory.js", () => ({
     listSharedWithUser: async () => state.credentialGrants,
   }),
   createCurrentCredentialRepository: () => ({
-    findById: async (id: number) => ({
-      id,
-      syncId: `cred-${id}`,
-      name: "ops",
-      description: null,
-      tags: null,
-    }),
+    listByIds: async (ids: number[]) =>
+      ids.map((id) => ({
+        id,
+        syncId: `cred-${id}`,
+        name: "ops",
+        description: null,
+        tags: null,
+      })),
   }),
   createCurrentUserRepository: () => ({
     findById: async () => ({ username: "owner" }),
+    listByIds: async () => [{ id: "owner", username: "owner" }],
   }),
   createCurrentRbacAccessRepository: () => ({
     listVisibleHostAccessEntries: async () => [
-      { hostId: 9, permissionLevel: state.hostLevel },
+      { hostId: 9, permissionLevel: state.hostLevel, expiresAt: null },
     ],
   }),
   createCurrentHostResolutionRepository: () => ({
@@ -33,16 +35,22 @@ vi.mock("../../database/repositories/factory.js", () => ({
   }),
 }));
 vi.mock("../../hosts/usable-credential.js", () => ({
-  findUsableCredential: async () => ({
-    authType: "password",
-    username: "root",
-    password: SECRET,
-    privateKey: SECRET,
-    keyPassword: SECRET,
-  }),
+  findUsableCredentials: async (ids: number[]) =>
+    new Map(
+      ids.map((id) => [
+        id,
+        {
+          authType: "password",
+          username: "root",
+          password: SECRET,
+          privateKey: SECRET,
+          keyPassword: SECRET,
+        },
+      ]),
+    ),
 }));
 vi.mock("../../hosts/host-resolver.js", () => ({
-  resolveHostById: async () => ({
+  hostResolverFor: async () => async () => ({
     id: 9,
     userId: "owner",
     syncId: "host-9",
@@ -63,12 +71,13 @@ vi.mock("../../hosts/host-resolver.js", () => ({
   }),
 }));
 vi.mock("../../sync/host-plugin-settings.js", () => ({
-  exportHostPluginSettings: async () => null,
+  exportHostPluginSettings: async () => new Map(),
   importHostPluginSettings: async () => {},
 }));
 vi.mock("../../sync/host-protocol-auth.js", () => ({
   exportProtocolLogins: async () => ({}),
   importProtocolLogins: async () => {},
+  listStoredProtocols: async () => new Map(),
   exportSharedProtocolLogins: async () => ({
     rdp: { authType: "direct", username: "u", password: SECRET, fields: {} },
   }),

@@ -1,25 +1,14 @@
-/* eslint-disable react-refresh/only-export-components */
-import { BookOpen } from "lucide-react";
+import { QuestionIcon } from "@/components/icons";
+import { buttonVariants } from "@/components/button-variants";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { pluginDocsPage } from "@termix-ssh/plugin-sdk/docs";
 import { docsUrl, type DocsPage } from "@/lib/docs";
 import { cn } from "@/lib/utils";
-import { usePluginScope } from "@/plugin-host/scope";
-import { usePluginStore } from "@/plugin-host/plugin-store";
+import { usePluginScope } from "@/contexts/plugin-scope";
+import { usePluginDocsUrl } from "@/components/use-plugin-docs-url";
 
-/** A plugin's docs link from its manifest, or null when it has none. */
-export function usePluginDocsUrl(
-  pluginId: string | null | undefined,
-  page?: string,
-  anchor?: string,
-): string | null {
-  const { records } = usePluginStore();
-  const base = pluginId ? records.get(pluginId)?.summary.docs : undefined;
-  return base ? pluginDocsPage(base, page, anchor) : null;
-}
-
-export interface DocsLinkProps {
+interface DocsLinkProps {
   /** A core docs page. */
   core?: DocsPage;
   /**
@@ -30,8 +19,13 @@ export interface DocsLinkProps {
   anchor?: string;
   /** A full URL, used as is. */
   href?: string | null;
-  /** "text" is a small inline link, "icon" a square header button. */
+  /**
+   * "icon" is the small help button for headers, the default. "text" is a
+   * link inside a sentence; giving children picks it.
+   */
   variant?: "text" | "icon";
+  /** The icon's tooltip. Defaults to "Docs". */
+  label?: string;
   children?: ReactNode;
   className?: string;
 }
@@ -45,7 +39,8 @@ export function DocsLink({
   page,
   anchor,
   href,
-  variant = "text",
+  variant,
+  label,
   children,
   className,
 }: DocsLinkProps) {
@@ -60,22 +55,27 @@ export function DocsLink({
     href ?? (core ? withAnchor(docsUrl(core), anchor) : null) ?? pluginUrl;
   if (!url) return null;
 
-  const label = t("common.docs");
-  if (variant === "icon") {
+  const text = label ?? t("common.docs");
+  if ((variant ?? (children ? "text" : "icon")) === "icon") {
     return (
-      <a
-        href={url}
-        target="_blank"
-        rel="noopener noreferrer"
-        title={label}
-        aria-label={label}
-        className={cn(
-          "flex size-7 shrink-0 items-center justify-center text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground",
-          className,
-        )}
-      >
-        <BookOpen className="size-3.5" />
-      </a>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={text}
+            data-slot="docs-link"
+            className={cn(
+              buttonVariants({ variant: "ghost", size: "icon" }),
+              className,
+            )}
+          >
+            <QuestionIcon aria-hidden="true" />
+          </a>
+        </TooltipTrigger>
+        <TooltipContent>{text}</TooltipContent>
+      </Tooltip>
     );
   }
   return (
@@ -83,12 +83,9 @@ export function DocsLink({
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className={cn(
-        "shrink-0 text-[10px] text-accent-brand hover:underline",
-        className,
-      )}
+      className={cn("shrink-0 text-small text-link hover:underline", className)}
     >
-      {children ?? label}
+      {children ?? text}
     </a>
   );
 }

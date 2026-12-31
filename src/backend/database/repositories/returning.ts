@@ -1,6 +1,6 @@
 import { eq, type SQL } from "drizzle-orm";
 import type { SQLiteColumn, SQLiteTable } from "drizzle-orm/sqlite-core";
-import type { DatabaseContext } from "./database-context.js";
+import type { DatabaseContext, PortableDatabase } from "./database-context.js";
 import {
   insertedId,
   rowsAffected,
@@ -40,6 +40,15 @@ import {
  */
 
 /**
+ * `and()` is typed as maybe empty. A write with no condition would reach every
+ * row, so it is refused.
+ */
+function required(condition: SQL | undefined): SQL {
+  if (!condition) throw new Error("Refusing to write without a condition");
+  return condition;
+}
+
+/**
  * What `.set()` accepts: a column's own type, or a SQL expression in its place,
  * `updatedAt: sql`CURRENT_TIMESTAMP`` is the common one here.
  */
@@ -51,9 +60,10 @@ export async function updateReturning<T extends SQLiteTable>(
   context: DatabaseContext,
   table: T,
   values: UpdateValues<T>,
-  where: SQL,
+  condition: SQL | undefined,
 ): Promise<T["$inferSelect"][]> {
   const db = context.drizzle;
+  const where = required(condition);
 
   if (supportsReturning(context.dialect)) {
     // The cast resolves a conditional in drizzle's return type that TypeScript
@@ -86,9 +96,10 @@ export async function updateReturning<T extends SQLiteTable>(
 export async function deleteReturning<T extends SQLiteTable>(
   context: DatabaseContext,
   table: T,
-  where: SQL,
+  condition: SQL | undefined,
 ): Promise<T["$inferSelect"][]> {
   const db = context.drizzle;
+  const where = required(condition);
 
   if (supportsReturning(context.dialect)) {
     return db.delete(table).where(where).returning() as Promise<
@@ -153,6 +164,43 @@ export async function insertReturning<T extends Keyed>(
       );
     }
     return rows;
+  });
+}
+
+/**
+ * Inserts a row whose secrets are sealed with its own id. Both writes are one
+ * transaction, so a row never stays behind without its secrets.
+ */
+export async function insertSealed<T extends Keyed>(
+  context: DatabaseContext,
+  table: T,
+  values: T["$inferInsert"],
+  seal: (id: number) => UpdateValues<T> | null,
+): Promise<T["$inferSelect"]> {
+  if (context.dialect === "sqlite") {
+    return context.drizzle.transaction((tx) => {
+      const row = tx
+        .insert(table)
+        .values(values)
+        .returning()
+        .get() as unknown as T["$inferSelect"] & { id: number };
+      const sealed = seal(row.id);
+      if (!sealed) return row;
+      return tx
+        .update(table)
+        .set(sealed)
+        .where(eq(table.id, row.id))
+        .returning()
+        .get();
+    }) as T["$inferSelect"];
+  }
+  return context.drizzle.transaction(async (tx) => {
+    const inner = { ...context, drizzle: tx as unknown as PortableDatabase };
+    const [row] = await insertReturning(inner, table, values);
+    const { id } = row as { id: number };
+    const sealed = seal(id);
+    if (!sealed) return row;
+    return (await updateReturning(inner, table, sealed, eq(table.id, id)))[0];
   });
 }
 

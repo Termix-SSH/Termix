@@ -1,0 +1,368 @@
+
+@@OS
+Darwin
+
+@@HOSTNAME
+mac-runner.local
+
+@@KERNEL
+25.6.0
+
+@@ARCH
+arm64
+
+@@NOW
+1798072335
+
+@@BOOT
+{ sec = 1798072198, usec = 0 } Thu Dec 24 00:29:58 2026
+
+@@LOAD
+{ 68.83 51.05 22.29 }
+
+@@CORES
+3
+
+@@IFCONFIG
+lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 16384
+	options=1203<RXCSUM,TXCSUM,TXSTATUS,SW_TIMESTAMP>
+	inet 127.0.0.1 netmask 0xff000000
+	inet6 ::1 prefixlen 128 
+	inet6 fe80::1%lo0 prefixlen 64 scopeid 0x1 
+	nd6 options=201<PERFORMNUD,DAD>
+gif0: flags=8010<POINTOPOINT,MULTICAST> mtu 1280
+stf0: flags=0<> mtu 1280
+XHC12: flags=0<> mtu 0
+anpi0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+	options=400<CHANNEL_IO>
+	ether 02:00:00:00:00:01
+	media: none
+	status: inactive
+en1: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+	options=400<CHANNEL_IO>
+	ether 02:00:00:00:00:01
+	nd6 options=201<PERFORMNUD,DAD>
+	media: none
+	status: inactive
+en0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+	options=400<CHANNEL_IO>
+	ether 02:00:00:00:00:01
+	inet6 fe80::bc:6749:c9c9:97df%en0 prefixlen 64 secured scopeid 0x7 
+	inet 192.168.64.16 netmask 0xffffff00 broadcast 192.168.64.255
+	nd6 options=201<PERFORMNUD,DAD>
+	media: autoselect <full-duplex,flow-control>
+	status: active
+utun0: flags=8051<UP,POINTOPOINT,RUNNING,MULTICAST> mtu 1380
+	inet6 fe80::6b22:f169:7a98:a9e8%utun0 prefixlen 64 scopeid 0x8 
+	nd6 options=201<PERFORMNUD,DAD>
+utun1: flags=8051<UP,POINTOPOINT,RUNNING,MULTICAST> mtu 1500
+	inet6 fe80::64fc:5f5d:37ff:570f%utun1 prefixlen 64 scopeid 0x9 
+	nd6 options=201<PERFORMNUD,DAD>
+utun2: flags=8051<UP,POINTOPOINT,RUNNING,MULTICAST> mtu 2000
+	inet6 fe80::82e0:992:b344:fd56%utun2 prefixlen 64 scopeid 0xa 
+	nd6 options=201<PERFORMNUD,DAD>
+utun3: flags=8051<UP,POINTOPOINT,RUNNING,MULTICAST> mtu 1000
+	inet6 fe80::ce81:b1c:bd2c:69e%utun3 prefixlen 64 scopeid 0xb 
+	nd6 options=201<PERFORMNUD,DAD>
+
+@@NETSTAT
+Name       Mtu   Network       Address            Ipkts Ierrs     Ibytes    Opkts Oerrs     Obytes  Coll
+lo0        16384 <Link#1>                           872     0     303867      872     0     303867     0
+lo0        16384 127           127.0.0.1            872     -     303867      872     -     303867     -
+lo0        16384 ::1/128     ::1                    872     -     303867      872     -     303867     -
+lo0        16384 fe80::1%lo0 fe80:1::1              872     -     303867      872     -     303867     -
+gif0*      1280  <Link#2>                             0     0          0        0     0          0     0
+stf0*      1280  <Link#3>                             0     0          0        0     0          0     0
+XHC12*     0     <Link#4>                             0     0          0        0     0          0     0
+anpi0      1500  <Link#5>    02:00:00:00:00:01        0     0          0        0     0          0     0
+en1        1500  <Link#6>    02:00:00:00:00:01        0     0          0        0     0          0     0
+en0        1500  <Link#7>    02:00:00:00:00:01   163026     0  239082796    11095     0    2397064     0
+en0        1500  fe80::bc:67 fe80:7::bc:6749:c   163026     -  239082796    11095     -    2397064     -
+en0        1500  192.168.64    192.168.64.16     163026     -  239082796    11095     -    2397064     -
+utun0      1380  <Link#8>                             0     0          0        2     0        200     0
+utun0      1380  fe80::6b22: fe80:8::6b22:f169        0     -          0        2     -        200     -
+utun1      1500  <Link#9>                             0     0          0        1     0        100     0
+utun1      1500  fe80::64fc: fe80:9::64fc:5f5d        0     -          0        1     -        100     -
+utun2      2000  <Link#10>                            0     0          0        4     0        320     0
+utun2      2000  fe80::82e0: fe80:a::82e0:992:        0     -          0        4     -        320     -
+utun3      1000  <Link#11>                            0     0          0        2     0        200     0
+utun3      1000  fe80::ce81: fe80:b::ce81:b1c:        0     -          0        2     -        200     -
+
+@@ROUTE
+   route to: default
+destination: default
+       mask: default
+    gateway: 192.168.64.1
+  interface: en0
+      flags: <UP,GATEWAY,DONE,STATIC,PRCLONING,GLOBAL>
+ recvpipe  sendpipe  ssthresh  rtt,msec    rttvar  hopcount      mtu     expire
+       0         0         0         0         0         0      1500         0 
+
+@@MOUNT
+/dev/disk2s1s1 on / (apfs, sealed, local, read-only, journaled)
+devfs on /dev (devfs, local, nobrowse)
+/dev/disk2s6 on /System/Volumes/VM (apfs, local, noexec, journaled, noatime, nobrowse)
+/dev/disk2s2 on /System/Volumes/Preboot (apfs, local, journaled, nobrowse)
+/dev/disk2s4 on /System/Volumes/Update (apfs, local, journaled, nobrowse)
+/dev/disk1s2 on /System/Volumes/xarts (apfs, local, noexec, journaled, noatime, nobrowse)
+/dev/disk1s1 on /System/Volumes/iSCPreboot (apfs, local, journaled, nobrowse)
+/dev/disk1s3 on /System/Volumes/Hardware (apfs, local, journaled, nobrowse)
+/dev/disk2s5 on /System/Volumes/Data (apfs, local, journaled, nobrowse, root data)
+/dev/disk4s1 on /System/Library/AssetsV2/com_apple_MobileAsset_UAF_Siri_Understanding/purpose_auto/c10eb90af2d4996616c3cd0f6bac0833eb4925fa.asset/.AssetData (apfs, sealed, local, read-only, journaled, nobrowse)
+/dev/disk6s1 on /System/Library/AssetsV2/com_apple_MobileAsset_PKITrustStore/purpose_auto/6dd55b0d06633a00de6f57ccb910a66a5ba2409a.asset/.AssetData (apfs, sealed, local, read-only, journaled, nobrowse)
+map auto_home on /System/Volumes/Data/home (autofs, automounted, nobrowse)
+
+@@OSNAME
+macOS 26.7.3
+
+@@MEMSIZE
+7516192768
+
+@@VM
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     4147.
+Pages active:                                 186878.
+Pages inactive:                               149365.
+Pages speculative:                             37065.
+Pages throttled:                                   0.
+Pages wired down:                              62427.
+Pages purgeable:                                2411.
+"Translation faults":                        2657570.
+Pages copy-on-write:                          181198.
+Pages zero filled:                            884137.
+Pages reactivated:                             76309.
+Pages purged:                                   3962.
+File-backed pages:                            233405.
+Anonymous pages:                              139903.
+Pages stored in compressor:                    62758.
+Pages occupied by compressor:                  17718.
+Decompressions:                                26377.
+Compressions:                                 101158.
+Pageins:                                      324915.
+Pageouts:                                       8693.
+Swapins:                                           0.
+Swapouts:                                          0.
+
+@@SWAP
+total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+
+@@TOP
+CPU usage: 45.62% user, 13.75% sys, 40.62% idle 
+
+@@BATTERY
+Now drawing from 'AC Power'
+
+@@PS
+    1     0 root               0.3  0.3 Ss   /sbin/launchd
+   86     1 root               0.1  0.5 Ss   /usr/libexec/logd
+   87     1 root               0.0  0.1 Ss   /usr/libexec/smd
+   88     1 root               0.0  0.4 Ss   /usr/libexec/UserEventAgent (System)
+   89     1 root               0.0  0.1 Ss   /usr/libexec/wifiFirmwareLoader
+   90     1 root               0.0  0.2 Ss   /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+   91     1 root               0.0  0.3 Ss   /System/Library/PrivateFrameworks/MediaRemote.framework/Support/mediaremoted
+   93     1 root               0.0  0.3 Ss   /usr/sbin/systemstats --daemon
+   95     1 _accessoryupdater   0.0  0.3 Ss   /System/Library/PrivateFrameworks/MobileAccessoryUpdater.framework/Support/accessoryupdaterd 120
+   96     1 _accessoryupdater   0.0  0.1 Ss   /usr/libexec/uarpassetmanagerd
+   97     1 root               0.0  0.2 Ss   /usr/libexec/configd
+   98     1 root               0.0  0.1 Ss   endpointsecurityd
+   99     1 root               0.0  0.2 Ss   /System/Library/CoreServices/powerd.bundle/powerd
+  100     1 root               0.0  0.1 Ss   /usr/libexec/IOMFB_bics_daemon
+  102     1 root               0.0  0.2 Ss   /usr/libexec/amfid
+  104     1 root               0.0  0.2 Ss   /usr/libexec/remoted
+  106     1 root               0.0  0.1 Ss   /usr/libexec/keybagd -t 15
+  107     1 _softwareupdate    0.0  0.2 Ss   /System/Library/PrivateFrameworks/MobileSoftwareUpdate.framework/Support/softwareupdated
+  108     1 _corespeechd       0.0  0.1 Ss   /System/Library/PrivateFrameworks/CoreSpeech.framework/corespeechd_system
+  113     1 root               0.1  0.2 UNs  /usr/libexec/warmd
+  114     1 root               6.6  0.8 Us   /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds
+  115     1 _iconservices      0.0  0.2 Ss   /System/Library/CoreServices/iconservicesd
+  116     1 root               0.0  0.3 Ss   /usr/libexec/kernelmanagerd
+  117     1 root               0.0  0.1 Ss   /usr/libexec/diskarbitrationd
+  120     1 root               0.0  0.4 Ss   /usr/libexec/coreduetd
+  121     1 root               0.0  0.0 Ss   /usr/sbin/syslogd
+  123     1 root               0.0  0.2 Ss   /usr/libexec/thermalmonitord
+  124     1 root               0.9  0.3 Ss   /System/Library/PrivateFrameworks/CoreDuetContext.framework/Resources/contextstored
+  125     1 root               0.0  0.2 Ss   /usr/libexec/xprotectd
+  126     1 root               0.0  0.5 Ss   /usr/libexec/opendirectoryd
+
+@@SOCKETS
+tcp4       0      0  *.22                   *.*                    LISTEN     
+tcp6       0      0  *.22                   *.*                    LISTEN     
+Active Internet connections (including servers)
+Proto Recv-Q Send-Q  Local Address                                 Foreign Address                               (state)    
+udp4       0      0  *.60134                *.*                               
+udp4       0      0  *.*                    *.*                               
+udp4       0      0  *.*                    *.*                               
+udp4       0      0  *.*                    *.*                               
+udp46      0      0  *.63762                *.*                               
+udp4       0      0  *.*                    *.*                               
+udp46      0      0  *.*                    *.*                               
+udp4       0      0  *.*                    *.*                               
+udp6       0      0  *.5353                 *.*                               
+udp4       0      0  *.5353                 *.*                               
+udp4       0      0  *.137                  *.*                               
+udp4       0      0  *.138                  *.*                               
+
+@@LSOF
+p383
+cidentityservicesd
+f13
+PUDP
+n*:*
+f15
+PUDP
+n*:*
+f20
+PUDP
+n*:*
+p442
+creplicatord
+f8
+PUDP
+n*:63762
+
+
+@@LAST
+runner     console                         Thu Dec 24 00:30   still logged in
+reboot time                                Thu Dec 24 00:29
+shutdown time                              Tue Dec 15 06:11
+runner     console                         Tue Dec 15 05:56 - shutdown  (00:14)
+reboot time                                Tue Dec 15 05:56
+runner     console                         Tue Dec 15 04:50 - crash  (01:06)
+reboot time                                Tue Dec 15 04:49
+shutdown time                              Tue Dec 15 04:49
+runner     console                         Tue Dec 15 04:44 - shutdown  (00:05)
+reboot time                                Tue Dec 15 04:44
+shutdown time                              Mon Dec 14 04:19
+runner     console                         Mon Dec 14 04:19 - shutdown  (00:00)
+reboot time                                Mon Dec 14 04:19
+shutdown time                              Mon Dec 14 04:19
+runner     console                         Mon Dec 14 04:17 - shutdown  (00:01)
+reboot time                                Mon Dec 14 04:16
+shutdown time                              Mon Dec 14 04:15
+root       console                         Mon Dec 14 04:15 - shutdown  (00:00)
+runner     ttys001                         Mon Dec 14 04:07 - 04:15  (00:07)
+runner     console                         Mon Dec 14 04:07 - 04:15  (00:08)
+
+@@ALF
+Firewall is disabled. (State = 0)
+
+@@PF
+
+@@DISPLAYS
+{
+  "SPDisplaysDataType" : [
+
+  ]
+}
+@@DF
+Filesystem     1024-blocks      Used Available Capacity iused     ifree %iused  Mounted on
+/dev/disk2s1s1   335032320  12348388  99336516    12%  458731 993365160    0%   /
+devfs                  197       197         0   100%     684         0  100%   /dev
+/dev/disk2s6     335032320        20  99336516     1%       0 993365160    0%   /System/Volumes/VM
+/dev/disk2s2     335032320   7427048  99336516     7%     774 993365160    0%   /System/Volumes/Preboot
+/dev/disk2s4     335032320     35492  99336516     1%      59 993365160    0%   /System/Volumes/Update
+/dev/disk1s2        512000        20    506768     1%       0   5067680    0%   /System/Volumes/xarts
+/dev/disk1s1        512000       116    506768     1%      26   5067680    0%   /System/Volumes/iSCPreboot
+/dev/disk1s3        512000       236    506768     1%      18   5067680    0%   /System/Volumes/Hardware
+/dev/disk2s5     335032320 214512944  99336516    69% 1999269 993365160    0%   /System/Volumes/Data
+/dev/disk4s1        532480    507980     21708    96%     426    217080    0%   /System/Library/AssetsV2/com_apple_MobileAsset_UAF_Siri_Understanding/purpose_auto/c10eb90af2d4996616c3cd0f6bac0833eb4925fa.asset/.AssetData
+/dev/disk6s1          4096       676      3076    19%      18     30760    0%   /System/Library/AssetsV2/com_apple_MobileAsset_PKITrustStore/purpose_auto/6dd55b0d06633a00de6f57ccb910a66a5ba2409a.asset/.AssetData
+map auto_home            0         0         0   100%       0         0     -   /System/Volumes/Data/home
+
+@@DF:0
+Filesystem   1024-blocks      Used Available Capacity iused     ifree %iused  Mounted on
+/dev/disk2s5   335032320 214512944  99336516    69% 1999269 993365160    0%   /System/Volumes/Data
+
+@@SYSCTL
+machdep.cpu.brand_string: Apple M1 (Virtual)
+hw.packages: 1
+hw.physicalcpu: 3
+hw.logicalcpu: 3
+hw.l1icachesize: 196608
+hw.l1dcachesize: 131072
+hw.l2cachesize: 12582912
+kern.boottime: { sec = 1798072198, usec = 0 } Thu Dec 24 00:29:58 2026
+
+@@COUNTS
+480 1689
+
+@@NOW
+1798072337
+
+@@VM
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     6361.
+Pages active:                                 185709.
+Pages inactive:                               152912.
+Pages speculative:                             32611.
+Pages throttled:                                   0.
+Pages wired down:                              62373.
+Pages purgeable:                                2422.
+"Translation faults":                        2693433.
+Pages copy-on-write:                          183921.
+Pages zero filled:                            896159.
+Pages reactivated:                             76309.
+Pages purged:                                   3974.
+File-backed pages:                            229310.
+Anonymous pages:                              141922.
+Pages stored in compressor:                    62666.
+Pages occupied by compressor:                  17702.
+Decompressions:                                26402.
+Compressions:                                 101158.
+Pageins:                                      325123.
+Pageouts:                                       8694.
+Swapins:                                           0.
+Swapouts:                                          0.
+
+@@MEMSIZE
+7516192768
+
+@@MACDISKS
+
+@@MACDISK:disk0
+{"OSInternalMedia":false,"VolumeName":"","PartitionMapPartition":false,"SystemImage":false,"DeviceBlockSize":512,"MountPoint":"","DeviceNode":"\/dev\/disk0","RemovableMediaOrExternalDevice":false,"SMARTDeviceSpecificKeysMayVaryNotGuaranteed":{},"FreeSpace":0,"CanBeMadeBootableRequiresDestroy":false,"Internal":true,"WholeDisk":true,"EjectableOnly":false,"CanBeMadeBootable":false,"VolumeSize":0,"Writable":true,"LowLevelFormatSupported":false,"VirtualOrPhysical":"Unknown","RAIDMaster":false,"Size":348966092800,"RemovableMedia":false,"EjectableMediaAutomaticUnderSoftwareControl":false,"WritableVolume":false,"SolidState":true,"BusProtocol":"","IORegistryEntryName":"Apple Inc. VirtIO Block Media","ParentWholeDisk":"disk0","Bootable":false,"Content":"GUID_partition_scheme","IOKitSize":348966092800,"GlobalPermissionsEnabled":false,"MediaType":"","Ejectable":false,"SupportsGlobalPermissionsDisable":false,"DeviceIdentifier":"disk0","MediaName":"Apple Inc. VirtIO Block Media","TotalSize":348966092800,"OS9DriversInstalled":false,"RAIDSlice":false,"Removable":false,"DeviceTreePath":"IODeviceTree:\/arm-io\/pcie@30000000\/pci106b,1a00@6\/AppleVirtIOStorageDevice","SMARTStatus":"Not Supported","WritableMedia":true}
+@@IFCONFIG
+lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 16384
+	options=1203<RXCSUM,TXCSUM,TXSTATUS,SW_TIMESTAMP>
+	inet 127.0.0.1 netmask 0xff000000
+	inet6 ::1 prefixlen 128 
+	inet6 fe80::1%lo0 prefixlen 64 scopeid 0x1 
+	nd6 options=201<PERFORMNUD,DAD>
+gif0: flags=8010<POINTOPOINT,MULTICAST> mtu 1280
+stf0: flags=0<> mtu 1280
+XHC12: flags=0<> mtu 0
+anpi0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+	options=400<CHANNEL_IO>
+	ether 02:00:00:00:00:01
+	media: none
+	status: inactive
+en1: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+	options=400<CHANNEL_IO>
+	ether 02:00:00:00:00:01
+	nd6 options=201<PERFORMNUD,DAD>
+	media: none
+	status: inactive
+en0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+	options=400<CHANNEL_IO>
+	ether 02:00:00:00:00:01
+	inet6 fe80::bc:6749:c9c9:97df%en0 prefixlen 64 secured scopeid 0x7 
+	inet 192.168.64.16 netmask 0xffffff00 broadcast 192.168.64.255
+	nd6 options=201<PERFORMNUD,DAD>
+	media: autoselect <full-duplex,flow-control>
+	status: active
+utun0: flags=8051<UP,POINTOPOINT,RUNNING,MULTICAST> mtu 1380
+	inet6 fe80::6b22:f169:7a98:a9e8%utun0 prefixlen 64 scopeid 0x8 
+	nd6 options=201<PERFORMNUD,DAD>
+utun1: flags=8051<UP,POINTOPOINT,RUNNING,MULTICAST> mtu 1500
+	inet6 fe80::64fc:5f5d:37ff:570f%utun1 prefixlen 64 scopeid 0x9 
+	nd6 options=201<PERFORMNUD,DAD>
+utun2: flags=8051<UP,POINTOPOINT,RUNNING,MULTICAST> mtu 2000
+	inet6 fe80::82e0:992:b344:fd56%utun2 prefixlen 64 scopeid 0xa 
+	nd6 options=201<PERFORMNUD,DAD>
+utun3: flags=8051<UP,POINTOPOINT,RUNNING,MULTICAST> mtu 1000
+	inet6 fe80::ce81:b1c:bd2c:69e%utun3 prefixlen 64 scopeid 0xb 
+	nd6 options=201<PERFORMNUD,DAD>
+
+@@UPDATES
+
+@@END

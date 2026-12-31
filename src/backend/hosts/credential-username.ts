@@ -1,3 +1,4 @@
+import { isNonEmptyString } from "../utils/values.js";
 /**
  * Decides which username to use when a host is backed by a saved credential.
  *
@@ -34,6 +35,19 @@ export function pickResolvedPassword(
   return undefined;
 }
 
+/**
+ * How a saved login signs in. A password login with nothing saved is still
+ * one, so connecting asks for the password.
+ */
+export function loginKind(
+  key: unknown,
+  password: unknown,
+  savedType: string | null | undefined,
+): "key" | "password" | "none" {
+  if (key) return "key";
+  return password || savedType === "password" ? "password" : "none";
+}
+
 const USERNAME_PLACEHOLDER = /\$external\.username/g;
 
 /**
@@ -63,8 +77,4 @@ export async function expandExternalUsername(
   } catch {
     return username;
   }
-}
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === "string" && value.trim() !== "";
 }

@@ -12,10 +12,10 @@ import {
 import type { DatabaseContext } from "./database-context.js";
 import { rowsAffected } from "./mutation-result.js";
 
-export type AccessKind = "host" | "folder" | "credential";
+type AccessKind = "host" | "folder" | "credential";
 
 /** One share, whatever it is on, in the shape the review page lists. */
-export interface AccessReviewRow {
+interface AccessReviewRow {
   kind: AccessKind;
   accessId: number;
   /** Host id, credential id, or the folder path. */
@@ -35,7 +35,7 @@ export interface AccessReviewRow {
   lastAccessedAt: string | null;
 }
 
-export interface AccessReviewFilter {
+interface AccessReviewFilter {
   kind?: AccessKind;
   userId?: string;
   roleId?: number;
@@ -43,10 +43,7 @@ export interface AccessReviewFilter {
 
 /** Reads every share across hosts, folders and credentials for admins. */
 export class AccessReviewRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async list(filter: AccessReviewFilter = {}): Promise<AccessReviewRow[]> {
     const rows: AccessReviewRow[] = [];
@@ -293,7 +290,6 @@ export class AccessReviewRepository {
         ),
       );
     const removed = rowsAffected(folders) + rowsAffected(credentials);
-    if (removed > 0) await this.onWrite?.();
     return removed;
   }
 }

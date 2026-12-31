@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import { gaugeArc } from "./geometry";
 
-export interface RadialGaugeProps {
+interface RadialGaugeProps {
   /** 0..100 percentage, or null for "no data". */
   value: number | null;
   /** Large centered text (defaults to the percentage). */
@@ -26,7 +26,7 @@ export function RadialGauge({
   size = 120,
   strokeWidth = 9,
   className,
-  colorClassName = "text-accent-brand",
+  colorClassName = "text-accent",
 }: RadialGaugeProps) {
   const pct = value === null ? 0 : Math.min(100, Math.max(0, value));
   const radius = (size - strokeWidth) / 2;
@@ -58,7 +58,7 @@ export function RadialGauge({
           r={radius}
           fill="none"
           strokeWidth={strokeWidth}
-          className="stroke-muted"
+          className="stroke-hover"
           strokeDasharray={`${trackLen} ${circumference}`}
           strokeLinecap="round"
         />
@@ -71,22 +71,19 @@ export function RadialGauge({
           strokeWidth={strokeWidth}
           strokeDasharray={`${valueLen} ${circumference}`}
           strokeLinecap="round"
-          className="transition-[stroke-dasharray] duration-500"
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span
           className={cn(
-            "text-xl font-bold leading-none md:text-2xl",
-            value === null ? "text-muted-foreground" : colorClassName,
+            "text-title font-strong",
+            value === null ? "text-fg-dim" : colorClassName,
           )}
         >
           {display}
         </span>
         {caption && (
-          <span className="mt-1 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-            {caption}
-          </span>
+          <span className="mt-1 text-small text-fg-dim">{caption}</span>
         )}
       </div>
     </div>

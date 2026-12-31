@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   buildIssueUrl,
@@ -97,22 +99,31 @@ describe("reportCoreIssueUrl", () => {
 });
 
 describe("reportBetaFeedbackUrl", () => {
-  it("uses the beta form and lists plugins on a beta", () => {
-    const url = new URL(
-      reportBetaFeedbackUrl("26.11.0-beta.2", [
-        { id: "docker", version: "1.2.0-beta.1" },
-        { id: "tunnels", version: "1.1.0-beta.3" },
-      ]),
-    );
+  it("uses the short beta form with the version filled in", () => {
+    const url = new URL(reportBetaFeedbackUrl("27.1.0-beta.2"));
     expect(url.searchParams.get("template")).toBe("beta_feedback.yml");
-    expect(url.searchParams.get("termix-version")).toBe("26.11.0-beta.2");
-    expect(url.searchParams.get("beta-plugins")).toBe(
-      "docker 1.2.0-beta.1\ntunnels 1.1.0-beta.3",
-    );
+    expect(url.searchParams.get("termix-version")).toBe("27.1.0-beta.2");
+    expect([...url.searchParams.keys()].sort()).toEqual([
+      "template",
+      "termix-version",
+    ]);
   });
 
-  it("leaves the plugin list out when none are on a beta", () => {
-    const url = new URL(reportBetaFeedbackUrl("26.11.0-beta.2"));
-    expect(url.searchParams.has("beta-plugins")).toBe(false);
+  it("only fills fields the form has", () => {
+    const form = fs.readFileSync(
+      path.resolve(
+        __dirname,
+        "../../../../.github/ISSUE_TEMPLATE/beta_feedback.yml",
+      ),
+      "utf8",
+    );
+    const url = new URL(reportBetaFeedbackUrl("27.1.0-beta.2"));
+    for (const key of url.searchParams.keys()) {
+      if (key !== "template") expect(form).toContain(`id: ${key}`);
+    }
+    for (const id of ["what-happened", "expected", "blocking", "diagnostics"]) {
+      expect(form).toContain(`id: ${id}`);
+    }
+    expect(form).not.toMatch(/plugin/i);
   });
 });

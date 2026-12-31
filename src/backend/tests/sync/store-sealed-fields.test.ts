@@ -10,24 +10,24 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock("../../database/repositories/factory.js", () => ({
-  createCurrentRepositoryContext: () => ({ drizzle: state.drizzle }),
+  createCurrentRepositoryContext: () => ({
+    dialect: "sqlite",
+    drizzle: state.drizzle,
+  }),
 }));
-vi.mock("../../utils/data-crypto.js", () => ({
+vi.mock("../../crypto/data-crypto.js", () => ({
   DataCrypto: { getUserDataKey: () => state.key },
 }));
-vi.mock("../../utils/system-crypto.js", () => ({
+vi.mock("../../crypto/system-crypto.js", () => ({
   SystemCrypto: { getInstance: () => ({ getEncryptionKey: async () => "k" }) },
 }));
-vi.mock("../../utils/database-save-trigger.js", () => ({
-  DatabaseSaveTrigger: { triggerSave: vi.fn() },
-}));
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   syncLogger: { warn: vi.fn(), error: vi.fn() },
 }));
 
 import { writeWireRow } from "../../sync/store.js";
 import { decryptFields } from "../../sync/wire.js";
-import { FieldCrypto } from "../../utils/field-crypto.js";
+import { FieldCrypto } from "../../crypto/field-crypto.js";
 import type { RegisteredSyncEntity } from "../../plugins/sync-registry.js";
 
 const vaults = sqliteTable("vaults", {

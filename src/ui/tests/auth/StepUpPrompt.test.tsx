@@ -7,7 +7,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { SecondFactorUIProps } from "@termix-ssh/plugin-sdk/frontend";
+import type { SecondFactorUIProps } from "@/app-api";
 
 const api = vi.hoisted(() => ({
   listStepUpFactors: vi.fn(async () => [
@@ -29,8 +29,9 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-const { requestStepUp, StepUpPromptHost } = await import("@/auth/StepUpPrompt");
-const { registerSecondFactor } = await import("@/plugin-host/auth-registry");
+const { StepUpPromptHost } = await import("@/auth/StepUpPrompt");
+const { requestStepUp } = await import("@/auth/step-up");
+const { registerSecondFactor } = await import("@/registry/auth-registry");
 
 function Totp({ verify, cancel }: SecondFactorUIProps) {
   return (

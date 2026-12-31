@@ -9,9 +9,9 @@
 import type {
   OperationAction,
   OperationResult,
-} from "@termix-ssh/plugin-sdk/operations";
+} from "../plugins/sdk/operations.js";
 
-export interface OperationRunContext {
+interface OperationRunContext {
   hostId?: number;
   resourceKey?: string;
   runId: string | null;
@@ -72,10 +72,6 @@ export function revokeAction(registration: OperationRegistration): boolean {
 
 export function getAction(id: string): OperationRegistration | undefined {
   return registrations.get(id);
-}
-
-export function listActions(): OperationRegistration[] {
-  return [...registrations.values()];
 }
 
 /** Test seam. */

@@ -1,11 +1,12 @@
 [Desktop Entry]
 Name=Termix
-Comment=Self-hosted, plugin-based server management.
+Comment=Connect to and manage your servers from web, desktop and phone.
 Exec=run.sh %U
 Icon=com.karmaa.termix
 Terminal=false
 Type=Application
 Categories=Development;Network;System;TerminalEmulator;
+MimeType=x-scheme-handler/termix;x-scheme-handler/ssh;x-scheme-handler/rdp;x-scheme-handler/vnc;application/x-rdp;
 Keywords=ssh;terminal;server;management;tunnel;
 StartupWMClass=termix
 StartupNotify=true

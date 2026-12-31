@@ -32,6 +32,13 @@ describe("useIsMobile", () => {
     expect(result.current).toBe(true);
   });
 
+  it("says so from the first render", () => {
+    setViewport(500);
+    const seen: boolean[] = [];
+    renderHook(() => seen.push(useIsMobile()));
+    expect(seen).not.toContain(false);
+  });
+
   it("is false at or above the breakpoint", () => {
     setViewport(1024);
     const { result } = renderHook(() => useIsMobile());
@@ -54,8 +61,7 @@ describe("useIsMobile", () => {
 
 describe("useIsMobile in a plugin frame", () => {
   it("follows the shell, not the frame's own width", async () => {
-    const { setForeignRuntime } =
-      await import("@/components/foreign/foreign-runtime");
+    const { setForeignRuntime } = await import("@/registry/foreign-runtime");
     const { setFrameState, resetFrameState } =
       await import("@/plugin-frame/frame-store");
     setViewport(400);

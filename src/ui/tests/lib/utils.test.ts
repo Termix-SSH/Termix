@@ -12,7 +12,7 @@ describe("cn", () => {
 
   it("merges conflicting tailwind classes, keeping the last", () => {
     expect(cn("p-2", "p-4")).toBe("p-4");
-    expect(cn("text-red-500", "text-blue-500")).toBe("text-blue-500");
+    expect(cn("text-error", "text-link")).toBe("text-link");
   });
 
   it("supports conditional object syntax", () => {

@@ -1,0 +1,733 @@
+import type { QuickFilesLogin } from "@/features/file-manager/connect-login";
+import { isLoginProtocol } from "../lib/file-protocol";
+import { asksForFactor } from "@/auth/step-up";
+import { resolveConnectionOrigin } from "@/api/connection-origin";
+import { fileLogger } from "@/lib/frontend-logger";
+import axios from "axios";
+import { fileProtocol } from "../host-settings";
+import type { FileItem, SSHHost } from "../host-types";
+import { usernameFor } from "../lib/ask-username";
+import { getErrorMessage } from "@/lib/error-message";
+import {
+  getCachedFileContent,
+  invalidateCachedFileContent,
+  type FileContentResult,
+} from "../lib/file-content-request-cache";
+import {
+  getCachedFileList,
+  getFileListEpoch,
+} from "../lib/file-list-request-cache";
+import { getPreferredProtocol } from "../lib/file-protocol";
+import { asHttpError } from "../lib/http-error";
+import {
+  canDownloadFromServer,
+  downloadFromServer,
+  getFileManagerApiForSession,
+  handleApiError,
+  isFtpSession,
+  listHosts,
+  setSessionOrigin,
+  setSessionProtocol,
+} from "./client";
+import { withUploadSlot } from "./resumable-upload";
+
+type ApiConnectionLog = {
+  type: "info" | "success" | "warning" | "error";
+  stage: string;
+  message: string;
+  details?: Record<string, unknown>;
+};
+
+type ConnectErrorResponse = {
+  error?: string;
+  requestTab?: string | null;
+  requestKind?: string;
+  message?: string;
+  connectionLogs?: ApiConnectionLog[];
+  requires_totp?: boolean;
+  requires_browser_sign_in?: boolean;
+  sessionId?: string;
+  prompt?: string;
+  url?: string;
+  code?: string;
+  label?: string;
+  status?: string;
+  reason?: string;
+};
+
+/**
+ * The interactive-auth branches /connect can take before a session exists.
+ * Callers switch on these, so they cannot stay behind Record<string, unknown>.
+ */
+interface SSHConnectResult {
+  success?: boolean;
+  status?: string;
+  reason?: string;
+  requires_totp?: boolean;
+  requires_browser_sign_in?: boolean;
+  sessionId?: string;
+  prompt?: string;
+  url?: string;
+  code?: string;
+  label?: string;
+}
+
+function triggerBlobDownload(blob: Blob, fileName: string): void {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  link.style.display = "none";
+
+  document.body.appendChild(link);
+  link.click();
+
+  window.setTimeout(() => {
+    link.remove();
+    URL.revokeObjectURL(url);
+  }, 1000);
+}
+
+// SSH FILE OPERATIONS
+// ============================================================================
+
+const quickLogins = new Map<string, QuickFilesLogin>();
+
+export async function connectSSH(
+  sessionId: string,
+  config: ConnectConfig,
+): Promise<SSHConnectResult> {
+  const { connectionOrigin, quickLogin: given, ...rest } = config;
+  // Reconnects from the editor or diff view pass only the host, so the
+  // session keeps the login it was opened with.
+  if (given) quickLogins.set(sessionId, given);
+  const quickLogin = given ?? quickLogins.get(sessionId);
+  const body = { ...rest, username: usernameFor(sessionId, rest.username) };
+  setSessionOrigin(
+    sessionId,
+    await resolveConnectionOrigin({ connectionOrigin }),
+  );
+  const protocol =
+    quickLogin && isLoginProtocol(quickLogin.protocol)
+      ? quickLogin.protocol
+      : await savedProtocol(body.hostId);
+  const ftp = !!protocol && protocol !== "sftp";
+  setSessionProtocol(sessionId, ftp ? protocol : null);
+  const remoteBody =
+    quickLogin && ftp
+      ? {
+          sessionId,
+          quick: {
+            ip: rest.ip,
+            port: rest.port,
+            username: quickLogin.username ?? "",
+            password: quickLogin.password ?? "",
+            fields: quickLogin.fields ?? {},
+          },
+        }
+      : { sessionId, hostId: body.hostId };
+  try {
+    const response = await getFileManagerApiForSession(
+      sessionId,
+    ).post<SSHConnectResult>(
+      "/connect",
+      ftp ? remoteBody : { sessionId, ...body },
+      { timeout: 120000 },
+    );
+    return response.data;
+  } catch (error: unknown) {
+    throwConnectError(error);
+  }
+}
+
+/** The file protocol the saved host is set to use, or null for SFTP. */
+async function savedProtocol(hostId: unknown): Promise<string | null> {
+  try {
+    const record = (await listHosts()).find(
+      (h) => String(h.id) === String(hostId),
+    );
+    return record
+      ? fileProtocol(record, getPreferredProtocol(record.id))
+      : null;
+  } catch {
+    return null; // keep SFTP
+  }
+}
+
+/** The fields a screen reads off the error to ask for what is missing. */
+function connectErrorDetails(data: ConnectErrorResponse) {
+  return {
+    connectionLogs: data.connectionLogs,
+    ...(data.requires_totp && {
+      requires_totp: true,
+      sessionId: data.sessionId,
+      prompt: data.prompt,
+    }),
+    ...(data.requires_browser_sign_in && {
+      requires_browser_sign_in: true,
+      sessionId: data.sessionId,
+      url: data.url,
+      code: data.code,
+      label: data.label,
+    }),
+    ...(data.status === "auth_required" && {
+      status: "auth_required",
+      reason: data.reason,
+    }),
+    ...(data.status === "host_key_changed" && {
+      status: "host_key_changed",
+      hostKey: data.reason,
+    }),
+  };
+}
+
+function throwConnectError(error: unknown): never {
+  if (axios.isAxiosError<ConnectErrorResponse>(error)) {
+    const data = error.response?.data;
+    if (asksForFactor(data ?? {})) {
+      throw Object.assign(new Error(data?.error), { asksForFactor: true });
+    }
+    if (data?.connectionLogs) {
+      throw Object.assign(
+        new Error(data.error || data.message || error.message),
+        connectErrorDetails(data),
+      );
+    }
+  }
+  return handleApiError(error, "connect SSH");
+}
+
+export async function verifySSHTOTP(
+  sessionId: string,
+  totpCode: string,
+): Promise<Record<string, unknown>> {
+  try {
+    const response = await getFileManagerApiForSession(sessionId).post<
+      Record<string, unknown>
+    >("/connect-totp", { sessionId, totpCode });
+    return response.data;
+  } catch (error) {
+    handleApiError(error, "verify SSH TOTP");
+  }
+}
+
+export async function verifySSHBrowserSignIn(
+  sessionId: string,
+): Promise<Record<string, unknown>> {
+  try {
+    const response = await getFileManagerApiForSession(sessionId).post<
+      Record<string, unknown>
+    >("/connect-browser-sign-in", { sessionId });
+    return response.data;
+  } catch (error) {
+    handleApiError(error, "verify SSH browser sign-in");
+  }
+}
+
+export async function getSSHStatus(
+  sessionId: string,
+): Promise<{ connected: boolean }> {
+  try {
+    const response = await getFileManagerApiForSession(sessionId).get<{
+      connected: boolean;
+    }>("/status", { params: { sessionId } });
+    return response.data;
+  } catch (error) {
+    handleApiError(error, "get SSH status");
+  }
+}
+
+export async function keepSSHAlive(
+  sessionId: string,
+): Promise<Record<string, unknown>> {
+  try {
+    const response = await getFileManagerApiForSession(sessionId).post<
+      Record<string, unknown>
+    >("/keepalive", { sessionId });
+    return response.data;
+  } catch (error) {
+    handleApiError(error, "SSH keepalive");
+  }
+}
+
+export async function listSSHFiles(
+  sessionId: string,
+  path: string,
+  options: { force?: boolean; prefetch?: boolean } = {},
+): Promise<{ files: FileItem[]; path: string }> {
+  const epoch = getFileListEpoch(sessionId);
+  const result = getCachedFileList(
+    sessionId,
+    path,
+    async () => {
+      try {
+        const response = await getFileManagerApiForSession(sessionId).get<{
+          files: FileItem[];
+          path: string;
+        }>("/listFiles", {
+          params: {
+            sessionId,
+            path,
+            epoch: String(epoch),
+            ...(options.force ? { force: true } : {}),
+            ...(options.prefetch ? { prefetch: "true" } : {}),
+          },
+          // A little over what the server waits for a slow host.
+          timeout: 130_000,
+        });
+        return response.data || { files: [], path };
+      } catch (error) {
+        handleApiError(error, "list SSH files");
+      }
+    },
+    options.force,
+  );
+  if (options.prefetch || options.force) return result;
+  // A caller may have joined a speculative read that deliberately skipped sudo.
+  return result.catch((error: unknown) => {
+    const data = (
+      error as { response?: { data?: { prefetchSkippedSudo?: boolean } } }
+    ).response?.data;
+    if (!data?.prefetchSkippedSudo) throw error;
+    return listSSHFiles(sessionId, path, { force: true });
+  });
+}
+
+export async function identifySSHSymlink(
+  sessionId: string,
+  path: string,
+): Promise<{ path: string; target: string; type: "directory" | "file" }> {
+  try {
+    const response = await getFileManagerApiForSession(sessionId).get<{
+      path: string;
+      target: string;
+      type: "directory" | "file";
+    }>("/identifySymlink", { params: { sessionId, path } });
+    return response.data;
+  } catch (error) {
+    handleApiError(error, "identify SSH symlink");
+  }
+}
+
+export async function resolveSSHPath(
+  sessionId: string,
+  path: string,
+): Promise<string> {
+  try {
+    const response = await getFileManagerApiForSession(sessionId).get<{
+      resolvedPath?: string;
+    }>("/resolvePath", { params: { sessionId, path } });
+    return response.data?.resolvedPath || path;
+  } catch {
+    return path;
+  }
+}
+
+export async function readSSHFile(
+  sessionId: string,
+  path: string,
+  options: { force?: boolean } = {},
+): Promise<FileContentResult> {
+  return getCachedFileContent(
+    sessionId,
+    path,
+    async () => {
+      try {
+        const response = await getFileManagerApiForSession(
+          sessionId,
+        ).get<FileContentResult>("/readFile", {
+          params: { sessionId, path, preserveBytes: true },
+        });
+        return response.data;
+      } catch (error: unknown) {
+        const httpError = asHttpError(error);
+        if (httpError.response?.status === 404) {
+          const customError = new Error("File not found");
+          (
+            customError as Error & {
+              response?: unknown;
+              isFileNotFound?: boolean;
+            }
+          ).response = httpError.response;
+          (
+            customError as Error & {
+              response?: unknown;
+              isFileNotFound?: boolean;
+            }
+          ).isFileNotFound = httpError.response.data?.fileNotFound || true;
+          throw customError;
+        }
+        handleApiError(error, "read SSH file");
+      }
+    },
+    options.force,
+  );
+}
+
+export async function writeSSHFile(
+  sessionId: string,
+  path: string,
+  content: string,
+  hostId?: number,
+  userId?: string,
+  encoding?: "base64" | "utf8",
+  /** Refused with 409 when the file is another version by now. */
+  expected?: string,
+): Promise<Record<string, unknown>> {
+  try {
+    const response = await getFileManagerApiForSession(sessionId).post<
+      Record<string, unknown>
+    >("/writeFile", {
+      sessionId,
+      path,
+      content,
+      hostId,
+      userId,
+      ...(encoding ? { encoding } : {}),
+      ...(expected ? { expected } : {}),
+    });
+
+    if (
+      response.data &&
+      (response.data.message === "File written successfully" ||
+        response.status === 200)
+    ) {
+      invalidateCachedFileContent(sessionId, path);
+      return response.data;
+    } else {
+      throw new Error("File write operation did not return success status");
+    }
+  } catch (error) {
+    handleApiError(error, "write SSH file");
+  }
+}
+
+export async function uploadSSHFile(
+  sessionId: string,
+  path: string,
+  fileName: string,
+  file: File,
+  hostId?: number,
+  userId?: string,
+  onChunkProgress?: (progress: {
+    chunkIndex: number;
+    totalChunks: number;
+    bytesSent: number;
+    totalBytes: number;
+  }) => void,
+  signal?: AbortSignal,
+  overwrite = true,
+  uploadRoot?: string,
+  transfer?: string,
+): Promise<Record<string, unknown>> {
+  // Browser-side safety: any single multipart body approaching 2^31 bytes (~2.14GB)
+  // crashes the XHR/ArrayBuffer pipeline in both Chromium (Electron) and Firefox,
+  // surfacing as "DOMException: File could not be read" inside FileManager-*.js.
+  // For larger files we slice into <=8MB chunks and upload each one separately,
+  // never materializing the whole file in JS memory.
+  const CHUNK_THRESHOLD_BYTES = 1.5 * 1024 * 1024 * 1024; // 1.5 GiB
+  const CHUNK_SIZE_BYTES = 8 * 1024 * 1024; // 8 MiB
+
+  try {
+    signal?.throwIfAborted();
+    invalidateCachedFileContent(
+      sessionId,
+      `${path.replace(/\/+$/, "")}/${fileName}`,
+    );
+    // FTP, WebDAV and SMB have no chunk route and take the file in one piece.
+    if (file.size > CHUNK_THRESHOLD_BYTES && !isFtpSession(sessionId)) {
+      const totalChunks = Math.ceil(file.size / CHUNK_SIZE_BYTES);
+      fileLogger.info("Starting chunked upload", {
+        operation: "file_upload_chunked_start",
+        fileName,
+        fileSize: file.size,
+        totalChunks,
+        chunkSize: CHUNK_SIZE_BYTES,
+      });
+
+      // The server keeps any old file until the last chunk, so a cancel
+      // never deletes anything here.
+      for (let i = 0; i < totalChunks; i++) {
+        signal?.throwIfAborted();
+        const start = i * CHUNK_SIZE_BYTES;
+        const end = Math.min(start + CHUNK_SIZE_BYTES, file.size);
+        const chunkBlob = file.slice(start, end);
+
+        const response = await getFileManagerApiForSession(sessionId).post<
+          Record<string, unknown>
+        >("/uploadFileChunk", chunkBlob, {
+          params: {
+            sessionId,
+            path,
+            fileName,
+            offset: start,
+            totalSize: file.size,
+            overwrite,
+            ...(uploadRoot ? { uploadRoot } : {}),
+            ...(transfer ? { transfer } : {}),
+          },
+          headers: { "Content-Type": "application/octet-stream" },
+          timeout: 0,
+          signal,
+        });
+
+        onChunkProgress?.({
+          chunkIndex: i,
+          totalChunks,
+          bytesSent: end,
+          totalBytes: file.size,
+        });
+
+        if (i === totalChunks - 1) {
+          fileLogger.success("Chunked upload completed", {
+            operation: "file_upload_chunked_complete",
+            fileName,
+            fileSize: file.size,
+            totalChunks,
+          });
+          return response.data;
+        }
+      }
+      return { message: "File uploaded successfully", chunked: true };
+    }
+
+    const form = new FormData();
+    form.append("sessionId", sessionId);
+    form.append("path", path);
+    form.append("overwrite", String(overwrite));
+    if (uploadRoot) form.append("uploadRoot", uploadRoot);
+    if (transfer) form.append("transfer", transfer);
+    if (hostId !== undefined) form.append("hostId", String(hostId));
+    if (userId !== undefined) form.append("userId", userId);
+    form.append("file", file, fileName);
+
+    const response = await withUploadSlot(() =>
+      getFileManagerApiForSession(sessionId).postForm<Record<string, unknown>>(
+        "/uploadFileStream",
+        form,
+        {
+          timeout: 0,
+          signal,
+          onUploadProgress: (event) => {
+            // The request is a bit bigger than the file it carries.
+            const sent = event.loaded / (event.total || file.size || 1);
+            onChunkProgress?.({
+              chunkIndex: 0,
+              totalChunks: 1,
+              bytesSent: Math.round(file.size * Math.min(sent, 1)),
+              totalBytes: file.size,
+            });
+          },
+        },
+      ),
+    );
+    return response.data;
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    handleApiError(error, "upload SSH file");
+  }
+}
+
+interface DownloadedSSHFile {
+  /** base64-encoded file contents */
+  content: string;
+  fileName: string;
+  size: number;
+  mimeType: string;
+  path: string;
+}
+
+export async function downloadSSHFile(
+  sessionId: string,
+  filePath: string,
+  hostId?: number,
+  userId?: string,
+): Promise<DownloadedSSHFile> {
+  try {
+    const response = await getFileManagerApiForSession(
+      sessionId,
+    ).post<DownloadedSSHFile>(
+      "/downloadFile",
+      {
+        sessionId,
+        path: filePath,
+        hostId,
+        userId,
+      },
+      { timeout: 0 },
+    );
+    return response.data;
+  } catch (error) {
+    handleApiError(error, "download SSH file");
+  }
+}
+
+interface DownloadProgressEvent {
+  loaded: number;
+  total?: number;
+}
+
+/**
+ * Downloads a file. Returns "browser" when the browser took it over and shows
+ * its own progress, "done" when the whole file came through here.
+ */
+export async function downloadSSHFileStream(
+  sessionId: string,
+  filePath: string,
+  onProgress?: (event: DownloadProgressEvent) => void,
+  signal?: AbortSignal,
+  transfer?: string,
+): Promise<"browser" | "done"> {
+  const fileName = filePath.split("/").pop() || "download";
+  if (canDownloadFromServer(sessionId)) {
+    if (!isFtpSession(sessionId)) {
+      // Ask first, so a file only root can read still gets the sudo prompt.
+      await getFileManagerApiForSession(sessionId).post("/downloadCheck", {
+        sessionId,
+        path: filePath,
+      });
+    }
+    await downloadFromServer(sessionId, filePath, fileName);
+    return "browser";
+  }
+  const response = await getFileManagerApiForSession(sessionId).post<Blob>(
+    "/downloadFileStream",
+    { sessionId, path: filePath, transfer },
+    {
+      responseType: "blob",
+      timeout: 0,
+      signal,
+      onDownloadProgress: onProgress
+        ? (event) => onProgress({ loaded: event.loaded, total: event.total })
+        : undefined,
+    },
+  );
+  const blob = response.data;
+  triggerBlobDownload(blob, fileName);
+  return "done";
+}
+
+/**
+ * Downloads a folder as a zip or tar.gz the host makes on the fly, the same
+ * two ways as a file. Throws with code noArchiver when the host has neither.
+ */
+export async function downloadSSHFolder(
+  sessionId: string,
+  folderPath: string,
+  onProgress?: (event: DownloadProgressEvent) => void,
+  signal?: AbortSignal,
+  transfer?: string,
+): Promise<"browser" | "done"> {
+  const api = getFileManagerApiForSession(sessionId);
+  const { data } = await api.post<{
+    format: "zip" | "tar.gz";
+    fileName: string;
+  }>("/downloadFolderCheck", { sessionId, path: folderPath });
+  if (canDownloadFromServer(sessionId)) {
+    await downloadFromServer(
+      sessionId,
+      folderPath,
+      data.fileName,
+      "/downloadFolderStream",
+      { format: data.format },
+    );
+    return "browser";
+  }
+  const response = await api.post(
+    "/downloadFolderStream",
+    { sessionId, path: folderPath, format: data.format, transfer },
+    {
+      responseType: "blob",
+      timeout: 0,
+      signal,
+      onDownloadProgress: onProgress
+        ? (event) => onProgress({ loaded: event.loaded, total: event.total })
+        : undefined,
+    },
+  );
+  triggerBlobDownload(response.data as Blob, data.fileName);
+  return "done";
+}
+
+import { hostLogin, type ConnectConfig } from "../connect-login";
+export * from "./ssh-file-mutations";
+
+export type HostConnectionState =
+  "disconnected" | "connecting" | "ready" | "auth_required" | "error";
+
+interface EnsureSSHSessionResult {
+  state: HostConnectionState;
+  sessionId?: string;
+  error?: string;
+  /** Why the host's key was refused. */
+  hostKey?: string;
+}
+
+export async function ensureSSHSessionForHost(
+  host: SSHHost,
+): Promise<EnsureSSHSessionResult> {
+  const sessionId = host.id.toString();
+  setSessionOrigin(
+    sessionId,
+    await resolveConnectionOrigin({ connectionOrigin: host.connectionOrigin }),
+  );
+
+  try {
+    const status = await getSSHStatus(sessionId);
+    if (status?.connected) {
+      return { state: "ready", sessionId };
+    }
+  } catch {
+    // not connected, fall through to connect
+  }
+
+  try {
+    const result = await connectSSH(sessionId, hostLogin(host));
+
+    if (
+      result?.requires_totp ||
+      result?.requires_browser_sign_in ||
+      result?.status === "auth_required"
+    ) {
+      return { state: "auth_required", sessionId };
+    }
+
+    return { state: "ready", sessionId };
+  } catch (err) {
+    // The files view asks for it.
+    if ((err as { asksForFactor?: boolean }).asksForFactor)
+      return { state: "auth_required", sessionId };
+    const message = getErrorMessage(err, "Connection failed");
+    return {
+      state: "error",
+      error: message,
+      hostKey: (err as { hostKey?: string }).hostKey,
+    };
+  }
+}
+
+interface BrowseSSHDirectoryResult {
+  status: "ok" | "not_found" | "error";
+  path: string;
+  files: FileItem[];
+}
+
+export async function browseSSHDirectory(
+  sessionId: string,
+  path: string,
+): Promise<BrowseSSHDirectoryResult> {
+  try {
+    const result = await listSSHFiles(sessionId, path);
+    return {
+      status: "ok",
+      path: result.path,
+      files: result.files,
+    };
+  } catch (err) {
+    const status =
+      (err as { response?: { status?: number } })?.response?.status === 404
+        ? "not_found"
+        : "error";
+    return { status, path, files: [] };
+  }
+}

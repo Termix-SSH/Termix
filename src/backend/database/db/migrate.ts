@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "path";
 import { sql } from "drizzle-orm";
 import type { DatabaseDialect } from "./dialect.js";
@@ -183,6 +184,12 @@ async function runWithMysqlLock(
   await migrate(db, { migrationsFolder: folder });
 }
 
+/** termix-recover may run from any folder, so also look above this file. */
+function parentsOf(dir: string): string[] {
+  const parent = path.dirname(dir);
+  return parent === dir ? [] : [parent, ...parentsOf(parent)];
+}
+
 /**
  * Where the generated migrations live.
  *
@@ -196,7 +203,13 @@ export function migrationsFolder(
   env: NodeJS.ProcessEnv = process.env,
 ): string {
   const override = env[MIGRATIONS_DIR_ENV]?.trim();
-  const root = override || path.resolve(process.cwd(), "drizzle");
+  const roots = [process.cwd(), ...parentsOf(import.meta.dirname)];
+  const root =
+    override ||
+    roots
+      .map((dir) => path.join(dir, "drizzle"))
+      .find((dir) => fs.existsSync(path.join(dir, dialect, "meta"))) ||
+    path.resolve(process.cwd(), "drizzle");
   return path.join(root, dialect);
 }
 

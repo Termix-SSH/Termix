@@ -162,6 +162,9 @@ describe("buildReport", () => {
             version: "26.11.3",
             releaseUrl: null,
             progress: null,
+            transferred: null,
+            total: null,
+            bytesPerSecond: null,
             error: "The update did not pass the signature check",
           },
           log: [

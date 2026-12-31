@@ -5,7 +5,6 @@ import {
   TRUSTED_PLUGIN_KEYS,
   isPluginPublicKey,
   legacyAllowed,
-  pluginKeyId,
   requireSignedPlugins,
   setCustomPluginKeys,
   setTrustRootsForTests,
@@ -13,6 +12,7 @@ import {
   verifyPluginArtifact,
   type TrustedPluginKey,
 } from "../../plugins/trust.js";
+import { pluginKeyId } from "../../plugins/trust-chain.js";
 import { LEGACY_TRUST_UNTIL, ROOT_KEYS } from "../../plugins/trust-chain.js";
 import {
   clearRevocationLists,

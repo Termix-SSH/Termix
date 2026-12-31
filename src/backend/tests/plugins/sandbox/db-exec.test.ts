@@ -6,7 +6,7 @@ const handles = vi.hoisted(() => ({
   client: null as unknown,
 }));
 
-vi.mock("../../../database/db/index.js", () => ({
+vi.mock("../../../database/db/connection.js", () => ({
   getSqlite: () => handles.sqlite,
   getDb: () => ({ $client: handles.client }),
 }));

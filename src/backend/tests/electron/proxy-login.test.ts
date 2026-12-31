@@ -37,6 +37,9 @@ function fakeElectron(answers: boolean[], cookies: unknown[]) {
     }),
     cookies: { get: vi.fn(async () => cookies) },
     clearStorageData: vi.fn(async () => {}),
+    setPermissionRequestHandler: vi.fn(),
+    setPermissionCheckHandler: vi.fn(),
+    on: vi.fn(),
   };
   const options: Record<string, unknown> = {};
   class BrowserWindow {
@@ -70,6 +73,29 @@ describe("proxy sign in (#1957)", () => {
         { name: "other", value: "1" },
       ]),
     ).toBe("authelia_session=abc; other=1");
+  });
+
+  it("gives the sign in page no permissions and no downloads", async () => {
+    const fake = fakeElectron([], []);
+    void proxyLogin.signInThroughProxy({
+      BrowserWindow: fake.BrowserWindow,
+      session: fake.session,
+      serverUrl: "https://t.example",
+    });
+    const answer = vi.fn();
+    fake.ses.setPermissionRequestHandler.mock.calls[0][0](
+      null,
+      "media",
+      answer,
+    );
+    expect(answer).toHaveBeenCalledWith(false);
+    expect(fake.ses.setPermissionCheckHandler.mock.calls[0][0]()).toBe(false);
+    const [event, stop] = fake.ses.on.mock.calls[0];
+    expect(event).toBe("will-download");
+    const download = { preventDefault: vi.fn() };
+    stop(download);
+    expect(download.preventDefault).toHaveBeenCalled();
+    fake.win.close();
   });
 
   it("waits for Termix to answer, then hands back the cookie", async () => {

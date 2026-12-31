@@ -1,7 +1,7 @@
 import type { ComponentType } from "react";
 
 /** What the shell needs to draw a framed component itself. */
-export interface FrameMeta {
+interface FrameMeta {
   pluginId: string;
   frameKey: string;
   adapt?: (props: Record<string, unknown>) => Record<string, unknown>;

@@ -1,15 +1,13 @@
 /** Startup sweep and periodic cleanup for runs, approvals and events. */
 
 import { RETENTION_DAYS } from "./constants.js";
-import { pluginLogger } from "../utils/logger.js";
+import { coreTimers } from "../schedule/timers.js";
 import { createCurrentOperationRepository } from "../database/repositories/factory.js";
 
 const SWEEP_MS = 10 * 60_000;
 
-let timer: ReturnType<typeof setInterval> | null = null;
-
 /** Parks expired approvals and trims history. Returns rows removed. */
-export async function sweepOperations(at = new Date()): Promise<number> {
+async function sweepOperations(at = new Date()): Promise<number> {
   const repository = createCurrentOperationRepository();
   const iso = at.toISOString();
   for (const approval of await repository.listExpiredApprovals(iso)) {
@@ -26,22 +24,15 @@ export async function sweepOperations(at = new Date()): Promise<number> {
 
 /** Anything still running at boot lost its process, so its outcome is unknown. */
 export async function startOperationsMaintenance(): Promise<void> {
-  await createCurrentOperationRepository().markRunningInterrupted(
-    new Date().toISOString(),
-  );
+  const repository = createCurrentOperationRepository();
+  const bootAt = new Date().toISOString();
+  if ((await repository.markRunningInterrupted(bootAt)) > 0) {
+    const { restoreInterruptedJobs } =
+      await import("../jobs/operation-jobs.js");
+    restoreInterruptedJobs(await repository.listInterrupted(bootAt));
+  }
   await sweepOperations();
-  timer ??= setInterval(() => {
-    sweepOperations().catch((error) => {
-      pluginLogger.warn("Operations cleanup failed", {
-        operation: "operations_sweep",
-        error: error instanceof Error ? error.message : String(error),
-      });
-    });
-  }, SWEEP_MS);
-  timer.unref?.();
-}
-
-export function stopOperationsMaintenance(): void {
-  if (timer) clearInterval(timer);
-  timer = null;
+  coreTimers.every(SWEEP_MS, () => sweepOperations(), {
+    id: "operations_sweep",
+  });
 }

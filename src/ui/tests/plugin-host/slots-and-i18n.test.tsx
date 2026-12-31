@@ -1,17 +1,14 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import {
-  useTranslation,
-  type TermixApp,
-} from "@termix-ssh/plugin-sdk/frontend";
+import { useTranslation, type TermixApp } from "@/app-api";
 import {
   renderWithApp,
   type RenderedPluginApp,
-} from "@termix-ssh/plugin-sdk/testing";
+} from "../../../backend/plugins/sdk/testing";
 import { ComponentSlot } from "@/shell/ActionSlot";
-import { resetActionRegistry } from "@/shell/action-registry";
-import { resetPluginStore } from "@/plugin-host/plugin-store";
-import { resetPanels } from "@/shell/panel-registry";
+import { resetActionRegistry } from "@/registry/action-registry";
+import { resetPluginStore } from "@/registry/plugin-store";
+import { resetPanels } from "@/registry/panel-registry";
 import { setPermissionsForTesting } from "@/hooks/use-permissions";
 import i18n from "@/i18n/i18n";
 import { pluginKey } from "@/lib/plugin-i18n";

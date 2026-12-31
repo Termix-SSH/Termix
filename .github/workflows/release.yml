@@ -1,15 +1,8 @@
 name: Release
 
-# Every run is started by a person, except later betas of a version a person
-# already started a beta of (beta-schedule.yml, weekly). Steps and recovery
-# are in the release runbook.
+# Every run is started by a person, except the weekly beta (beta-schedule.yml).
+# Steps and recovery are in the release runbook.
 #
-# Stable: run from dev-X.Y.Z. scripts/release-policy.cjs runs first and stops
-# the run unless the first beta is old enough (.github/release-policy.json),
-# only fixes landed since the newest beta, and nothing open is labelled
-# blocker. patch skips the beta rules for a security or serious fix, which
-# must be X.Y.(Z+1) on top of the last stable. override releases anyway, with
-# a reason.
 # Maintenance: a stable run from a branch of an older line (dev-26.12.3 after
 # 27.1.0 is out) is a patch. It never touches main, latest, beta, the docs,
 # Flatpak, Homebrew or the app stores. It moves only the line's Docker tag
@@ -39,18 +32,13 @@ on:
           - Everything
           - Dry run
           - Skip submit
-      patch:
-        description: "Stable only: security or serious fix, skip the beta wait (branch must be X.Y.Z+1 on top of the last stable)"
-        required: false
-        default: false
-        type: boolean
-      override:
-        description: "Stable only: release even though the release policy says no, and why (optional)"
+      lab-override:
+        description: "Release without a green Lab release check, and why (optional)"
         required: false
         default: ""
         type: string
-      lab-override:
-        description: "Release without a green Lab release check, and why (optional)"
+      beta-ref:
+        description: "Beta only: build from this dev branch or beta-snapshot commit instead of the tip (optional)"
         required: false
         default: ""
         type: string
@@ -71,7 +59,7 @@ jobs:
     outputs:
       channel: ${{ steps.mode.outputs.channel }}
       mode: ${{ steps.mode.outputs.mode }}
-      line: ${{ steps.policy.outputs.line || 'current' }}
+      line: ${{ steps.info.outputs.line || 'current' }}
       version: ${{ steps.info.outputs.version || steps.beta.outputs.version }}
       release_tag: ${{ steps.info.outputs.release_tag || steps.beta.outputs.release_tag }}
       mobile_version: ${{ steps.info.outputs.mobile_version }}
@@ -87,9 +75,7 @@ jobs:
           client-id: ${{ vars.CI_APP_CLIENT_ID }}
           private-key: ${{ secrets.CI_APP_PRIVATE_KEY }}
           owner: Termix-SSH
-          repositories: Termix,Mobile
-          # The CI app has no issues permission. The blocker search only reads
-          # public repos, which needs none.
+          repositories: Termix
           permission-contents: read
 
       - name: Resolve channel and mode
@@ -119,19 +105,6 @@ jobs:
         with:
           node-version-file: ".nvmrc"
 
-      # Before anything else: may this version go stable now?
-      - name: Release policy
-        id: policy
-        if: ${{ steps.mode.outputs.channel == 'Stable' }}
-        env:
-          GH_TOKEN: ${{ steps.app.outputs.token }}
-          PATCH: ${{ inputs.patch }}
-          OVERRIDE: ${{ inputs.override }}
-        run: |
-          VERSION=$(node scripts/parse-dev-branch.cjs "${GITHUB_REF#refs/heads/}")
-          node scripts/release-policy.cjs stable --version "$VERSION" --sha "$GITHUB_SHA" \
-            --patch "${PATCH:-false}" --override "$OVERRIDE"
-
       - name: Resolve versions
         id: info
         if: ${{ steps.mode.outputs.channel == 'Stable' }}
@@ -146,6 +119,16 @@ jobs:
             echo "version=$VERSION"
             echo "release_tag=v$VERSION"
           } >> "$GITHUB_OUTPUT"
+
+          # An older line than the newest stable (26.12.3 after 27.1.0) is a
+          # maintenance release.
+          STABLE=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)
+          LINE=current
+          if [ -n "$STABLE" ] && node -e 'process.exit(require("./scripts/latest-dev-branch.cjs").lineOlderThan(process.argv[1], process.argv[2]) ? 0 : 1)' "$VERSION" "$STABLE"; then
+            LINE=maintenance
+          fi
+          echo "Release line: $LINE (newest stable ${STABLE:-none})"
+          echo "line=$LINE" >> "$GITHUB_OUTPUT"
 
           MOBILE_RAW=$(gh release view -R Termix-SSH/Mobile --json tagName -q .tagName)
           MOBILE_VERSION=$(echo "$MOBILE_RAW" | sed -E 's/^release-//; s/-tag$//; s/^v//')
@@ -170,20 +153,31 @@ jobs:
             --mobile-version "$MOBILE_VERSION" \
             --mobile-tag "$MOBILE_TAG" > /dev/null
 
-      # A person starts the first beta of a version. The weekly schedule may
-      # only make the ones after it.
       - name: Resolve beta version
         id: beta
         if: ${{ steps.mode.outputs.channel == 'Beta' }}
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
-          ACTOR: ${{ github.triggering_actor }}
+          BETA_REF: ${{ inputs.beta-ref }}
         run: |
           DEV_BRANCH="${GITHUB_REF#refs/heads/}"
           BASE=$(node scripts/parse-dev-branch.cjs "$DEV_BRANCH")
-          node scripts/release-policy.cjs beta --version "$BASE" --actor "$ACTOR"
 
           SHA=$(gh api "repos/$GITHUB_REPOSITORY/branches/$DEV_BRANCH" -q .commit.sha)
+          if [ -n "$BETA_REF" ]; then
+            PICK=$(gh api "repos/$GITHUB_REPOSITORY/commits/$BETA_REF" -q .sha)
+            # A dev branch commit, or the translated snapshot from an earlier beta run.
+            onto() {
+              local st
+              st=$(gh api "repos/$GITHUB_REPOSITORY/compare/$PICK...$1" -q .status 2>/dev/null || true)
+              [ "$st" = "ahead" ] || [ "$st" = "identical" ]
+            }
+            if ! onto "$SHA" && ! onto beta-snapshot; then
+              echo "$BETA_REF is not on $DEV_BRANCH or beta-snapshot."
+              exit 1
+            fi
+            SHA="$PICK"
+          fi
           TAGS=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v$BASE-beta." -q '.[].ref' | sed 's#^refs/tags/##')
           LATEST=$(printf '%s\n' "$TAGS" | node scripts/beta-version.cjs "$BASE" --latest)
           VERSION=$(printf '%s\n' "$TAGS" | node scripts/beta-version.cjs "$BASE")
@@ -203,10 +197,9 @@ jobs:
             echo "prev_ref=$PREV"
           } >> "$GITHUB_OUTPUT"
 
-  # Translates new or changed strings with the Termix LLM server and pins the
-  # bundled plugins to their newest registry releases, then commits both to the
-  # dev branch so the beta or stable build includes them. If the server is down
-  # it warns and the release goes on with what is there.
+  # Translates new or changed strings with the Termix LLM server, then commits
+  # them to the dev branch so the beta or stable build includes them. If the
+  # server is down it warns and the release goes on with what is there.
   translate:
     needs: [prep]
     runs-on: blacksmith-2vcpu-ubuntu-2404
@@ -214,30 +207,18 @@ jobs:
     permissions:
       contents: read
     env:
-      VERSION: ${{ needs.prep.outputs.version }}
       MODE: ${{ needs.prep.outputs.mode }}
+      CHANNEL: ${{ needs.prep.outputs.channel }}
       DEV_BRANCH: ${{ needs.prep.outputs.dev_branch }}
     outputs:
       sha: ${{ steps.commit.outputs.sha }}
     steps:
-      - name: App token
-        id: app
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          client-id: ${{ vars.CI_APP_CLIENT_ID }}
-          private-key: ${{ secrets.CI_APP_PRIVATE_KEY }}
-          owner: Termix-SSH
-          repositories: Termix
-          permission-contents: write
-
       - name: Checkout dev branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.prep.outputs.sha || needs.prep.outputs.dev_branch }}
           fetch-depth: 1
-          token: ${{ steps.app.outputs.token }}
-          # The commit step pushes with it.
-          persist-credentials: true
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -252,29 +233,66 @@ jobs:
           languages: src/ui/locales/languages.json
           api-key: ${{ secrets.TERMIX_LLM_API_KEY }}
 
-      - name: Install dependencies
-        run: npm ci --ignore-scripts
+      # Made after translating: a full run can outlast the one hour app token.
+      - name: App token
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.CI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.CI_APP_PRIVATE_KEY }}
+          owner: Termix-SSH
+          repositories: Termix
+          permission-contents: write
 
-      # Newest stable plugin release whose engine.termix allows this version.
-      # Maintenance releases keep the pins this line shipped with.
-      - name: Pin bundled plugins
-        if: needs.prep.outputs.line == 'current'
-        run: node scripts/pin-bundled-plugins.cjs --all --core-version "$VERSION"
-
-      - name: Commit translations and plugin pins
+      # The release builds from the translated commit. A beta keeps its snapshot
+      # (on the beta-snapshot branch) so later dev commits stay out. The
+      # translations also go onto the dev branch tip, which may have moved.
+      - name: Commit translations
         id: commit
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
         run: |
-          git add src/ui/locales docker/bundled-plugins.json
+          git add src/ui/locales
           if git diff --cached --quiet; then
             echo "No translation changes."
           elif [ "$MODE" = "Dry run" ]; then
-            echo "DRY RUN: would commit these translation and pin changes:"
+            echo "DRY RUN: would commit these translation changes:"
             git --no-pager diff --cached --stat
           else
+            gh auth setup-git
             git config user.name "LukeGus"
             git config user.email "bugattiguy527@gmail.com"
-            git commit -m "chore: update translations and plugin pins"
-            git push origin HEAD:"$DEV_BRANCH"
+            git commit -q -m "chore: update translations"
+            BUILD=$(git rev-parse HEAD)
+            if [ "$CHANNEL" = "Beta" ]; then
+              git push -f origin "$BUILD:refs/heads/beta-snapshot"
+            fi
+            pushed=""
+            for _ in 1 2 3; do
+              git fetch -q --depth=1 origin "$DEV_BRANCH"
+              git checkout -q --detach FETCH_HEAD
+              if ! git cherry-pick "$BUILD"; then
+                git cherry-pick --abort
+                break
+              fi
+              if git push origin HEAD:"$DEV_BRANCH"; then
+                pushed=$(git rev-parse HEAD)
+                break
+              fi
+            done
+            if [ -z "$pushed" ]; then
+              if [ "$CHANNEL" = "Beta" ]; then
+                echo "::warning::Could not add the translations to $DEV_BRANCH. The beta still has them."
+              else
+                echo "Could not push the translations to $DEV_BRANCH."
+                exit 1
+              fi
+            fi
+            if [ "$CHANNEL" != "Beta" ]; then
+              git checkout -q --detach "$pushed"
+            else
+              git checkout -q --detach "$BUILD"
+            fi
           fi
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
@@ -335,6 +353,9 @@ jobs:
         strip-ansi-cjs:strip-ansi
         wrap-ansi-cjs:wrap-ansi
         better-sqlite3:better-sqlite3-multiple-ciphers
+        typescript:@typescript/typescript6
+        @typescript/native:typescript
+        @typescript/old:typescript
 
   verify-beta:
     needs: [prep, translate, security-gate]
@@ -358,17 +379,7 @@ jobs:
       - name: Install dependencies
         run: npm run ci:install
 
-      # Bundled plugins are counted as downloads in the plugin store, so a
-      # build only fetches them when the pins change. Restore only: this job
-      # runs with release rights, so it never writes a cache others read.
-      - name: Restore bundled plugins
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: node_modules/.cache/termix-bundled-plugins
-          key: bundled-plugins-${{ hashFiles('docker/bundled-plugins.json') }}
-          enableCrossOsArchive: true
-
-      - name: Build plugin SDK
+      - name: Build SDK
         run: npm run build:sdk
 
       - name: Lint
@@ -649,6 +660,18 @@ jobs:
       GHCR_LUKEGUS_TOKEN: ${{ secrets.GHCR_LUKEGUS_TOKEN }}
       DOCKERHUB_BUGATTIGUY527_TOKEN: ${{ secrets.DOCKERHUB_BUGATTIGUY527_TOKEN }}
       DOCKERHUB_TERMIXSSH_TOKEN: ${{ secrets.DOCKERHUB_TERMIXSSH_TOKEN }}
+
+  # A backup from the new image goes back onto an empty server. A dry run
+  # pushes no image, so it builds one.
+  restore-check:
+    needs: [prep, translate, merge-to-main, docker]
+    if: ${{ always() && needs.prep.result == 'success' && needs.docker.result == 'success' }}
+    uses: ./.github/workflows/restore-check.yml
+    permissions:
+      contents: read
+    with:
+      source_ref: ${{ needs.merge-to-main.outputs.build_ref || needs.translate.outputs.sha || needs.prep.outputs.sha }}
+      image: ${{ needs.docker.outputs.digest && format('ghcr.io/termix-ssh/termix@{0}', needs.docker.outputs.digest) || '' }}
 
   # The release starts as a draft so nobody sees it before every file is up.
   # Its tag is only made when it is published.
@@ -1012,8 +1035,9 @@ jobs:
         flatpak,
         checksums,
         sign-sums,
+        restore-check,
       ]
-    if: ${{ always() && needs.prep.result == 'success' && needs.security-gate.result == 'success' && needs.checksums.result == 'success' && needs.sign-sums.result == 'success' && needs.docker.result == 'success' && needs.electron-release.result == 'success' && needs.flatpak.result == 'success' && (needs.create-draft.result == 'success' || (needs.create-draft.result == 'skipped' && needs.prep.outputs.mode == 'Dry run')) }}
+    if: ${{ always() && needs.prep.result == 'success' && needs.security-gate.result == 'success' && needs.checksums.result == 'success' && needs.sign-sums.result == 'success' && needs.docker.result == 'success' && needs.restore-check.result == 'success' && needs.electron-release.result == 'success' && needs.flatpak.result == 'success' && (needs.create-draft.result == 'success' || (needs.create-draft.result == 'skipped' && needs.prep.outputs.mode == 'Dry run')) }}
     runs-on: blacksmith-2vcpu-ubuntu-2404
     environment: build
     permissions:

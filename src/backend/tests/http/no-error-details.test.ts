@@ -6,7 +6,7 @@ const BACKEND = path.resolve(__dirname, "../..");
 
 // The proxy test reports why the user's own proxy refused, which is the point
 // of that check.
-const ALLOWED = new Set(["database/routes/host-network-routes.ts:proxy_test"]);
+const ALLOWED = new Set(["hosts/routes/host-network-routes.ts:proxy_test"]);
 
 function sources(dir: string, out: string[] = []): string[] {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

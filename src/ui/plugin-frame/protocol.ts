@@ -8,8 +8,6 @@
  */
 
 export const FRAME_CHANNEL = "termix-frame";
-export const FRAME_PROTOCOL_VERSION = 1;
-
 export type FrameRole = "background" | "view";
 
 /** A function on the other side, called with a "call" message. */
@@ -34,7 +32,7 @@ export interface WireComponent {
   $component: string;
 }
 
-export interface FrameHello {
+interface FrameHello {
   ch: typeof FRAME_CHANNEL;
   t: "hello";
   role: FrameRole;
@@ -43,7 +41,7 @@ export interface FrameHello {
 }
 
 /** Frame asks the shell to do something, or calls a shell function. */
-export interface FrameCall {
+interface FrameCall {
   ch: typeof FRAME_CHANNEL;
   t: "call";
   id: number;
@@ -51,7 +49,7 @@ export interface FrameCall {
   args: unknown[];
 }
 
-export interface FrameReply {
+interface FrameReply {
   ch: typeof FRAME_CHANNEL;
   t: "reply";
   id: number;
@@ -61,7 +59,7 @@ export interface FrameReply {
 }
 
 /** One-way notice, no reply. */
-export interface FrameEvent {
+interface FrameEvent {
   ch: typeof FRAME_CHANNEL;
   t: "event";
   name: string;
@@ -208,7 +206,7 @@ export interface FrameState {
   dataRows?: Record<string, Record<string, Record<string, unknown>>>;
 }
 
-export interface FrameTheme {
+interface FrameTheme {
   /** documentElement className of the shell. */
   className: string;
   /** documentElement inline style of the shell. */

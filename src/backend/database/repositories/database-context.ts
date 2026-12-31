@@ -5,7 +5,6 @@ import type * as schema from "../db/schema.js";
 // db/dialect.ts, a local copy that said "sqlite" survived here for a while and
 // typed every context as SQLite-only while the runtime already carried all
 // three, which silently made the dialect branches unreachable to the checker.
-export type { DatabaseDialect } from "../db/dialect.js";
 import type { DatabaseDialect } from "../db/dialect.js";
 
 /**

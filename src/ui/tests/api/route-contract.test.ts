@@ -26,9 +26,7 @@ function fakeApi(prefix: string) {
   };
 }
 
-// Built without the real module: main-axios re-exports the api files, so
-// loading it here would bind them to the real HTTP clients first.
-vi.mock("@/main-axios", () => {
+vi.mock("@/api/client", () => {
   const host = fakeApi("/host");
   const root = fakeApi("");
   return {
@@ -36,10 +34,8 @@ vi.mock("@/main-axios", () => {
     sshHostApi: host,
     authApi: root,
     rbacApi: root,
-    getRemoteCoreApi: () => root,
-    createRemoteOriginApiInstance: (path: string) => fakeApi(path),
-    isElectron: () => false,
     markUserAuthenticated: () => {},
+    ApiError: Error,
     TRUST_TOKEN_KEY: "termixTrustToken",
     handleApiError: (error: unknown) => {
       throw error;
@@ -47,7 +43,9 @@ vi.mock("@/main-axios", () => {
   };
 });
 
-vi.mock("@/lib/remote-server-api", () => ({
+vi.mock("@/api/remote-server-api", () => ({
+  getRemoteCoreApi: () => fakeApi(""),
+  createRemoteOriginApiInstance: (path: string) => fakeApi(path),
   getConnectedRemoteApi: async () => null,
   resolveRemoteHostId: async () => 1,
 }));

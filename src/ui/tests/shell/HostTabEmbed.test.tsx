@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, renderHook } from "@testing-library/react";
 import { HostTabEmbed } from "@/shell/HostTabEmbed";
-import { setForeignRuntime } from "@/components/foreign/foreign-runtime";
-import { useHostActions } from "@/sidebar/host-contributions";
+import { setForeignRuntime } from "@/registry/foreign-runtime";
+import { useHostActions } from "@/registry/host-contributions";
 
 afterEach(() => setForeignRuntime(null));
 

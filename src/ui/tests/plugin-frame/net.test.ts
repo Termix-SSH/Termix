@@ -133,7 +133,7 @@ describe("createFrameWsUrl", () => {
       );
       expect(remote).toHaveBeenCalledWith("/terminal");
     } finally {
-      delete win.IS_ELECTRON;
+      Reflect.deleteProperty(win, "IS_ELECTRON");
     }
   });
 
@@ -151,7 +151,7 @@ describe("createFrameWsUrl", () => {
       );
       expect(remote).not.toHaveBeenCalled();
     } finally {
-      delete win.IS_ELECTRON;
+      Reflect.deleteProperty(win, "IS_ELECTRON");
     }
     // A web page has no linked server: the origin means nothing there.
     const { remote, wsUrl } = make();

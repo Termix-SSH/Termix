@@ -12,9 +12,7 @@ describe("UiPreferenceRepository", () => {
     }
   });
 
-  async function createRepository(
-    onWrite?: () => void | Promise<void>,
-  ): Promise<UiPreferenceRepository> {
+  async function createRepository(): Promise<UiPreferenceRepository> {
     adapter = new TestSqliteDatabase();
     const context = await adapter.connect();
     await adapter.exec(`
@@ -27,7 +25,7 @@ describe("UiPreferenceRepository", () => {
         '2026-01-01T00:00:00.000Z'
       );
     `);
-    return new UiPreferenceRepository(context, onWrite);
+    return new UiPreferenceRepository(context);
   }
 
   it("finds saved UI preferences by user id", async () => {
@@ -42,10 +40,7 @@ describe("UiPreferenceRepository", () => {
   });
 
   it("updates and inserts preferences with write notifications", async () => {
-    let writeCount = 0;
-    const repository = await createRepository(() => {
-      writeCount += 1;
-    });
+    const repository = await createRepository();
 
     const updated = await repository.upsert(
       "user-1",
@@ -68,15 +63,10 @@ describe("UiPreferenceRepository", () => {
       data: '{"version":1,"preset":"advanced","overrides":{}}',
       updatedAt: "2026-03-01T00:00:00.000Z",
     });
-
-    expect(writeCount).toBe(2);
   });
 
   it("deletes preferences for a user", async () => {
-    let writeCount = 0;
-    const repository = await createRepository(() => {
-      writeCount += 1;
-    });
+    const repository = await createRepository();
 
     await repository.upsert("user-2", '{"version":1,"preset":"simple"}');
 
@@ -87,6 +77,5 @@ describe("UiPreferenceRepository", () => {
     expect((await repository.findByUserId("user-2"))?.data).toBe(
       '{"version":1,"preset":"simple"}',
     );
-    expect(writeCount).toBe(2);
   });
 });

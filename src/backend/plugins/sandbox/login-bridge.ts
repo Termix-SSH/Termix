@@ -16,6 +16,7 @@ import {
   checkLoginFields,
   checkWebAuthnOptions,
 } from "../../auth/login-descriptors.js";
+import { isPlain } from "../../utils/values.js";
 
 type AnyFn = (...args: unknown[]) => unknown;
 
@@ -25,7 +26,7 @@ const MAX_COOKIE_AGE_MS = 400 * 24 * 60 * 60 * 1000;
 const COOKIE_NAME = /^[A-Za-z0-9_-]+$/;
 const SAME_SITE = new Set(["lax", "strict", "none"]);
 
-export interface LoginBridgeDeps {
+interface LoginBridgeDeps {
   /** Cookies a plugin may set and read start with this. */
   cookiePrefix: string;
   /** The request headers the plugin may see. */
@@ -37,12 +38,6 @@ export interface LoginBridgeDeps {
 
 export class LoginBridgeError extends Error {
   readonly code = "SANDBOX_VALUE";
-}
-
-function isPlain(value: unknown): value is Record<string, unknown> {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
-  const proto = Object.getPrototypeOf(value);
-  return proto === Object.prototype || proto === null;
 }
 
 function text(value: unknown, max: number): string | undefined {

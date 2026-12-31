@@ -53,11 +53,26 @@ export function backendRssMb(processes) {
   return Math.round(total);
 }
 
+/**
+ * Setup buttons the budget run presses, in order. Skipping comes first; the
+ * plugin choice step has only Next, which keeps the recommended plugins.
+ */
+export const SETUP_BUTTONS = [/^(Skip setup|Not now|Done)$/, /^Next$/];
+
 export const BUDGET_FIELDS = [
+  "idleRssMb",
+  "inUseRssMb",
+  "idleWorkingSetMb",
+  "inUseWorkingSetMb",
+  "imageMb",
+  "freshStartMs",
+  "startMs",
   "framesAfterLogin",
   "jsHeapMb",
   "backendRssMb",
   "timeToDashboardMs",
+  "firstLoadJsKb",
+  "allHostsMs",
 ];
 
 /** Every measured value over its limit, or a missing value that has one. */
@@ -109,4 +124,39 @@ export async function lowestSample(read, { windowMs, everyMs, sleep }) {
     }
   }
   return lowest;
+}
+
+/** The value that this share of the others is at or under. */
+export function percentile(values, share) {
+  const sorted = [...values].sort((a, b) => a - b);
+  if (!sorted.length) return null;
+  return sorted[Math.max(0, Math.ceil((share / 100) * sorted.length) - 1)];
+}
+
+export const median = (values) => percentile(values, 50);
+
+/** Every limit the result is over, or has no number for. */
+export function limitFailures(result, limits) {
+  return Object.entries(limits)
+    .filter(([field, limit]) => !(result[field] <= limit))
+    .map(
+      ([field, limit]) =>
+        `${field} is ${result[field] ?? "missing"}, the limit is ${limit}`,
+    );
+}
+
+/** The numbers next to their limits, for the log and the CI summary. */
+export function limitTable(title, result, limits) {
+  const rows = Object.entries(limits).map(
+    ([field, limit]) =>
+      `| ${field} | ${result[field] ?? "missing"} | ${limit} | ${result[field] <= limit ? "ok" : "over"} |`,
+  );
+  return [
+    `## ${title}`,
+    "",
+    "| Measure | Value | Budget | |",
+    "| --- | --- | --- | --- |",
+    ...rows,
+    "",
+  ].join("\n");
 }

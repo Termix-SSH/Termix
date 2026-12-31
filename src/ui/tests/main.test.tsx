@@ -1,6 +1,15 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  configure,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+// The first screen of each test loads lazily, which is slow on a busy runner.
+configure({ asyncUtilTimeout: 5_000 });
 
 const KEY = "termix-pending-view-link";
 
@@ -22,8 +31,8 @@ const mocks = vi.hoisted(() => ({
 }));
 
 /** Look replies: before the plugins are listed, and once they are. */
-const partialLook = { layoutId: null, themeId: null };
-const savedLook = { layoutId: "saved-layout", themeId: null };
+const partialLook = { themeId: null };
+const savedLook = { themeId: "saved-theme" };
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -33,7 +42,7 @@ function deferred<T>() {
 
 /** The look store the page loaded (openPage loads modules fresh). */
 async function lookState() {
-  const store = await import("@/look/look-store");
+  const store = await import("@/look/theme-choice");
   return store.getLookState();
 }
 
@@ -51,22 +60,43 @@ vi.mock("@/i18n/i18n", () => ({}));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/components/theme-provider", () => ({
+vi.mock("@/look/theme-provider", () => ({
   ThemeProvider: ({ children }: { children: ReactNode }) => children,
 }));
 vi.mock("@/contexts/BrandingContext", () => ({
   BrandingProvider: ({ children }: { children: ReactNode }) => children,
+}));
+vi.mock("@/contexts/branding", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useBranding: () => ({ appName: "Termix" }),
 }));
 vi.mock("@/contexts/UiPreferencesContext", () => ({
-  UiPreferencesProvider: ({ children }: { children: ReactNode }) => children,
+  UiPreferencesProvider: ({
+    children,
+    initial,
+  }: {
+    children: ReactNode;
+    initial?: { tag?: string } | null;
+  }) => (
+    <>
+      {initial?.tag && <span>{initial.tag}</span>}
+      {children}
+    </>
+  ),
+}));
+vi.mock("@/api/ui-preferences-api", () => ({
+  getUiPreferences: async () => ({ tag: "saved preferences" }),
+  forgetUiPreferences: () => {},
 }));
 vi.mock("@/components/sonner", () => ({ Toaster: () => null }));
 vi.mock("@/hooks/use-service-worker", () => ({ useServiceWorker: () => {} }));
 vi.mock("@/lib/electron-wheel-zoom", () => ({
   installElectronWheelZoomGuard: () => {},
 }));
-vi.mock("@/lib/electron", () => ({ isElectron: mocks.isElectron }));
+vi.mock("@/lib/electron", () => ({
+  isElectron: mocks.isElectron,
+  localBackendPort: () => 30001,
+}));
 vi.mock("@/lib/embedded-server-status", () => ({
   getEmbeddedServerFailure: mocks.getEmbeddedServerFailure,
   waitForEmbeddedPlugins: mocks.waitForEmbeddedPlugins,
@@ -74,22 +104,25 @@ vi.mock("@/lib/embedded-server-status", () => ({
 vi.mock("@/api/look-api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/api/look-api")>()),
   getLook: mocks.getLook,
-  saveUserLook: vi.fn(async () => {}),
+  saveUserTheme: vi.fn(async () => {}),
 }));
-vi.mock("@/auth/Auth", () => ({
-  Auth: ({ onLogin }: { onLogin: (username: string) => void }) => (
+vi.mock("@/auth/LoginPage", () => {
+  const LoginPage = ({ onLogin }: { onLogin: (username: string) => void }) => (
     <button onClick={() => onLogin("alice")}>sign in</button>
-  ),
+  );
+  return { LoginPage, default: LoginPage };
+});
+vi.mock("@/lib/stored-login", () => ({
   getStoredAuth: mocks.getStoredAuth,
   clearStoredAuth: vi.fn(),
   storeAuth: vi.fn(),
   markDesktopManualLogout: vi.fn(),
   clearDesktopManualLogout: vi.fn(),
+  isFirstRunMarked: () => false,
 }));
-vi.mock("@/main-axios", () => ({
+vi.mock("@/api/auth-api", () => ({
   getUserInfo: mocks.getUserInfo,
-  getCurrentToken: vi.fn(async () => null),
-  appReadyPromise: Promise.resolve(),
+  keepDesktopToken: vi.fn(async () => {}),
   logoutUser: mocks.logoutUser,
 }));
 vi.mock("@/plugin-host/loader", () => ({
@@ -98,17 +131,20 @@ vi.mock("@/plugin-host/loader", () => ({
   stopPluginRuntime: vi.fn(async () => {}),
   pluginsBooted: async () => {},
 }));
-vi.mock("@/plugin-host/plugin-store", () => ({
+vi.mock("@/registry/plugin-store", () => ({
   settledPromise: async () => {},
 }));
-vi.mock("@/plugin-host/shell-bridge", () => ({ resetShellBridge: vi.fn() }));
-vi.mock("@/plugin-host/frames/FrameStateSync", () => ({
-  FrameStateSync: () => <div>frame state</div>,
+vi.mock("@/registry/shell-bridge", () => ({
+  resetShellBridge: vi.fn(),
+  useShellHosts: () => ({ hosts: [], loaded: true }),
+}));
+vi.mock("@/plugin-host/frames/FrameState", () => ({
+  FrameState: () => <div>frame state</div>,
 }));
 vi.mock("@/shell/controller/use-hosts", () => ({
   useHostList: mocks.useHostList,
 }));
-vi.mock("@/lib/ServerStatusContext", () => ({
+vi.mock("@/contexts/ServerStatusContext", () => ({
   ServerStatusProvider: ({ children }: { children: ReactNode }) => children,
 }));
 vi.mock("@/hooks/use-permissions", () => ({
@@ -117,7 +153,7 @@ vi.mock("@/hooks/use-permissions", () => ({
 vi.mock("@/api/open-tabs-api", () => ({
   getUserPreferences: async () => undefined,
 }));
-vi.mock("@/shell/tab-registry", () => ({
+vi.mock("@/registry/tab-registry", () => ({
   standaloneViewFor: mocks.standaloneViewFor,
   appViewFor: mocks.appViewFor,
   useTabTypes: () => [],
@@ -131,9 +167,6 @@ vi.mock("@/plugin-host/PluginViewPlaceholder", () => ({
     <div>placeholder:{viewId}</div>
   ),
 }));
-vi.mock("@/onboarding/startup", () => ({
-  resolveStartupOnboarding: async () => null,
-}));
 vi.mock("@/AppShell", () => ({
   AppShell: ({
     onLogout,
@@ -145,9 +178,6 @@ vi.mock("@/AppShell", () => ({
       <button onClick={() => onLogout({ manual: true })}>sign out</button>
     </div>
   ),
-}));
-vi.mock("@/onboarding/OnboardingStage", () => ({
-  OnboardingStage: () => null,
 }));
 
 const originalLocation = window.location;
@@ -286,6 +316,14 @@ describe("opening the app", () => {
     expect((await lookState()).response).toEqual(savedLook);
   });
 
+  it("opens the shell with the preferences read while loading", async () => {
+    mocks.waitForEmbeddedPlugins.mockResolvedValue("listed");
+    await openPage("/");
+    fireEvent.click(await screen.findByText("sign in"));
+    expect(await screen.findByText("app shell")).toBeTruthy();
+    expect(screen.getByText("saved preferences")).toBeTruthy();
+  });
+
   describe("when the plugins are listed only after the app opened", () => {
     const changed = vi.fn();
     let checks: Array<(state: string) => void>;
@@ -384,31 +422,30 @@ describe("opening the app", () => {
       expect((await lookState()).response).toEqual(savedLook);
     }, 10_000);
 
-    it("keeps a layout the user saved while the late read was on its way", async () => {
+    it("keeps a theme the user saved while the late read was on its way", async () => {
       const late = deferred<typeof partialLook>();
       mocks.getLook
         .mockResolvedValueOnce(partialLook)
         .mockReturnValueOnce(late.promise)
-        .mockResolvedValueOnce({ ...savedLook, layoutId: "chosen" });
+        .mockResolvedValueOnce({ ...savedLook, themeId: "chosen" });
       await openPage("/");
       fireEvent.click(await screen.findByText("sign in"));
       expect(await screen.findByText("app shell")).toBeTruthy();
 
       (await nextCheck())("listed");
       await vi.waitFor(() => expect(mocks.getLook).toHaveBeenCalledTimes(2));
-      const store = await import("@/look/look-store");
-      await store.chooseLayout("chosen");
+      const store = await import("@/look/theme-choice");
+      await store.chooseThemeForAccount("chosen");
       late.resolve(partialLook);
       await new Promise((resolve) => setTimeout(resolve, 20));
-      expect((await lookState()).response?.layoutId).toBe("chosen");
+      expect((await lookState()).response?.themeId).toBe("chosen");
 
-      // The save itself announces the layout change once; the late read
-      // announces it again once it applied the fresh look.
-      await vi.waitFor(() => expect(changed).toHaveBeenCalledTimes(2), {
+      // The late read announces the plugin list once it applied the fresh look.
+      await vi.waitFor(() => expect(changed).toHaveBeenCalledOnce(), {
         timeout: 6_000,
       });
       expect(mocks.getLook).toHaveBeenCalledTimes(3);
-      expect((await lookState()).response?.layoutId).toBe("chosen");
+      expect((await lookState()).response?.themeId).toBe("chosen");
     }, 10_000);
 
     it("shows the first look when the late reads started before it all fail", async () => {
@@ -433,12 +470,12 @@ describe("opening the app", () => {
       fireEvent.click(screen.getByText("sign out"));
     });
 
-    it("keeps a layout saved during the late read after the first look failed", async () => {
+    it("keeps a theme saved during the late read after the first look failed", async () => {
       const late = deferred<typeof partialLook>();
       mocks.getLook
         .mockRejectedValueOnce(new Error("busy"))
         .mockReturnValueOnce(late.promise)
-        .mockResolvedValueOnce({ ...savedLook, layoutId: "chosen" });
+        .mockResolvedValueOnce({ ...savedLook, themeId: "chosen" });
       await openPage("/");
       fireEvent.click(await screen.findByText("sign in"));
       expect(await screen.findByText("app shell")).toBeTruthy();
@@ -446,19 +483,18 @@ describe("opening the app", () => {
 
       (await nextCheck())("listed");
       await vi.waitFor(() => expect(mocks.getLook).toHaveBeenCalledTimes(2));
-      const store = await import("@/look/look-store");
-      await store.chooseLayout("chosen");
+      const store = await import("@/look/theme-choice");
+      await store.chooseThemeForAccount("chosen");
       late.resolve(partialLook);
       await new Promise((resolve) => setTimeout(resolve, 20));
       expect((await lookState()).response).toBeNull();
 
-      // The save itself announces the layout change once; the late read
-      // announces it again once it applied the fresh look.
-      await vi.waitFor(() => expect(changed).toHaveBeenCalledTimes(2), {
+      // The late read announces the plugin list once it applied the fresh look.
+      await vi.waitFor(() => expect(changed).toHaveBeenCalledOnce(), {
         timeout: 6_000,
       });
       expect(mocks.getLook).toHaveBeenCalledTimes(3);
-      expect((await lookState()).response?.layoutId).toBe("chosen");
+      expect((await lookState()).response?.themeId).toBe("chosen");
     }, 10_000);
 
     it("stops checking when the user signs out", async () => {

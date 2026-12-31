@@ -6,14 +6,14 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../utils/audit-logger.js", () => ({ logAudit: async () => {} }));
+vi.mock("../../audit/audit-logger.js", () => ({ logAudit: async () => {} }));
 
 import { createPluginContext, createPluginHandle } from "../../plugins/ctx.js";
 import {
   clearServiceRegistry,
   getRegistration,
 } from "../../plugins/service-registry.js";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+import type { PluginManifest } from "../../plugins/sdk/manifest.js";
 
 function contextFor(pluginId: string, names?: string[]) {
   const manifest = {

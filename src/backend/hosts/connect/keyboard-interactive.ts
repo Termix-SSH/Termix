@@ -17,6 +17,11 @@ import type {
 
 const PASSWORD_PATTERN = /password/i;
 
+// An expired password: the server asks for the next one, and says so in the
+// same login. The saved password is no answer to that.
+const NEXT_PASSWORD_PATTERN =
+  /\bnew\s+(\w+\s+)?password|\bre-?(type|enter)\b|\bagain\b/i;
+
 // FortiToken asks for a code OR the word "push", so it needs a text field and
 // must not be treated as a confirm-only push. Checked before the push pattern
 // because its text also says "push notification".
@@ -33,34 +38,56 @@ const PUSH_PROMPT_PATTERN =
 const TOTP_PATTERN =
   /verification code|verification_code|token|otp|2fa|authenticator|google.*auth/i;
 
-export interface KeyboardInteractiveRound {
+/** The start of a prompt. The server picks its length, the patterns don't. */
+function promptText(prompt: KeyboardInteractivePrompt): string {
+  return prompt.prompt.slice(0, 500);
+}
+
+/** Whether the saved password answers this prompt. */
+function takesSavedPassword(prompt: KeyboardInteractivePrompt): boolean {
+  const text = promptText(prompt);
+  return PASSWORD_PATTERN.test(text) && !NEXT_PASSWORD_PATTERN.test(text);
+}
+
+interface KeyboardInteractiveRound {
   name: string;
   instructions: string;
   prompts: KeyboardInteractivePrompt[];
 }
 
-/** Stored password for every password prompt, empty for the rest. */
+/** Stored password for every prompt it answers, empty for the rest. */
 function autoResponses(
   prompts: KeyboardInteractivePrompt[],
   password: string | null | undefined,
 ): string[] {
   return prompts.map((p) =>
-    PASSWORD_PATTERN.test(p.prompt) && password ? password : "",
+    password && takesSavedPassword(p) ? password : "",
   );
 }
 
-/** Puts the user's answer at one index and auto-fills the rest. */
-function responsesWithAnswer(
+/**
+ * The questions of a round a person has to answer, in the server's order: the
+ * one the round was recognized by, and all no saved password fits.
+ */
+export function questionsToAsk(
   prompts: KeyboardInteractivePrompt[],
-  answerIndex: number,
-  answer: string,
+  recognized: number,
+  password: string | null | undefined,
+): number[] {
+  return [...prompts.keys()].filter(
+    (index) =>
+      index === recognized || !(password && takesSavedPassword(prompts[index])),
+  );
+}
+
+/** The person's answers by question, the saved password for the rest. */
+export function responsesWithAnswers(
+  prompts: KeyboardInteractivePrompt[],
+  answers: ReadonlyMap<number, string>,
   password: string | null | undefined,
 ): string[] {
-  return prompts.map((p, index) => {
-    if (index === answerIndex) return answer;
-    if (PASSWORD_PATTERN.test(p.prompt) && password) return password;
-    return "";
-  });
+  const saved = autoResponses(prompts, password);
+  return prompts.map((_, index) => answers.get(index) ?? saved[index]);
 }
 
 type MaybePromise<T> = T | Promise<T>;
@@ -111,14 +138,16 @@ function builtinDecision(
   syncOnly: boolean,
 ): MaybePromise<KeyboardInteractiveDecision> {
   const { prompts } = round;
-  const texts = prompts.map((p) => p.prompt);
+  const texts = prompts.map(promptText);
   const isFortiToken = texts.some((p) => FORTI_TOKEN_PATTERN.test(p));
   const isPushFlow =
     !isFortiToken &&
     texts.some((p) => PUSH_MENU_PATTERN.test(p) || PUSH_PROMPT_PATTERN.test(p));
 
   if (!isPushFlow) {
-    const totpIndex = prompts.findIndex((p) => TOTP_PATTERN.test(p.prompt));
+    const totpIndex = prompts.findIndex((p) =>
+      TOTP_PATTERN.test(promptText(p)),
+    );
     if (totpIndex !== -1) return { kind: "totp", promptIndex: totpIndex };
   }
 
@@ -143,7 +172,7 @@ function passwordDecision(
   );
   // DUO/PAM challenges often don't say "password" at all.
   const firstUnanswered = prompts.findIndex(
-    (p) => !(PASSWORD_PATTERN.test(p.prompt) && hasStoredPassword),
+    (p) => !(hasStoredPassword && takesSavedPassword(p)),
   );
 
   if (firstUnanswered === -1) {
@@ -157,7 +186,7 @@ function passwordDecision(
   return {
     kind: "input",
     promptIndex,
-    isPush: PUSH_PROMPT_PATTERN.test(prompts[promptIndex].prompt),
+    isPush: PUSH_PROMPT_PATTERN.test(promptText(prompts[promptIndex])),
   };
 }
 
@@ -239,8 +268,8 @@ export function createAutoKeyboardInteractiveHandler(
 }
 
 /**
- * The handler for connections with a prompt channel. One question per round;
- * a second TOTP round means the last code was wrong.
+ * The handler for connections with a prompt channel. It asks the questions of
+ * a round one after another; a second TOTP round means the last code was wrong.
  */
 export function createPromptKeyboardInteractiveHandler(
   host: SshConnectHost,
@@ -254,43 +283,38 @@ export function createPromptKeyboardInteractiveHandler(
         { name, instructions, prompts },
         host,
       );
-      switch (decision.kind) {
-        case "auto":
-          return decision.responses;
-        case "browser": {
-          await channel.ask(decision);
-          return prompts.map(() => "");
-        }
-        case "totp": {
-          const answer = await channel.ask({
+      if (decision.kind === "auto") return decision.responses;
+      if (decision.kind === "browser") {
+        await channel.ask(decision);
+        return prompts.map(() => "");
+      }
+      const answers = new Map<number, string>();
+      for (const index of questionsToAsk(
+        prompts,
+        decision.promptIndex,
+        host.password,
+      )) {
+        const { prompt, echo } = prompts[index];
+        const recognized = index === decision.promptIndex;
+        if (recognized && decision.kind === "totp") {
+          const code = await channel.ask({
             kind: "totp",
-            prompt: prompts[decision.promptIndex].prompt,
+            prompt,
             retry: totpAsked,
           });
           totpAsked = true;
-          return responsesWithAnswer(
-            prompts,
-            decision.promptIndex,
-            (answer ?? "").trim(),
-            host.password,
-          );
+          answers.set(index, (code ?? "").trim());
+          continue;
         }
-        case "input": {
-          const prompt = prompts[decision.promptIndex];
-          const answer = await channel.ask({
-            kind: "input",
-            prompt: prompt.prompt,
-            echo: prompt.echo,
-            isPush: decision.isPush,
-          });
-          return responsesWithAnswer(
-            prompts,
-            decision.promptIndex,
-            (answer ?? "").trim(),
-            host.password,
-          );
-        }
+        const answer = await channel.ask({
+          kind: "input",
+          prompt,
+          echo: echo === true,
+          isPush: recognized && decision.kind === "input" && decision.isPush,
+        });
+        answers.set(index, answer ?? "");
       }
+      return responsesWithAnswers(prompts, answers, host.password);
     };
 
     ask().then(finish, () => finish(prompts.map(() => "")));

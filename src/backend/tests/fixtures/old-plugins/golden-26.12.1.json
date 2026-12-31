@@ -1,0 +1,3043 @@
+{
+  "madeFrom": "golden-sqlite",
+  "hostAuthTypes": ["credential", "key", "password"],
+  "hostOverrides": [
+    "core",
+    "host-metrics",
+    "process-manager",
+    "tunnels",
+    "wake-on-lan"
+  ],
+  "plugins": [
+    {
+      "id": "acme-ssl",
+      "state": "enabled",
+      "manifest": {
+        "id": "acme-ssl",
+        "name": "ACME Certificates",
+        "capabilities": [
+          "system:tls",
+          "kv:own",
+          "secrets:own",
+          "network:outbound",
+          "network:serve",
+          "notify:send",
+          "ui:surface",
+          "operations:provide",
+          "users:impersonate"
+        ],
+        "contributes": {
+          "settings": {
+            "admin": [
+              { "key": "status" },
+              { "key": "autoRenew", "default": false },
+              { "key": "domain", "default": "" },
+              { "key": "email", "default": "" },
+              { "key": "provider", "default": "letsencrypt" },
+              { "key": "directoryUrl", "default": "" },
+              { "key": "challengeType", "default": "http-01" },
+              { "key": "cloudflareToken" }
+            ]
+          }
+        }
+      },
+      "tables": [],
+      "settings": [],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "ai",
+      "state": "enabled",
+      "manifest": {
+        "id": "ai",
+        "name": "AI Assistant",
+        "capabilities": [
+          "hosts:read",
+          "hosts:write",
+          "credentials:use",
+          "ssh:connect",
+          "db:own",
+          "secrets:own",
+          "network:outbound",
+          "notify:send",
+          "network:serve",
+          "ui:surface",
+          "users:impersonate",
+          "users:read",
+          "events:core",
+          "process:spawn",
+          "operations:invoke",
+          "network:sockets",
+          "files:own"
+        ],
+        "contributes": {
+          "settings": {
+            "admin": [
+              { "key": "globallyEnabled", "default": false },
+              {
+                "key": "privateEndpoints",
+                "default": "localhost\n127.0.0.1\n::1\nhost.docker.internal"
+              },
+              { "key": "opsConcurrency", "default": 8 },
+              { "key": "opsCommandTimeout", "default": 120 },
+              { "key": "opsOutputLimit", "default": 4000 },
+              { "key": "autoOpsPaused", "default": false },
+              { "key": "autoOpsRunsPerHour", "default": 6 },
+              { "key": "autoOpsRunTokens", "default": 200000 },
+              { "key": "autoOpsDailyTokens", "default": 2000000 },
+              { "key": "assetsDailyCollect", "default": true },
+              { "key": "assetsCollectTime", "default": "03:00" },
+              { "key": "assetsCollector", "default": "" },
+              { "key": "assetsAnnotateAfterCollect", "default": true },
+              { "key": "assetsAnnotateRunTokens", "default": 200000 },
+              { "key": "assetsAnnotateProvider", "default": 0 },
+              { "key": "assetsAnnotateModel", "default": "" },
+              { "key": "exposureRetentionDays", "default": 90 }
+            ],
+            "user": [
+              { "key": "enabled", "default": false },
+              { "key": "allowReadOnlyCommands", "default": false },
+              { "key": "providers" },
+              { "key": "usage" },
+              { "key": "autoOpsPreferences", "default": {} },
+              { "key": "companionAutoOpen", "default": false },
+              { "key": "companionSide", "default": "right" },
+              { "key": "companionSize", "default": 400 },
+              { "key": "companionEdgeButton", "default": true }
+            ],
+            "host": {
+              "fields": [
+                { "key": "enableAiAssistant", "default": false },
+                { "key": "showPanel", "default": true }
+              ]
+            }
+          }
+        }
+      },
+      "tables": [
+        { "name": "p_ai_providers", "rows": 1 },
+        { "name": "p_ai_conversations", "rows": 0 },
+        { "name": "p_ai_messages", "rows": 0 },
+        { "name": "p_ai_proposals", "rows": 0 },
+        { "name": "p_ai_agent_sessions", "rows": 0 },
+        { "name": "p_ai_agent_events", "rows": 0 },
+        { "name": "p_ai_agent_queue", "rows": 0 },
+        { "name": "p_ai_ops_runs", "rows": 0 },
+        { "name": "p_ai_cli_runs", "rows": 0 },
+        { "name": "p_ai_usage", "rows": 0 },
+        { "name": "p_ai_task_runs", "rows": 0 },
+        { "name": "p_ai_preset_links", "rows": 0 },
+        { "name": "p_ai_task_presets", "rows": 0 },
+        { "name": "p_ai_assets", "rows": 0 },
+        { "name": "p_ai_asset_edges", "rows": 0 },
+        { "name": "p_ai_asset_runs", "rows": 0 },
+        { "name": "p_ai_zones", "rows": 1 },
+        { "name": "p_ai_exposure_observations", "rows": 0 },
+        { "name": "p_ai_exposure_entries", "rows": 0 },
+        { "name": "p_ai_exposure_changes", "rows": 0 }
+      ],
+      "settings": [
+        {
+          "scope": "admin",
+          "key": "globallyEnabled",
+          "value": "true",
+          "encrypted": false
+        },
+        {
+          "scope": "admin",
+          "key": "opsConcurrency",
+          "value": "9",
+          "encrypted": false
+        },
+        {
+          "scope": "admin",
+          "key": "opsCommandTimeout",
+          "value": "121",
+          "encrypted": false
+        },
+        {
+          "scope": "admin",
+          "key": "opsOutputLimit",
+          "value": "4001",
+          "encrypted": false
+        },
+        {
+          "scope": "admin",
+          "key": "autoOpsPaused",
+          "value": "true",
+          "encrypted": false
+        },
+        {
+          "scope": "admin",
+          "key": "autoOpsRunsPerHour",
+          "value": "7",
+          "encrypted": false
+        },
+        {
+          "scope": "admin",
+          "key": "autoOpsRunTokens",
+          "value": "200001",
+          "encrypted": false
+        },
+        {
+          "scope": "admin",
+          "key": "autoOpsDailyTokens",
+          "value": "2000001",
+          "encrypted": false
+        },
+        {
+          "scope": "admin",
+          "key": "assetsDailyCollect",
+          "value": "false",
+          "encrypted": false
+        },
+        {
+          "scope": "admin",
+          "key": "assetsAnnotateAfterCollect",
+          "value": "false",
+          "encrypted": false
+        },
+        {
+          "scope": "admin",
+          "key": "assetsAnnotateRunTokens",
+          "value": "200001",
+          "encrypted": false
+        },
+        {
+          "scope": "admin",
+          "key": "assetsAnnotateProvider",
+          "value": "1",
+          "encrypted": false
+        },
+        {
+          "scope": "admin",
+          "key": "exposureRetentionDays",
+          "value": "91",
+          "encrypted": false
+        },
+        {
+          "scope": "secret",
+          "key": "provider:1",
+          "value": "sealed",
+          "encrypted": true
+        },
+        {
+          "scope": "user",
+          "key": "enabled",
+          "value": "true",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "allowReadOnlyCommands",
+          "value": "true",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionAutoOpen",
+          "value": "true",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSide",
+          "value": "\"left\"",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSize",
+          "value": "401",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionEdgeButton",
+          "value": "false",
+          "encrypted": false
+        }
+      ],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "ansible",
+      "state": "enabled",
+      "manifest": {
+        "id": "ansible",
+        "name": "Ansible",
+        "capabilities": [
+          "hosts:read",
+          "credentials:use",
+          "credentials:read",
+          "ssh:connect",
+          "network:serve",
+          "ui:surface",
+          "operations:provide",
+          "kv:own",
+          "notify:send"
+        ],
+        "contributes": {
+          "settings": {
+            "host": {
+              "fields": [
+                { "key": "projectDir", "default": "~/ansible" },
+                { "key": "vaultPasswordFile", "default": "" },
+                { "key": "readOnly", "default": false },
+                { "key": "alertRuns", "default": true }
+              ]
+            }
+          }
+        }
+      },
+      "tables": [],
+      "settings": [],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "audit-tools",
+      "state": "enabled",
+      "manifest": {
+        "id": "audit-tools",
+        "name": "Audit Tools",
+        "env": [
+          { "name": "AUDIT_LOG_FORWARD_URL" },
+          { "name": "AUDIT_LOG_FORWARD_TOKEN" }
+        ],
+        "capabilities": [
+          "audit:read",
+          "network:outbound",
+          "network:serve",
+          "kv:own",
+          "ui:surface",
+          "notify:send"
+        ],
+        "contributes": {
+          "settings": {
+            "admin": [
+              { "key": "url", "default": "" },
+              { "key": "token" },
+              { "key": "alertOnFailure", "default": true }
+            ]
+          }
+        }
+      },
+      "tables": [],
+      "settings": [
+        {
+          "scope": "admin",
+          "key": "alertOnFailure",
+          "value": "false",
+          "encrypted": false
+        }
+      ],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "automations",
+      "state": "enabled",
+      "manifest": {
+        "id": "automations",
+        "name": "Automations",
+        "dependencies": { "snippets": "^1.0.0" },
+        "capabilities": [
+          "hosts:read",
+          "credentials:use",
+          "credentials:read",
+          "ssh:connect",
+          "db:own",
+          "events:core",
+          "notify:send",
+          "network:outbound",
+          "network:serve",
+          "settings:read-core",
+          "ui:surface",
+          "users:impersonate",
+          "operations:invoke",
+          "operations:provide"
+        ],
+        "contributes": {
+          "settings": {
+            "user": [
+              { "key": "alwaysShowActions", "default": false },
+              { "key": "companionAutoOpen", "default": false },
+              { "key": "companionSide", "default": "right" },
+              { "key": "companionSize", "default": 320 },
+              { "key": "companionEdgeButton", "default": true }
+            ],
+            "host": { "fields": [{ "key": "showPanel", "default": true }] }
+          }
+        }
+      },
+      "tables": [
+        { "name": "p_automations_automations", "rows": 1 },
+        { "name": "p_automations_trigger_state", "rows": 0 },
+        { "name": "p_automations_schedules", "rows": 1 },
+        { "name": "p_automations_runs", "rows": 0 },
+        { "name": "p_automations_run_steps", "rows": 0 },
+        { "name": "p_automations_channels", "rows": 0 },
+        { "name": "p_automations_host_maintenance", "rows": 0 }
+      ],
+      "settings": [
+        {
+          "scope": "user",
+          "key": "alwaysShowActions",
+          "value": "true",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionAutoOpen",
+          "value": "true",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSide",
+          "value": "\"left\"",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSize",
+          "value": "321",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionEdgeButton",
+          "value": "false",
+          "encrypted": false
+        }
+      ],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "backups",
+      "state": "enabled",
+      "manifest": {
+        "id": "backups",
+        "name": "Backups",
+        "capabilities": [
+          "hosts:read",
+          "credentials:use",
+          "ssh:connect",
+          "network:serve",
+          "db:own",
+          "secrets:own",
+          "notify:send",
+          "users:impersonate",
+          "ui:surface",
+          "operations:provide"
+        ],
+        "contributes": {
+          "settings": {
+            "user": [
+              { "key": "companionAutoOpen", "default": false },
+              { "key": "companionSide", "default": "right" },
+              { "key": "companionSize", "default": 380 },
+              { "key": "companionEdgeButton", "default": true }
+            ],
+            "host": { "fields": [{ "key": "showPanel", "default": false }] }
+          }
+        }
+      },
+      "tables": [
+        { "name": "p_backups_repositories", "rows": 2 },
+        { "name": "p_backups_jobs", "rows": 1 },
+        { "name": "p_backups_runs", "rows": 0 }
+      ],
+      "settings": [
+        {
+          "scope": "user",
+          "key": "companionAutoOpen",
+          "value": "true",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSide",
+          "value": "\"left\"",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSize",
+          "value": "381",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionEdgeButton",
+          "value": "false",
+          "encrypted": false
+        }
+      ],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "certificates",
+      "state": "enabled",
+      "manifest": {
+        "id": "certificates",
+        "name": "Certificates",
+        "capabilities": [
+          "hosts:read",
+          "credentials:use",
+          "credentials:read",
+          "ssh:connect",
+          "network:serve",
+          "users:impersonate",
+          "ui:surface",
+          "operations:provide",
+          "kv:own",
+          "notify:send"
+        ],
+        "contributes": {
+          "settings": {
+            "user": [
+              { "key": "companionAutoOpen", "default": false },
+              { "key": "companionSide", "default": "right" },
+              { "key": "companionSize", "default": 380 },
+              { "key": "companionEdgeButton", "default": true }
+            ],
+            "host": {
+              "fields": [
+                { "key": "useSudo", "default": true },
+                { "key": "readOnly", "default": false },
+                { "key": "expiryWarnDays", "default": 14 },
+                { "key": "showPanel", "default": true }
+              ]
+            }
+          }
+        }
+      },
+      "tables": [],
+      "settings": [
+        {
+          "scope": "user",
+          "key": "companionAutoOpen",
+          "value": "true",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSide",
+          "value": "\"left\"",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSize",
+          "value": "381",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionEdgeButton",
+          "value": "false",
+          "encrypted": false
+        }
+      ],
+      "kv": [{ "key": "sent", "value": "{}" }],
+      "files": []
+    },
+    {
+      "id": "cloud-providers",
+      "state": "enabled",
+      "manifest": {
+        "id": "cloud-providers",
+        "name": "Cloud Providers",
+        "capabilities": [
+          "db:own",
+          "secrets:own",
+          "network:outbound",
+          "network:serve",
+          "ui:surface",
+          "hosts:read",
+          "hosts:write",
+          "credentials:use",
+          "users:impersonate",
+          "notify:send",
+          "operations:provide"
+        ]
+      },
+      "tables": [
+        { "name": "p_cloud_providers_accounts", "rows": 1 },
+        { "name": "p_cloud_providers_instances", "rows": 0 }
+      ],
+      "settings": [],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "credential-tools",
+      "state": "enabled",
+      "manifest": {
+        "id": "credential-tools",
+        "name": "Credential Tools",
+        "capabilities": [
+          "network:serve",
+          "hosts:read",
+          "credentials:use",
+          "credentials:read",
+          "ssh:connect",
+          "ui:surface",
+          "operations:provide"
+        ]
+      },
+      "tables": [],
+      "settings": [],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "cron",
+      "state": "enabled",
+      "manifest": {
+        "id": "cron",
+        "name": "Cron",
+        "capabilities": [
+          "hosts:read",
+          "credentials:use",
+          "credentials:read",
+          "ssh:connect",
+          "network:serve",
+          "ui:surface",
+          "operations:provide"
+        ],
+        "contributes": {
+          "settings": {
+            "host": {
+              "fields": [
+                { "key": "useSudo", "default": true },
+                { "key": "readOnly", "default": false }
+              ]
+            }
+          }
+        }
+      },
+      "tables": [],
+      "settings": [],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "databases",
+      "state": "enabled",
+      "manifest": {
+        "id": "databases",
+        "name": "Databases",
+        "capabilities": [
+          "hosts:read",
+          "credentials:use",
+          "ssh:connect",
+          "network:serve",
+          "ui:surface",
+          "db:own",
+          "secrets:own",
+          "operations:provide"
+        ],
+        "contributes": {
+          "settings": {
+            "user": [
+              { "key": "companionAutoOpen", "default": false },
+              { "key": "companionSide", "default": "right" },
+              { "key": "companionSize", "default": 480 },
+              { "key": "companionEdgeButton", "default": true }
+            ],
+            "host": { "fields": [{ "key": "showPanel", "default": true }] }
+          }
+        }
+      },
+      "tables": [{ "name": "p_databases_connections", "rows": 0 }],
+      "settings": [
+        {
+          "scope": "user",
+          "key": "companionAutoOpen",
+          "value": "true",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSide",
+          "value": "\"left\"",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSize",
+          "value": "481",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionEdgeButton",
+          "value": "false",
+          "encrypted": false
+        }
+      ],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "dns",
+      "state": "enabled",
+      "manifest": {
+        "id": "dns",
+        "name": "DNS",
+        "capabilities": [
+          "db:own",
+          "kv:own",
+          "secrets:own",
+          "network:outbound",
+          "network:probe",
+          "network:serve",
+          "ui:surface",
+          "hosts:read",
+          "users:impersonate",
+          "events:core",
+          "notify:send",
+          "operations:provide"
+        ]
+      },
+      "tables": [
+        { "name": "p_dns_accounts", "rows": 1 },
+        { "name": "p_dns_snapshots", "rows": 0 },
+        { "name": "p_dns_domains", "rows": 0 },
+        { "name": "p_dns_links", "rows": 0 }
+      ],
+      "settings": [],
+      "kv": [{ "key": "daily:last", "value": "1797031218531" }],
+      "files": []
+    },
+    {
+      "id": "firewall",
+      "state": "enabled",
+      "manifest": {
+        "id": "firewall",
+        "name": "Firewall",
+        "capabilities": [
+          "hosts:read",
+          "credentials:use",
+          "ssh:connect",
+          "network:serve",
+          "db:own",
+          "notify:send",
+          "users:impersonate",
+          "ui:surface",
+          "operations:provide"
+        ],
+        "contributes": {
+          "settings": {
+            "user": [
+              { "key": "companionAutoOpen", "default": false },
+              { "key": "companionSide", "default": "right" },
+              { "key": "companionSize", "default": 360 },
+              { "key": "companionEdgeButton", "default": true }
+            ],
+            "host": {
+              "fields": [
+                { "key": "useSudo", "default": true },
+                { "key": "readOnly", "default": false },
+                { "key": "sshGuard", "default": true },
+                { "key": "rollbackSeconds", "default": 60 },
+                { "key": "confirmAll", "default": false },
+                { "key": "showPanel", "default": true }
+              ]
+            }
+          }
+        }
+      },
+      "tables": [
+        { "name": "p_firewall_pending", "rows": 0 },
+        { "name": "p_firewall_rulesets", "rows": 1 },
+        { "name": "p_firewall_ruleset_hosts", "rows": 2 },
+        { "name": "p_firewall_watches", "rows": 0 }
+      ],
+      "settings": [
+        {
+          "scope": "user",
+          "key": "companionAutoOpen",
+          "value": "true",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSide",
+          "value": "\"left\"",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSize",
+          "value": "361",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionEdgeButton",
+          "value": "false",
+          "encrypted": false
+        }
+      ],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "fleets",
+      "state": "enabled",
+      "manifest": {
+        "id": "fleets",
+        "name": "Fleets",
+        "capabilities": [
+          "hosts:read",
+          "hosts:write",
+          "credentials:use",
+          "credentials:read",
+          "ssh:connect",
+          "db:own",
+          "network:serve",
+          "ui:surface",
+          "operations:provide"
+        ],
+        "contributes": {
+          "settings": {
+            "admin": [
+              { "key": "connectRetries", "default": 2 },
+              { "key": "connectRetryDelay", "default": 5 }
+            ],
+            "user": [{ "key": "alwaysShowActions", "default": false }]
+          }
+        }
+      },
+      "tables": [
+        { "name": "p_fleets_fleets", "rows": 1 },
+        { "name": "p_fleets_members", "rows": 0 },
+        { "name": "p_fleets_inventory", "rows": 0 }
+      ],
+      "settings": [
+        {
+          "scope": "admin",
+          "key": "connectRetries",
+          "value": "3",
+          "encrypted": false
+        },
+        {
+          "scope": "admin",
+          "key": "connectRetryDelay",
+          "value": "6",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "alwaysShowActions",
+          "value": "true",
+          "encrypted": false
+        }
+      ],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "git",
+      "state": "enabled",
+      "manifest": {
+        "id": "git",
+        "name": "Git",
+        "capabilities": [
+          "hosts:read",
+          "credentials:use",
+          "credentials:read",
+          "ssh:connect",
+          "network:serve",
+          "users:impersonate",
+          "ui:surface",
+          "operations:provide",
+          "kv:own",
+          "notify:send"
+        ],
+        "contributes": {
+          "settings": {
+            "user": [
+              { "key": "companionAutoOpen", "default": false },
+              { "key": "companionSide", "default": "right" },
+              { "key": "companionSize", "default": 360 },
+              { "key": "companionEdgeButton", "default": true }
+            ],
+            "host": {
+              "fields": [
+                { "key": "repoRoots" },
+                { "key": "useSudo", "default": false },
+                { "key": "readOnly", "default": false },
+                { "key": "showPanel", "default": true }
+              ]
+            }
+          }
+        }
+      },
+      "tables": [],
+      "settings": [
+        {
+          "scope": "user",
+          "key": "companionAutoOpen",
+          "value": "true",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSide",
+          "value": "\"left\"",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSize",
+          "value": "361",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionEdgeButton",
+          "value": "false",
+          "encrypted": false
+        }
+      ],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "host-layout",
+      "state": "enabled",
+      "manifest": {
+        "id": "host-layout",
+        "name": "Host Layout",
+        "capabilities": ["ui:layout", "ui:surface"],
+        "contributes": { "layouts": [{ "id": "host" }] }
+      },
+      "tables": [],
+      "settings": [],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "hosts-config",
+      "state": "enabled",
+      "manifest": {
+        "id": "hosts-config",
+        "name": "Hosts Config",
+        "env": [{ "name": "TERMIX_HOSTS_CONFIG" }],
+        "capabilities": [
+          "db:own",
+          "hosts:read",
+          "hosts:write",
+          "hosts:lock",
+          "credentials:use",
+          "users:impersonate",
+          "network:serve",
+          "ui:surface",
+          "notify:send",
+          "operations:provide",
+          "config:secrets"
+        ],
+        "contributes": {
+          "settings": {
+            "admin": [
+              { "key": "status" },
+              { "key": "alertOnError", "default": true }
+            ]
+          }
+        }
+      },
+      "tables": [{ "name": "p_hosts_config_hosts", "rows": 0 }],
+      "settings": [],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "ip-kvm",
+      "state": "enabled",
+      "manifest": {
+        "id": "ip-kvm",
+        "name": "IP-KVM",
+        "capabilities": [
+          "db:own",
+          "events:core",
+          "hosts:read",
+          "network:sockets",
+          "network:outbound",
+          "network:serve",
+          "notify:send",
+          "operations:provide",
+          "secrets:own",
+          "ui:surface",
+          "users:impersonate"
+        ],
+        "contributes": {
+          "settings": {
+            "admin": [{ "key": "maxSessionMinutes", "default": 240 }]
+          }
+        }
+      },
+      "tables": [{ "name": "p_ip_kvm_devices", "rows": 1 }],
+      "settings": [
+        {
+          "scope": "admin",
+          "key": "maxSessionMinutes",
+          "value": "241",
+          "encrypted": false
+        }
+      ],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "kubernetes",
+      "state": "enabled",
+      "manifest": {
+        "id": "kubernetes",
+        "name": "Kubernetes",
+        "capabilities": [
+          "hosts:read",
+          "credentials:use",
+          "ssh:connect",
+          "network:serve",
+          "ui:surface",
+          "events:core",
+          "kv:own",
+          "notify:send",
+          "users:impersonate",
+          "operations:provide"
+        ],
+        "contributes": {
+          "settings": {
+            "user": [
+              { "key": "companionAutoOpen", "default": false },
+              { "key": "companionSide", "default": "right" },
+              { "key": "companionSize", "default": 380 },
+              { "key": "companionEdgeButton", "default": true }
+            ],
+            "host": {
+              "fields": [
+                { "key": "kubectlFlavor", "default": "kubectl" },
+                { "key": "kubeconfig", "default": "" },
+                { "key": "context", "default": "" },
+                { "key": "namespace", "default": "" },
+                { "key": "useSudo", "default": false },
+                { "key": "alertProblems", "default": false },
+                { "key": "readOnly", "default": false },
+                { "key": "showPanel", "default": true }
+              ]
+            }
+          }
+        }
+      },
+      "tables": [],
+      "settings": [
+        {
+          "scope": "user",
+          "key": "companionAutoOpen",
+          "value": "true",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSide",
+          "value": "\"left\"",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSize",
+          "value": "381",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionEdgeButton",
+          "value": "false",
+          "encrypted": false
+        }
+      ],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "ldap",
+      "state": "enabled",
+      "manifest": {
+        "id": "ldap",
+        "name": "LDAP",
+        "capabilities": [
+          "db:own",
+          "secrets:own",
+          "network:serve",
+          "auth:provide",
+          "ui:surface",
+          "network:sockets"
+        ],
+        "contributes": {
+          "settings": { "admin": [{ "key": "providers" }] },
+          "auth": { "loginMethods": ["ldap"] }
+        }
+      },
+      "tables": [{ "name": "p_ldap_providers", "rows": 1 }],
+      "settings": [],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "log-search",
+      "state": "enabled",
+      "manifest": {
+        "id": "log-search",
+        "name": "Log Search",
+        "capabilities": [
+          "hosts:read",
+          "credentials:use",
+          "credentials:read",
+          "ssh:connect",
+          "network:serve",
+          "ui:surface",
+          "operations:provide",
+          "db:own",
+          "notify:send",
+          "users:impersonate"
+        ],
+        "contributes": {
+          "settings": {
+            "user": [
+              { "key": "companionAutoOpen", "default": false },
+              { "key": "companionSide", "default": "right" },
+              { "key": "companionSize", "default": 420 },
+              { "key": "companionEdgeButton", "default": true }
+            ],
+            "host": {
+              "fields": [
+                { "key": "useSudo", "default": true },
+                { "key": "logPaths", "default": "" },
+                { "key": "showPanel", "default": true }
+              ]
+            }
+          }
+        }
+      },
+      "tables": [{ "name": "p_log_search_saved", "rows": 1 }],
+      "settings": [
+        {
+          "scope": "user",
+          "key": "companionAutoOpen",
+          "value": "true",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSide",
+          "value": "\"left\"",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSize",
+          "value": "421",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionEdgeButton",
+          "value": "false",
+          "encrypted": false
+        }
+      ],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "login-security",
+      "state": "enabled",
+      "manifest": {
+        "id": "login-security",
+        "name": "Login Security",
+        "capabilities": [
+          "auth:policy",
+          "hosts:connect-policy",
+          "network:serve",
+          "ui:surface",
+          "kv:own",
+          "notify:send",
+          "events:core"
+        ],
+        "contributes": {
+          "settings": {
+            "admin": [
+              { "key": "idleTimeoutMinutes", "default": 0 },
+              { "key": "maxSessionHours", "default": 0 },
+              { "key": "rememberDevice", "default": true },
+              { "key": "newDeviceNotice", "default": true },
+              { "key": "secondFactor", "default": "off" },
+              { "key": "applyToExternal", "default": false },
+              { "key": "factors" },
+              { "key": "connectFactor", "default": "off" },
+              { "key": "connectFactorMinutes", "default": 60 }
+            ],
+            "user": [{ "key": "newDeviceNotice", "default": true }],
+            "host": { "fields": [] }
+          }
+        }
+      },
+      "tables": [],
+      "settings": [
+        {
+          "scope": "admin",
+          "key": "idleTimeoutMinutes",
+          "value": "480",
+          "encrypted": false
+        },
+        {
+          "scope": "admin",
+          "key": "newDeviceNotice",
+          "value": "false",
+          "encrypted": false
+        }
+      ],
+      "kv": [
+        { "key": "devices:1YKbQkDuLQ2sjb8NgimlE", "value": "\"long value\"" },
+        { "key": "devices:FbIg4H8Ozg7rDCS5-98AH", "value": "\"long value\"" },
+        { "key": "devices:RGHarCnRTGsZrnzMLz9BO", "value": "\"long value\"" },
+        { "key": "devices:T5uQQsEYn3ZitiDIcoVnt", "value": "\"long value\"" }
+      ],
+      "files": []
+    },
+    {
+      "id": "network-devices",
+      "state": "enabled",
+      "manifest": {
+        "id": "network-devices",
+        "name": "Network Devices",
+        "capabilities": [
+          "db:own",
+          "secrets:own",
+          "network:outbound",
+          "network:sockets",
+          "network:serve",
+          "ui:surface",
+          "notify:send",
+          "operations:provide"
+        ]
+      },
+      "tables": [
+        { "name": "p_network_devices_devices", "rows": 1 },
+        { "name": "p_network_devices_configs", "rows": 0 }
+      ],
+      "settings": [],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "network-topology",
+      "state": "enabled",
+      "manifest": {
+        "id": "network-topology",
+        "name": "Network Topology",
+        "capabilities": [
+          "db:own",
+          "network:serve",
+          "ui:surface",
+          "operations:provide"
+        ]
+      },
+      "tables": [{ "name": "p_network_topology_graphs", "rows": 0 }],
+      "settings": [],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "notes",
+      "state": "enabled",
+      "manifest": {
+        "id": "notes",
+        "name": "Notes",
+        "capabilities": [
+          "hosts:read",
+          "events:core",
+          "network:serve",
+          "ui:surface",
+          "db:own",
+          "operations:provide"
+        ],
+        "contributes": {
+          "settings": {
+            "user": [
+              { "key": "companionAutoOpen", "default": false },
+              { "key": "companionSide", "default": "right" },
+              { "key": "companionSize", "default": 420 },
+              { "key": "companionEdgeButton", "default": true }
+            ],
+            "host": { "fields": [{ "key": "showPanel", "default": true }] }
+          }
+        }
+      },
+      "tables": [{ "name": "p_notes_notes", "rows": 2 }],
+      "settings": [
+        {
+          "scope": "user",
+          "key": "companionAutoOpen",
+          "value": "true",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSide",
+          "value": "\"left\"",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSize",
+          "value": "421",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionEdgeButton",
+          "value": "false",
+          "encrypted": false
+        }
+      ],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "object-storage",
+      "state": "enabled",
+      "manifest": {
+        "id": "object-storage",
+        "name": "Object Storage",
+        "capabilities": [
+          "db:own",
+          "kv:own",
+          "secrets:own",
+          "network:outbound",
+          "network:serve",
+          "ui:surface",
+          "notify:send",
+          "operations:provide"
+        ]
+      },
+      "tables": [
+        { "name": "p_object_storage_accounts", "rows": 1 },
+        { "name": "p_object_storage_usage", "rows": 0 },
+        { "name": "p_object_storage_limits", "rows": 0 }
+      ],
+      "settings": [],
+      "kv": [
+        { "key": "down:1", "value": "true" },
+        { "key": "scan:last", "value": "\"2026-12-11\"" }
+      ],
+      "files": []
+    },
+    {
+      "id": "operations-center",
+      "state": "enabled",
+      "manifest": {
+        "id": "operations-center",
+        "name": "Operations Center",
+        "capabilities": [
+          "db:own",
+          "hosts:read",
+          "kv:own",
+          "network:serve",
+          "notify:send",
+          "operations:approve",
+          "operations:invoke",
+          "secrets:own",
+          "ui:surface",
+          "users:impersonate"
+        ],
+        "contributes": {
+          "settings": {
+            "admin": [{ "key": "mcpEnabled", "default": false }],
+            "user": [
+              { "key": "attentionDot", "default": true },
+              { "key": "hostPageLayout", "default": null },
+              { "key": "hostPageLayouts", "default": {} },
+              { "key": "opsOverviewLayout", "default": null }
+            ]
+          }
+        }
+      },
+      "tables": [
+        { "name": "p_operations_center_rules", "rows": 2, "userRows": 0 },
+        { "name": "p_operations_center_batches", "rows": 0 },
+        { "name": "p_operations_center_batch_targets", "rows": 0 },
+        { "name": "p_operations_center_baselines", "rows": 0 },
+        { "name": "p_operations_center_baseline_results", "rows": 0 }
+      ],
+      "settings": [
+        {
+          "scope": "admin",
+          "key": "mcpEnabled",
+          "value": "true",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "attentionDot",
+          "value": "false",
+          "encrypted": false
+        }
+      ],
+      "kv": [{ "key": "rulesSeeded", "value": "true" }],
+      "files": []
+    },
+    {
+      "id": "opkssh",
+      "state": "enabled",
+      "manifest": {
+        "id": "opkssh",
+        "name": "OPKSSH",
+        "env": [
+          { "name": "OPKSSH_VERSION" },
+          { "name": "OPKSSH_SHA256" },
+          { "name": "OPKSSH_SHA256_AMD64" },
+          { "name": "OPKSSH_SHA256_ARM64" },
+          { "name": "OPKSSH_BUNDLED_DIR" }
+        ],
+        "capabilities": [
+          "db:own",
+          "files:own",
+          "secrets:own",
+          "hosts:read",
+          "process:spawn",
+          "network:outbound",
+          "network:serve",
+          "auth:provide",
+          "ui:surface",
+          "network:sockets"
+        ],
+        "contributes": {
+          "settings": { "admin": [{ "key": "redirectUri" }] },
+          "auth": { "sshAuthTypes": ["opkssh"] }
+        }
+      },
+      "tables": [{ "name": "p_opkssh_tokens", "rows": 0 }],
+      "settings": [],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "original-layout",
+      "state": "enabled",
+      "manifest": {
+        "id": "original-layout",
+        "name": "Original Layout",
+        "capabilities": ["ui:layout", "ui:surface", "ui:theme"],
+        "contributes": {
+          "settings": { "user": [{ "key": "hostRows", "default": {} }] },
+          "layouts": [{ "id": "original" }],
+          "themes": [{ "id": "original-dark" }, { "id": "original-light" }]
+        }
+      },
+      "tables": [],
+      "settings": [],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "out-of-band",
+      "state": "enabled",
+      "manifest": {
+        "id": "out-of-band",
+        "name": "Out-of-band",
+        "capabilities": [
+          "credentials:use",
+          "db:own",
+          "events:core",
+          "hosts:read",
+          "network:outbound",
+          "network:serve",
+          "notify:send",
+          "operations:provide",
+          "process:spawn",
+          "secrets:own",
+          "ssh:connect",
+          "ui:surface",
+          "users:impersonate"
+        ],
+        "contributes": {
+          "settings": {
+            "admin": [{ "key": "allowServerIpmitool", "default": true }]
+          }
+        }
+      },
+      "tables": [{ "name": "p_out_of_band_devices", "rows": 1 }],
+      "settings": [
+        {
+          "scope": "admin",
+          "key": "allowServerIpmitool",
+          "value": "false",
+          "encrypted": false
+        }
+      ],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "package-manager",
+      "state": "enabled",
+      "manifest": {
+        "id": "package-manager",
+        "name": "Packages",
+        "capabilities": [
+          "hosts:read",
+          "credentials:use",
+          "credentials:read",
+          "ssh:connect",
+          "network:serve",
+          "ui:surface",
+          "operations:provide",
+          "kv:own",
+          "notify:send"
+        ],
+        "contributes": {
+          "settings": {
+            "user": [
+              { "key": "companionAutoOpen", "default": false },
+              { "key": "companionSide", "default": "right" },
+              { "key": "companionSize", "default": 380 },
+              { "key": "companionEdgeButton", "default": true }
+            ],
+            "host": {
+              "fields": [
+                { "key": "useSudo", "default": true },
+                { "key": "readOnly", "default": false },
+                { "key": "showPanel", "default": true },
+                { "key": "alertUpdates", "default": false }
+              ]
+            }
+          }
+        }
+      },
+      "tables": [],
+      "settings": [
+        {
+          "scope": "user",
+          "key": "companionAutoOpen",
+          "value": "true",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSide",
+          "value": "\"left\"",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSize",
+          "value": "381",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionEdgeButton",
+          "value": "false",
+          "encrypted": false
+        }
+      ],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "privileged-access",
+      "state": "enabled",
+      "manifest": {
+        "id": "privileged-access",
+        "name": "Privileged Access",
+        "capabilities": [
+          "hosts:read",
+          "hosts:connect-policy",
+          "db:own",
+          "db:core-refs",
+          "network:serve",
+          "ui:surface",
+          "notify:send",
+          "operations:provide",
+          "users:impersonate",
+          "events:core"
+        ],
+        "contributes": {
+          "settings": {
+            "admin": [
+              { "key": "pendingHours", "default": 24 },
+              { "key": "alertBypass", "default": true }
+            ],
+            "host": {
+              "fields": [
+                { "key": "approverRoles", "default": "" },
+                { "key": "maxHours", "default": 4 },
+                { "key": "requireReason", "default": true },
+                { "key": "requireTicket", "default": false },
+                { "key": "allowBackground", "default": false }
+              ]
+            }
+          }
+        }
+      },
+      "tables": [{ "name": "p_privileged_access_requests", "rows": 0 }],
+      "settings": [],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "process-manager",
+      "state": "enabled",
+      "manifest": {
+        "id": "process-manager",
+        "name": "Process Manager",
+        "capabilities": [
+          "hosts:read",
+          "credentials:use",
+          "credentials:read",
+          "ssh:connect",
+          "network:serve",
+          "db:own",
+          "notify:send",
+          "users:impersonate",
+          "ui:surface",
+          "operations:provide"
+        ],
+        "contributes": {
+          "settings": {
+            "user": [
+              { "key": "companionAutoOpen", "default": false },
+              { "key": "companionSide", "default": "right" },
+              { "key": "companionSize", "default": 360 },
+              { "key": "companionEdgeButton", "default": true }
+            ],
+            "host": {
+              "fields": [
+                { "key": "useSudo", "default": true },
+                { "key": "readOnly", "default": false },
+                { "key": "pm2User", "default": "" },
+                { "key": "showPanel", "default": true }
+              ]
+            }
+          }
+        }
+      },
+      "tables": [{ "name": "p_process_manager_watches", "rows": 1 }],
+      "settings": [
+        {
+          "scope": "host",
+          "key": "enableProcesses",
+          "value": "true",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionAutoOpen",
+          "value": "true",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSide",
+          "value": "\"left\"",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSize",
+          "value": "361",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionEdgeButton",
+          "value": "false",
+          "encrypted": false
+        }
+      ],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "proxmox",
+      "state": "enabled",
+      "manifest": {
+        "id": "proxmox",
+        "name": "Proxmox",
+        "capabilities": [
+          "hosts:read",
+          "hosts:write",
+          "credentials:use",
+          "credentials:read",
+          "ssh:connect",
+          "db:own",
+          "network:serve",
+          "ui:surface",
+          "kv:own",
+          "notify:send",
+          "users:impersonate",
+          "operations:provide"
+        ],
+        "contributes": {
+          "settings": {
+            "host": {
+              "fields": [
+                { "key": "enableProxmox" },
+                { "key": "proxmoxConfig" },
+                { "key": "enableProxmoxStats" },
+                { "key": "proxmoxStatsConfig" },
+                { "key": "alertGuests", "default": false }
+              ]
+            }
+          }
+        }
+      },
+      "tables": [
+        { "name": "p_proxmox_node_history", "rows": 0 },
+        { "name": "p_proxmox_stats_preferences", "rows": 0 }
+      ],
+      "settings": [],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "reverse-proxy",
+      "state": "enabled",
+      "manifest": {
+        "id": "reverse-proxy",
+        "name": "Reverse Proxy",
+        "capabilities": [
+          "hosts:read",
+          "db:own",
+          "network:serve",
+          "network:outbound",
+          "network:sockets",
+          "secrets:own",
+          "kv:own",
+          "notify:send",
+          "users:impersonate",
+          "ui:surface",
+          "operations:provide"
+        ],
+        "contributes": {
+          "settings": {
+            "admin": [
+              { "key": "httpPort", "default": 8081 },
+              { "key": "httpsPort", "default": 8444 },
+              { "key": "bindHost", "default": "0.0.0.0" },
+              { "key": "publicBaseUrl", "default": "" },
+              { "key": "acmeEmail", "default": "" },
+              { "key": "acmeStaging", "default": false },
+              { "key": "acmeDirectoryUrl", "default": "" },
+              { "key": "cookieHours", "default": 12 },
+              { "key": "endpointDomain", "default": "" }
+            ],
+            "host": {
+              "fields": [
+                { "key": "targetAddress" },
+                { "key": "defaultAccess", "default": "none" }
+              ]
+            }
+          }
+        }
+      },
+      "tables": [
+        { "name": "p_reverse_proxy_routes", "rows": 0 },
+        { "name": "p_reverse_proxy_certs", "rows": 0 }
+      ],
+      "settings": [],
+      "kv": [{ "key": "auth-key", "value": "\"long value\"" }],
+      "files": []
+    },
+    {
+      "id": "samba",
+      "state": "enabled",
+      "manifest": {
+        "id": "samba",
+        "name": "Samba Shares",
+        "capabilities": [
+          "hosts:read",
+          "credentials:use",
+          "ssh:connect",
+          "network:serve",
+          "ui:surface",
+          "operations:provide"
+        ],
+        "contributes": {
+          "settings": {
+            "user": [
+              { "key": "companionAutoOpen", "default": false },
+              { "key": "companionSide", "default": "right" },
+              { "key": "companionSize", "default": 380 },
+              { "key": "companionEdgeButton", "default": true }
+            ],
+            "host": { "fields": [{ "key": "showPanel", "default": true }] }
+          }
+        }
+      },
+      "tables": [],
+      "settings": [
+        {
+          "scope": "user",
+          "key": "companionAutoOpen",
+          "value": "true",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSide",
+          "value": "\"left\"",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSize",
+          "value": "381",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionEdgeButton",
+          "value": "false",
+          "encrypted": false
+        }
+      ],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "scim",
+      "state": "enabled",
+      "manifest": {
+        "id": "scim",
+        "name": "SCIM Provisioning",
+        "capabilities": [
+          "db:own",
+          "network:serve",
+          "ui:surface",
+          "users:read",
+          "users:write"
+        ],
+        "contributes": { "settings": { "admin": [{ "key": "connections" }] } }
+      },
+      "tables": [
+        { "name": "p_scim_connections", "rows": 0 },
+        { "name": "p_scim_users", "rows": 0 },
+        { "name": "p_scim_groups", "rows": 0 },
+        { "name": "p_scim_group_members", "rows": 0 },
+        { "name": "p_scim_events", "rows": 0 }
+      ],
+      "settings": [],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "secret-sources",
+      "state": "enabled",
+      "manifest": {
+        "id": "secret-sources",
+        "name": "Secret Sources",
+        "capabilities": [
+          "db:own",
+          "secrets:own",
+          "kv:own",
+          "network:outbound",
+          "network:serve",
+          "auth:provide",
+          "ui:surface",
+          "users:impersonate"
+        ],
+        "contributes": {
+          "settings": {
+            "admin": [
+              {
+                "key": "privateEndpoints",
+                "default": "localhost\n127.0.0.1\n::1\nhost.docker.internal"
+              }
+            ]
+          },
+          "auth": { "secretSchemes": ["op", "infisical", "bws", "vault", "bw"] }
+        }
+      },
+      "tables": [{ "name": "p_secret_sources_sources", "rows": 1 }],
+      "settings": [
+        {
+          "scope": "secret",
+          "key": "source:5393637c-5397-4f0f-b9ff-1c24ad5dfa4d",
+          "value": "sealed",
+          "encrypted": true
+        }
+      ],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "security-center",
+      "state": "enabled",
+      "manifest": {
+        "id": "security-center",
+        "name": "Security Center",
+        "capabilities": [
+          "hosts:read",
+          "hosts:write",
+          "credentials:use",
+          "credentials:read",
+          "credentials:write",
+          "ssh:connect",
+          "network:serve",
+          "network:outbound",
+          "db:own",
+          "kv:own",
+          "files:own",
+          "notify:send",
+          "users:impersonate",
+          "ui:surface",
+          "operations:provide"
+        ],
+        "contributes": {
+          "settings": {
+            "admin": [
+              { "key": "scanVulns", "default": true },
+              { "key": "osvUrl", "default": "https://api.osv.dev" },
+              { "key": "checkKev", "default": true }
+            ],
+            "user": [
+              { "key": "companionAutoOpen", "default": false },
+              { "key": "companionSide", "default": "right" },
+              { "key": "companionSize", "default": 380 },
+              { "key": "companionEdgeButton", "default": true }
+            ],
+            "host": {
+              "fields": [
+                { "key": "useSudo", "default": true },
+                { "key": "readOnly", "default": false },
+                { "key": "showPanel", "default": true }
+              ]
+            }
+          }
+        }
+      },
+      "tables": [
+        { "name": "p_security_center_hosts", "rows": 0 },
+        { "name": "p_security_center_events", "rows": 0 },
+        { "name": "p_security_center_ignores", "rows": 0 }
+      ],
+      "settings": [
+        {
+          "scope": "admin",
+          "key": "scanVulns",
+          "value": "false",
+          "encrypted": false
+        },
+        {
+          "scope": "admin",
+          "key": "checkKev",
+          "value": "false",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionAutoOpen",
+          "value": "true",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSide",
+          "value": "\"left\"",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSize",
+          "value": "381",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionEdgeButton",
+          "value": "false",
+          "encrypted": false
+        }
+      ],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "serial",
+      "state": "enabled",
+      "manifest": {
+        "id": "serial",
+        "name": "Serial",
+        "env": [{ "name": "LIBC" }],
+        "capabilities": ["network:serve", "device:serial", "ui:surface"]
+      },
+      "tables": [],
+      "settings": [],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "service-manager",
+      "state": "enabled",
+      "manifest": {
+        "id": "service-manager",
+        "name": "Services",
+        "capabilities": [
+          "hosts:read",
+          "credentials:use",
+          "ssh:connect",
+          "network:serve",
+          "db:own",
+          "notify:send",
+          "users:impersonate",
+          "ui:surface",
+          "operations:provide"
+        ],
+        "contributes": {
+          "settings": {
+            "user": [
+              { "key": "companionAutoOpen", "default": false },
+              { "key": "companionSide", "default": "right" },
+              { "key": "companionSize", "default": 360 },
+              { "key": "companionEdgeButton", "default": true }
+            ],
+            "host": {
+              "fields": [
+                { "key": "useSudo", "default": true },
+                { "key": "readOnly", "default": false },
+                { "key": "logPaths", "default": "/var/log" },
+                { "key": "showPanel", "default": true }
+              ]
+            }
+          }
+        }
+      },
+      "tables": [{ "name": "p_service_manager_watches", "rows": 0 }],
+      "settings": [
+        {
+          "scope": "user",
+          "key": "companionAutoOpen",
+          "value": "true",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSide",
+          "value": "\"left\"",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSize",
+          "value": "361",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionEdgeButton",
+          "value": "false",
+          "encrypted": false
+        }
+      ],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "session-recording",
+      "state": "enabled",
+      "manifest": {
+        "id": "session-recording",
+        "name": "Session Recording",
+        "capabilities": [
+          "hosts:read",
+          "db:own",
+          "files:own",
+          "network:serve",
+          "ui:surface",
+          "events:core",
+          "db:core-refs",
+          "operations:provide",
+          "secrets:own",
+          "notify:send",
+          "kv:own"
+        ],
+        "contributes": {
+          "settings": {
+            "admin": [
+              { "key": "retentionDays", "default": 30 },
+              { "key": "forceRecording", "default": "off" },
+              { "key": "encryptRecordings", "default": true },
+              { "key": "alertOnAccess", "default": "off" }
+            ],
+            "user": [{ "key": "alwaysShowActions", "default": false }],
+            "host": {
+              "fields": [{ "key": "includeOutputTimestamps", "default": false }]
+            }
+          }
+        }
+      },
+      "tables": [
+        { "name": "p_session_recording_session_recordings", "rows": 0 },
+        { "name": "p_session_recording_access", "rows": 0 },
+        { "name": "p_session_recording_rules", "rows": 9, "userRows": 1 }
+      ],
+      "settings": [],
+      "kv": [{ "key": "rules:seeded", "value": "true" }],
+      "files": []
+    },
+    {
+      "id": "session-sharing",
+      "state": "enabled",
+      "manifest": {
+        "id": "session-sharing",
+        "name": "Session Sharing",
+        "dependencies": { "ssh-terminal": "^1.0.0" },
+        "env": [{ "name": "REDIS_URL" }, { "name": "TERMIX_REDIS_PREFIX" }],
+        "capabilities": [
+          "hosts:read",
+          "db:own",
+          "network:serve",
+          "ui:surface",
+          "users:impersonate",
+          "db:core-refs",
+          "operations:provide"
+        ],
+        "contributes": {
+          "settings": {
+            "admin": [
+              { "key": "globallyEnabled", "default": true },
+              { "key": "publicUrl", "default": "" }
+            ],
+            "host": {
+              "fields": [{ "key": "allowSessionSharing", "default": true }]
+            }
+          }
+        }
+      },
+      "tables": [
+        { "name": "p_session_sharing_shares", "rows": 0 },
+        { "name": "p_session_sharing_share_participants", "rows": 0 },
+        { "name": "p_session_sharing_rooms", "rows": 1 },
+        { "name": "p_session_sharing_room_members", "rows": 1 }
+      ],
+      "settings": [
+        {
+          "scope": "admin",
+          "key": "globallyEnabled",
+          "value": "false",
+          "encrypted": false
+        }
+      ],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "simple-layout",
+      "state": "enabled",
+      "manifest": {
+        "id": "simple-layout",
+        "name": "Simple Layout",
+        "capabilities": ["ui:layout", "ui:surface"],
+        "contributes": { "layouts": [{ "id": "simple" }] }
+      },
+      "tables": [],
+      "settings": [],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "step-ca",
+      "state": "enabled",
+      "manifest": {
+        "id": "step-ca",
+        "name": "Step CA",
+        "capabilities": [
+          "db:own",
+          "secrets:own",
+          "network:outbound",
+          "network:serve",
+          "auth:provide",
+          "ui:surface",
+          "kv:own"
+        ],
+        "contributes": {
+          "settings": {
+            "admin": [
+              { "key": "caUrl", "default": "" },
+              { "key": "fingerprint", "default": "" },
+              { "key": "provisioner", "default": "" },
+              { "key": "privateEndpoints", "default": "" },
+              { "key": "requireUsernamePrincipal", "default": true },
+              { "key": "redirectUri" }
+            ]
+          },
+          "auth": { "sshAuthTypes": ["stepca"] }
+        }
+      },
+      "tables": [{ "name": "p_step_ca_certs", "rows": 0 }],
+      "settings": [],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "storage-health",
+      "state": "enabled",
+      "manifest": {
+        "id": "storage-health",
+        "name": "Storage Health",
+        "capabilities": [
+          "hosts:read",
+          "credentials:use",
+          "ssh:connect",
+          "network:serve",
+          "db:own",
+          "kv:own",
+          "files:own",
+          "notify:send",
+          "users:impersonate",
+          "ui:surface",
+          "operations:provide"
+        ],
+        "contributes": {
+          "settings": {
+            "user": [
+              { "key": "companionAutoOpen", "default": false },
+              { "key": "companionSide", "default": "right" },
+              { "key": "companionSize", "default": 380 },
+              { "key": "companionEdgeButton", "default": true }
+            ],
+            "host": {
+              "fields": [
+                { "key": "useSudo", "default": true },
+                { "key": "readOnly", "default": false },
+                { "key": "showPanel", "default": true }
+              ]
+            }
+          }
+        }
+      },
+      "tables": [
+        { "name": "p_storage_health_hosts", "rows": 0 },
+        { "name": "p_storage_health_events", "rows": 0 }
+      ],
+      "settings": [
+        {
+          "scope": "user",
+          "key": "companionAutoOpen",
+          "value": "true",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSide",
+          "value": "\"left\"",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSize",
+          "value": "381",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionEdgeButton",
+          "value": "false",
+          "encrypted": false
+        }
+      ],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "tailscale",
+      "state": "enabled",
+      "manifest": {
+        "id": "tailscale",
+        "name": "Tailscale",
+        "capabilities": [
+          "hosts:read",
+          "network:outbound",
+          "network:serve",
+          "auth:provide",
+          "ssh:connect",
+          "credentials:use",
+          "credentials:read",
+          "ui:surface",
+          "notify:send",
+          "operations:provide"
+        ],
+        "contributes": {
+          "settings": {
+            "admin": [
+              { "key": "provider", "default": "tailscale" },
+              { "key": "apiKey" },
+              { "key": "apiBaseUrl", "default": "" },
+              { "key": "alertOffline", "default": false },
+              { "key": "devices" }
+            ]
+          },
+          "auth": { "sshAuthTypes": ["tailscale"] }
+        }
+      },
+      "tables": [],
+      "settings": [],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "terminal-layout",
+      "state": "enabled",
+      "manifest": {
+        "id": "terminal-layout",
+        "name": "Terminal Layout",
+        "capabilities": ["ui:layout", "ui:surface"],
+        "contributes": { "layouts": [{ "id": "terminal" }] }
+      },
+      "tables": [],
+      "settings": [],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "termix-identity",
+      "state": "enabled",
+      "manifest": {
+        "id": "termix-identity",
+        "name": "Termix Identity",
+        "capabilities": [
+          "db:own",
+          "secrets:own",
+          "network:serve",
+          "credentials:use",
+          "credentials:write",
+          "ui:surface"
+        ]
+      },
+      "tables": [
+        { "name": "p_termix_identity_identities", "rows": 0 },
+        { "name": "p_termix_identity_keys", "rows": 0 },
+        { "name": "p_termix_identity_ca", "rows": 0 }
+      ],
+      "settings": [],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "tmux-monitor",
+      "state": "enabled",
+      "manifest": {
+        "id": "tmux-monitor",
+        "name": "Tmux Monitor",
+        "capabilities": [
+          "hosts:read",
+          "credentials:use",
+          "ssh:connect",
+          "db:own",
+          "network:serve",
+          "ui:surface",
+          "operations:provide"
+        ],
+        "contributes": {
+          "settings": {
+            "user": [
+              { "key": "companionAutoOpen", "default": false },
+              { "key": "companionSide", "default": "right" },
+              { "key": "companionSize", "default": 300 },
+              { "key": "companionEdgeButton", "default": true }
+            ],
+            "host": {
+              "fields": [
+                { "key": "mouseEnabled", "default": true },
+                { "key": "showPanel", "default": true }
+              ]
+            }
+          }
+        }
+      },
+      "tables": [{ "name": "p_tmux_monitor_session_tags", "rows": 0 }],
+      "settings": [
+        {
+          "scope": "user",
+          "key": "companionAutoOpen",
+          "value": "true",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSide",
+          "value": "\"left\"",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSize",
+          "value": "301",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionEdgeButton",
+          "value": "false",
+          "encrypted": false
+        }
+      ],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "ups-manager",
+      "state": "enabled",
+      "manifest": {
+        "id": "ups-manager",
+        "name": "UPS Manager",
+        "capabilities": [
+          "hosts:read",
+          "credentials:use",
+          "ssh:connect",
+          "network:serve",
+          "db:own",
+          "kv:own",
+          "files:own",
+          "secrets:own",
+          "notify:send",
+          "users:impersonate",
+          "ui:surface",
+          "operations:provide"
+        ],
+        "contributes": {
+          "settings": {
+            "host": { "fields": [{ "key": "readOnly", "default": false }] }
+          }
+        }
+      },
+      "tables": [
+        { "name": "p_ups_manager_sources", "rows": 0 },
+        { "name": "p_ups_manager_events", "rows": 0 },
+        { "name": "p_ups_manager_energy_states", "rows": 0 }
+      ],
+      "settings": [],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "uptime",
+      "state": "enabled",
+      "manifest": {
+        "id": "uptime",
+        "name": "Uptime",
+        "capabilities": [
+          "hosts:read",
+          "hosts:write",
+          "credentials:use",
+          "ssh:connect",
+          "network:serve",
+          "network:probe",
+          "process:spawn",
+          "db:own",
+          "db:core-refs",
+          "files:own",
+          "secrets:own",
+          "notify:send",
+          "users:impersonate",
+          "events:core",
+          "ui:surface",
+          "operations:provide",
+          "network:sockets"
+        ],
+        "contributes": {
+          "settings": {
+            "admin": [
+              { "key": "minIntervalSeconds", "default": 20 },
+              { "key": "defaultIntervalSeconds", "default": 60 },
+              { "key": "historyDays", "default": 90 },
+              { "key": "publicPages", "default": true }
+            ],
+            "user": [
+              { "key": "companionAutoOpen", "default": false },
+              { "key": "companionSide", "default": "right" },
+              { "key": "companionSize", "default": 360 },
+              { "key": "companionEdgeButton", "default": true }
+            ]
+          }
+        }
+      },
+      "tables": [
+        { "name": "p_uptime_monitors", "rows": 3 },
+        { "name": "p_uptime_monitor_access", "rows": 0 },
+        { "name": "p_uptime_watches", "rows": 3 },
+        { "name": "p_uptime_incidents", "rows": 0 },
+        { "name": "p_uptime_rollups", "rows": 0 },
+        { "name": "p_uptime_maintenance", "rows": 1 },
+        { "name": "p_uptime_status_pages", "rows": 1 },
+        { "name": "p_uptime_status_notes", "rows": 0 }
+      ],
+      "settings": [
+        {
+          "scope": "admin",
+          "key": "minIntervalSeconds",
+          "value": "21",
+          "encrypted": false
+        },
+        {
+          "scope": "admin",
+          "key": "defaultIntervalSeconds",
+          "value": "61",
+          "encrypted": false
+        },
+        {
+          "scope": "admin",
+          "key": "historyDays",
+          "value": "91",
+          "encrypted": false
+        },
+        {
+          "scope": "admin",
+          "key": "publicPages",
+          "value": "false",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionAutoOpen",
+          "value": "true",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSide",
+          "value": "\"left\"",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSize",
+          "value": "361",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionEdgeButton",
+          "value": "false",
+          "encrypted": false
+        }
+      ],
+      "kv": [],
+      "files": ["beats.bin"]
+    },
+    {
+      "id": "user-manager",
+      "state": "enabled",
+      "manifest": {
+        "id": "user-manager",
+        "name": "Users",
+        "capabilities": [
+          "hosts:read",
+          "credentials:use",
+          "credentials:read",
+          "ssh:connect",
+          "network:serve",
+          "ui:surface",
+          "operations:provide"
+        ],
+        "contributes": {
+          "settings": {
+            "host": {
+              "fields": [
+                { "key": "useSudo", "default": true },
+                { "key": "readOnly", "default": false }
+              ]
+            }
+          }
+        }
+      },
+      "tables": [],
+      "settings": [],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "vault",
+      "state": "enabled",
+      "manifest": {
+        "id": "vault",
+        "name": "SSH Certificate Signer",
+        "capabilities": [
+          "db:own",
+          "secrets:own",
+          "network:outbound",
+          "network:serve",
+          "auth:provide",
+          "ui:surface"
+        ],
+        "contributes": {
+          "settings": {
+            "admin": [
+              { "key": "redirectUri" },
+              { "key": "privateHosts", "default": "" }
+            ],
+            "host": { "fields": [{ "key": "profileId" }] }
+          },
+          "auth": { "sshAuthTypes": ["vault"] }
+        }
+      },
+      "tables": [
+        { "name": "p_vault_profiles", "rows": 1 },
+        { "name": "p_vault_tokens", "rows": 0 }
+      ],
+      "settings": [],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "virtual-machines",
+      "state": "enabled",
+      "manifest": {
+        "id": "virtual-machines",
+        "name": "Virtual Machines",
+        "capabilities": [
+          "hosts:read",
+          "credentials:use",
+          "credentials:read",
+          "ssh:connect",
+          "network:serve",
+          "db:own",
+          "notify:send",
+          "users:impersonate",
+          "ui:surface",
+          "operations:provide"
+        ],
+        "contributes": {
+          "settings": {
+            "user": [
+              { "key": "companionAutoOpen", "default": false },
+              { "key": "companionSide", "default": "right" },
+              { "key": "companionSize", "default": 360 },
+              { "key": "companionEdgeButton", "default": true }
+            ],
+            "host": {
+              "fields": [
+                { "key": "useSudo", "default": true },
+                { "key": "readOnly", "default": false },
+                { "key": "connectUri", "default": "qemu:///system" },
+                { "key": "showPanel", "default": true }
+              ]
+            }
+          }
+        }
+      },
+      "tables": [
+        { "name": "p_virtual_machines_jobs", "rows": 0 },
+        { "name": "p_virtual_machines_watches", "rows": 0 }
+      ],
+      "settings": [
+        {
+          "scope": "user",
+          "key": "companionAutoOpen",
+          "value": "true",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSide",
+          "value": "\"left\"",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSize",
+          "value": "361",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionEdgeButton",
+          "value": "false",
+          "encrypted": false
+        }
+      ],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "wake-on-lan",
+      "state": "enabled",
+      "manifest": {
+        "id": "wake-on-lan",
+        "name": "Wake-on-LAN",
+        "capabilities": [
+          "credentials:use",
+          "db:own",
+          "hosts:read",
+          "hosts:write",
+          "kv:own",
+          "network:broadcast",
+          "network:outbound",
+          "network:probe",
+          "network:serve",
+          "network:sockets",
+          "notify:send",
+          "operations:provide",
+          "process:spawn",
+          "secrets:own",
+          "ssh:connect",
+          "ui:surface",
+          "users:impersonate"
+        ],
+        "contributes": {
+          "settings": {
+            "admin": [
+              { "key": "statusInterval", "default": 60 },
+              { "key": "allowServerCommands", "default": false }
+            ],
+            "host": {
+              "fields": [{ "key": "macAddress" }, { "key": "broadcastAddress" }]
+            }
+          }
+        }
+      },
+      "tables": [{ "name": "p_wake_on_lan_devices", "rows": 1 }],
+      "settings": [
+        {
+          "scope": "admin",
+          "key": "statusInterval",
+          "value": "61",
+          "encrypted": false
+        },
+        {
+          "scope": "admin",
+          "key": "allowServerCommands",
+          "value": "true",
+          "encrypted": false
+        },
+        {
+          "scope": "host",
+          "key": "enablePower",
+          "value": "true",
+          "encrypted": false
+        },
+        {
+          "scope": "host",
+          "key": "macAddress",
+          "value": "\"52:54:00:12:34:56\"",
+          "encrypted": false
+        },
+        {
+          "scope": "host",
+          "key": "broadcastAddress",
+          "value": "\"192.0.2.255\"",
+          "encrypted": false
+        }
+      ],
+      "kv": [{ "key": "enabled-saved-macs", "value": "true" }],
+      "files": []
+    },
+    {
+      "id": "wall-display",
+      "state": "enabled",
+      "manifest": {
+        "id": "wall-display",
+        "name": "Wall Display",
+        "capabilities": ["ui:layout", "ui:surface"],
+        "contributes": {
+          "settings": {
+            "user": [
+              { "key": "intervalSeconds", "default": 30 },
+              { "key": "showHomepage", "default": true },
+              { "key": "showUptime", "default": true },
+              { "key": "showHostStatus", "default": true },
+              { "key": "showTopology", "default": true }
+            ]
+          },
+          "layouts": [{ "id": "wall" }]
+        }
+      },
+      "tables": [],
+      "settings": [
+        {
+          "scope": "user",
+          "key": "intervalSeconds",
+          "value": "31",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "showHomepage",
+          "value": "false",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "showUptime",
+          "value": "false",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "showHostStatus",
+          "value": "false",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "showTopology",
+          "value": "false",
+          "encrypted": false
+        }
+      ],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "warpgate",
+      "state": "enabled",
+      "manifest": {
+        "id": "warpgate",
+        "name": "Warpgate",
+        "capabilities": ["auth:provide"],
+        "contributes": {
+          "settings": {
+            "host": { "fields": [{ "key": "useWarpgate", "default": false }] }
+          },
+          "auth": { "keyboardInteractive": ["warpgate"] }
+        }
+      },
+      "tables": [],
+      "settings": [],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "web-endpoint",
+      "state": "enabled",
+      "manifest": {
+        "id": "web-endpoint",
+        "name": "Web Endpoint",
+        "dependencies": { "tunnels": "^1.0.0" },
+        "capabilities": [
+          "hosts:read",
+          "credentials:use",
+          "network:serve",
+          "ui:surface",
+          "desktop:window",
+          "operations:provide",
+          "ssh:connect",
+          "kv:own",
+          "users:impersonate",
+          "notify:send",
+          "network:sockets"
+        ],
+        "contributes": {
+          "settings": {
+            "admin": [
+              { "key": "allowExposedBind", "default": false },
+              { "key": "allowServerTargets", "default": false }
+            ],
+            "user": [
+              { "key": "companionAutoOpen", "default": false },
+              { "key": "companionSide", "default": "right" },
+              { "key": "companionSize", "default": 520 },
+              { "key": "companionEdgeButton", "default": true }
+            ],
+            "host": {
+              "fields": [
+                { "key": "webUiConfig" },
+                { "key": "alertDown", "default": false },
+                { "key": "showPanel", "default": true }
+              ]
+            }
+          }
+        }
+      },
+      "tables": [],
+      "settings": [],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "web-servers",
+      "state": "enabled",
+      "manifest": {
+        "id": "web-servers",
+        "name": "Web Servers",
+        "capabilities": [
+          "hosts:read",
+          "credentials:use",
+          "credentials:read",
+          "ssh:connect",
+          "network:serve",
+          "users:impersonate",
+          "ui:surface",
+          "operations:provide",
+          "kv:own",
+          "notify:send"
+        ],
+        "contributes": {
+          "settings": {
+            "user": [
+              { "key": "companionAutoOpen", "default": false },
+              { "key": "companionSide", "default": "right" },
+              { "key": "companionSize", "default": 360 },
+              { "key": "companionEdgeButton", "default": true }
+            ],
+            "host": {
+              "fields": [
+                { "key": "useSudo", "default": true },
+                { "key": "readOnly", "default": false },
+                { "key": "showPanel", "default": true }
+              ]
+            }
+          }
+        }
+      },
+      "tables": [],
+      "settings": [
+        {
+          "scope": "user",
+          "key": "companionAutoOpen",
+          "value": "true",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSide",
+          "value": "\"left\"",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionSize",
+          "value": "361",
+          "encrypted": false
+        },
+        {
+          "scope": "user",
+          "key": "companionEdgeButton",
+          "value": "false",
+          "encrypted": false
+        }
+      ],
+      "kv": [{ "key": "states", "value": "{}" }],
+      "files": []
+    },
+    {
+      "id": "wireguard",
+      "state": "enabled",
+      "manifest": {
+        "id": "wireguard",
+        "name": "WireGuard",
+        "capabilities": [
+          "hosts:read",
+          "credentials:use",
+          "ssh:connect",
+          "network:serve",
+          "ui:surface",
+          "operations:provide",
+          "kv:own",
+          "notify:send"
+        ],
+        "contributes": {
+          "settings": {
+            "user": [
+              { "key": "companionAutoOpen", "default": false },
+              { "key": "companionSide", "default": "right" },
+              { "key": "companionSize", "default": 380 },
+              { "key": "companionEdgeButton", "default": true }
+            ],
+            "host": {
+              "fields": [
+                { "key": "showPanel", "default": true },
+                { "key": "alertDown", "default": true }
+              ]
+            }
+          }
+        }
+      },
+      "tables": [],
+      "settings": [],
+      "kv": [],
+      "files": []
+    },
+    {
+      "id": "workspaces",
+      "state": "enabled",
+      "manifest": {
+        "id": "workspaces",
+        "name": "Workspaces",
+        "capabilities": [
+          "db:own",
+          "network:serve",
+          "ui:surface",
+          "operations:provide"
+        ],
+        "contributes": {
+          "settings": {
+            "user": [{ "key": "alwaysShowActions", "default": false }]
+          }
+        }
+      },
+      "tables": [{ "name": "p_workspaces_workspaces", "rows": 1 }],
+      "settings": [
+        {
+          "scope": "user",
+          "key": "alwaysShowActions",
+          "value": "true",
+          "encrypted": false
+        }
+      ],
+      "kv": [],
+      "files": []
+    }
+  ],
+  "expectUsed": [
+    "ai",
+    "audit-tools",
+    "automations",
+    "backups",
+    "certificates",
+    "cloud-providers",
+    "databases",
+    "dns",
+    "firewall",
+    "fleets",
+    "git",
+    "ip-kvm",
+    "kubernetes",
+    "ldap",
+    "log-search",
+    "login-security",
+    "network-devices",
+    "notes",
+    "object-storage",
+    "operations-center",
+    "out-of-band",
+    "package-manager",
+    "process-manager",
+    "samba",
+    "secret-sources",
+    "security-center",
+    "service-manager",
+    "session-recording",
+    "session-sharing",
+    "storage-health",
+    "tmux-monitor",
+    "uptime",
+    "vault",
+    "virtual-machines",
+    "wake-on-lan",
+    "wall-display",
+    "web-servers",
+    "workspaces"
+  ]
+}

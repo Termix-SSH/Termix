@@ -1,15 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/main-axios", () => ({
+vi.mock("@/api/client", () => ({
   getBackendUrl: (path: string) => `http://termix.test${path}`,
 }));
 
-vi.mock("@/plugin-host/frames/frame-connection", () => ({
+vi.mock("@/plugin-host/frames/frame-url", () => ({
   frameUrl: (id: string) =>
     `http://termix.test/plugin-assets/${id}/_frame/frame.html#`,
 }));
 
-vi.mock("@/plugin-host/plugin-store", () => ({
+vi.mock("@/registry/plugin-store", () => ({
   getPluginStoreState: () => ({
     loaded: true,
     settled: true,
@@ -25,6 +25,18 @@ vi.mock("@/plugin-host/plugin-store", () => ({
             frontendIsolation: "frame",
           },
           frontend: "failed",
+        },
+      ],
+      [
+        "classic-layout",
+        {
+          summary: {
+            id: "classic-layout",
+            enabled: true,
+            frontend: true,
+            builtIn: true,
+          },
+          frontend: "active",
         },
       ],
       [

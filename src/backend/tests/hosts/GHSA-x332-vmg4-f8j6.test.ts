@@ -14,10 +14,10 @@ vi.mock("../../database/repositories/factory.js", () => ({
   createCurrentHostResolutionRepository: () => repo,
   getCurrentSettingValue: (key: string) => settings.get(key) ?? null,
 }));
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   sshLogger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: audit.logAudit,
   getAuditUsername: async (id: string) => id,
 }));
@@ -118,6 +118,7 @@ describe("GHSA-x332-vmg4-f8j6 host keys with nobody to ask", () => {
       Buffer.from("first-key").toString("hex"),
       expect.any(String),
       "sha256",
+      null,
     );
     expect(audit.logAudit).toHaveBeenCalledWith(
       expect.objectContaining({ action: "host_key_trusted_first_use" }),

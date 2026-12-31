@@ -5,12 +5,16 @@
 import { isLegacyPluginApi } from "@termix-ssh/plugin-sdk/manifest";
 import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
 
-/** Official: shipped in the image, or signed with the official key. */
+/** Official: built in, shipped in the image, or signed with the official key. */
 export function isOfficialPlugin(plugin: {
   source: string;
   signedTier?: string;
 }): boolean {
-  return plugin.source === "bundled" || plugin.signedTier === "official";
+  return (
+    plugin.source === "builtin" ||
+    plugin.source === "bundled" ||
+    plugin.signedTier === "official"
+  );
 }
 
 /** Whether a plugin was built for API 1 and so can't run in its own process. */

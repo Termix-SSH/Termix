@@ -1,25 +1,22 @@
+import { formatBytes } from "@/lib/format";
 import { describe, expect, it } from "vitest";
 import type { PluginSummary, RegistryPluginEntry } from "@/api/plugins-api";
 import {
   betaFeedbackUrl,
   betaToTry,
-  isPrerelease,
+  byDownloads,
   categoriesOf,
   describeContributions,
-  formatBytes,
   formatCount,
   groupChanges,
-  kindsOf,
   matchesQuery,
   mergeReleaseNotes,
   mergePlugins,
   orderByRisk,
-  pageOf,
   pluginSource,
   pluginStatus,
   reportIssueUrl,
   requestFeatureUrl,
-  sortPlugins,
   uploadEntry,
   youtubeEmbedUrl,
 } from "@/plugins/plugin-model";
@@ -125,6 +122,36 @@ describe("mergePlugins", () => {
     });
   });
 
+  it("carries the maintained flag, notice and hand off, maintained by default", () => {
+    const adoption = {
+      registryId: "community",
+      repository: "https://github.com/someone/Plugin-Docker",
+      developer: "someone",
+      version: "2.0.0",
+      capabilities: ["kv:own"],
+      active: false,
+    };
+    const [installed, listed] = mergePlugins(
+      [summary()],
+      [
+        entry({ maintained: false, notice: "Known problem", adoption }),
+        entry({ id: "other", installed: false }),
+      ],
+    );
+    expect(installed).toMatchObject({
+      maintained: false,
+      notice: "Known problem",
+      adoption,
+    });
+    expect(listed).toMatchObject({
+      maintained: true,
+      notice: null,
+      adoption: null,
+    });
+    const [local] = mergePlugins([summary({ id: "local" })], []);
+    expect(local.maintained).toBe(true);
+  });
+
   it("uses the installed features and falls back to the registry", () => {
     const registry = entry({ features: ["From registry"] });
     expect(
@@ -196,6 +223,8 @@ describe("pluginStatus", () => {
     expect(pluginStatus(summary({ enabled: false, state: "disabled" }))).toBe(
       "disabled",
     );
+    for (const state of ["enabled", "loaded", "activating", "stopped"])
+      expect(pluginStatus(summary({ state }))).toBe("notRunning");
     expect(pluginStatus(summary())).toBe("running");
     expect(pluginStatus(summary({ state: "safe-mode" }))).toBe("safeMode");
     expect(pluginStatus(summary({ state: "failed", runsOnServer: true }))).toBe(
@@ -227,12 +256,6 @@ describe("sorting and filtering", () => {
       }),
     ],
   );
-
-  it("sorts by name, date and category", () => {
-    expect(sortPlugins(rows, "name").map((r) => r.id)).toEqual(["a", "b"]);
-    expect(sortPlugins(rows, "updated").map((r) => r.id)).toEqual(["a", "b"]);
-    expect(sortPlugins(rows, "category").map((r) => r.id)).toEqual(["a", "b"]);
-  });
 
   it("searches name, description and id", () => {
     expect(
@@ -290,11 +313,7 @@ describe("popularity", () => {
         entry({ id: "c", name: "C", installed: false, downloads: 90 }),
       ],
     );
-    expect(sortPlugins(rows, "popular").map((r) => r.id)).toEqual([
-      "c",
-      "a",
-      "b",
-    ]);
+    expect(byDownloads(rows).map((r) => r.id)).toEqual(["c", "a", "b"]);
   });
 
   it("formats counts roughly", () => {
@@ -499,12 +518,6 @@ describe("youtubeEmbedUrl", () => {
 });
 
 describe("betas", () => {
-  it("knows a prerelease", () => {
-    expect(isPrerelease("1.2.0-beta.1")).toBe(true);
-    expect(isPrerelease("1.2.0")).toBe(false);
-    expect(isPrerelease(null)).toBe(false);
-  });
-
   it("offers a beta only when newer than what is installed on stable", () => {
     const base = {
       installed: true,
@@ -545,30 +558,6 @@ describe("betas", () => {
   });
 });
 
-describe("plugin kinds", () => {
-  it("joins installed contributions with the registry list", () => {
-    const [row] = mergePlugins(
-      [summary({ contributes: { tabs: [{}] } as never })],
-      [entry({ contributes: ["layouts"] })],
-    );
-    expect(row.kinds.sort()).toEqual(["layouts", "tabs"]);
-  });
-
-  it("counts only the kinds worth filtering by", () => {
-    const rows = mergePlugins(
-      [],
-      [
-        entry({ id: "a", installed: false, contributes: ["layouts", "uses"] }),
-        entry({ id: "b", installed: false, contributes: ["layouts", "tabs"] }),
-      ],
-    );
-    expect(kindsOf(rows)).toEqual([
-      { kind: "layouts", count: 2 },
-      { kind: "tabs", count: 1 },
-    ]);
-  });
-});
-
 describe("unsupported plugins", () => {
   it("marks a listed plugin with no release this build runs", () => {
     const [row] = mergePlugins(
@@ -597,22 +586,5 @@ describe("unsupported plugins", () => {
     const [row] = mergePlugins([], [entry({ installed: false })]);
     expect(row.unsupported).toBe(false);
     expect(row.needsTermix).toBeNull();
-  });
-});
-
-describe("pageOf", () => {
-  const rows = Array.from({ length: 50 }, (_, i) => i);
-
-  it("slices one page", () => {
-    expect(pageOf(rows, 2, 24)).toEqual({
-      items: rows.slice(24, 48),
-      page: 2,
-      pages: 3,
-    });
-  });
-
-  it("clamps a page past the end", () => {
-    expect(pageOf(rows, 9, 24).page).toBe(3);
-    expect(pageOf([], 4, 24)).toEqual({ items: [], page: 1, pages: 1 });
   });
 });

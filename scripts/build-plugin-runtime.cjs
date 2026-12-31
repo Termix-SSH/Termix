@@ -102,6 +102,17 @@ function extractNode(archive, platform, outDir) {
   }
 }
 
+/** Node's symbol table is a fifth of the Linux file and nothing here reads it. */
+function stripNode(arch, outDir) {
+  const tool =
+    arch === process.arch
+      ? "strip"
+      : { x64: "x86_64-linux-gnu-strip", arm64: "aarch64-linux-gnu-strip" }[
+          arch
+        ];
+  execFileSync(tool, [path.join(outDir, "node")], { stdio: "inherit" });
+}
+
 function buildJail(platform, arch, outDir) {
   const triple = TRIPLES[`${platform}-${arch}`];
   const env = { ...process.env };
@@ -159,6 +170,7 @@ async function main() {
       continue;
     }
     extractNode(await download(build), platform, outDir);
+    if (platform === "linux") stripNode(arch, outDir);
     buildJail(platform, arch, outDir);
     if (platform === "linux") copyLibatomic(arch, outDir);
     const files = {};

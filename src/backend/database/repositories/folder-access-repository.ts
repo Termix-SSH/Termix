@@ -4,16 +4,16 @@ import type { DatabaseContext } from "./database-context.js";
 import { likePrefix } from "./like-prefix.js";
 import { insertReturning } from "./returning.js";
 
-export type FolderAccessRecord = typeof folderAccess.$inferSelect;
+type FolderAccessRecord = typeof folderAccess.$inferSelect;
 
-export interface FolderAccessListItem extends FolderAccessRecord {
+interface FolderAccessListItem extends FolderAccessRecord {
   targetType: "user" | "role";
   username: string | null;
   roleName: string | null;
   roleDisplayName: string | null;
 }
 
-export type FolderAccessTarget =
+type FolderAccessTarget =
   | { targetType: "user"; targetUserId: string }
   | { targetType: "role"; targetRoleId: number };
 
@@ -24,10 +24,7 @@ export function folderAncestors(folder: string): string[] {
 }
 
 export class FolderAccessRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async upsert(input: {
     ownerUserId: string;
@@ -61,7 +58,6 @@ export class FolderAccessRepository {
           grantedBy: input.grantedBy,
         })
         .where(eq(folderAccess.id, existing[0].id));
-      await this.afterWrite();
       return {
         ...existing[0],
         permissionLevel: input.permissionLevel,
@@ -79,7 +75,6 @@ export class FolderAccessRepository {
       permissionLevel: input.permissionLevel,
       expiresAt: input.expiresAt,
     });
-    await this.afterWrite();
     return created;
   }
 
@@ -150,7 +145,6 @@ export class FolderAccessRepository {
       .where(
         and(eq(folderAccess.id, id), eq(folderAccess.ownerUserId, ownerUserId)),
       );
-    await this.afterWrite();
   }
 
   /** Follows a folder rename, including subfolders. */
@@ -182,10 +176,5 @@ export class FolderAccessRepository {
         .set({ folder: renamed })
         .where(eq(folderAccess.id, row.id));
     }
-    if (rows.length) await this.afterWrite();
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

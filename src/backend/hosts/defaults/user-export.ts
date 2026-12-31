@@ -9,7 +9,7 @@
 import type Database from "better-sqlite3";
 import { createCurrentHostDefaultsRepository } from "../../database/repositories/factory.js";
 import type { HostDefaultsScope } from "../../database/repositories/host-defaults-repository.js";
-import { PermissionManager } from "../../utils/permission-manager.js";
+import { PermissionManager } from "../../rbac/permission-manager.js";
 import { findUsableCredential } from "../usable-credential.js";
 import { decodeDefaultValue } from "./levels.js";
 import { readLevel, saveLevel, validateLevelChange } from "./service.js";

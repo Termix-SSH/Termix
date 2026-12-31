@@ -9,7 +9,7 @@
  * Stored as one JSON value in the settings table.
  */
 
-import { pluginLogger } from "../utils/logger.js";
+import { pluginLogger } from "../logging/logger.js";
 import {
   OFFICIAL_REGISTRY_ID,
   COMMUNITY_REGISTRY_ID,
@@ -23,10 +23,11 @@ import {
   TRUSTED_PLUGIN_KEYS,
   getCustomPluginKeys,
   isPluginPublicKey,
-  pluginKeyId,
   setCustomPluginKeys,
   type TrustedPluginKey,
 } from "./trust.js";
+import { pluginKeyId } from "./trust-chain.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 const CONFIG_KEY = "plugin_registries";
 /** Keys a linked desktop copied from its server, so mirrored plugins load. */
@@ -38,7 +39,7 @@ const MAX_ID_LENGTH = 40;
 const MAX_NAME_LENGTH = 80;
 const MAX_CUSTOM = 20;
 
-export interface CustomRegistry {
+interface CustomRegistry {
   id: string;
   name: string;
   url: string;
@@ -48,8 +49,8 @@ export interface CustomRegistry {
   addedAt: string;
 }
 
-export interface RegistriesConfig {
-  community: { enabled: boolean };
+interface RegistriesConfig {
+  community: { enabled: boolean; answered?: boolean };
   custom: CustomRegistry[];
 }
 
@@ -102,6 +103,7 @@ export function parseRegistriesConfig(raw: string | null): RegistriesConfig {
     const parsed = JSON.parse(raw) as Record<string, unknown>;
     const community = parsed?.community as Record<string, unknown> | undefined;
     config.community.enabled = community?.enabled === true;
+    if (community?.answered === true) config.community.answered = true;
     if (Array.isArray(parsed?.custom)) {
       config.custom = parsed.custom
         .map(parseCustom)
@@ -171,9 +173,7 @@ export async function loadCustomRegistryKeys(): Promise<void> {
     await applyCustomKeys(await readRegistriesConfig());
   } catch (error) {
     pluginLogger.warn(
-      `Could not read plugin registries: ${
-        error instanceof Error ? error.message : String(error)
-      }`,
+      `Could not read plugin registries: ${getErrorMessage(error)}`,
       { operation: "plugin_init" },
     );
   }
@@ -191,7 +191,7 @@ export async function setSyncedRegistryKeys(
   await applyCustomKeys(await readRegistriesConfig());
 }
 
-export function customSource(entry: CustomRegistry): RegistrySource {
+function customSource(entry: CustomRegistry): RegistrySource {
   return {
     id: entry.id,
     name: entry.name,
@@ -222,7 +222,7 @@ export async function pinnedKeyOf(id: string): Promise<string | null> {
   return config.custom.find((entry) => entry.id === id)?.publicKey ?? null;
 }
 
-export interface RegistryPreview {
+interface RegistryPreview {
   id: string;
   name: string;
   url: string;
@@ -251,7 +251,7 @@ function baseId(raw: string): string {
   const cleaned = raw
     .toLowerCase()
     .replace(/[^a-z0-9-]+/g, "-")
-    .replace(/^-+|-+$/g, "")
+    .replace(/^-+|(?<!-)-+$/g, "")
     .slice(0, MAX_ID_LENGTH);
   return ID_PATTERN.test(cleaned) ? cleaned : "custom";
 }
@@ -291,9 +291,7 @@ async function inspect(
     index = await fetchIndexAt(url);
   } catch (error) {
     throw new RegistryError(
-      `Could not read the registry: ${
-        error instanceof Error ? error.message : String(error)
-      }`,
+      `Could not read the registry: ${getErrorMessage(error)}`,
       502,
       "REGISTRY_UNREACHABLE",
     );
@@ -380,6 +378,7 @@ export async function setRegistryEnabled(
   }
   if (id === COMMUNITY_REGISTRY_ID) {
     config.community.enabled = enabled;
+    config.community.answered = true;
   } else {
     const entry = config.custom.find((candidate) => candidate.id === id);
     if (!entry) {

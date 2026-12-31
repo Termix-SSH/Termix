@@ -6,24 +6,24 @@ import {
   useHost,
   type PluginHostRecord,
   type TermixApp,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
 import {
   renderWithApp,
   type RenderedPluginApp,
-} from "@termix-ssh/plugin-sdk/testing";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+} from "../../../backend/plugins/sdk/testing";
+import type { PluginManifest } from "../../../backend/plugins/sdk/manifest";
 import {
   scopeHost,
   scopeHostArgs,
   scopeHostFields,
 } from "@/plugin-host/host-scope";
-import { setShellHosts, withShellHost } from "@/plugin-host/shell-bridge";
-import { resetActionRegistry } from "@/shell/action-registry";
-import { resetHostContributions } from "@/sidebar/host-contributions";
-import { resetPanels } from "@/shell/panel-registry";
-import { resetTabTypes } from "@/shell/tab-registry";
+import { setShellHosts, withShellHost } from "@/registry/shell-bridge";
+import { resetActionRegistry } from "@/registry/action-registry";
+import { resetHostContributions } from "@/registry/host-contributions";
+import { resetPanels } from "@/registry/panel-registry";
+import { resetTabTypes } from "@/registry/tab-registry";
 import { resetRegisteredRailItems } from "@/sidebar/rail-items";
-import { resetPluginStore } from "@/plugin-host/plugin-store";
+import { resetPluginStore } from "@/registry/plugin-store";
 import type { Host } from "@/types/ui-types";
 
 const SETTINGS = {

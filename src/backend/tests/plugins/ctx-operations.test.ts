@@ -10,7 +10,7 @@ const gate = vi.hoisted(() => ({
   })),
 }));
 
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   pluginLogger: {
     warn: vi.fn(),
     info: vi.fn(),

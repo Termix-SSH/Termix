@@ -1,0 +1,157 @@
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
+
+/**
+ * The small bit of Markdown announcements use: headings, lists, paragraphs,
+ * bold, italic, inline code and http(s) links. Built as React elements, never
+ * as HTML, so a body can't inject anything.
+ */
+
+const INLINE =
+  /\x60([^\x60]+)\x60|\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)|\*([^*\s](?:[^*]*[^*\s])?)\*|_([^_\s](?:[^_]*[^_\s])?)_|(https?:\/\/[^\s<>()]*[^\s<>().,;:!?'"])/g;
+
+const isWebUrl = (url: string) => /^https?:\/\/\S+$/i.test(url);
+
+function Link({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="text-link hover:underline"
+      onClick={(event) => event.stopPropagation()}
+    >
+      {children}
+    </a>
+  );
+}
+
+function inline(text: string, key = "i"): ReactNode[] {
+  const out: ReactNode[] = [];
+  let last = 0;
+  let n = 0;
+  for (const match of text.matchAll(INLINE)) {
+    const start = match.index ?? 0;
+    if (start > last) out.push(text.slice(last, start));
+    const id = `${key}-${n++}`;
+    const [whole, code, bold, label, href, star, under, bare] = match;
+    if (code !== undefined) {
+      out.push(
+        <code translate="no" key={id} className="font-mono">
+          {code}
+        </code>,
+      );
+    } else if (bold !== undefined) {
+      out.push(
+        <strong key={id} className="font-strong text-fg">
+          {inline(bold, id)}
+        </strong>,
+      );
+    } else if (label !== undefined) {
+      out.push(
+        isWebUrl(href) ? (
+          <Link key={id} href={href}>
+            {inline(label, id)}
+          </Link>
+        ) : (
+          <span key={id}>{inline(label, id)}</span>
+        ),
+      );
+    } else if (star !== undefined || under !== undefined) {
+      out.push(<em key={id}>{inline(star ?? under, id)}</em>);
+    } else if (bare !== undefined) {
+      out.push(
+        <Link key={id} href={bare}>
+          {bare}
+        </Link>,
+      );
+    } else {
+      out.push(whole);
+    }
+    last = start + whole.length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+
+type Block =
+  | { kind: "heading"; text: string }
+  | { kind: "ul" | "ol"; items: string[] }
+  | { kind: "p"; lines: string[] };
+
+function blocks(text: string): Block[] {
+  const out: Block[] = [];
+  // Whether the last block still takes lines.
+  let open = false;
+  for (const raw of text.replace(/\r\n/g, "\n").split("\n")) {
+    const line = raw.trim();
+    if (!line) {
+      open = false;
+      continue;
+    }
+    const heading = /^#{1,6}\s+(.*)$/.exec(line);
+    if (heading) {
+      open = false;
+      out.push({ kind: "heading", text: heading[1] });
+      continue;
+    }
+    const last = open ? out[out.length - 1] : undefined;
+    open = true;
+    const bullet = /^[-*+]\s+(.*)$/.exec(line);
+    const marked = bullet ?? /^\d+[.)]\s+(.*)$/.exec(line);
+    if (marked) {
+      const kind = bullet ? "ul" : "ol";
+      if (last && "items" in last && last.kind === kind) {
+        last.items.push(marked[1]);
+      } else {
+        out.push({ kind, items: [marked[1]] });
+      }
+      continue;
+    }
+    if (last?.kind === "p") last.lines.push(line);
+    else out.push({ kind: "p", lines: [line] });
+  }
+  return out;
+}
+
+export function Markdown({
+  text,
+  className,
+}: {
+  text: string;
+  className?: string;
+}) {
+  return (
+    <div className={cn("flex flex-col gap-2 break-words", className)}>
+      {blocks(text).map((block, index) => {
+        const key = `b${index}`;
+        if (block.kind === "heading") {
+          return (
+            <p key={key} className="font-strong text-fg">
+              {inline(block.text, key)}
+            </p>
+          );
+        }
+        if (block.kind === "p") {
+          return <p key={key}>{inline(block.lines.join(" "), key)}</p>;
+        }
+        const List = block.kind;
+        return (
+          <List
+            key={key}
+            className={cn(
+              "flex flex-col gap-1 ps-4",
+              List === "ul" ? "list-disc" : "list-decimal",
+            )}
+          >
+            {block.items.map((item, itemIndex) => (
+              <li key={`${key}-${itemIndex}`}>
+                {inline(item, `${key}-${itemIndex}`)}
+              </li>
+            ))}
+          </List>
+        );
+      })}
+    </div>
+  );
+}

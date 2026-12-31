@@ -2,15 +2,18 @@ import {
   createCurrentCredentialRepository,
   createCurrentHostResolutionRepository,
 } from "../../database/repositories/factory.js";
-import { hostTerminalExport } from "../../database/routes/host-normalizers.js";
-import { loadHostPluginSettings } from "../../database/routes/host-plugin-settings.js";
-import {
-  listProtocolLogins,
-  toPortableLogins,
-} from "../protocol-auth/protocol-auth.js";
+import { hostTerminalExport } from "../host-normalizers.js";
+import { loadHostPluginSettings } from "../host-plugin-settings.js";
+import { toPortableLogins } from "../protocol-auth/protocol-auth.js";
+import { listProtocolLoginsForHosts } from "../protocol-auth/logins.js";
 import { findHostProtocol } from "../protocol-auth/registry.js";
 import { resolveHostCredentials } from "../resolve-host-credentials.js";
-import { canRevealCredential } from "../usable-credential.js";
+import {
+  canRevealCredential,
+  findUsableCredentials,
+} from "../usable-credential.js";
+import { isRecord, parseArray } from "../../utils/values.js";
+import { parseCustomFields } from "../../../types/custom-fields.js";
 
 /**
  * A share export leaves out every secret and credential link, the same as
@@ -45,109 +48,107 @@ function shareableLogins(
 }
 
 type Row = Record<string, unknown>;
+type UsableCredentials = Awaited<ReturnType<typeof findUsableCredentials>>;
+
+const listOrNull = (value: unknown) => (value ? parseArray(value) : null);
+
+function withoutProxyPassword(node: unknown): unknown {
+  if (!isRecord(node)) return node;
+  const { password: _password, ...rest } = node;
+  return rest;
+}
+
+/** What only an SSH host has. `secret` is null for a share export. */
+function sshFields(
+  host: Row,
+  shareMode: boolean,
+  secret: (value: unknown) => unknown,
+): Row {
+  const terminal = hostTerminalExport(host);
+  const proxies = listOrNull(host.socks5ProxyChain);
+  return {
+    authType: host.authType,
+    key: secret(host.key),
+    keyPassword: secret(host.keyPassword),
+    keyType: host.keyType || null,
+    credentialId: host.credentialId || null,
+    overrideCredentialUsername: !!host.overrideCredentialUsername,
+    sudoPassword: secret(host.sudoPassword),
+    jumpHosts: listOrNull(host.jumpHosts),
+    terminalConfig: terminal.terminalConfig ?? null,
+    sshOptions: terminal.sshOptions,
+    forceKeyboardInteractive: host.forceKeyboardInteractive === "true",
+    useSocks5: !!host.useSocks5,
+    socks5Host: host.socks5Host || null,
+    socks5Port: host.socks5Port || null,
+    socks5Username: host.socks5Username || null,
+    socks5Password: secret(host.socks5Password),
+    socks5ProxyChain: shareMode
+      ? (proxies?.map(withoutProxyPassword) ?? null)
+      : proxies,
+    portKnockSequence: listOrNull(host.portKnockSequence),
+  };
+}
 
 /** One host as the Termix JSON export carries it. */
 async function exportRow(
-  host: Row,
+  stored: Row,
   userId: string,
   shareMode: boolean,
   pluginSettings: Awaited<ReturnType<typeof loadHostPluginSettings>>,
+  protocolLogins: Awaited<ReturnType<typeof listProtocolLoginsForHosts>>,
+  credentials: UsableCredentials,
 ): Promise<{ data: Row; isRemoteDesktop: boolean; resolved: Row }> {
-  // A credential shared at use level is exported by reference only.
-  const revealable =
-    !host.credentialId ||
-    (await canRevealCredential(Number(host.credentialId), userId));
-  const resolvedHost =
-    shareMode || !revealable
-      ? host
-      : (await resolveHostCredentials(host, userId)) || host;
-  const connectionType = (resolvedHost.connectionType as string) || "ssh";
+  const unresolvable =
+    shareMode ||
+    (!!stored.credentialId && !credentials.has(Number(stored.credentialId)));
+  const host = unresolvable
+    ? stored
+    : await resolveHostCredentials(stored, userId, { credentials });
+  const connectionType = (host.connectionType as string) || "ssh";
   const isRemoteDesktop = connectionType !== "ssh";
+  const secret = (value: unknown) => (shareMode ? null : value || null);
+  const id = stored.id as number;
 
-  const base = {
-    exportId: resolvedHost.id,
+  const data = {
+    exportId: host.id,
     connectionType,
-    enableSsh: resolvedHost.enableSsh,
-    name: resolvedHost.name,
-    ip: resolvedHost.ip,
-    port: resolvedHost.port,
-    username: resolvedHost.username,
-    password: shareMode ? null : resolvedHost.password || null,
-    folder: resolvedHost.folder,
+    enableSsh: host.enableSsh,
+    name: host.name,
+    ip: host.ip,
+    port: host.port,
+    username: host.username,
+    password: secret(host.password),
+    folder: host.folder,
     // Export ids, like jumpHosts: import maps it back to the new parent.
-    parentHostId: resolvedHost.parentHostId ?? null,
+    parentHostId: host.parentHostId ?? null,
     tags:
-      typeof resolvedHost.tags === "string"
-        ? resolvedHost.tags.split(",").filter(Boolean)
-        : resolvedHost.tags || [],
-    pin: !!resolvedHost.pin,
-    statusCheckEnabled: resolvedHost.statusCheckEnabled,
-    statusCheckInterval: resolvedHost.statusCheckInterval,
-    notes: resolvedHost.notes || null,
-    color: resolvedHost.color || null,
-    icon: resolvedHost.icon || null,
+      typeof host.tags === "string"
+        ? host.tags.split(",").filter(Boolean)
+        : host.tags || [],
+    pin: !!host.pin,
+    careful: !!host.careful,
+    statusCheckEnabled: host.statusCheckEnabled,
+    statusCheckInterval: host.statusCheckInterval,
+    notes: host.notes || null,
+    customFields: parseCustomFields(host.customFields),
+    color: host.color || null,
+    icon: host.icon || null,
     // Every plugin's host settings, secrets redacted, for import to hand back.
-    pluginSettings: pluginSettings.get(host.id as number) ?? {},
+    pluginSettings: pluginSettings.get(id) ?? {},
     // Each plugin protocol's login, secrets included like the SSH ones.
     protocolAuth: shareableLogins(
-      toPortableLogins(await listProtocolLogins(host.id as number, userId)),
+      toPortableLogins(protocolLogins.get(id) ?? []),
       shareMode,
     ),
+    ...(isRemoteDesktop
+      ? { sshPort: host.sshPort }
+      : sshFields(host, shareMode, secret)),
   };
-
-  if (isRemoteDesktop) {
-    return {
-      data: { ...base, sshPort: resolvedHost.sshPort },
-      isRemoteDesktop,
-      resolved: resolvedHost,
-    };
-  }
-
-  const terminal = hostTerminalExport(resolvedHost);
-  const data = {
-    ...base,
-    authType: resolvedHost.authType,
-    key: shareMode ? null : resolvedHost.key || null,
-    keyPassword: shareMode ? null : resolvedHost.keyPassword || null,
-    keyType: resolvedHost.keyType || null,
-    credentialId: resolvedHost.credentialId || null,
-    overrideCredentialUsername: !!resolvedHost.overrideCredentialUsername,
-    sudoPassword: shareMode ? null : resolvedHost.sudoPassword || null,
-    jumpHosts: resolvedHost.jumpHosts
-      ? JSON.parse(resolvedHost.jumpHosts as string)
-      : null,
-    terminalConfig: terminal.terminalConfig ?? null,
-    sshOptions: terminal.sshOptions,
-    forceKeyboardInteractive: resolvedHost.forceKeyboardInteractive === "true",
-    useSocks5: !!resolvedHost.useSocks5,
-    socks5Host: resolvedHost.socks5Host || null,
-    socks5Port: resolvedHost.socks5Port || null,
-    socks5Username: resolvedHost.socks5Username || null,
-    socks5Password: shareMode ? null : resolvedHost.socks5Password || null,
-    socks5ProxyChain: resolvedHost.socks5ProxyChain
-      ? (() => {
-          const parsed = JSON.parse(resolvedHost.socks5ProxyChain as string);
-          if (!shareMode || !Array.isArray(parsed)) return parsed;
-          return parsed.map((node: unknown) => {
-            if (node && typeof node === "object" && !Array.isArray(node)) {
-              const { password: _pw, ...rest } = node as Record<
-                string,
-                unknown
-              >;
-              return rest;
-            }
-            return node;
-          });
-        })()
-      : null,
-    portKnockSequence: resolvedHost.portKnockSequence
-      ? JSON.parse(resolvedHost.portKnockSequence as string)
-      : null,
-  };
-  return { data, isRemoteDesktop, resolved: resolvedHost };
+  return { data, isRemoteDesktop, resolved: host };
 }
 
-export interface HostExport {
+interface HostExport {
   hosts: Row[];
   /** Share mode only. */
   version?: string;
@@ -171,9 +172,22 @@ export async function exportAllHosts(
   const allHosts = wanted
     ? owned.filter((host) => wanted.has(host.id as number))
     : owned;
-  const settings = await loadHostPluginSettings(
-    allHosts.map((h) => h.id as number),
-  );
+  const ids = allHosts.map((host) => host.id as number);
+  const settings = await loadHostPluginSettings(ids);
+  const logins =
+    ids.length > 0 ? await listProtocolLoginsForHosts(ids, userId) : new Map();
+
+  const credentials = shareMode
+    ? (new Map() as UsableCredentials)
+    : await findUsableCredentials(
+        allHosts.flatMap((host) => host.credentialId ?? []),
+        userId,
+      );
+  // A credential shared at use level is exported by reference only.
+  for (const [id, credential] of credentials) {
+    if (credential.userId === userId) continue;
+    if (!(await canRevealCredential(id, userId))) credentials.delete(id);
+  }
 
   const hosts: Row[] = [];
   const usedCredentialIds = new Set<number>();
@@ -184,6 +198,8 @@ export async function exportAllHosts(
       userId,
       shareMode,
       settings,
+      logins,
+      credentials,
     );
     if (
       shareMode &&
@@ -198,7 +214,7 @@ export async function exportAllHosts(
 
   if (!shareMode) return { hosts };
 
-  const credentials: Row[] = [];
+  const exported: Row[] = [];
   if (usedCredentialIds.size > 0) {
     const owned =
       await createCurrentCredentialRepository().listDecryptedByUserId(userId);
@@ -214,8 +230,8 @@ export async function exportAllHosts(
 
       host.credentialAlias = credential.name;
 
-      if (!credentials.some((entry) => entry.alias === credential.name)) {
-        credentials.push({
+      if (!exported.some((entry) => entry.alias === credential.name)) {
+        exported.push({
           alias: credential.name,
           name: credential.name,
           description: credential.description || null,
@@ -237,7 +253,7 @@ export async function exportAllHosts(
   return {
     version: "1",
     exportedAt: new Date().toISOString(),
-    credentials,
+    credentials: exported,
     hosts,
   };
 }

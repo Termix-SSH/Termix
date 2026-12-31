@@ -13,9 +13,9 @@ describe("HostFolderRepository", () => {
     }
   });
 
-  async function createRepository(
-    onWrite?: () => void | Promise<void>,
-  ): Promise<{ repository: HostFolderRepository }> {
+  async function createRepository(): Promise<{
+    repository: HostFolderRepository;
+  }> {
     adapter = new TestSqliteDatabase();
     const context = await adapter.connect();
     await adapter.exec(`
@@ -37,14 +37,11 @@ describe("HostFolderRepository", () => {
         (3, 'user-2', 'prod', '#333333', 'user');
     `);
 
-    return { repository: new HostFolderRepository(context, onWrite) };
+    return { repository: new HostFolderRepository(context) };
   }
 
   it("renames folders across hosts, credentials, and folder records", async () => {
-    let writes = 0;
-    const { repository } = await createRepository(() => {
-      writes += 1;
-    });
+    const { repository } = await createRepository();
 
     await expect(
       repository.renameFolder(
@@ -73,7 +70,6 @@ describe("HostFolderRepository", () => {
         sql`SELECT name FROM ssh_folders WHERE user_id = 'user-1' ORDER BY id`,
       ),
     ).toEqual([{ name: "ops" }, { name: "ops / api" }]);
-    expect(writes).toBe(1);
   });
 
   it("does not treat _ and % in a folder name as wildcards when renaming", async () => {
@@ -122,10 +118,7 @@ describe("HostFolderRepository", () => {
   });
 
   it("lists folders and upserts metadata", async () => {
-    let writes = 0;
-    const { repository } = await createRepository(() => {
-      writes += 1;
-    });
+    const { repository } = await createRepository();
 
     await expect(repository.listFolders("user-1")).resolves.toHaveLength(2);
     await expect(
@@ -152,14 +145,10 @@ describe("HostFolderRepository", () => {
       created: true,
       folder: { name: "new" },
     });
-    expect(writes).toBe(2);
   });
 
   it("lists and deletes hosts and folder records in a folder tree", async () => {
-    let writes = 0;
-    const { repository } = await createRepository(() => {
-      writes += 1;
-    });
+    const { repository } = await createRepository();
 
     const hostsToDelete = await repository.listHostsInFolder("user-1", "prod");
     expect(hostsToDelete.map((host) => host.id)).toEqual([1, 2]);
@@ -172,14 +161,30 @@ describe("HostFolderRepository", () => {
     expect(
       await adapter!.query(sql`SELECT id FROM ssh_folders ORDER BY id`),
     ).toEqual([{ id: 3 }]);
-    expect(writes).toBe(1);
+  });
+
+  it("takes the settings of a deleted folder's hosts along", async () => {
+    const { repository } = await createRepository(() => {});
+    await adapter!.exec(`
+      INSERT INTO plugins (id, name, version, manifest_json) VALUES ('tunnels', 'Tunnels', '1.0.0', '{}');
+      INSERT INTO plugin_settings (plugin_id, scope, scope_id, key, value) VALUES
+        ('tunnels', 'host', '1', 'a', '1'),
+        ('tunnels', 'host', '3', 'a', '1'),
+        ('tunnels', 'user', '1', 'a', '1');
+    `);
+    await repository.deleteHostsAndFolderRecords("user-1", "prod");
+    expect(
+      await adapter!.query(
+        sql`SELECT scope, scope_id FROM plugin_settings ORDER BY scope_id DESC`,
+      ),
+    ).toEqual([
+      { scope: "host", scope_id: "3" },
+      { scope: "user", scope_id: "1" },
+    ]);
   });
 
   it("deletes folder records for a user", async () => {
-    let writes = 0;
-    const { repository } = await createRepository(() => {
-      writes += 1;
-    });
+    const { repository } = await createRepository();
 
     await expect(repository.deleteByUserId("user-1")).resolves.toBe(2);
 
@@ -189,14 +194,10 @@ describe("HostFolderRepository", () => {
     expect(
       await adapter!.query(sql`SELECT id FROM ssh_folders ORDER BY id`),
     ).toEqual([{ id: 3 }]);
-    expect(writes).toBe(1);
   });
 
   it("sets sortOrder on existing folder rows", async () => {
-    let writes = 0;
-    const { repository } = await createRepository(() => {
-      writes += 1;
-    });
+    const { repository } = await createRepository();
 
     const updated = await repository.reorderFolders(
       "user-1",
@@ -207,7 +208,6 @@ describe("HostFolderRepository", () => {
       "2026-04-01T00:00:00.000Z",
     );
     expect(updated).toBe(2);
-    expect(writes).toBe(1);
 
     expect(
       await adapter!.query(

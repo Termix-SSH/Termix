@@ -1,14 +1,16 @@
 import type { Client } from "ssh2";
-import { sshLogger } from "../utils/logger.js";
+import { sshLogger } from "../logging/logger.js";
+import { isClientHealthy } from "./client-health.js";
+import { closeClient } from "./close-client.js";
 
 export type JumpHop = { hostId: number };
 
-export type JumpChainOpener = (
+type JumpChainOpener = (
   jumpHosts: JumpHop[],
   userId: string,
 ) => Promise<Client | null>;
 
-export interface JumpChainPoolOptions {
+interface JumpChainPoolOptions {
   /** Idle TTL in milliseconds after refCount drops to zero. Default 120s. */
   idleTtlMs?: number;
 }
@@ -22,7 +24,7 @@ export interface JumpChainLease {
   invalidate: () => void;
 }
 
-export interface JumpChainPoolStats {
+interface JumpChainPoolStats {
   size: number;
   inflight: number;
   totalRefs: number;
@@ -30,12 +32,21 @@ export interface JumpChainPoolStats {
 
 interface PoolEntry {
   key: string;
+  hops: JumpHop[];
   client: Client;
   refCount: number;
   lastReleasedAt: number;
   idleTimer: NodeJS.Timeout | null;
   closed: boolean;
   detachListeners: () => void;
+}
+
+/** A chain that is still signing in. */
+interface Opening {
+  entry: Promise<PoolEntry | null>;
+  hops: JumpHop[];
+  /** Something it goes through changed, so it closes once it is open. */
+  outdated: boolean;
 }
 
 const DEFAULT_IDLE_TTL_MS = 120_000;
@@ -47,30 +58,6 @@ export function buildJumpChainKey(
   return `${userId}:${jumpHosts.map((hop) => hop.hostId).join(">")}`;
 }
 
-function safeEnd(client: Client): void {
-  try {
-    client.end();
-  } catch {
-    // already closed
-  }
-}
-
-function isClientHealthy(client: Client): boolean {
-  try {
-    const sock = (
-      client as unknown as {
-        _sock?: { destroyed?: boolean; writable?: boolean };
-      }
-    )._sock;
-    if (sock && (sock.destroyed || !sock.writable)) {
-      return false;
-    }
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 /**
  * Core-level jump host chain pool shared across background probes and
  * connections. Deduplicates concurrent chain opens (singleflight), tracks
@@ -78,8 +65,7 @@ function isClientHealthy(client: Client): boolean {
  */
 export class JumpChainPool {
   private readonly entries = new Map<string, PoolEntry>();
-  private readonly inflight = new Map<string, Promise<PoolEntry | null>>();
-  private readonly generations = new Map<string, number>();
+  private readonly inflight = new Map<string, Opening>();
   private readonly idleTtlMs: number;
   private destroyed = false;
 
@@ -110,19 +96,9 @@ export class JumpChainPool {
       this.evictEntry(existing, true);
     }
 
-    let pending = this.inflight.get(key);
-    if (!pending) {
-      const created = this.openEntry(key, jumpHosts, userId);
-      const tracked = created.finally(() => {
-        if (this.inflight.get(key) === tracked) {
-          this.inflight.delete(key);
-        }
-      });
-      this.inflight.set(key, tracked);
-      pending = tracked;
-    }
-
-    const entry = await pending;
+    const opening =
+      this.inflight.get(key) ?? this.openEntry(key, jumpHosts, userId);
+    const entry = await opening.entry;
     if (this.destroyed) {
       throw new Error("JumpChainPool destroyed");
     }
@@ -138,49 +114,35 @@ export class JumpChainPool {
     return this.checkout(entry);
   }
 
-  async withJumpChain<T>(
-    jumpHosts: JumpHop[],
-    userId: string,
-    fn: (lease: JumpChainLease) => Promise<T>,
-  ): Promise<T | null> {
-    const lease = await this.acquire(jumpHosts, userId);
-    if (!lease) return null;
-    try {
-      return await fn(lease);
-    } finally {
-      lease.release();
-    }
+  /** A chain that is open already. Never signs in anywhere. */
+  acquireOpen(jumpHosts: JumpHop[], userId: string): JumpChainLease | null {
+    const entry = this.entries.get(buildJumpChainKey(userId, jumpHosts));
+    return entry && !entry.closed && isClientHealthy(entry.client)
+      ? this.checkout(entry)
+      : null;
   }
 
-  invalidate(jumpHosts: JumpHop[], userId: string): void {
-    if (!jumpHosts || jumpHosts.length === 0) return;
-    this.invalidateKey(buildJumpChainKey(userId, jumpHosts));
-  }
-
-  invalidateKey(key: string): void {
-    this.bumpGeneration(key);
-    this.inflight.delete(key);
-    const entry = this.entries.get(key);
-    if (entry) {
-      this.evictEntry(entry, true);
+  /** Closes every chain through this host, after it changed or went away. */
+  invalidateHost(hostId: number): void {
+    const chains = [...this.entries, ...this.inflight];
+    for (const [key, { hops }] of chains) {
+      if (hops.some((hop) => hop.hostId === hostId)) this.invalidateKey(key);
     }
-  }
-
-  clear(): void {
-    const keys = new Set([...this.entries.keys(), ...this.inflight.keys()]);
-    for (const key of keys) {
-      this.bumpGeneration(key);
-    }
-    this.inflight.clear();
-    for (const entry of [...this.entries.values()]) {
-      this.evictEntry(entry, true);
-    }
-    this.entries.clear();
   }
 
   destroy(): void {
     this.destroyed = true;
-    this.clear();
+    for (const key of [...this.entries.keys(), ...this.inflight.keys()]) {
+      this.invalidateKey(key);
+    }
+  }
+
+  private invalidateKey(key: string): void {
+    const opening = this.inflight.get(key);
+    if (opening) opening.outdated = true;
+    this.inflight.delete(key);
+    const entry = this.entries.get(key);
+    if (entry) this.evictEntry(entry, true);
   }
 
   getStats(): JumpChainPoolStats {
@@ -193,10 +155,6 @@ export class JumpChainPool {
       inflight: this.inflight.size,
       totalRefs,
     };
-  }
-
-  private bumpGeneration(key: string): void {
-    this.generations.set(key, (this.generations.get(key) ?? 0) + 1);
   }
 
   private checkout(entry: PoolEntry): JumpChainLease {
@@ -228,32 +186,39 @@ export class JumpChainPool {
             entry.refCount -= 1;
           }
         }
-        this.bumpGeneration(entry.key);
         this.evictEntry(entry, true);
       },
     };
   }
 
-  private async openEntry(
-    key: string,
-    jumpHosts: JumpHop[],
-    userId: string,
-  ): Promise<PoolEntry | null> {
-    const generation = this.generations.get(key) ?? 0;
-    const client = await this.open(jumpHosts, userId);
-    if (!client) return null;
+  private openEntry(key: string, hops: JumpHop[], userId: string): Opening {
+    const opening: Opening = {
+      entry: this.open(hops, userId)
+        .then((client) => this.addEntry(key, client, opening))
+        .finally(() => {
+          if (this.inflight.get(key) === opening) this.inflight.delete(key);
+        }),
+      hops,
+      outdated: false,
+    };
+    this.inflight.set(key, opening);
+    return opening;
+  }
 
-    if (
-      this.destroyed ||
-      (this.generations.get(key) ?? 0) !== generation ||
-      !isClientHealthy(client)
-    ) {
-      safeEnd(client);
+  private addEntry(
+    key: string,
+    client: Client | null,
+    opening: Opening,
+  ): PoolEntry | null {
+    if (!client) return null;
+    if (this.destroyed || opening.outdated || !isClientHealthy(client)) {
+      closeClient(client);
       return null;
     }
 
     const entry: PoolEntry = {
       key,
+      hops: opening.hops,
       client,
       refCount: 0,
       lastReleasedAt: Date.now(),
@@ -295,7 +260,7 @@ export class JumpChainPool {
     entry.idleTimer.unref?.();
   }
 
-  private evictEntry(entry: PoolEntry, closeClient: boolean): void {
+  private evictEntry(entry: PoolEntry, endIt: boolean): void {
     if (entry.idleTimer) {
       clearTimeout(entry.idleTimer);
       entry.idleTimer = null;
@@ -306,9 +271,7 @@ export class JumpChainPool {
     if (entry.closed) return;
     entry.closed = true;
     entry.detachListeners();
-    if (closeClient) {
-      safeEnd(entry.client);
-    }
+    if (endIt) closeClient(entry.client);
   }
 }
 

@@ -4,6 +4,7 @@
  */
 
 import { X509Certificate, createPrivateKey } from "crypto";
+import { isIP } from "net";
 
 export interface TlsCertificateInfo {
   subject: string;
@@ -30,6 +31,13 @@ function splitPemChain(pem: string): string[] {
   return pem.match(PEM_CERT) ?? [];
 }
 
+/** The short lowercase form of an IPv6 address. Anything else stays. */
+export function plainAddress(address: string): string {
+  return isIP(address) === 6
+    ? new URL(`http://[${address.replace(/%.*$/, "")}]`).hostname.slice(1, -1)
+    : address;
+}
+
 function parseNames(subjectAltName: string | undefined): string[] {
   if (!subjectAltName) return [];
   return subjectAltName
@@ -37,7 +45,7 @@ function parseNames(subjectAltName: string | undefined): string[] {
     .map((entry) => entry.trim())
     .map((entry) => {
       const match = /^(DNS|IP Address):(.+)$/.exec(entry);
-      return match ? match[2].trim() : null;
+      return match ? plainAddress(match[2].trim()) : null;
     })
     .filter((name): name is string => !!name);
 }

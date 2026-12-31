@@ -1,0 +1,67 @@
+import {
+  getExtension,
+  useExtensions,
+  type ExtensionContribution,
+} from "@/app-api";
+import { useMemo } from "react";
+import type { WidgetTypeDefinition, WidgetTypeId } from "../types.js";
+
+/**
+ * Other plugins add widgets with app.registerExtension(WIDGET_POINT, ...),
+ * putting the widget under components.view and its edit form under
+ * components.editForm. Core only stores the list, so a plugin's widgets
+ * stay registered while this plugin is off.
+ */
+export const WIDGET_POINT = "homepage.widgets";
+
+/** Each widget module adds itself here when widgets/all.ts imports it. */
+const registered: WidgetTypeDefinition[] = [];
+
+export function registerWidget<C>(def: WidgetTypeDefinition<C>): void {
+  registered.push(def as unknown as WidgetTypeDefinition);
+}
+
+export function registeredWidgets(): readonly WidgetTypeDefinition[] {
+  return registered;
+}
+
+export function toExtension(def: WidgetTypeDefinition): ExtensionContribution {
+  const { component, editFormComponent, ...rest } = def;
+  return {
+    ...rest,
+    components: editFormComponent
+      ? { view: component, editForm: editFormComponent }
+      : { view: component },
+  };
+}
+
+function toDefinition(
+  extension: ExtensionContribution | undefined,
+): WidgetTypeDefinition | undefined {
+  const view = extension?.components?.view;
+  if (!extension || !view) return undefined;
+  const { components, ...rest } = extension;
+  return {
+    ...(rest as unknown as WidgetTypeDefinition),
+    component: view,
+    editFormComponent: components?.editForm,
+    labelComponent: components?.label,
+  };
+}
+
+export function getWidgetType(
+  id: WidgetTypeId,
+): WidgetTypeDefinition | undefined {
+  return toDefinition(getExtension(WIDGET_POINT, id));
+}
+
+export function useWidgetTypes(): WidgetTypeDefinition[] {
+  const extensions = useExtensions(WIDGET_POINT);
+  return useMemo(
+    () =>
+      extensions
+        .map(toDefinition)
+        .filter((def): def is WidgetTypeDefinition => !!def),
+    [extensions],
+  );
+}

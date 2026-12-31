@@ -39,15 +39,14 @@ const manifest = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("../../../database/routes/host-plugin-settings.js", () => ({
+vi.mock("../../../hosts/host-settings-plugins.js", () => ({
   hostSettingsPlugins: () => [manifest],
 }));
 vi.mock("../../../plugins/events.js", () => ({
   TOPICS: { hostUpdated: "host.updated" },
   pluginEvents: { emit: (...args: unknown[]) => db.events.push(args) },
 }));
-vi.mock("../../../sync/server/feed.js", () => ({ markChanged: () => {} }));
-vi.mock("../../../utils/shared-host-secrets-manager.js", () => ({
+vi.mock("../../../rbac/shared-host-secrets-manager.js", () => ({
   SharedHostSecretsManager: {
     getInstance: () => ({ resyncHost: async () => {} }),
   },
@@ -256,6 +255,32 @@ describe("materializeHosts", () => {
     });
     await materializeHosts({ all: true });
     expect(pluginValue(1, "fontSize")).toBeUndefined();
+  });
+
+  it("marks every host in a folder marked Be careful, and unmarks them again", async () => {
+    db.folders = [{ id: 7, userId: "u1", name: "prod" }];
+    const follows = JSON.stringify({ core: [], term: [] });
+    db.hosts = [
+      host({
+        id: 1,
+        folder: "prod",
+        careful: false,
+        defaultOverrides: follows,
+      }),
+      host({ id: 2, careful: false, defaultOverrides: follows }),
+      host({
+        id: 3,
+        folder: "prod",
+        careful: false,
+        defaultOverrides: JSON.stringify({ core: ["careful"], term: [] }),
+      }),
+    ];
+    setDefault("folder", "core.careful", true, { folderId: 7 });
+    await materializeHosts({ userIds: ["u1"] });
+    expect(db.hosts.map((row) => row.careful)).toEqual([true, false, false]);
+    db.defaults = [];
+    await materializeHosts({ userIds: ["u1"] });
+    expect(db.hosts[0].careful).toBe(false);
   });
 
   it("follows the deepest folder, and a sub-host follows its parent's", async () => {

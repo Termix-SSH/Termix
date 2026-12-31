@@ -27,7 +27,7 @@ describe("SharedFolderAuthOverrideRepository", () => {
     adapter = null;
   });
 
-  async function createRepository(onWrite?: () => void) {
+  async function createRepository() {
     adapter = new TestSqliteDatabase();
     const context = await adapter.connect();
     await adapter.exec(`
@@ -37,14 +37,11 @@ describe("SharedFolderAuthOverrideRepository", () => {
       VALUES (7, 'recipient', 'cred-seven', 'password'),
         (8, 'recipient', 'cred-eight', 'password');
     `);
-    return new SharedFolderAuthOverrideRepository(context, onWrite);
+    return new SharedFolderAuthOverrideRepository(context);
   }
 
   it("sets, updates and clears a login per user, folder and protocol", async () => {
-    let writes = 0;
-    const repository = await createRepository(() => {
-      writes += 1;
-    });
+    const repository = await createRepository();
 
     await repository.setCredential("recipient", "Prod", "ssh", 7);
     await repository.setCredential("recipient", "Prod", "ssh", 8);
@@ -62,7 +59,6 @@ describe("SharedFolderAuthOverrideRepository", () => {
     await expect(
       repository.clearCredential("recipient", "Prod", "ssh"),
     ).resolves.toBe(false);
-    expect(writes).toBe(4);
   });
 
   it("finds the login of the closest folder above a host", async () => {

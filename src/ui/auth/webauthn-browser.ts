@@ -5,18 +5,8 @@
  * backend made.
  */
 
-import {
-  browserSupportsWebAuthn,
-  startAuthentication,
-  startRegistration,
-} from "@simplewebauthn/browser";
-
 export function webAuthnSupported(): boolean {
-  try {
-    return browserSupportsWebAuthn();
-  } catch {
-    return false;
-  }
+  return typeof window.PublicKeyCredential === "function";
 }
 
 /** Runs the prompt and returns the answer as JSON for the plugin's backend. */
@@ -24,6 +14,8 @@ export async function runWebAuthn(
   type: "get" | "create",
   publicKey: Record<string, unknown>,
 ): Promise<Record<string, unknown>> {
+  const { startAuthentication, startRegistration } =
+    await import("@simplewebauthn/browser");
   const response =
     type === "create"
       ? await startRegistration({ optionsJSON: publicKey as never })

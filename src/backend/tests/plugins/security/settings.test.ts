@@ -25,7 +25,7 @@ const state = vi.hoisted(() => ({
   normalizer: null as null | ((raw: Record<string, unknown>) => unknown),
 }));
 
-vi.mock("../../../utils/logger.js", () => {
+vi.mock("../../../logging/logger.js", () => {
   const log = { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() };
   return { sshLogger: log, pluginLogger: log };
 });
@@ -64,19 +64,17 @@ vi.mock("../../../database/repositories/factory.js", () => ({
     },
   }),
 }));
-vi.mock("../../../utils/system-secret-crypto.js", () => ({
+vi.mock("../../../crypto/system-secret-crypto.js", () => ({
   isSystemEncrypted: (value: string) => value.startsWith("sysenc:v1:"),
   encryptSystemSecret: async (plaintext: string) =>
     `sysenc:v1:${Buffer.from(plaintext, "utf8").toString("base64")}`,
   decryptSystemSecret: async (stored: string) =>
     Buffer.from(stored.slice("sysenc:v1:".length), "base64").toString("utf8"),
 }));
-vi.mock("../../../plugins/index.js", () => ({
-  getPluginRuntime: () => ({
-    loader: {
-      list: () =>
-        state.manifests.map((manifest) => ({ state: "active", manifest })),
-    },
+vi.mock("../../../plugins/loaded.js", () => ({
+  loadedPlugins: () => ({
+    list: () =>
+      state.manifests.map((manifest) => ({ state: "active", manifest })),
   }),
 }));
 vi.mock("../../../plugins/registry.js", () => ({
@@ -84,7 +82,7 @@ vi.mock("../../../plugins/registry.js", () => ({
 }));
 
 const { applyPluginHostImportSettings } =
-  await import("../../../database/routes/host-plugin-settings.js");
+  await import("../../../hosts/host-plugin-settings.js");
 const { getAllSettings, setSetting } =
   await import("../../../plugins/settings.js");
 

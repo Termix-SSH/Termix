@@ -3,9 +3,9 @@
  * back. A login proxy in front of Termix shows up here as a redirect or an
  * HTML page where a script was expected.
  */
-import { getBackendUrl } from "@/main-axios";
-import { frameUrl } from "@/plugin-host/frames/frame-connection";
-import { getPluginStoreState } from "@/plugin-host/plugin-store";
+import { frameUrl } from "@/plugin-host/frames/frame-url";
+import { getBackendUrl } from "@/api/client";
+import { getPluginStoreState } from "@/registry/plugin-store";
 import { redactUrl } from "./redact";
 
 export interface ProbeResult {
@@ -127,7 +127,12 @@ export async function runProbes(
     ),
   ];
   const records = [...getPluginStoreState().records.values()]
-    .filter((record) => record.summary.enabled && record.summary.frontend)
+    .filter(
+      (record) =>
+        record.summary.enabled &&
+        record.summary.frontend &&
+        !record.summary.builtIn,
+    )
     .sort((a, b) =>
       a.summary.id === focusPluginId
         ? -1

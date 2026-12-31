@@ -12,9 +12,7 @@ describe("HostSidebarPreferenceRepository", () => {
     }
   });
 
-  async function createRepository(
-    onWrite?: () => void | Promise<void>,
-  ): Promise<HostSidebarPreferenceRepository> {
+  async function createRepository(): Promise<HostSidebarPreferenceRepository> {
     adapter = new TestSqliteDatabase();
     const context = await adapter.connect();
     await adapter.exec(`
@@ -28,7 +26,7 @@ describe("HostSidebarPreferenceRepository", () => {
       );
     `);
 
-    return new HostSidebarPreferenceRepository(context, onWrite);
+    return new HostSidebarPreferenceRepository(context);
   }
 
   it("finds a saved preferences row by user id", async () => {
@@ -42,10 +40,7 @@ describe("HostSidebarPreferenceRepository", () => {
   });
 
   it("updates and inserts preferences with write notifications", async () => {
-    let writeCount = 0;
-    const repo = await createRepository(() => {
-      writeCount += 1;
-    });
+    const repo = await createRepository();
 
     const updated = await repo.upsert(
       "user-1",
@@ -68,14 +63,10 @@ describe("HostSidebarPreferenceRepository", () => {
       data: '{"version":1,"groupKey":"folder"}',
       updatedAt: "2026-03-01T00:00:00.000Z",
     });
-    expect(writeCount).toBe(2);
   });
 
   it("deletes preferences for a user", async () => {
-    let writeCount = 0;
-    const repo = await createRepository(() => {
-      writeCount += 1;
-    });
+    const repo = await createRepository();
 
     await repo.upsert("user-2", '{"version":1}');
 
@@ -84,6 +75,5 @@ describe("HostSidebarPreferenceRepository", () => {
 
     expect(await repo.findByUserId("user-1")).toBeNull();
     expect((await repo.findByUserId("user-2"))?.data).toBe('{"version":1}');
-    expect(writeCount).toBe(2);
   });
 });

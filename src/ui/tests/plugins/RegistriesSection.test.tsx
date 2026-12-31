@@ -18,8 +18,6 @@ const api = vi.hoisted(() => ({
   addRegistry: vi.fn(),
   setRegistryEnabled: vi.fn(),
   removeRegistry: vi.fn(),
-  getCommunityLooks: vi.fn(async () => false),
-  setCommunityLooks: vi.fn(async (on: boolean) => on),
 }));
 
 vi.mock("@/api/plugins-api", () => api);
@@ -44,7 +42,7 @@ function state(communityEnabled = false) {
   };
 }
 
-async function renderSection() {
+async function renderSection(m = manager) {
   const i18n = i18next.createInstance();
   await i18n.use(initReactI18next).init({
     lng: "en",
@@ -52,7 +50,7 @@ async function renderSection() {
   });
   return render(
     <I18nextProvider i18n={i18n}>
-      <RegistriesSection manager={manager} />
+      <RegistriesSection manager={m} />
     </I18nextProvider>,
   );
 }
@@ -123,7 +121,7 @@ describe("RegistriesSection", () => {
     fireEvent.click(screen.getByText(en.plugins.manager.registries.check));
 
     expect(await screen.findByText("Acme Plugins")).toBeTruthy();
-    expect(screen.getByText("Key abcd1234abcd1234")).toBeTruthy();
+    expect(screen.getByText("abcd1234abcd1234")).toBeTruthy();
     expect(api.addRegistry).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByText(en.plugins.manager.registries.addConfirm));
@@ -135,19 +133,33 @@ describe("RegistriesSection", () => {
     );
   });
 
-  it("asks before letting community layouts run outside the sandbox", async () => {
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
-    api.getRegistries.mockResolvedValue(state());
-    await renderSection();
-    await screen.findByText(en.plugins.manager.registries.looksName);
-    const looks = (await screen.findAllByRole("switch"))[1]!;
-    fireEvent.click(looks);
-    await waitFor(() => expect(confirm).toHaveBeenCalled());
-    expect(api.setCommunityLooks).not.toHaveBeenCalled();
-    confirm.mockReturnValue(true);
-    fireEvent.click(looks);
-    await waitFor(() =>
-      expect(api.setCommunityLooks).toHaveBeenCalledWith(true),
-    );
+  it("shows the count, or why a registry could not be read", async () => {
+    api.getRegistries.mockResolvedValue({
+      ...state(true),
+      custom: [
+        {
+          id: "acme",
+          name: "Acme",
+          url: "https://acme.example/index.json",
+          keyId: "abcd",
+          enabled: true,
+          addedAt: "",
+        },
+      ],
+    });
+    await renderSection({
+      ...manager,
+      registries: [
+        { id: "community", name: "Community", plugins: 21 },
+        { id: "acme", name: "Acme", plugins: 0, error: "timeout" },
+      ],
+    } as unknown as PluginsManager);
+    expect(await screen.findByText("21 plugins")).toBeTruthy();
+    expect(screen.getByText("Could not read it: timeout")).toBeTruthy();
+    expect(screen.getByText("Custom")).toBeTruthy();
+    // Community is part of Termix, so only the added one has a menu.
+    expect(
+      screen.getAllByRole("button", { name: en.common.moreActions }),
+    ).toHaveLength(1);
   });
 });

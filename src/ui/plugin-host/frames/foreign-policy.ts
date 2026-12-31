@@ -5,13 +5,13 @@
  * `contributes.uses`.
  */
 
-import { getActionSlot } from "@/shell/action-registry";
-import { listHostActions } from "@/sidebar/host-contributions";
-import { getPluginStoreState } from "../plugin-store";
+import { getActionSlot } from "@/registry/action-registry";
+import { listHostActions } from "@/registry/host-contributions";
+import { getPluginStoreState } from "@/registry/plugin-store";
 
 export type ForeignKind = "slot" | "extension" | "component" | "tab";
 
-export function isForeignKind(value: unknown): value is ForeignKind {
+function isForeignKind(value: unknown): value is ForeignKind {
   return (
     value === "slot" ||
     value === "extension" ||

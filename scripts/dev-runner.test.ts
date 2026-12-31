@@ -140,12 +140,11 @@ describe("createDebouncer", () => {
 });
 
 describe("parseDevArgs", () => {
-  it("defaults to the web target with sqlite and local plugins", () => {
+  it("defaults to the web target with sqlite and no plugins", () => {
     expect(parseDevArgs([])).toMatchObject({
       target: "web",
       db: "sqlite",
-      local: true,
-      guacd: false,
+      plugins: "none",
       fresh: false,
       port: 8081,
     });
@@ -153,11 +152,10 @@ describe("parseDevArgs", () => {
 
   it("reads a target and options in any order", () => {
     expect(
-      parseDevArgs(["--db", "Postgres", "electron", "--guacd", "--fresh"]),
+      parseDevArgs(["--db", "Postgres", "electron", "--fresh"]),
     ).toMatchObject({
       target: "electron",
       db: "postgres",
-      guacd: true,
       fresh: true,
     });
     expect(
@@ -166,9 +164,14 @@ describe("parseDevArgs", () => {
       target: "docker",
       port: 9000,
       noCache: true,
-      local: false,
+      plugins: "none",
     });
-    expect(parseDevArgs(["--plugins", "../x"]).pluginsDir).toBe("../x");
+    expect(() => parseDevArgs(["--pinned"])).toThrow(/Unknown option/);
+    expect(parseDevArgs(["--local"]).plugins).toBe("local");
+    expect(parseDevArgs(["--plugins", "../x"])).toMatchObject({
+      pluginsDir: "../x",
+      plugins: "local",
+    });
   });
 
   it("refuses unknown or incomplete options", () => {
@@ -205,6 +208,5 @@ describe("needsDocker", () => {
     expect(needsDocker(parseDevArgs(["electron"]))).toBe(false);
     expect(needsDocker(parseDevArgs(["docker"]))).toBe(true);
     expect(needsDocker(parseDevArgs(["--db", "postgres"]))).toBe(true);
-    expect(needsDocker(parseDevArgs(["--guacd"]))).toBe(true);
   });
 });

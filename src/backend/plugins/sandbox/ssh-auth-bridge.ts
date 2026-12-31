@@ -248,7 +248,7 @@ function visibleSocket(socket: unknown) {
   };
 }
 
-export interface RemoteProviderDeps {
+interface RemoteProviderDeps {
   /** Host record as the plugin may see it (secrets removed without credentials:read). */
   visibleHost: (host: unknown) => Promise<unknown>;
   applyCertificate: (

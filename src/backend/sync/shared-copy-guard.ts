@@ -17,7 +17,12 @@ export function rejectSharedCopyWrites(
   const table = kind === "host" ? hosts : sshCredentials;
   return async (req: Request, res: Response, next: NextFunction) => {
     if (process.env.ELECTRON_EMBEDDED !== "true") return next();
-    if (req.method !== "PUT" && req.method !== "DELETE") return next();
+    if (
+      req.method !== "PUT" &&
+      req.method !== "DELETE" &&
+      req.method !== "PATCH"
+    )
+      return next();
     const match = req.path.match(pattern);
     if (!match) return next();
     try {

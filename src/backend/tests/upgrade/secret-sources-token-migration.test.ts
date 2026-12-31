@@ -74,7 +74,7 @@ function text(query: { queryChunks: unknown[] }): string {
     .join("");
 }
 
-vi.mock("../../utils/crypto-migration/raw-rows.js", () => ({
+vi.mock("../../crypto/migration/raw-rows.js", () => ({
   selectRows: async (query: { queryChunks: unknown[] }) => {
     const sqlText = text(query);
     for (const [table, rows] of state.sources) {
@@ -89,19 +89,21 @@ vi.mock("../../utils/crypto-migration/raw-rows.js", () => ({
     for (const [table, rows] of state.sources) {
       if (!sqlText.includes(`UPDATE ${table} `)) continue;
       const id = query.queryChunks.find((chunk) => typeof chunk === "string");
-      for (const row of rows) if (row.id === id) row.token = null;
+      // The column is NOT NULL, so writing null would fail on a real server.
+      expect(sqlText).toContain("SET token = '' ");
+      for (const row of rows) if (row.id === id) row.token = "";
     }
   },
 }));
 
-vi.mock("../../utils/data-crypto.js", () => ({
+vi.mock("../../crypto/data-crypto.js", () => ({
   DataCrypto: {
     getUserDataKey: (userId: string) =>
       state.deks.has(userId) ? Buffer.from(userId) : null,
   },
 }));
 
-vi.mock("../../utils/lazy-field-encryption.js", () => ({
+vi.mock("../../crypto/lazy-field-encryption.js", () => ({
   LazyFieldEncryption: {
     // Stands in for FieldCrypto: "enc:<plain>" decrypts, anything else is a
     // legacy plaintext value.
@@ -109,11 +111,11 @@ vi.mock("../../utils/lazy-field-encryption.js", () => ({
   },
 }));
 
-vi.mock("../../utils/system-secret-crypto.js", () => ({
+vi.mock("../../crypto/system-secret-crypto.js", () => ({
   encryptSystemSecret: async (value: string) => `sysenc:${value}`,
 }));
 
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   databaseLogger: { info: vi.fn(), warn: vi.fn() },
 }));
 
@@ -159,7 +161,7 @@ describe("runSecretSourcesTokenMigration", () => {
     });
     expect(value("u2", "source:src-2")).toBe("sysenc:tok-plain");
     expect(
-      state.sources.get("secret_sources")!.every((row) => row.token === null),
+      state.sources.get("secret_sources")!.every((row) => row.token === ""),
     ).toBe(true);
   });
 

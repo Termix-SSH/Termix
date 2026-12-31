@@ -6,11 +6,13 @@ const getPlugins = vi.fn<() => Promise<PluginSummary[]>>();
 
 vi.mock("@/api/plugins-api", () => ({
   getPlugins: () => getPlugins(),
-  PLUGINS_CHANGED_EVENT: "termix:plugins-changed",
 }));
 
-const { useInstalledPlugins, resetInstalledPluginsCache } =
-  await import("@/hooks/use-installed-plugins");
+const {
+  useInstalledPlugins,
+  resetInstalledPluginsCache,
+  seedInstalledPlugins,
+} = await import("@/hooks/use-installed-plugins");
 
 function plugin(id: string): PluginSummary {
   return { id, name: id, enabled: true } as PluginSummary;
@@ -121,5 +123,21 @@ describe("useInstalledPlugins", () => {
 
     await act(async () => finishOld([plugin("old")]));
     expect(view.getByTestId("view").textContent).toBe("new");
+  });
+
+  it("uses a list the loader just read, with no request of its own", async () => {
+    getPlugins.mockResolvedValue([plugin("late")]);
+    seedInstalledPlugins([plugin("seeded")]);
+    const view = render(<Names label="one" />);
+    expect(view.getByTestId("one").textContent).toBe("seeded");
+    expect(getPlugins).not.toHaveBeenCalled();
+  });
+
+  it("updates hooks already on screen when the loader reads again", async () => {
+    getPlugins.mockResolvedValue([plugin("a")]);
+    const view = render(<Names label="one" />);
+    await waitFor(() => expect(view.getByTestId("one").textContent).toBe("a"));
+    act(() => seedInstalledPlugins([plugin("a"), plugin("b")]));
+    expect(view.getByTestId("one").textContent).toBe("a,b");
   });
 });

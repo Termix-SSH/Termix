@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { generateSshKeyPair } from "../../../../../packages/plugin-sdk/src/ssh-keys.js";
+import { generateSshKeyPair } from "../../../plugins/sdk/ssh-keys.js";
 import { FakeSshClient } from "./pipeline-test-helpers.js";
 
 vi.mock("ssh2", async (importOriginal) => {
@@ -16,7 +16,7 @@ vi.mock("ssh2", async (importOriginal) => {
 });
 
 const mocks = vi.hoisted(() => ({
-  verifier: () => {},
+  verifier: vi.fn(),
   createHostVerifier: vi.fn(),
   applyCertificateAuth: vi.fn(),
   forgetCert: vi.fn(),
@@ -29,7 +29,7 @@ const mocks = vi.hoisted(() => ({
   canAccessHost: vi.fn(),
 }));
 
-vi.mock("../../../utils/permission-manager.js", () => ({
+vi.mock("../../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({ canAccessHost: mocks.canAccessHost }),
   },
@@ -39,7 +39,7 @@ vi.mock("../../../hosts/usable-credential.js", () => ({
   findUsableCredential: mocks.findUsableCredential,
 }));
 
-vi.mock("../../../utils/logger.js", () => {
+vi.mock("../../../logging/logger.js", () => {
   const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() };
   return { logger: log, sshLogger: log, authLogger: log, fileLogger: log };
 });
@@ -49,7 +49,7 @@ vi.mock("../../../hosts/host-key-verifier.js", () => ({
     createHostVerifier: mocks.createHostVerifier,
   },
 }));
-vi.mock("@termix-ssh/plugin-sdk/ssh-certs", () => ({
+vi.mock("../../../hosts/ssh-certs.js", () => ({
   applyCertificateAuth: mocks.applyCertificateAuth,
 }));
 vi.mock("../../../hosts/terminal-auth-helpers.js", () => ({
@@ -59,11 +59,12 @@ vi.mock("../../../hosts/terminal-auth-helpers.js", () => ({
 vi.mock("../../../hosts/jump-host-chain.js", () => ({
   createJumpHostChain: mocks.createJumpHostChain,
 }));
-vi.mock("../../../utils/socks5-helper.js", () => ({
+vi.mock("../../../network/socks5-helper.js", () => ({
   createSocks5Connection: mocks.createSocks5Connection,
 }));
 vi.mock("../../../hosts/ssh-dns.js", () => ({
-  resolveSshConnectConfigHost: async (config: unknown) => config,
+  stripIpv6Brackets: (ip: string) => ip.replace(/^\[|\]$/g, ""),
+  resolveHostForSshConnect: async (ip: string) => ({ addresses: [ip] }),
 }));
 vi.mock("../../../hosts/host-resolver.js", () => ({
   resolveHostById: mocks.resolveHostById,
@@ -76,17 +77,14 @@ vi.mock("../../../hosts/ssh-connection-pool.js", () => ({
   ) => fn(await factory()),
 }));
 
+import { buildConnectConfig } from "../../../hosts/connect/build-connect-config.js";
 import {
-  buildConnectConfig,
-  getProfileDefaults,
-} from "../../../hosts/connect/build-connect-config.js";
-import {
+  CHECK_IN_TERMINAL,
   connectHost,
-  getConnectionPoolKey,
   SshConnectError,
-  withHostConnection,
 } from "../../../hosts/connect/connect-host.js";
 import {
+  canonicalSshAuthType,
   getSshAuthProvider,
   isQuickConnectAuthType,
   listCredentialTypes,
@@ -193,6 +191,14 @@ beforeEach(() => {
   });
 });
 
+/** The verifier is wrapped to keep the key shown, and still decides. */
+function expectVerifier(config: { hostVerifier?: unknown }) {
+  const key = Buffer.from("key");
+  const verify = () => {};
+  (config.hostVerifier as (k: Buffer, v: () => void) => void)(key, verify);
+  expect(mocks.verifier).toHaveBeenCalledWith(key, verify);
+}
+
 describe("buildConnectConfig per auth type", () => {
   it("password puts the password in the config", async () => {
     const { config, outcome } = await build(host());
@@ -207,7 +213,7 @@ describe("buildConnectConfig per auth type", () => {
       keepaliveCountMax: 5,
       readyTimeout: 120000,
     });
-    expect(config.hostVerifier).toBe(mocks.verifier);
+    expectVerifier(config);
   });
 
   it("password leaves the password out when keyboard-interactive is forced", async () => {
@@ -432,25 +438,6 @@ describe("buildConnectConfig per auth type", () => {
 });
 
 describe("profile defaults", () => {
-  it("keeps each transport's old keepalive numbers", () => {
-    expect(getProfileDefaults("terminal")).toMatchObject({
-      keepaliveIntervalMs: 30000,
-      keepaliveCountMax: 5,
-    });
-    expect(getProfileDefaults("session")).toMatchObject({
-      keepaliveIntervalMs: 60000,
-      keepaliveCountMax: 5,
-    });
-    expect(getProfileDefaults("background")).toMatchObject({
-      keepaliveIntervalMs: 30000,
-      keepaliveCountMax: 3,
-    });
-  });
-
-  it("uses the background profile when none is given", () => {
-    expect(getProfileDefaults()).toEqual(getProfileDefaults("background"));
-  });
-
   it("host keepalive settings apply where the transport honoured them", async () => {
     const withSettings = host({
       sshOptions: { keepaliveInterval: 10, keepaliveCountMax: 2 },
@@ -551,6 +538,21 @@ describe("provider registry", () => {
     quick();
   });
 
+  it("maps an alias to the type it stands for", () => {
+    const off = registerSshAuthProvider({
+      type: "old-name",
+      pluginId: "fixture-plugin",
+      labelKey: "x",
+      aliasOf: "new-name",
+      prepare: async () => ({ status: "ready" }),
+    });
+    expect(canonicalSshAuthType("old-name")).toBe("new-name");
+    expect(canonicalSshAuthType("password")).toBe("password");
+    expect(canonicalSshAuthType("missing")).toBe("missing");
+    off();
+    expect(canonicalSshAuthType("old-name")).toBe("old-name");
+  });
+
   it("refuses to let a second plugin take over a type", () => {
     ensureCoreSshAuthProviders();
     expect(() =>
@@ -636,6 +638,53 @@ describe("connectHost", () => {
     dispose();
   });
 
+  it("fails at once when a host asks for a browser check outside a terminal", async () => {
+    const dispose = registerSshAuthProvider({
+      type: "checked",
+      pluginId: "fixture-plugin",
+      labelKey: "fixture.label",
+      prepare: async () => ({ status: "ready" }),
+      onBanner: (message) =>
+        message.includes("visit") ? { action: "hold" } : undefined,
+    });
+    FakeSshClient.nextBehaviour = ["hang"];
+    const attempt = connectHost(host({ authType: "checked" }), {
+      userId: "user-1",
+      purpose: "fleet",
+    }).catch((error) => error);
+    await settle(() => expect(FakeSshClient.instances[0]).toBeTruthy());
+    const client = FakeSshClient.instances[0];
+    client.emit("banner", "Welcome\n");
+    client.emit("banner", "To authenticate, visit: https://x.example/a/1");
+    const error = await attempt;
+    expect(error).toBeInstanceOf(SshConnectError);
+    expect(error.message).toBe(CHECK_IN_TERMINAL);
+    expect(client.ended).toBe(true);
+    dispose();
+  });
+
+  it("uses the error a provider gives for a failed login", async () => {
+    const dispose = registerSshAuthProvider({
+      type: "explained",
+      pluginId: "fixture-plugin",
+      labelKey: "fixture.label",
+      prepare: async () => ({ status: "ready" }),
+      onAuthFailed: () => ({
+        status: "error",
+        code: "failed",
+        message: "Turn on the thing first",
+      }),
+    });
+    FakeSshClient.nextBehaviour = ["auth-fail"];
+    const error = await connectHost(host({ authType: "explained" }), {
+      userId: "user-1",
+      purpose: "fleet",
+    }).catch((e) => e);
+    expect(error).toBeInstanceOf(SshConnectError);
+    expect(error.message).toBe("Turn on the thing first");
+    dispose();
+  });
+
   it("answers TOTP on key and password jump hops and closes the entire chain", async () => {
     const { createJumpHostChain } = await vi.importActual<
       typeof import("../../../hosts/jump-host-chain.js")
@@ -713,6 +762,7 @@ describe("connectHost", () => {
       [{ hostId: 2 }],
       "owner-1",
       prompt,
+      undefined,
     );
     connection.dispose();
   });
@@ -727,6 +777,7 @@ describe("connectHost", () => {
     expect(mocks.createJumpHostChain).toHaveBeenCalledWith(
       [{ hostId: 2 }, { hostId: 3 }],
       "owner-1",
+      undefined,
       undefined,
     );
     expect(jumpClient.forwardOut).toHaveBeenCalledWith(
@@ -776,7 +827,7 @@ describe("connectHost", () => {
     const config = (connection.client as unknown as FakeSshClient)
       .connectConfig!;
     expect(config.sock).toEqual({ throughSource: true });
-    expect(config.hostVerifier).toBe(mocks.verifier);
+    expectVerifier(config);
     expect(mocks.createJumpHostChain).not.toHaveBeenCalled();
     expect(mocks.createSocks5Connection).not.toHaveBeenCalled();
     expect(mocks.performPortKnocking).not.toHaveBeenCalled();
@@ -878,25 +929,5 @@ describe("connectHost", () => {
       expect(mocks.forgetCert).toHaveBeenCalledWith("user-1", 7),
     );
     dispose();
-  });
-
-  it("pools under the old key shape", async () => {
-    expect(getConnectionPoolKey("fleet", host())).toBe(
-      "fleet:owner-1:10.0.0.7:22:root",
-    );
-    expect(
-      getConnectionPoolKey(
-        "stats",
-        host({ useSocks5: true, socks5Host: "p", socks5Port: 1 }),
-      ),
-    ).toBe("stats:owner-1:10.0.0.7:22:root:socks5:p:1");
-
-    const result = await withHostConnection(
-      "fleet:x",
-      host(),
-      { userId: "user-1", purpose: "fleet" },
-      async (client) => (client as unknown as FakeSshClient).connectConfig,
-    );
-    expect(result).toMatchObject({ password: "hunter2" });
   });
 });

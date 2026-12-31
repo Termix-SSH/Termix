@@ -25,4 +25,17 @@ describe("branding document icons", () => {
       "https://app.example/favicon.ico",
     );
   });
+
+  it("draws the accent mark unless a custom logo is set", () => {
+    const accent = "data:image/svg+xml,mark";
+    expect(nextIconHref(null, "/favicon.ico", "/favicon.ico", accent)).toBe(
+      accent,
+    );
+    expect(nextIconHref("data:logo", "/favicon.ico", accent, accent)).toBe(
+      "data:logo",
+    );
+    expect(nextIconHref(null, "/favicon.ico", accent, null)).toBe(
+      "/favicon.ico",
+    );
+  });
 });

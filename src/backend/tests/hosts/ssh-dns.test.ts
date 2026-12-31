@@ -1,9 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   isRetriableDnsError,
-  pickSshAddress,
+  orderSshAddresses,
   resolveHostForSshConnect,
-  resolveSshConnectConfigHost,
   shouldResolveBeforeSshConnect,
 } from "../../hosts/ssh-dns.js";
 
@@ -18,10 +17,9 @@ describe("SSH DNS resolution", () => {
     const wait = vi.fn().mockResolvedValue(undefined);
 
     await expect(
-      resolveHostForSshConnect("alp", lookup, [10], wait),
+      resolveHostForSshConnect("alp", undefined, lookup, [10], wait),
     ).resolves.toEqual({
-      host: "10.0.0.5",
-      resolvedAddress: "10.0.0.5",
+      addresses: ["10.0.0.5"],
       attempts: 2,
     });
     expect(wait).toHaveBeenCalledWith(10);
@@ -33,7 +31,7 @@ describe("SSH DNS resolution", () => {
     const wait = vi.fn().mockResolvedValue(undefined);
 
     await expect(
-      resolveHostForSshConnect("missing", lookup, [10], wait),
+      resolveHostForSshConnect("missing", undefined, lookup, [10], wait),
     ).rejects.toBe(error);
     expect(wait).not.toHaveBeenCalled();
   });
@@ -42,9 +40,9 @@ describe("SSH DNS resolution", () => {
     const lookup = vi.fn();
 
     await expect(
-      resolveHostForSshConnect("192.0.2.1", lookup),
+      resolveHostForSshConnect("192.0.2.1", undefined, lookup),
     ).resolves.toEqual({
-      host: "192.0.2.1",
+      addresses: ["192.0.2.1"],
       attempts: 0,
     });
     expect(lookup).not.toHaveBeenCalled();
@@ -64,69 +62,40 @@ describe("SSH DNS resolution", () => {
     expect(shouldResolveBeforeSshConnect("[2001:db8::1]")).toBe(false);
   });
 
-  it("updates SSH connect config hosts in place", async () => {
-    const lookup = vi
-      .fn()
-      .mockResolvedValue({ address: "10.0.0.6", family: 4 });
-    const config = { host: "alp", port: 22 };
-
-    await expect(resolveSshConnectConfigHost(config, lookup)).resolves.toEqual({
-      host: "10.0.0.6",
-      port: 22,
-      originalHost: "alp",
-      resolvedHost: "10.0.0.6",
-    });
-  });
-
-  it("prefers an IPv4 address when a name has both", async () => {
+  it("puts the IPv4 address first when a name has both", async () => {
     const lookup = vi.fn().mockResolvedValue([
       { address: "::1", family: 6 },
       { address: "10.0.0.7", family: 4 },
     ]);
 
-    await expect(resolveHostForSshConnect("box", lookup)).resolves.toEqual({
-      host: "10.0.0.7",
-      resolvedAddress: "10.0.0.7",
+    await expect(
+      resolveHostForSshConnect("box", undefined, lookup),
+    ).resolves.toEqual({
+      addresses: ["10.0.0.7", "::1"],
       attempts: 1,
     });
     expect(lookup).toHaveBeenCalledWith("box", { all: true });
   });
 
-  it("falls back to IPv6 when that is all there is", () => {
-    expect(pickSshAddress([{ address: "2001:db8::2", family: 6 }])).toBe(
+  it("uses IPv6 when that is all there is", () => {
+    expect(orderSshAddresses({ address: "2001:db8::2", family: 6 })).toEqual([
       "2001:db8::2",
-    );
-    expect(() => pickSshAddress([])).toThrow();
+    ]);
+    expect(() => orderSshAddresses([])).toThrow();
   });
 
   it("follows the host's IP family choice (#2040)", () => {
-    const both = [
-      { address: "203.0.113.9", family: 4 },
-      { address: "2001:db8::9", family: 6 },
-    ];
-    expect(pickSshAddress(both, "prefer-ipv6")).toBe("2001:db8::9");
-    expect(pickSshAddress(both, "ipv6")).toBe("2001:db8::9");
-    expect(pickSshAddress(both, "ipv4")).toBe("203.0.113.9");
-    const v4Only = [{ address: "203.0.113.9", family: 4 }];
-    expect(pickSshAddress(v4Only, "prefer-ipv6")).toBe("203.0.113.9");
-    expect(() => pickSshAddress(v4Only, "ipv6")).toThrow("No address found");
-    expect(() =>
-      pickSshAddress([{ address: "2001:db8::9", family: 6 }], "ipv4"),
-    ).toThrow("No address found");
-  });
-
-  it("passes the family through when resolving a config", async () => {
-    const lookup = vi.fn().mockResolvedValue([
-      { address: "203.0.113.9", family: 4 },
-      { address: "2001:db8::9", family: 6 },
+    const v4 = { address: "203.0.113.9", family: 4 };
+    const v6 = { address: "2001:db8::9", family: 6 };
+    const both = [v4, v6];
+    expect(orderSshAddresses(both, "prefer-ipv6")).toEqual([
+      v6.address,
+      v4.address,
     ]);
-    const config = await resolveSshConnectConfigHost(
-      { host: "dual.example.com" },
-      lookup as never,
-      [],
-      async () => {},
-      "ipv6",
-    );
-    expect(config.host).toBe("2001:db8::9");
+    expect(orderSshAddresses(both, "ipv6")).toEqual([v6.address]);
+    expect(orderSshAddresses(both, "ipv4")).toEqual([v4.address]);
+    expect(orderSshAddresses([v4], "prefer-ipv6")).toEqual([v4.address]);
+    expect(() => orderSshAddresses([v4], "ipv6")).toThrow("No address found");
+    expect(() => orderSshAddresses([v6], "ipv4")).toThrow("No address found");
   });
 });

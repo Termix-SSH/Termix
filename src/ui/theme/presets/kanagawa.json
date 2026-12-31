@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "name": "Kanagawa",
+  "author": "Termix",
+  "base": "dark",
+  "tokens": {
+    "content": "#1f1f28",
+    "frame": "#2a2a37",
+    "field": "#16161d",
+    "group": "#30303e",
+    "hover": "#363646",
+    "line": "#45455a",
+    "fg": "#dcd7ba",
+    "fg-dim": "#b0aa8c",
+    "selected": "#2d4f67",
+    "selected-fg": "#ffffff",
+    "primary": "#54546d",
+    "primary-fg": "#ffffff",
+    "accent": "#7e9cd8",
+    "accent-fg": "#000000",
+    "link": "#8ec4da",
+    "ok": "#98bb6c",
+    "warn": "#e6c384",
+    "error": "#f87a87",
+    "focus": "#7e9cd8",
+    "scrollbar": "#54546d"
+  }
+}

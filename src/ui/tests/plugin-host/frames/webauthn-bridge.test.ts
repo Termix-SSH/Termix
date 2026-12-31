@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PluginSummary } from "@/api/plugins-api";
 
-vi.mock("@/auth/StepUpPrompt", () => ({ requestStepUp: vi.fn() }));
+vi.mock("@/auth/step-up", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  requestStepUp: vi.fn(),
+}));
 
 const api = vi.hoisted(() => ({
   startPluginCeremony: vi.fn(async () => ({
@@ -33,10 +36,7 @@ import {
   resetFrameConnections,
 } from "@/plugin-host/frames/frame-connection";
 import { resetWebAuthnBridge } from "@/plugin-host/frames/webauthn-bridge";
-import {
-  resetPluginStore,
-  setPluginSummaries,
-} from "@/plugin-host/plugin-store";
+import { resetPluginStore, setPluginSummaries } from "@/registry/plugin-store";
 import { FRAME_CHANNEL } from "@/plugin-frame/protocol";
 
 const summary = (id: string, capabilities: string[]): PluginSummary =>

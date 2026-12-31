@@ -64,3 +64,28 @@ export function sameCapabilities(
   for (const capability of left) if (!right.has(capability)) return false;
   return true;
 }
+
+const MIGRATION_FILE = /^\d{4}_[a-z0-9_]+\.sql$/;
+
+/**
+ * The migrations a .tmxplug ships for one dialect, by id (the file stem, as
+ * the runner records it), with their SQL.
+ */
+export function listArtifactMigrations(
+  buffer: Buffer,
+  dialect: string,
+): Map<string, string> {
+  const archive = zlib.gunzipSync(buffer, {
+    maxOutputLength: MAX_UNPACKED_BYTES,
+  });
+  const folder = `migrations/${dialect}/`;
+  const found = new Map<string, string>();
+  for (const entry of tar.entriesSync(archive, { strict: true })) {
+    const name = path.posix.normalize(entry.path.replace(/\\/g, "/"));
+    if (entry.type !== "File" || !name.startsWith(folder)) continue;
+    const file = name.slice(folder.length);
+    if (!MIGRATION_FILE.test(file)) continue;
+    found.set(file.slice(0, -4), Buffer.from(entry.bytes()).toString("utf8"));
+  }
+  return found;
+}

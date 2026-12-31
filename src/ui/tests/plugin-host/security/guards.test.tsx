@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { Puzzle } from "lucide-react";
-import type { FrontendModule } from "@termix-ssh/plugin-sdk/frontend";
+import type { FrontendModule } from "@/app-api";
 import type { PluginSummary } from "@/api/plugins-api";
 import {
   configurePluginLoader,
   resetPluginLoader,
   syncPlugins,
 } from "@/plugin-host/loader";
-import { getPluginRecord, resetPluginStore } from "@/plugin-host/plugin-store";
+import { getPluginRecord, resetPluginStore } from "@/registry/plugin-store";
 import { guardCallback, withIconBoundary } from "@/plugin-host/scope";
 import {
   resetRegisteredRailItems,
@@ -17,7 +17,7 @@ import {
 import {
   listHostActions,
   resetHostContributions,
-} from "@/sidebar/host-contributions";
+} from "@/registry/host-contributions";
 
 function summary(id: string): PluginSummary {
   return {
@@ -43,7 +43,6 @@ beforeEach(() => {
     fetchPlugins: async () => plugins,
     importFrontend: async (entry) => modules[entry.id],
     loadLocale: async () => null,
-    injectCss: () => null,
   });
 });
 

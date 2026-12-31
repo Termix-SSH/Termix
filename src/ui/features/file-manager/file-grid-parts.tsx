@@ -1,0 +1,234 @@
+import { useTranslation } from "@/app-api";
+import { Spinner } from "@/components/spinner";
+import { Input } from "@/components/input";
+import {
+  FileIcon as File,
+  FileDirectoryIcon as Folder,
+} from "@/components/icons";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import type { CreateIntent } from "./file-manager-types.ts";
+import type { ThumbnailSource } from "./use-thumbnails";
+import { formatFileSize } from "./file-manager-utils.ts";
+import type { FileItem } from "./host-types";
+export function DirSize({ v }: { v: number | null | undefined }) {
+  if (v === undefined) return <Spinner className="inline size-icon" />;
+  return <>{v === null ? "-" : formatFileSize(v)}</>;
+}
+export const LIST_COLUMNS_STORAGE_KEY = "termix:file-manager:columns:remote";
+export interface DragState {
+  /**
+   * internal: rows of this grid being moved around
+   * external: files dragged in from the OS
+   * local: entries dragged from the desktop app's local pane
+   */
+  type: "none" | "internal" | "external" | "local";
+  files: FileItem[];
+  draggedFiles?: FileItem[];
+  target?: FileItem;
+  counter: number;
+  mousePosition?: { x: number; y: number };
+}
+export interface FileManagerGridProps {
+  files: FileItem[];
+  /** Extra status drawn in the footer, between the item and selection counts. */
+  availableSpace?: string | null;
+  footerStatus?: React.ReactNode;
+  /** Show a spinner instead of the empty-folder text while a listing is in flight. */
+  isLoading?: boolean;
+  /** Why the folder could not be listed; shown instead of "empty". */
+  listError?: string | null;
+  /** Active name filter; when it leaves nothing to show, the empty state names it. */
+  searchQuery?: string;
+  selectedFiles: FileItem[];
+  /** Paths being moved to the trash: shown dimmed and not interactive. */
+  deletingPaths?: ReadonlySet<string>;
+  onFileOpen: (file: FileItem) => void;
+  onFileIntent?: (file: FileItem) => void;
+  onDirectoryHover?: (file: FileItem) => void;
+  onDirectoryLeave?: (file: FileItem) => void;
+  onSelectionChange: (files: FileItem[]) => void;
+  onRefresh: () => void;
+  onUpload?: (files: FileList) => void;
+  /** OS drop that contains at least one directory (needs a recursive walk). */
+  onUploadItems?: (entries: FileSystemEntry[]) => void;
+  /** Entries dragged from the local pane; `targetDir` when dropped on a folder. */
+  onLocalFilesDrop?: (localPaths: string[], targetDir?: FileItem) => void;
+  onDownload?: (files: FileItem[]) => void;
+  onContextMenu?: (event: React.MouseEvent, file?: FileItem) => void;
+  viewMode?: "grid" | "list";
+  density?: "comfortable" | "compact";
+  onRename?: (file: FileItem, newName: string) => void;
+  editingFile?: FileItem | null;
+  onStartEdit?: (file: FileItem) => void;
+  onCancelEdit?: () => void;
+  /** Shift+Delete asks for `permanent`, skipping the trash. */
+  onDelete?: (files: FileItem[], options?: { permanent?: boolean }) => void;
+  onCopy?: (files: FileItem[]) => void;
+  onCut?: (files: FileItem[]) => void;
+  onPaste?: () => void;
+  onUndo?: () => void;
+  sessionId?: string;
+  onPaneDrop?: (
+    sessionId: string,
+    files: FileItem[],
+    folder?: FileItem,
+  ) => void;
+  onFileDrop?: (draggedFiles: FileItem[], targetFile: FileItem) => void;
+  onFileDiff?: (file1: FileItem, file2: FileItem) => void;
+  onSystemDragStart?: (files: FileItem[]) => boolean | void;
+  dirSizes?: Record<string, number | null>;
+  onSystemPrefetch?: (files: FileItem[]) => void;
+  onSystemDragEnd?: (e: DragEvent, files: FileItem[]) => void;
+  hasClipboard?: boolean;
+  createIntent?: CreateIntent | null;
+  onConfirmCreate?: (name: string) => void;
+  onCancelCreate?: () => void;
+  onNewFile?: () => void;
+  onNewFolder?: () => void;
+  sortBy?: "name" | "modified" | "size";
+  sortOrder?: "asc" | "desc";
+  onSortChange?: (field: "name" | "modified" | "size") => void;
+  /**
+   * Parent of the listed directory. When set (together with onNavigateUp) a
+   * pinned ".." entry is shown first; double-click goes up and drops on it
+   * target the parent folder.
+   */
+  parentPath?: string | null;
+  onNavigateUp?: () => void;
+  /** Set to show small pictures in the grid view. */
+  thumbnails?: ThumbnailSource;
+}
+/** The name box of a file or folder that is being made. Settles once. */
+function useNameEntry(
+  intent: CreateIntent,
+  onConfirm?: (name: string) => void,
+  onCancel?: () => void,
+) {
+  const { t } = useTranslation();
+  const [inputName, setInputName] = useState(intent.currentName);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const doneRef = useRef(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (inputRef.current) {
+        inputRef.current.focus();
+        inputRef.current.select();
+      }
+    }, 50);
+    return () => clearTimeout(timer);
+  }, [intent.id]);
+
+  const commit = useCallback(
+    (name: string) => {
+      if (doneRef.current) return;
+      doneRef.current = true;
+      if (name) {
+        onConfirm?.(name);
+      } else {
+        onCancel?.();
+      }
+    },
+    [onConfirm, onCancel],
+  );
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    // Enter and Escape also drive the input method while it composes a word.
+    if (e.nativeEvent.isComposing) return;
+    if (e.key === "Enter") {
+      e.preventDefault();
+      // Stop the global grid Enter-to-open shortcut firing after the input unmounts.
+      e.stopPropagation();
+      commit(inputName.trim());
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      if (doneRef.current) return;
+      doneRef.current = true;
+      onCancel?.();
+    }
+  };
+
+  return {
+    ref: inputRef,
+    type: "text",
+    value: inputName,
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+      setInputName(e.target.value),
+    onKeyDown: handleKeyDown,
+    onBlur: () => commit(inputName.trim()),
+    placeholder:
+      intent.type === "directory"
+        ? t("fileManager.folderName")
+        : t("fileManager.fileName"),
+  };
+}
+export function CreateIntentGridItem({
+  intent,
+  onConfirm,
+  onCancel,
+}: {
+  intent: CreateIntent;
+  onConfirm?: (name: string) => void;
+  onCancel?: () => void;
+}) {
+  const input = useNameEntry(intent, onConfirm, onCancel);
+
+  return (
+    <div
+      className="group flex flex-col items-center p-3 rounded-control"
+      onClick={(e) => e.stopPropagation()}
+      onMouseDown={(e) => e.stopPropagation()}
+    >
+      <div className="mb-2">
+        {intent.type === "directory" ? (
+          <Folder className="size-control text-accent" />
+        ) : (
+          <File className="size-control text-accent" />
+        )}
+      </div>
+      <Input
+        {...input}
+        className="w-full max-w-full px-2 py-1 text-small text-center rounded-control"
+      />
+    </div>
+  );
+}
+export function CreateIntentListItem({
+  intent,
+  onConfirm,
+  onCancel,
+  gridTemplateColumns,
+}: {
+  intent: CreateIntent;
+  onConfirm?: (name: string) => void;
+  onCancel?: () => void;
+  gridTemplateColumns?: string;
+}) {
+  const input = useNameEntry(intent, onConfirm, onCancel);
+
+  return (
+    <div
+      className="grid gap-2 px-3 py-2 items-center rounded-control"
+      style={{
+        gridTemplateColumns: gridTemplateColumns ?? "minmax(0, 1fr)",
+      }}
+      onClick={(e) => e.stopPropagation()}
+      onMouseDown={(e) => e.stopPropagation()}
+    >
+      <div className="flex items-center gap-3">
+        <div className="shrink-0">
+          {intent.type === "directory" ? (
+            <Folder className="size-4 text-accent" />
+          ) : (
+            <File className="size-4 text-accent" />
+          )}
+        </div>
+        <Input
+          {...input}
+          className="flex-1 min-w-0 max-w-full px-2 py-1 text-small rounded-control"
+        />
+      </div>
+    </div>
+  );
+}

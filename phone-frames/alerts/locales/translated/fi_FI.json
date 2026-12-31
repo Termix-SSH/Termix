@@ -1,0 +1,236 @@
+{
+  "nav": {
+    "alerts": "Hälytykset"
+  },
+  "permissions": {
+    "use": {
+      "title": "Hälytysten käyttö",
+      "description": "Vastaanota hälytyksiä postilaatikkoon ja lähetä ne omiin kanaviin."
+    }
+  },
+  "settings": {
+    "group": {
+      "general": "Yleiset",
+      "email": "Sähköposti",
+      "mobile": "Mobiilisovellus"
+    },
+    "mobileHint": "Termix-sovelluksesta linkitetty puhelin. Voit sammuttaa sen tai muuttaa, mitä ilmoituksia se saa, sovelluksen asetuksista.",
+    "admin": {
+      "announcements": {
+        "label": "Termix-ilmoitukset",
+        "description": "Näytä Termix-tiimin uutisia, kuten tietoturva-ilmoituksia ja julkaisuja, kaikkien postilaatikoissa."
+      },
+      "retentionDays": {
+        "label": "Hälytysten säilytysaika (päivää)",
+        "description": "Vanhat hälytykset poistetaan kaikilta postilaatikoilta."
+      },
+      "smtpHost": {
+        "label": "SMTP-palvelin",
+        "description": "Tarvitaan sähköpostikanaville. Jätä tyhjäksi, jos sähköposti ei ole käytössä.",
+        "placeholder": "smtp.example.com"
+      },
+      "smtpPort": {
+        "label": "SMTP-portti",
+        "description": "Yleensä 587 (STARTTLS) tai 465 (TLS)."
+      },
+      "smtpSecure": {
+        "label": "Käytä TLS-yhteyttä alusta alkaen",
+        "description": "Ota käyttöön portille 465. Jätä pois päältä portille 587, joka päivittää yhteyden TLS:ksi automaattisesti."
+      },
+      "smtpUser": {
+        "label": "SMTP-käyttäjätunnus",
+        "description": "Jätä tyhjäksi, jos palvelin ei vaadi kirjautumista."
+      },
+      "smtpPassword": {
+        "label": "SMTP-salasana",
+        "description": "Tallennetaan salattuna."
+      },
+      "smtpFrom": {
+        "label": "Lähettäjän osoite",
+        "description": "Osoite, josta hälytykset lähetetään.",
+        "placeholder": "Termix <alerts@example.com>"
+      }
+    },
+    "user": {
+      "popups": {
+        "label": "Hälytysilmoitukset",
+        "description": "Mitkä uudet hälytykset näytetään ponnahduksena Termixin käytön aikana. Ne tallennuvat aina postilaatikkoon.",
+        "all": "Kaikki hälytykset",
+        "warning": "Varoitukset ja kriittiset",
+        "critical": "Vain kriittiset",
+        "off": "Ei mitään"
+      },
+      "alwaysShowActions": {
+        "label": "Näytä painikkeet aina",
+        "description": "Pidä hälytysten, kanavien ja sääntöjen alla olevat painikkeet näkyvissä. Poista käytöstä näkyäkseen vain hiiren vierityksellä."
+      }
+    }
+  },
+  "sections": {
+    "inbox": "Postilaatikko",
+    "channels": "Kanavat",
+    "rules": "Toimitussäännöt"
+  },
+  "severity": {
+    "info": "Tieto",
+    "success": "Onnistui",
+    "warning": "Varoitus",
+    "critical": "Kriittinen"
+  },
+  "inbox": {
+    "sourceTermix": "Termix",
+    "openLink": "Avaa",
+    "view": "Näytä",
+    "viewInInbox": "Näytä postilaatikossa",
+    "close": "Sulje",
+    "unread": "Lukematon",
+    "deliveryFailed_one": "{{count}} kanava epäonnistui",
+    "deliveryFailed_other": "{{count}} kanavaa epäonnistui",
+    "markRead": "Merkitse luetuksi",
+    "markUnread": "Merkitse lukemattomaksi",
+    "markAllRead": "Merkitse kaikki luetuiksi",
+    "delete": "Poista",
+    "clearRead": "Poista luetut hälytykset",
+    "cleared_one": "Poistettu {{count}} hälytys",
+    "cleared_other": "Poistettu {{count}} hälytystä",
+    "filterAll": "Kaikki",
+    "filterUnread": "Lukemattomat",
+    "anySeverity": "Mikä tahansa vakavuus",
+    "anySource": "Mikä tahansa lähde",
+    "openAll": "Avaa välilehdellä",
+    "empty": "Hälytyksiä ei vielä ole.",
+    "emptyUnread": "Kaikki on luettu.",
+    "loadMore": "Lataa lisää",
+    "deleteConfirm": "Haluatko poistaa hälytyksen {{title}}?",
+    "clearReadConfirm": "Haluatko poistaa kaikki luetut hälytykset?",
+    "search": "Hae hälytyksiä",
+    "noMatches": "Hakuun ei löytynyt hälytyksiä."
+  },
+  "channels": {
+    "intro": "Kanavat ovat paikkoja, joihin hälytykset voidaan lähettää Termixin ulkopuolelle. Toimitussäännöt valitsevat, mitkä hälytykset käyttävät niitä.",
+    "add": "Lisää kanava",
+    "edit": "Muokkaa kanavaa",
+    "test": "Lähetä testi",
+    "testSent": "Testihälytys lähetetty",
+    "testFailed": "Testi epäonnistui: {{error}}",
+    "deleteConfirm": "Haluatko poistaa kanavan \"{{name}}\"?",
+    "deleted": "Kanava poistettu",
+    "empty": "Kanavia ei vielä ole.",
+    "enabled": "Käytössä",
+    "needsSave": "Tämä kanava on avattava ja tallennettava uudelleen, ennen kuin se voi lähettää viestejä.",
+    "name": "Nimi",
+    "nameRequired": "Nimi on pakollinen",
+    "type": "Tyyppi",
+    "types": {
+      "webhook": "Webhook",
+      "ntfy": "ntfy",
+      "discord": "Discord",
+      "telegram": "Telegram",
+      "slack": "Slack",
+      "teams": "Teams",
+      "gotify": "Gotify",
+      "pushover": "Pushover",
+      "matrix": "Matrix",
+      "email": "Sähköposti"
+    },
+    "emailUnavailable": "Sähköposti vaatii SMTP-palvelimen, jonka ylläpitäjän on määritettävä hälytysasetuksissa.",
+    "webhookUrl": "URL",
+    "webhookHint": "Vastaanottaa JSON-runkon jokaisesta hälytyksestä.",
+    "method": "Menetelmä",
+    "headers": "Otsikot",
+    "headersHint": "Yksi per rivi, muotoa Nimi: arvo. Tallennettu arvo on piilotettu; jätä tyhjäksi, jos haluat säilyttää sen.",
+    "savedKeep": "Tallennettu. Jätä tyhjäksi säilyttääksesi sen.",
+    "savedUrl": "Tallennettu kohteelle {{origin}}. Jätä tyhjäksi säilyttääksesi sen.",
+    "bodyTemplate": "Viestipohja (valinnainen)",
+    "bodyTemplateHint": "Oma JSON-runko, esimerkiksi Mattermost-palvelimille. Aseta arvot lainausmerkkeihin: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Tyhjä arvo lähettää oletusrungon.",
+    "telegramToken": "Botin tunnus",
+    "telegramTokenHint": "Luo boti Telegramissa BotFatherin avulla ja liitä se antama tunnus tähän.",
+    "telegramChat": "Keskustelun tunniste",
+    "telegramChatHint": "Keskustelu, ryhmä tai kanava, johon viesti lähetetään, esimerkiksi -1001234567890 tai @mychannel. Lisää boti keskusteluun ensin.",
+    "ntfyServer": "Palvelimen URL",
+    "ntfyTopic": "Aihe",
+    "ntfyToken": "Pääsytunniste (valinnainen)",
+    "slackUrl": "Slackin webhook-URL",
+    "slackHint": "Lisää Slack-työtilaasi Incoming Webhooks -sovellus ja valitse kanava.",
+    "teamsUrl": "Teamsin workflow-URL",
+    "teamsHint": "Lisää Teams-kanavaan workflow \"Post to a channel when a webhook request is received\" ja liitä sen URL.",
+    "gotifyServer": "Palvelimen URL",
+    "gotifyToken": "Sovelluksen token",
+    "gotifyTokenHint": "Luo sovellus Gotifyssä kohdassa Apps ja liitä sen token.",
+    "pushoverToken": "Sovelluksen token",
+    "pushoverTokenHint": "Luo sovellus osoitteessa pushover.net ja liitä sen API-token.",
+    "pushoverUser": "Käyttäjän tai ryhmän avain",
+    "pushoverUserHint": "Näytetään pushover.net-ohjauspaneelissasi.",
+    "matrixServer": "Homeserverin URL",
+    "matrixRoom": "Huoneen ID",
+    "matrixRoomHint": "Huoneen asetukset, Advanced, muodossa !abcdef:matrix.org. Kutsu bot-tili huoneeseen ensin.",
+    "matrixToken": "Pääsytunniste",
+    "matrixTokenHint": "Viestin lähettävän tilin pääsytunniste. Käytä erillistä bot-tiliä.",
+    "discordUrl": "Discordin webhook-URL",
+    "discordHint": "Löytyy Discordin kanavan asetuksista Integroinnit-osiossa.",
+    "discordUsername": "Näyttönimi (valinnainen)",
+    "discordAvatar": "Avatarin URL (valinnainen)",
+    "emailTo": "Lähetä osoitteeseen",
+    "emailHint": "Erota useampi osoite pilkuilla.",
+    "privateNetwork": "Salli yksityisen verkon osoite",
+    "privateNetworkHint": "Toimii vain isäntien kohdalla, jotka ylläpitäjä on sallinut yksityisen päätepisteen listalla."
+  },
+  "rules": {
+    "intro": "Toimitussääntö lähettää vastaavat hälytykset kanavillesi. Hälytykset pysyvät myös saapuneissa.",
+    "add": "Lisää sääntö",
+    "edit": "Muokkaa sääntöä",
+    "empty": "Sääntöjä ei vielä ole, joten hälytykset näkyvät vain saapuneissa.",
+    "needChannel": "Lisää ensin kanava.",
+    "enabled": "Käytössä",
+    "name": "Nimi",
+    "nameRequired": "Nimi on pakollinen",
+    "match": "Lähettävät hälytykset",
+    "matchHint": "* kaikelle, automations.* kaikille automaatioille tai yksi tarkka tyyppi.",
+    "minSeverity": "Vähintään",
+    "channels": "Lähetä osoitteeseen",
+    "channelRequired": "Valitse vähintään yksi kanava",
+    "deleteConfirm": "Haluatko poistaa säännön \"{{name}}\"?",
+    "everything": "Kaikki",
+    "summary": "{{match}}, {{severity}} tai korkeampi, kohteeseen {{channels}}"
+  },
+  "actions": {
+    "cancel": "Peruuta",
+    "save": "Tallenna",
+    "delete": "Poista"
+  },
+  "widget": {
+    "name": "Hälytysvirta",
+    "description": "Viimeisimmät hälytyksesi, joissa on nopea tapa merkitä ne luetuiksi",
+    "maxItems": "Enimmäismäärä",
+    "showRead": "Näytä luettu hälytykset",
+    "allClear": "Kaikki kunnossa",
+    "loading": "Ladataan..."
+  },
+  "plugin": {
+    "name": "Hälytykset",
+    "description": "Yksi postilaatikko kaikille Termixin hälytyksille, ja toimitus webhookeihin, ntfyyn, Discordiin ja sähköpostiin."
+  },
+  "alertSettings": {
+    "title": "Hälytysasetukset",
+    "display": "Näyttö"
+  },
+  "card": {
+    "title": "Hälytykset",
+    "denied": "Et voi nähdä hälytyksiä."
+  },
+  "operations": {
+    "unread": {
+      "title": "Lukemattomat hälytykset"
+    },
+    "send": {
+      "title": "Lähetä minulle hälytys",
+      "alertTitle": "Otsikko",
+      "body": "Viesti",
+      "severity": "Tärkeys",
+      "info": "Tiedote",
+      "success": "Onnistui",
+      "warning": "Varoitus",
+      "critical": "Kriittinen"
+    }
+  }
+}

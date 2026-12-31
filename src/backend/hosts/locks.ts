@@ -6,10 +6,11 @@
  * user.
  */
 
-import type { PluginHostLockProvider } from "@termix-ssh/plugin-sdk/backend";
-import { pluginLogger } from "../utils/logger.js";
+import type { PluginHostLockProvider } from "../plugins/sdk/backend.js";
+import { pluginLogger } from "../logging/logger.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
-export interface HostLockInfo {
+interface HostLockInfo {
   pluginId: string;
   pluginName: string;
   note: string | null;
@@ -60,7 +61,7 @@ function safely<T>(entry: Entry, fallback: T, read: () => T): T {
     pluginLogger.warn("Host lock provider failed", {
       operation: "host_lock",
       pluginId: entry.pluginId,
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
     return fallback;
   }

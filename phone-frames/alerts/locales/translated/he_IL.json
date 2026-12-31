@@ -1,0 +1,238 @@
+{
+  "nav": {
+    "alerts": "התראות"
+  },
+  "permissions": {
+    "use": {
+      "title": "השתמש בהתראות",
+      "description": "קבל התראות בתא המיילים ושלח אותן לערוצים שלך."
+    }
+  },
+  "settings": {
+    "group": {
+      "general": "כללי",
+      "email": "דוא״ל",
+      "mobile": "אפליקציה ניידת"
+    },
+    "mobileHint": "טלפון מקושר מאפליקציית Termix. ניתן לכבות אותו או לשנות אילו התראות הוא מקבל בהגדרות האפליקציה.",
+    "admin": {
+      "announcements": {
+        "label": "הודעות Termix",
+        "description": "הצג חדשות מצוות Termix, כמו הודעות אבטחה ומהדורות, בתא המיילים של כולם."
+      },
+      "retentionDays": {
+        "label": "שמור התראות למשך (ימים)",
+        "description": "התראות ישנות יותר מוסרות מתא המיילים של כולם."
+      },
+      "smtpHost": {
+        "label": "שרת SMTP",
+        "description": "נדרש לערוצי דוא״ל. השאר ריק כדי לכבות דוא״ל.",
+        "placeholder": "smtp.example.com"
+      },
+      "smtpPort": {
+        "label": "פורט SMTP",
+        "description": "בדרך כלל 587 עם STARTTLS או 465 עם TLS."
+      },
+      "smtpSecure": {
+        "label": "השתמש ב-TLS מההתחלה",
+        "description": "הפעל עבור פורט 465. השאר כבוי עבור 587, שעובר ל-TLS באופן אוטומטי."
+      },
+      "smtpUser": {
+        "label": "שם משתמש SMTP",
+        "description": "השאר ריק אם השרת לא דורש התחברות."
+      },
+      "smtpPassword": {
+        "label": "סיסמת SMTP",
+        "description": "מושמר בצופן."
+      },
+      "smtpFrom": {
+        "label": "כתובת שולח",
+        "description": "השולח שההתראות מגיעות ממנו.",
+        "placeholder": "Termix <alerts@example.com>"
+      }
+    },
+    "user": {
+      "popups": {
+        "label": "חלונות קופצים להתראות",
+        "description": "אילו התראות חדשות יופיעו בחלונות קופצים בזמן השימוש ב-Termix. הן תמיד יגיעו לתא המיילים.",
+        "all": "כל ההתראות",
+        "warning": "אזהרות וקריטיות",
+        "critical": "קריטיות בלבד",
+        "off": "ללא"
+      },
+      "alwaysShowActions": {
+        "label": "הצג כפתורים תמיד",
+        "description": "השאר את הכפתורים מתחת לכל התראה, ערוץ וכלל גלויים. כבה כדי להציג אותם רק בעת מעבר עכבר."
+      }
+    }
+  },
+  "sections": {
+    "inbox": "תא מיילים",
+    "channels": "ערוצים",
+    "rules": "כללי מסירה"
+  },
+  "severity": {
+    "info": "מידע",
+    "success": "הצלחה",
+    "warning": "אזהרה",
+    "critical": "קריטי"
+  },
+  "inbox": {
+    "sourceTermix": "Termix",
+    "openLink": "פתח",
+    "view": "צפה",
+    "viewInInbox": "צפה בתא המיילים",
+    "close": "סגור",
+    "unread": "לא נקרא",
+    "deliveryFailed_one": "ערוץ אחד נכשל",
+    "deliveryFailed_two": "שני ערוצים נכשלו",
+    "deliveryFailed_other": "{{count}} ערוצים נכשלו",
+    "markRead": "סמן כנקרא",
+    "markUnread": "סמן כלא נקרא",
+    "markAllRead": "סמן הכל כנקרא",
+    "delete": "מחק",
+    "clearRead": "מחק התראות שנקראו",
+    "cleared_one": "נמחקו {{count}} התראה",
+    "cleared_two": "נמחקו {{count}} התראות",
+    "cleared_other": "נמחקו {{count}} התראות",
+    "filterAll": "הכל",
+    "filterUnread": "לא נקרא",
+    "anySeverity": "כל רמת חומרה",
+    "anySource": "כל מקור",
+    "openAll": "פתח בלשונית",
+    "empty": "אין התראות עדיין.",
+    "emptyUnread": "הכל מעודכן.",
+    "loadMore": "טען עוד",
+    "deleteConfirm": "למחוק את ההתראה {{title}}?",
+    "clearReadConfirm": "למחוק את כל ההתראות שנצפו?",
+    "search": "חיפוש התראות",
+    "noMatches": "אין התראות התואמות את החיפוש שלך."
+  },
+  "channels": {
+    "intro": "ערוצים הם היעד להעברת התראות מחוץ ל-Termix. כללי העברה קובעים אילו התראות יישלחו דרכם.",
+    "add": "הוספת ערוץ",
+    "edit": "עריכת ערוץ",
+    "test": "שליחת בדיקה",
+    "testSent": "התראת הבדיקה נשלחה",
+    "testFailed": "הבדיקה נכשלה: {{error}}",
+    "deleteConfirm": "למחוק את הערוץ \"{{name}}\"?",
+    "deleted": "הערוץ נמחק",
+    "empty": "אין ערוצים עדיין.",
+    "enabled": "מופעל",
+    "needsSave": "יש לפתוח ולשמור מחדש את הערוץ הזה לפני שיכול לשלוח.",
+    "name": "שם",
+    "nameRequired": "שם הוא שדה חובה",
+    "type": "סוג",
+    "types": {
+      "webhook": "Webhook",
+      "ntfy": "ntfy",
+      "discord": "Discord",
+      "telegram": "Telegram",
+      "slack": "Slack",
+      "teams": "Teams",
+      "gotify": "Gotify",
+      "pushover": "Pushover",
+      "matrix": "Matrix",
+      "email": "דוא״ל"
+    },
+    "emailUnavailable": "דוא״ל דורש שרת SMTP, שמגדיר מנהל המערכת בהגדרות ההתראות.",
+    "webhookUrl": "כתובת URL",
+    "webhookHint": "מקבל גוף מסוג JSON עבור כל התראה.",
+    "method": "שיטה",
+    "headers": "כותרות",
+    "headersHint": "שורה אחת לכל כניסה, כמו שם: ערך. ערך שנוצר נשמר מוסתר, השאר אותו ריק כדי לשמור עליו.",
+    "savedKeep": "נשמר. השאר ריק כדי לשמור אותו",
+    "savedUrl": "נשמר עבור {{origin}}. השאר ריק כדי לשמור אותו",
+    "bodyTemplate": "תבנית גוף ההודעה (אופציונלי)",
+    "bodyTemplateHint": "גוף JSON מותאם אישית, לשירותים כמו Mattermost. הוסף ערכים בתוך גרשיים: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. השארה ריקה תשלח את גוף ההודעה הסטנדרטי.",
+    "telegramToken": "אסימון בוט",
+    "telegramTokenHint": "צור בוט באמצעות BotFather ב-Telegram והדבק כאן את האסימון שקיבלת.",
+    "telegramChat": "מזהה צ'אט",
+    "telegramChatHint": "הצ'אט, הקבוצה או הערוץ שבהם תפורסם ההודעה, למשל -1001234567890 או @mychannel. הוסף קודם את הבוט לצ'אט.",
+    "ntfyServer": "כתובת URL של השרת",
+    "ntfyTopic": "נושא",
+    "ntfyToken": "אסימון גישה (אופציונלי)",
+    "slackUrl": "כתובת ה-Webhook של Slack",
+    "slackHint": "הוסף אפליקציית Incoming Webhooks למרחב העבודה שלך ב-Slack ובחר ערוץ.",
+    "teamsUrl": "כתובת זרימת העבודה של Teams",
+    "teamsHint": "בערוץ ב-Teams, הוסף את זרימת העבודה 'Post to a channel when a webhook request is received' והדבק את הכתובת שלה.",
+    "gotifyServer": "כתובת השרת",
+    "gotifyToken": "אסימון אפליקציה",
+    "gotifyTokenHint": "צור אפליקציה ב-Gotify תחת Apps והדבק את האסימון שלה.",
+    "pushoverToken": "אסימון אפליקציה",
+    "pushoverTokenHint": "צור אפליקציה ב-pushover.net והדבק את אסימון ה-API שלה.",
+    "pushoverUser": "מפתח משתמש או קבוצה",
+    "pushoverUserHint": "מוצג בלוח הבקרה שלך ב-pushover.net.",
+    "matrixServer": "כתובת ה-Homeserver",
+    "matrixRoom": "מזהה החדר",
+    "matrixRoomHint": "הגדרות החדר, מתקדם, כמו !abcdef:matrix.org. הזמן את חשבון הבוט לחדר תחילה.",
+    "matrixToken": "אסימון גישה",
+    "matrixTokenHint": "אסימון הגישה של החשבון שמפרסם. השתמש בחשבון בוט נפרד.",
+    "discordUrl": "כתובת URL של Webhook ב-Discord",
+    "discordHint": "מההגדרות של הערוץ ב-Discord, תחת אינטגרציות.",
+    "discordUsername": "שם לתצוגה (אופציונלי)",
+    "discordAvatar": "כתובת URL של תמונת פרופיל (אופציונלי)",
+    "emailTo": "שליחה אל",
+    "emailHint": "הפרד בין מספר כתובות באמצעות פסיקים.",
+    "privateNetwork": "לאפשר כתובת ברשת פרטית",
+    "privateNetworkHint": "עובד רק עבור מארחים שמנהל המערכת אישר ברשימת נקודות הקצה הפרטיות."
+  },
+  "rules": {
+    "intro": "כלל העברה שולח התראות תואמות לערוצים שלך. ההתראות נשארות גם בקופסה הנכנסת.",
+    "add": "הוספת כלל",
+    "edit": "עריכת כלל",
+    "empty": "אין כללים עדיין, ולכן ההתראות מופיעות רק בקופסה הנכנסת.",
+    "needChannel": "הוסף ערוץ קודם.",
+    "enabled": "מופעל",
+    "name": "שם",
+    "nameRequired": "שם הוא שדה חובה",
+    "match": "התראות לשליחה",
+    "matchHint": "* לכל ההתראות, automations.* לכל ההתראות מאוטומציות, או סוג אחד מדויק.",
+    "minSeverity": "לפחות",
+    "channels": "שליחה אל",
+    "channelRequired": "בחר לפחות ערוץ אחד",
+    "deleteConfirm": "למחוק את הכלל \"{{name}}\"?",
+    "everything": "הכל",
+    "summary": "{{match}}, {{severity}} ומעלה, אל {{channels}}"
+  },
+  "actions": {
+    "cancel": "ביטול",
+    "save": "שמירה",
+    "delete": "מחיקה"
+  },
+  "widget": {
+    "name": "פיד התראות",
+    "description": "ההתראות האחרונות שלך, עם דרך מהירה לסמן אותן כנצפו",
+    "maxItems": "מספר פריטים מרבי",
+    "showRead": "הצג התראות שנצפו",
+    "allClear": "הכל תקין",
+    "loading": "טוען..."
+  },
+  "plugin": {
+    "name": "התראות",
+    "description": "תיבת נכנס אחת לכל התראות ב-Termix, עם שליחה ל-webhooks, ntfy, Discord ודוא״ל."
+  },
+  "alertSettings": {
+    "title": "הגדרות התראות",
+    "display": "תצוגה"
+  },
+  "card": {
+    "title": "התראות",
+    "denied": "אין לך גישה לצפייה בהתראות."
+  },
+  "operations": {
+    "unread": {
+      "title": "התראות שלא נקראו"
+    },
+    "send": {
+      "title": "שלח לי התראה",
+      "alertTitle": "כותרת",
+      "body": "הודעה",
+      "severity": "חומרה",
+      "info": "מידע",
+      "success": "הצלחה",
+      "warning": "אזהרה",
+      "critical": "קריטי"
+    }
+  }
+}

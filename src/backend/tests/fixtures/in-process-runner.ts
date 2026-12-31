@@ -12,7 +12,7 @@ import {
   type PluginRunner,
 } from "../../plugins/sandbox/runner.js";
 import type { SandboxedPluginSpec } from "../../plugins/sandbox/supervisor.js";
-import type { PluginHandle } from "../../plugins/ctx.js";
+import type { PluginHandle } from "../../plugins/loaded.js";
 
 interface Running {
   spec: SandboxedPluginSpec;

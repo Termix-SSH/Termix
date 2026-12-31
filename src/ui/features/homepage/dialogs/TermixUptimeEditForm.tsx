@@ -1,0 +1,23 @@
+import { Checkbox } from "@/components/checkbox";
+import { useTranslation } from "@/app-api";
+import type { TermixUptimeConfig, WidgetEditFormProps } from "../types.js";
+
+export function TermixUptimeEditForm({
+  config,
+  onChange,
+}: WidgetEditFormProps<TermixUptimeConfig>) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex flex-col gap-2">
+      <label className="flex items-center gap-2 text-small text-fg-dim cursor-pointer">
+        <Checkbox
+          checked={config.showDetailed}
+          onCheckedChange={(checked) =>
+            onChange({ ...config, showDetailed: checked === true })
+          }
+        />
+        {t("homepage.showSeconds")}
+      </label>
+    </div>
+  );
+}

@@ -4,7 +4,7 @@ import { insertReturning } from "./returning.js";
 import { rowsAffected } from "./mutation-result.js";
 import type { DatabaseContext } from "./database-context.js";
 
-export type PluginMigrationRecord = typeof pluginMigrations.$inferSelect;
+type PluginMigrationRecord = typeof pluginMigrations.$inferSelect;
 
 /**
  * Which of a plugin's migrations have run.
@@ -14,10 +14,7 @@ export type PluginMigrationRecord = typeof pluginMigrations.$inferSelect;
  * leaving two installs with quietly different schemas.
  */
 export class PluginMigrationRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async listByPlugin(pluginId: string): Promise<PluginMigrationRecord[]> {
     return this.context.drizzle
@@ -54,7 +51,6 @@ export class PluginMigrationRepository {
       }
       return pending.map((migration) => migration.id);
     });
-    if (applied.length) await this.afterWrite();
     return applied;
   }
 
@@ -70,8 +66,6 @@ export class PluginMigrationRepository {
       checksum,
       appliedAt: now,
     });
-
-    await this.afterWrite();
   }
 
   async deleteByPlugin(pluginId: string): Promise<number> {
@@ -80,7 +74,6 @@ export class PluginMigrationRepository {
       .where(eq(pluginMigrations.pluginId, pluginId));
 
     const affected = rowsAffected(result);
-    if (affected > 0) await this.afterWrite();
     return affected;
   }
 
@@ -97,9 +90,5 @@ export class PluginMigrationRepository {
       .limit(1);
 
     return rows.length > 0;
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

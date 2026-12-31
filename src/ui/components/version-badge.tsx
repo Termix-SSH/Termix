@@ -16,12 +16,12 @@ export function VersionBadge({
   if (status === "unknown") return null;
 
   const badgeClassName = cn(
-    "text-[10px] px-1.5 py-0.5 font-semibold leading-none",
+    "text-small px-1 py-0 font-strong",
     status === "beta"
-      ? "bg-blue-500/20 text-blue-400"
+      ? "text-link"
       : status === "requires_update"
-        ? "bg-warning/20 text-warning"
-        : "bg-accent-brand/20 text-accent-brand",
+        ? "text-warn"
+        : "bg-selected text-link",
     className,
   );
 

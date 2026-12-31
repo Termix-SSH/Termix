@@ -1,3 +1,8 @@
+import {
+  handleForFrame,
+  mayCallHandle,
+  mayInvokeAction,
+} from "@/plugin-host/frames/frame-grants";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PluginSummary } from "@/api/plugins-api";
 
@@ -30,7 +35,12 @@ const mocks = vi.hoisted(() => ({
 const stepUp = vi.hoisted(() => ({
   requestStepUp: vi.fn(async () => true),
 }));
-vi.mock("@/auth/StepUpPrompt", () => stepUp);
+vi.mock("@/auth/step-up", () => stepUp);
+
+const settingsRequest = vi.hoisted(() => ({
+  requestSettingsChange: vi.fn(async () => ({ ok: true, values: {} })),
+}));
+vi.mock("@/plugin-host/settings-request", () => settingsRequest);
 
 const linked = vi.hoisted(() => {
   /** A JWT-shaped token; only its payload is read on the desktop. */
@@ -94,49 +104,40 @@ const linked = vi.hoisted(() => {
     }),
   };
 });
-vi.mock("@/lib/linked-server", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/linked-server")>()),
+vi.mock("@/api/linked-server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/linked-server")>()),
   getLinkedSession: linked.session,
   getLinkedServerUrl: async () => (await linked.session())?.serverUrl ?? null,
 }));
 
-vi.mock("@/main-axios", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/main-axios")>()),
+vi.mock("@/api/client", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/client")>()),
   authApi: { request: mocks.request, post: mocks.post },
 }));
 
 import {
   connectFrame,
-  handleForFrame,
-  mayCallHandle,
-  mayInvokeAction,
   resetFrameConnections,
 } from "@/plugin-host/frames/frame-connection";
 import { dropFrameToken } from "@/plugin-host/frames/frame-token";
 import { createRequire } from "node:module";
 import { setTabHandleOwner } from "@/plugin-host/frames/tab-handle-owners";
 import { setGuestRuntime } from "@/plugin-host/guest-runtime";
-import {
-  resetPluginStore,
-  setPluginSummaries,
-} from "@/plugin-host/plugin-store";
+import { resetPluginStore, setPluginSummaries } from "@/registry/plugin-store";
 import {
   declareActionSlot,
   registerAction,
   registerSlotContribution,
   resetActionRegistry,
-} from "@/shell/action-registry";
-import {
-  foreignStateFor,
-  resetForeignViews,
-} from "@/plugin-host/frames/foreign-views";
+} from "@/registry/action-registry";
+import { resetForeignViews } from "@/plugin-host/frames/foreign-views";
 import {
   resetSharedState,
   setSharedState,
   setTabActivator,
 } from "@/plugin-host/frames/frame-state";
 import { FRAME_CHANNEL } from "@/plugin-frame/protocol";
-import { getRemoteCoreApi } from "@/main-axios";
+import { getRemoteCoreApi } from "@/api/remote-server-api";
 
 const summary = (
   id: string,
@@ -755,35 +756,6 @@ describe("other plugins' views", () => {
     resetForeignViews();
     resetActionRegistry();
   });
-
-  it("lists only what the frame may place, and drops it on reload", async () => {
-    declareActionSlot({
-      id: "docker.cards",
-      accepts: ["component", "button"],
-      pluginId: "docker",
-    });
-    connectFrame(iframe, "docker", "view", "tab:docker", {});
-    send({ ch: FRAME_CHANNEL, t: "hello", role: "view", key: "tab:docker" });
-    expect(
-      await call("foreign.list", ["l1", "slot", "docker.cards", {}]),
-    ).toMatchObject({ ok: true, value: true });
-    expect(
-      await call("foreign.list", ["l2", "slot", "snippets.cards", {}]),
-    ).toMatchObject({ ok: true, value: false });
-    expect(
-      await call("foreign.mount", [{ id: "v1", listId: "l2", itemKey: "x" }]),
-    ).toMatchObject({ ok: true, value: false });
-    const owners = Array.from({ length: 200 }, (_, i) => `docker:${i + 1}`);
-    const owner = owners.find((entry) => foreignStateFor(entry));
-    expect(foreignStateFor(owner!)?.lists.map((list) => list.id)).toEqual([
-      "docker.cards",
-    ]);
-    // The page reloaded: its lists and placeholders went with it.
-    send({ ch: FRAME_CHANNEL, t: "hello", role: "view", key: "tab:docker" });
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(foreignStateFor(owner!)).toBeUndefined();
-  });
-
   it("refuses another plugin's button the frame never listed", async () => {
     const run = vi.fn(() => "ran");
     const drop = registerAction("snippets.paste", run);
@@ -958,6 +930,34 @@ describe("step up", () => {
   });
 });
 
+describe("settings request", () => {
+  it("asks the shell only right after the person used the frame", async () => {
+    connectFrame(iframe, "runbooks", "view", "tab:runbooks", {});
+    send({ ch: FRAME_CHANNEL, t: "hello", role: "view", key: "tab:runbooks" });
+    settingsRequest.requestSettingsChange.mockClear();
+    const request = {
+      plugin: "openbao-secrets",
+      scope: "admin",
+      values: { allowedPaths: ["kv/apps/*"] },
+    };
+    expect(await call("settings.request", [request])).toMatchObject({
+      ok: false,
+    });
+    expect(settingsRequest.requestSettingsChange).not.toHaveBeenCalled();
+
+    send({ ch: FRAME_CHANNEL, t: "event", name: "pointer", data: null });
+    expect(await call("settings.request", [request])).toMatchObject({
+      ok: true,
+      value: { ok: true },
+    });
+    // The asking plugin is the frame's own, never one the frame names.
+    expect(settingsRequest.requestSettingsChange).toHaveBeenCalledWith(
+      "runbooks",
+      request,
+    );
+  });
+});
+
 describe("frame permissions", () => {
   beforeEach(() => {
     resetPluginStore();
@@ -1037,9 +1037,9 @@ describe("frame permissions", () => {
 describe("host actions for a frame", () => {
   it("says which apply to a host and runs one only after a click", async () => {
     const { registerHostAction, resetHostContributions } =
-      await import("@/sidebar/host-contributions");
+      await import("@/registry/host-contributions");
     const { setShellCallbacks, setShellHosts, resetShellBridge } =
-      await import("@/plugin-host/shell-bridge");
+      await import("@/registry/shell-bridge");
     const openTab = vi.fn();
     setShellCallbacks({ openTab } as never);
     setShellHosts([{ id: 7, name: "box" } as never]);

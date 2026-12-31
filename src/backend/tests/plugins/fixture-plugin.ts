@@ -11,7 +11,7 @@ import os from "node:os";
 import path from "node:path";
 import { SUPPORTED_PLUGIN_API_VERSION } from "../../plugins/manifest.js";
 
-export interface FixtureOptions {
+interface FixtureOptions {
   id?: string;
   /** Catalog capability ids the manifest declares. */
   capabilities?: string[];

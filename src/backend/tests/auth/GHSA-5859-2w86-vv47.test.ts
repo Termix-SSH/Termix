@@ -14,7 +14,7 @@ import {
   CORE_RATE_LIMITS,
   rateLimitMiddleware,
   resetRateLimits,
-} from "../../utils/rate-limit.js";
+} from "../../http/rate-limit.js";
 
 beforeEach(() => resetRateLimits());
 

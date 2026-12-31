@@ -8,22 +8,24 @@ const sshHostApiMock = vi.hoisted(() => ({
 }));
 const resolveConnectionOriginMock = vi.hoisted(() => vi.fn());
 
-vi.mock("@/main-axios", () => ({
+vi.mock("@/api/client", () => ({
   sshHostApi: sshHostApiMock,
-  getRemoteCoreApi: () => remoteCoreApiMock,
-  isElectron: () => true,
   handleApiError: vi.fn(),
 }));
+vi.mock("@/api/remote-server-api", () => ({
+  getRemoteCoreApi: () => remoteCoreApiMock,
+}));
+vi.mock("@/lib/electron", () => ({ isElectron: () => true }));
 
-vi.mock("@/lib/hosts-request-cache", () => ({
+vi.mock("@/api/hosts-request-cache", () => ({
   getCachedServerStatuses: (loader: () => Promise<unknown>) => loader(),
 }));
 
-vi.mock("@/lib/connection-origin", () => ({
+vi.mock("@/api/connection-origin", () => ({
   resolveConnectionOrigin: resolveConnectionOriginMock,
 }));
 
-vi.mock("@/lib/linked-server", () => ({
+vi.mock("@/api/linked-server", () => ({
   getLinkedSession: async () => ({
     serverUrl: "https://termix.example.test",
     token: "t",
@@ -33,8 +35,6 @@ vi.mock("@/lib/linked-server", () => ({
 import {
   getAllServerStatuses,
   hostStatusChecksOff,
-  refreshServerPolling,
-  updateStatusCheckSettings,
 } from "@/api/host-status-api";
 
 /** The host list for "/db/host", core's statuses for "/status". */
@@ -106,23 +106,6 @@ describe("status check origin routing", () => {
     );
   });
 });
-
-describe("status check routes", () => {
-  it("restarts checks through core", async () => {
-    sshHostApiMock.post.mockResolvedValue({ data: {} });
-    await refreshServerPolling();
-    expect(sshHostApiMock.post).toHaveBeenCalledWith("/status/refresh");
-  });
-
-  it("saves the default interval", async () => {
-    sshHostApiMock.put.mockResolvedValue({ data: {} });
-    await updateStatusCheckSettings({ statusCheckInterval: 45 });
-    expect(sshHostApiMock.put).toHaveBeenCalledWith("/status/settings", {
-      statusCheckInterval: 45,
-    });
-  });
-});
-
 describe("host status checks off", () => {
   it("follows the server's header, unless a linked server sent statuses", async () => {
     sshHostApiMock.get.mockImplementation(async (path: string) =>

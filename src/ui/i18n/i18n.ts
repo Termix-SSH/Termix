@@ -2,7 +2,10 @@ import i18n, { type BackendModule, type ResourceKey } from "i18next";
 import { initReactI18next } from "react-i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 
-import enTranslation from "../locales/en.json";
+import enTranslation from "virtual:termix-en";
+import enFeatureFiles from "virtual:termix-en-features";
+import { laterStringsOf } from "./add-english";
+import { applyDocumentLanguage, isolateValue } from "./direction";
 import { TRANSLATED_LANGUAGES } from "./languages";
 
 type LocaleModule = { default: ResourceKey };
@@ -28,10 +31,55 @@ const localeLoaders: Record<string, () => Promise<LocaleModule>> =
   );
 
 /**
+ * A built-in feature's English strings, from their own chunk. They also go
+ * into core's namespace, where a few core screens read features.<id> keys.
+ */
+async function englishFeatureStrings(id: string): Promise<ResourceKey | null> {
+  const load = Object.hasOwn(enFeatureFiles, id) ? enFeatureFiles[id] : null;
+  if (!load) return null;
+  try {
+    const strings = (await load()).default as ResourceKey;
+    i18n.addResourceBundle(
+      "en",
+      CORE_NAMESPACE,
+      { features: { [id]: strings } },
+      true,
+      false,
+    );
+    return strings;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A built-in feature's strings: the features.<id> part of core's own
+ * locale file, so its old plugin namespace keeps working.
+ */
+export async function featureStrings(
+  id: string,
+  file: string,
+): Promise<ResourceKey | null> {
+  const pick = (data: unknown): ResourceKey | null => {
+    const value = (data as { features?: Record<string, unknown> } | null)
+      ?.features?.[id];
+    return value && typeof value === "object" ? (value as ResourceKey) : null;
+  };
+  if (file === "en") return englishFeatureStrings(id);
+  const load = translatedFiles[`../locales/translated/${file}.json`];
+  if (!load) return null;
+  try {
+    return pick((await load()).default);
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Loads a plugin namespace. Set by the plugin loader; until then a plugin
  * namespace resolves to nothing and keys fall back to core.
  */
-export type PluginLocaleResolver = (
+type PluginLocaleResolver = (
   namespace: string,
   language: string,
   file: string,
@@ -45,11 +93,31 @@ export function setPluginLocaleResolver(
   pluginLocaleResolver = resolver;
 }
 
-export const supportedLngs = ["en", ...Object.keys(localeLoaders)];
+let laterEnglish: Promise<unknown> | null = null;
+
+/**
+ * Loads the English strings the first page load left out. Screens bring what
+ * they need themselves; this is for the idle warm up, and for a name only
+ * known while running, like one a server sent.
+ */
+export function loadLaterEnglish(): Promise<unknown> {
+  laterEnglish ??= import("virtual:termix-en-later")
+    .then((later) => later.default())
+    .then(
+      // Draws again what already showed a bare name.
+      () => i18n.emit("loaded", {}),
+      () => {
+        laterEnglish = null;
+      },
+    );
+  return laterEnglish;
+}
+
+const supportedLngs = ["en", ...Object.keys(localeLoaders)];
 const PENDING_LOGIN_LANGUAGE_KEY = "termix-pending-login-language";
 
 /** Core strings. Each plugin gets a namespace named after its id. */
-export const CORE_NAMESPACE = "translation";
+const CORE_NAMESPACE = "translation";
 
 export function normalizeLanguageCode(language?: string | null): string {
   if (!language) return "en";
@@ -92,7 +160,14 @@ const localeBackend: BackendModule = {
         return;
       }
       pluginLocaleResolver(namespace, normalizedLanguage, file)
-        .then((resources) => callback(null, resources ?? {}))
+        .then((resources) => {
+          callback(null, resources ?? {});
+          // i18next lays these over the namespace a whole group at a time,
+          // so what came with a later screen goes back in.
+          if (normalizedLanguage === "en")
+            for (const later of laterStringsOf(namespace))
+              i18n.addResourceBundle("en", namespace, later, true, false);
+        })
         .catch(() => callback(null, {}));
       return;
     }
@@ -113,6 +188,26 @@ const localeBackend: BackendModule = {
       .catch(() => callback(null, enTranslation));
   },
 };
+
+/** The saved pick, read the way the detector below reads it. */
+function storedLanguage(): string | null {
+  try {
+    return (
+      localStorage.getItem("i18nextLng") ??
+      /(?:^|;\s*)i18nextLng=([^;]+)/.exec(document.cookie)?.[1] ??
+      null
+    );
+  } catch {
+    return null;
+  }
+}
+
+// The html lang and dir follow the picked language. Set before React paints
+// anything, and again on every change.
+applyDocumentLanguage(normalizeLanguageCode(storedLanguage()));
+i18n.on("languageChanged", (language) => {
+  applyDocumentLanguage(normalizeLanguageCode(language));
+});
 
 i18n
   .use(localeBackend)
@@ -141,7 +236,15 @@ i18n
     partialBundledLanguages: true,
 
     interpolation: {
-      escapeValue: false,
+      // React escapes. This only keeps a path in order in Arabic and Hebrew.
+      escapeValue: true,
+      escape: isolateValue,
+    },
+
+    parseMissingKeyHandler: (key: string, defaultValue?: string) => {
+      if (defaultValue !== undefined) return defaultValue;
+      if (import.meta.env.MODE !== "test") void loadLaterEnglish();
+      return key;
     },
 
     react: {

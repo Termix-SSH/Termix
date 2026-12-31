@@ -1,11 +1,8 @@
-import { authApi, handleApiError } from "@/main-axios";
+import { authApi, handleApiError } from "@/api/client";
 import {
   sanitizeHostSidebarPreferences,
   type HostSidebarPreferences,
 } from "@/types/host-sidebar-preferences";
-
-// HOST SIDEBAR PREFERENCES API
-// ============================================================================
 
 export async function getHostSidebarPreferences(): Promise<HostSidebarPreferences> {
   try {

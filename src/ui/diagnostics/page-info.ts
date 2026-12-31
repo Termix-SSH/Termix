@@ -2,9 +2,10 @@
  * The browser side of a report: where it runs, the window, storage key names
  * and the plugin frontends as this page sees them. Never storage values.
  */
+import { deviceTimeZone } from "@/lib/format";
 import { describeEnvironment } from "@/lib/issue-url";
 import { isElectron } from "@/lib/electron";
-import { getPluginStoreState } from "@/plugin-host/plugin-store";
+import { getPluginStoreState } from "@/registry/plugin-store";
 import { redactText } from "./redact";
 
 function storageKeys(storage: Storage | undefined): Record<string, number> {
@@ -52,7 +53,7 @@ export async function describePage(): Promise<Record<string, unknown>> {
     userAgent: navigator.userAgent,
     language: navigator.language,
     languages: navigator.languages?.slice(0, 5),
-    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    timezone: deviceTimeZone(),
     timezoneOffsetMinutes: -new Date().getTimezoneOffset(),
     clientTime: new Date().toISOString(),
     online: navigator.onLine,
@@ -103,7 +104,7 @@ export function describeFrontends(): Array<Record<string, unknown>> {
     state: summary.state,
     frontend,
     isolation: summary.frontendIsolation ?? null,
-    hasBundle: !!summary.frontend,
+    hasBundle: !!summary.frontend && !summary.builtIn,
     ...(error ? { error: redactText(error).slice(0, 1000) } : {}),
     ...(summary.lastError
       ? { serverError: redactText(summary.lastError).slice(0, 1000) }

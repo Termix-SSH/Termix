@@ -22,11 +22,10 @@ import {
   CORE_NAMESPACE,
   parseDefaultOverrides,
 } from "../../types/host-defaults.js";
-import { databaseLogger } from "../utils/logger.js";
-import { DatabaseSaveTrigger } from "../utils/database-save-trigger.js";
+import { databaseLogger } from "../logging/logger.js";
 import { getErrorMessage } from "../utils/error-message.js";
 
-export interface SshPortRepairResult {
+interface SshPortRepairResult {
   /** Hosts written. */
   repaired: number[];
   /** Hosts whose two ports are kept, because either could be meant. */
@@ -37,7 +36,7 @@ export interface SshPortRepairResult {
  * What one mismatched row gets. Only the column's old default of 22, on a
  * host with SSH on and a valid `port`, is plainly stale.
  */
-export function planSshPortRepair(row: SshPortRow): {
+function planSshPortRepair(row: SshPortRow): {
   values: Partial<HostRow>;
   ambiguous: boolean;
 } {
@@ -65,11 +64,7 @@ export function planSshPortRepair(row: SshPortRow): {
   return { values, ambiguous: !stale };
 }
 
-/**
- * The row writes share one SQLite save, made even when a write fails part
- * way, instead of one save of the whole database per host.
- */
-export const repairSshPorts = DatabaseSaveTrigger.batched(async function (
+export async function repairSshPorts(
   repository: HostDefaultsRepository,
 ): Promise<SshPortRepairResult> {
   const result: SshPortRepairResult = { repaired: [], ambiguous: [] };
@@ -85,7 +80,7 @@ export const repairSshPorts = DatabaseSaveTrigger.batched(async function (
     }
   }
   return result;
-});
+}
 
 /** Boot step. A failure is logged and never stops the boot. */
 export async function runSshPortRepairMigration(): Promise<void> {

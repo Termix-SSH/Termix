@@ -33,6 +33,24 @@ describe("open in editor", () => {
     });
   });
 
+  it("lets macOS start an app, which is a folder there", async () => {
+    const spawn = fakeSpawn();
+    const editor = "/Applications/Visual Studio Code.app";
+    const deps = { editorPath: () => editor, spawn, openPath: vi.fn() };
+    await openInEditor("/tmp/a.txt", { ...deps, platform: "darwin" });
+    expect(spawn).toHaveBeenCalledWith(
+      "/usr/bin/open",
+      ["-a", editor, "/tmp/a.txt"],
+      expect.anything(),
+    );
+    await openInEditor("/tmp/a.txt", { ...deps, platform: "linux" });
+    expect(spawn).toHaveBeenLastCalledWith(
+      editor,
+      ["/tmp/a.txt"],
+      expect.anything(),
+    );
+  });
+
   it("uses the default app without an editor, but never for a program", async () => {
     const openPath = vi.fn(async () => "");
     const spawn = fakeSpawn();

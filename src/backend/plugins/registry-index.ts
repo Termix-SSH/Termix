@@ -10,6 +10,7 @@
  * A tampered index can at most point at a file that then fails the check.
  */
 
+import { readBodyLimited } from "../utils/read-limited.js";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import { isIP } from "node:net";
@@ -21,16 +22,15 @@ import {
   pluginDocsUrl,
   pluginFeatures,
   SUPPORTED_PLUGIN_API_VERSION,
-  LEGACY_PLUGIN_API_VERSION,
   youtubeVideoId,
 } from "@termix-ssh/plugin-sdk/manifest";
 import { getLocalVersion } from "../utils/app-version.js";
 import {
   isBlockedAddress,
   safeOutboundFetch,
-} from "../utils/safe-outbound-fetch.js";
-import { fetchWithProxy, resolveProxyAgent } from "../utils/proxy-agent.js";
-import { pluginLogger } from "../utils/logger.js";
+} from "../network/safe-outbound-fetch.js";
+import { fetchWithProxy, resolveProxyAgent } from "../network/proxy-agent.js";
+import { pluginLogger } from "../logging/logger.js";
 import {
   COMMUNITY_PLUGIN_KEYS,
   TRUSTED_PLUGIN_KEYS,
@@ -51,12 +51,13 @@ import {
   type BundleSignatureCheck,
   type ProvenanceRecord,
 } from "./provenance.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 export const OFFICIAL_REGISTRY_ID = "official";
-export const OFFICIAL_REGISTRY_URL =
+const OFFICIAL_REGISTRY_URL =
   "https://raw.githubusercontent.com/Termix-SSH/Termix-Registry/main/official/index.json";
 export const COMMUNITY_REGISTRY_ID = "community";
-export const COMMUNITY_REGISTRY_URL =
+const COMMUNITY_REGISTRY_URL =
   "https://raw.githubusercontent.com/Termix-SSH/Termix-Registry/main/community/index.json";
 
 export type RegistryTier = "official" | "community" | "custom";
@@ -129,6 +130,22 @@ export interface RegistryPlugin {
    * list so cores from before channels never offer one.
    */
   prereleases: RegistryVersion[];
+  /**
+   * Official entries since 27.1.0: "built-in" or "unmaintained". Indexes
+   * from before have none; lifecycle.ts decides what that means.
+   */
+  status?: string;
+  /** A short message to show on the plugin, like a known security problem. */
+  notice?: string;
+  /** A hand off to a community developer, checked by lifecycle.ts. */
+  adoptedBy?: AdoptionClaim;
+}
+
+export interface AdoptionClaim {
+  registry: string;
+  repo: string;
+  developer: string;
+  signatures: SignatureEnvelope[];
 }
 
 export interface RegistryIndex {
@@ -185,6 +202,35 @@ function parseChain(
     if (keyId && sig && cert) out.push({ v: 2, keyId, sig, cert });
   }
   return out;
+}
+
+const MAX_NOTICE_LENGTH = 500;
+const GITHUB_REPO = /^https:\/\/github\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/;
+const GITHUB_LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
+
+function parseAdoption(
+  raw: unknown,
+  certs: ReadonlyMap<string, KeyCertificate>,
+): AdoptionClaim | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const entry = raw as Record<string, unknown>;
+  const registry = asString(entry.registry);
+  const repo = asString(entry.repo);
+  const developer = asString(entry.developer);
+  if (
+    !registry ||
+    !ID_PATTERN.test(registry) ||
+    !repo ||
+    !GITHUB_REPO.test(repo) ||
+    !developer ||
+    !GITHUB_LOGIN.test(developer)
+  ) {
+    return undefined;
+  }
+  const signatures = parseChain(entry.signatures, certs);
+  return signatures.length > 0
+    ? { registry, repo, developer, signatures }
+    : undefined;
 }
 
 function parseCerts(raw: unknown): Map<string, KeyCertificate> {
@@ -258,6 +304,20 @@ function parseVersion(
   };
 }
 
+function lifecycleFields(
+  entry: Record<string, unknown>,
+  certs: ReadonlyMap<string, KeyCertificate>,
+): Pick<RegistryPlugin, "status" | "notice" | "adoptedBy"> {
+  const status = asString(entry.status);
+  const notice = asString(entry.notice)?.trim().slice(0, MAX_NOTICE_LENGTH);
+  const adoptedBy = parseAdoption(entry.adoptedBy, certs);
+  return {
+    ...(status && /^[a-z-]{1,32}$/.test(status) ? { status } : {}),
+    ...(notice ? { notice } : {}),
+    ...(adoptedBy ? { adoptedBy } : {}),
+  };
+}
+
 /** Validates a fetched index. Malformed entries are dropped, not fatal. */
 export function parseRegistryIndex(raw: unknown): RegistryIndex {
   if (!raw || typeof raw !== "object") {
@@ -312,6 +372,7 @@ export function parseRegistryIndex(raw: unknown): RegistryIndex {
         : [],
       versions,
       prereleases,
+      ...lifecycleFields(entry, certs),
     });
   }
 
@@ -324,18 +385,9 @@ export function parseRegistryIndex(raw: unknown): RegistryIndex {
   };
 }
 
-/**
- * Whether this build can run a release built against `api`. API 1 releases
- * still count: an official one runs with the admin's "Run without isolation"
- * switch, and the loader blocks a community one with a reason.
- */
+/** Whether this build can run a release built against `api`. */
 export function isApiCompatible(api: string): boolean {
-  const major = semver.coerce(api)?.major;
-  return (
-    major !== undefined &&
-    (String(major) === SUPPORTED_PLUGIN_API_VERSION ||
-      String(major) === String(semver.major(LEGACY_PLUGIN_API_VERSION)))
-  );
+  return String(semver.coerce(api)?.major) === SUPPORTED_PLUGIN_API_VERSION;
 }
 
 /**
@@ -428,7 +480,7 @@ export function setRegistryFetchTimeouts(
 }
 
 /** Follows redirects by hand so each hop still gets the outbound checks. */
-async function fetchFollowing(
+export async function fetchFollowing(
   url: string,
   timeoutMs = fetchTimeouts.index,
 ): Promise<Response> {
@@ -459,27 +511,6 @@ async function fetchFollowing(
   throw new Error(`too many redirects fetching ${url}`);
 }
 
-async function readLimited(response: Response, limit: number): Promise<Buffer> {
-  const declared = Number(response.headers.get("content-length") ?? 0);
-  if (declared > limit) throw new Error("download is larger than allowed");
-  if (!response.body) return Buffer.alloc(0);
-
-  const chunks: Buffer[] = [];
-  let total = 0;
-  const reader = response.body.getReader();
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    total += value.byteLength;
-    if (total > limit) {
-      await reader.cancel().catch(() => {});
-      throw new Error("download is larger than allowed");
-    }
-    chunks.push(Buffer.from(value));
-  }
-  return Buffer.concat(chunks);
-}
-
 interface CacheEntry {
   index: RegistryIndex;
   at: number;
@@ -493,7 +524,7 @@ function cacheKey(source: RegistrySource): string {
   return `${source.id} ${source.url}`;
 }
 
-export interface RegistryStatus {
+interface RegistryStatus {
   url: string;
   lastCheckedAt: string | null;
   error: string | null;
@@ -513,7 +544,7 @@ export function getRegistryStatus(
 /** Fetches and parses an index with no caching, for previewing a new one. */
 export async function fetchIndexAt(url: string): Promise<RegistryIndex> {
   const response = await fetchFollowing(url);
-  const body = await readLimited(response, MAX_INDEX_BYTES);
+  const body = await readBodyLimited(response, MAX_INDEX_BYTES);
   let raw: unknown;
   try {
     raw = JSON.parse(body.toString("utf8"));
@@ -542,7 +573,7 @@ export async function fetchRegistryIndex(
       lastErrors.delete(key);
       return index;
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = getErrorMessage(error);
       lastErrors.set(key, message);
       // A stale index beats none when the registry is briefly unreachable.
       const stale = caches.get(key);
@@ -562,7 +593,7 @@ export async function fetchRegistryIndex(
   return request;
 }
 
-export interface RegistryStats {
+interface RegistryStats {
   /** Downloads per plugin id. */
   plugins: Map<string, number>;
 }
@@ -606,7 +637,7 @@ export async function fetchRegistryStats(
   const url = getStatsUrl(source);
   if (!url) return null;
   const response = await fetchFollowing(url);
-  const body = await readLimited(response, MAX_INDEX_BYTES);
+  const body = await readBodyLimited(response, MAX_INDEX_BYTES);
   return parseRegistryStats(JSON.parse(body.toString("utf8")));
 }
 
@@ -659,7 +690,7 @@ export function findRelease(
  * consent the admin gave (built from the index) must match what the packed
  * manifest asks for.
  */
-export function assertArtifactMatches(
+function assertArtifactMatches(
   pluginId: string,
   release: RegistryVersion,
   manifest: Record<string, unknown>,
@@ -688,7 +719,7 @@ export function assertArtifactMatches(
  * the chain envelope for official and community, the pinned key's plain
  * signature for a custom registry.
  */
-export function verifyRelease(
+function verifyRelease(
   buffer: Buffer,
   release: RegistryVersion,
   source: Pick<RegistrySource, "tier" | "keys">,
@@ -738,18 +769,21 @@ export async function fetchRegistryJson(
   maxBytes = 1024 * 1024,
 ): Promise<unknown> {
   const response = await fetchFollowing(url);
-  return JSON.parse((await readLimited(response, maxBytes)).toString("utf8"));
+  return JSON.parse(
+    (await readBodyLimited(response, maxBytes)).toString("utf8"),
+  );
 }
 
 /**
  * Downloads a release, verifies it, and leaves it in a staging folder the
- * loader never scans. The caller moves it into place.
+ * loader never scans, with its .sig and any provenance beside it. The caller
+ * moves it into place.
  */
 export async function downloadRelease(
   pluginId: string,
   release: RegistryVersion,
   source: Pick<RegistrySource, "tier" | "keys"> = officialSource(),
-): Promise<{ file: string; signatureFile: string; provenanceFile: string }> {
+): Promise<{ file: string }> {
   if (!canRunRelease(release)) {
     const termix = neededTermix(release);
     throw new Error(
@@ -762,7 +796,7 @@ export async function downloadRelease(
   const limit =
     release.size > 0 ? release.size + 1024 * 1024 : MAX_ARTIFACT_BYTES;
   const response = await fetchFollowing(release.url, fetchTimeouts.artifact);
-  const buffer = await readLimited(
+  const buffer = await readBodyLimited(
     response,
     Math.min(limit, MAX_ARTIFACT_BYTES),
   );
@@ -779,14 +813,16 @@ export async function downloadRelease(
     staging,
     `${pluginId}-${release.version}-${crypto.randomBytes(4).toString("hex")}.tmxplug`,
   );
-  const provenance = await releaseProvenance(pluginId, release, source, buffer);
+  const provenance = await releaseProvenance(pluginId, release, source);
   await fs.promises.writeFile(base, buffer);
   await fs.promises.writeFile(`${base}.sig`, verified.sig);
-  const provenanceFile = `${base}${PROVENANCE_SUFFIX}`;
   if (provenance) {
-    await fs.promises.writeFile(provenanceFile, JSON.stringify(provenance));
+    await fs.promises.writeFile(
+      `${base}${PROVENANCE_SUFFIX}`,
+      JSON.stringify(provenance),
+    );
   }
-  return { file: base, signatureFile: `${base}.sig`, provenanceFile };
+  return { file: base };
 }
 
 /** The file kept beside a plugin with its checked build provenance. */
@@ -810,7 +846,6 @@ async function releaseProvenance(
   pluginId: string,
   release: RegistryVersion,
   source: Pick<RegistrySource, "tier" | "keys">,
-  buffer: Buffer,
 ): Promise<ProvenanceRecord | null> {
   if (!release.provenance || source.tier === "custom") return null;
   const bundleUrl = release.provenance.url;
@@ -818,11 +853,11 @@ async function releaseProvenance(
   let text: string;
   try {
     const response = await fetchFollowing(bundleUrl, fetchTimeouts.artifact);
-    text = (await readLimited(response, MAX_BUNDLE_BYTES)).toString("utf8");
+    text = (await readBodyLimited(response, MAX_BUNDLE_BYTES)).toString("utf8");
   } catch (error) {
     pluginLogger.warn(`${where}: build provenance not fetched`, {
       operation: "plugin_provenance",
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
     return unchecked(bundleUrl);
   }
@@ -845,9 +880,7 @@ async function releaseProvenance(
       });
       return unchecked(bundleUrl);
     }
-    throw new Error(
-      `${where}: ${error instanceof Error ? error.message : String(error)}`,
-    );
+    throw new Error(`${where}: ${getErrorMessage(error)}`);
   }
 }
 

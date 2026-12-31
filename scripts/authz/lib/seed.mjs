@@ -2,6 +2,7 @@
 import crypto from "node:crypto";
 import { call, must } from "./client.mjs";
 import { totpCode } from "./fake-ssh.mjs";
+import { guestIdentity, share } from "./guest.mjs";
 
 // Every name the owner creates starts with this, so a reply to another user
 // can be searched for anything of the owner's.
@@ -17,8 +18,9 @@ function jwtFrom(res) {
 
 /**
  * A session share guest: the owner opens a terminal on the fake SSH host and
- * shares it read only by link. The guest holds only the link token. Returns a
- * closer for the owner's socket, which must stay open while the guest is used.
+ * shares it view only, by link and with the "other" user. The guest holds only
+ * the link. Returns a closer for the owner's socket, which must stay open while
+ * the guest is used.
  */
 export async function seedGuest(base, world, log) {
   const { default: WebSocket } = await import("ws");
@@ -73,20 +75,15 @@ export async function seedGuest(base, world, log) {
     });
   });
   world.fixtures.terminalSession = sessionId;
-  const share = await must(base, {
-    method: "POST",
-    path: "/plugin-api/session-sharing/create",
-    identity: world.ids.owner,
-    body: {
-      hostId: world.fixtures.host,
-      sessionId,
-      protocol: "ssh",
-      shareType: "link",
-      permissionLevel: "read-only",
-    },
+  const link = await share(base, world, { shareType: "link" });
+  world.fixtures.shareLink = link.linkToken;
+  world.fixtures["session-sharing.item"] = link.shareId;
+  const given = await share(base, world, {
+    shareType: "user",
+    targetUserId: world.users.other,
   });
-  world.fixtures.shareLink = share.linkToken;
-  world.ids.guest = { id: "guest", query: { shareToken: share.linkToken } };
+  world.fixtures["session-sharing.given"] = given.shareId;
+  world.ids.guest = guestIdentity(base, link.linkToken);
   log?.("seeded a read only share guest");
   return () => ws.terminate();
 }
@@ -132,6 +129,19 @@ export async function seedFirstBoot(base, log) {
     });
     if (res.status !== 200)
       log?.(`could not turn on ${plugin.id}: ${res.status} ${res.text}`);
+  }
+}
+
+/**
+ * Throws unless the token is refused on an ordinary route. A caller that is
+ * meant to be refused but is not would turn every cell for it into noise.
+ */
+export async function assertRefused(base, identity, label) {
+  const res = await call(base, { path: "/host/db/host", identity });
+  if (res.status !== 401 && res.status !== 403) {
+    throw new Error(
+      `${label} session is not limited (GET /host/db/host gave ${res.status})`,
+    );
   }
 }
 
@@ -468,6 +478,7 @@ export async function seedWorld(base, { ssh, log }) {
   await setPolicy(base, admin, { secondFactor: "off" });
   if (!restricted.token) throw new Error("setup login gave no session");
   ids.setup = { id: "setup", token: restricted.token };
+  await assertRefused(base, ids.setup, "setup");
 
   // Revoked: a second owner session, logged out.
   const revoked = await login(base, names.owner);

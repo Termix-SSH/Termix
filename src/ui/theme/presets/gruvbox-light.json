@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "name": "Gruvbox light",
+  "author": "Termix",
+  "base": "light",
+  "tokens": {
+    "content": "#fbf1c7",
+    "frame": "#f2e5bc",
+    "field": "#fdf9e6",
+    "group": "#eedfb4",
+    "hover": "#e6d6a9",
+    "line": "#d5c4a1",
+    "fg": "#3c3836",
+    "fg-dim": "#655b53",
+    "selected": "#dcd59a",
+    "selected-fg": "#000000",
+    "primary": "#dccba0",
+    "primary-fg": "#373331",
+    "accent": "#b57614",
+    "accent-fg": "#ffffff",
+    "link": "#006375",
+    "ok": "#635f00",
+    "warn": "#825305",
+    "error": "#9d0006",
+    "focus": "#b57614",
+    "scrollbar": "#bdae93"
+  }
+}

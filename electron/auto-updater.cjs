@@ -5,16 +5,37 @@
 // only once it has one for this platform.
 
 const path = require("path");
+const { errorCode, errorMessage } = require("./error-text.cjs");
 
 const REPO = "Termix-SSH/Termix";
 const RELEASES_API = `https://api.github.com/repos/${REPO}/releases?per_page=30`;
 const DOWNLOAD_BASE = `https://github.com/${REPO}/releases/download/`;
+/** @type {string[]} */
 const MODES = ["automatic", "prompt", "never"];
+/** @type {UpdateState["mode"]} */
 const DEFAULT_MODE = "prompt";
 const FIRST_CHECK_DELAY = 30 * 1000;
 const CHECK_INTERVAL = 6 * 60 * 60 * 1000;
 const VERSION = /^v?(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?$/;
 
+/** @typedef {import("../src/types/desktop-bridge.js").DesktopUpdateState} UpdateState */
+/** @typedef {{ parts: number[], beta: number | null }} Version */
+/**
+ * @typedef {object} Release what the updater may move to
+ * @property {string} tag
+ * @property {string} version
+ * @property {string} channel
+ * @property {string} channelFile
+ * @property {string} feedUrl
+ * @property {string} releaseUrl
+ */
+/** @typedef {{ version: string, downloadedFile: string, files?: { url: string }[] }} Download */
+/** @typedef {{ tag: string, sums: Map<string, string> }} Verified */
+
+/**
+ * @param {unknown} value
+ * @returns {Version | null}
+ */
 function parseVersion(value) {
   const match = VERSION.exec(String(value || "").trim());
   if (!match) return null;
@@ -24,7 +45,11 @@ function parseVersion(value) {
   };
 }
 
-// A beta sorts before the release it leads up to.
+/**
+ * A beta sorts before the release it leads up to.
+ * @param {Version} a
+ * @param {Version} b
+ */
 function compareVersions(a, b) {
   for (let i = 0; i < 3; i++) {
     if (a.parts[i] !== b.parts[i]) return a.parts[i] - b.parts[i];
@@ -35,7 +60,12 @@ function compareVersions(a, b) {
   return a.beta - b.beta;
 }
 
-// Matches the names electron-builder writes and electron-updater reads.
+/**
+ * Matches the names electron-builder writes and electron-updater reads.
+ * @param {string} channel
+ * @param {string} platform
+ * @param {string} arch
+ */
 function channelFile(channel, platform, arch) {
   if (platform === "win32") return `${channel}.yml`;
   if (platform === "darwin") return `${channel}-mac.yml`;
@@ -45,30 +75,38 @@ function channelFile(channel, platform, arch) {
 /**
  * The newest release this install should move to, or null. Stable installs
  * only see stable releases; a beta install also sees newer betas.
+ * @param {any} releases
+ * @param {{ currentVersion: string, platform: string, arch: string }} install
+ * @returns {Release | null}
  */
 function resolveRelease(releases, { currentVersion, platform, arch }) {
   const current = parseVersion(currentVersion);
   if (!current || !Array.isArray(releases)) return null;
   const allowBeta = current.beta != null;
 
-  const newest = releases
-    .filter((release) => release && !release.draft)
-    .map((release) => ({ release, version: parseVersion(release.tag_name) }))
-    .filter(
-      ({ release, version }) =>
-        version &&
-        release.tag_name.startsWith("v") &&
-        (allowBeta || version.beta == null) &&
-        compareVersions(version, current) > 0,
-    )
-    .sort((a, b) => compareVersions(b.version, a.version))[0];
+  /** @type {{ release: any, version: Version }[]} */
+  const newer = [];
+  for (const release of releases) {
+    if (!release || release.draft) continue;
+    const version = parseVersion(release.tag_name);
+    if (
+      version &&
+      release.tag_name.startsWith("v") &&
+      (allowBeta || version.beta == null) &&
+      compareVersions(version, current) > 0
+    ) {
+      newer.push({ release, version });
+    }
+  }
+  const newest = newer.sort((a, b) => compareVersions(b.version, a.version))[0];
   if (!newest) return null;
 
   const { release, version } = newest;
   const channel = version.beta == null ? "latest" : "beta";
   const file = channelFile(channel, platform, arch);
   const assets = Array.isArray(release.assets) ? release.assets : [];
-  if (!assets.some((asset) => asset && asset.name === file)) return null;
+  if (!assets.some((/** @type {any} */ asset) => asset && asset.name === file))
+    return null;
 
   return {
     tag: release.tag_name,
@@ -85,10 +123,23 @@ function resolveRelease(releases, { currentVersion, platform, arch }) {
 /**
  * How this copy of the app was installed, which decides whether it can
  * replace itself:
- * - auto: NSIS, DMG, AppImage or deb, updated in place
+ * - auto: NSIS, DMG, AppImage, deb or rpm, updated in place
  * - manual: MSI, Chocolatey, Flatpak, portable builds and 32-bit Windows, told where to download
  * - store: Mac App Store
  * - disabled: dev builds
+ * @param {{
+ *   platform: string,
+ *   arch: string,
+ *   isPackaged: boolean,
+ *   mas: boolean,
+ *   env: NodeJS.ProcessEnv,
+ *   execPath: string,
+ *   resourcesPath: string,
+ *   exists: (target: string) => boolean,
+ *   canWrite: (target: string) => boolean,
+ *   readFile: (target: string) => string,
+ * }} install
+ * @returns {UpdateState["kind"]}
  */
 function getInstallKind({
   platform,
@@ -99,6 +150,7 @@ function getInstallKind({
   execPath,
   resourcesPath,
   exists,
+  canWrite,
   readFile,
 }) {
   if (!isPackaged) return "disabled";
@@ -106,13 +158,18 @@ function getInstallKind({
 
   if (platform === "linux") {
     if (env.FLATPAK_ID || exists("/.flatpak-info")) return "manual";
-    if (env.APPIMAGE) return "auto";
+    if (env.APPIMAGE) {
+      // The new file takes the old one's place, so its folder must allow it.
+      return canWrite(path.dirname(env.APPIMAGE)) ? "auto" : "manual";
+    }
     try {
       const type = readFile(path.join(resourcesPath, "package-type")).trim();
       // The AUR package reuses the deb's files, so ask dpkg if it owns us.
       if (type === "deb" && exists("/var/lib/dpkg/info/termix.list")) {
         return "auto";
       }
+      // Atomic Fedora changes its packages only through rpm-ostree.
+      if (type === "rpm" && !exists("/run/ostree-booted")) return "auto";
     } catch {
       // Not a package install.
     }
@@ -136,8 +193,17 @@ function getInstallKind({
   return "manual";
 }
 
+/**
+ * @param {string} mode
+ * @returns {mode is UpdateState["mode"]}
+ */
+function isMode(mode) {
+  return MODES.includes(mode);
+}
+
+/** @param {string} mode */
 function normalizeMode(mode) {
-  return MODES.includes(mode) ? mode : DEFAULT_MODE;
+  return isMode(mode) ? mode : DEFAULT_MODE;
 }
 
 const NO_PROGRESS = {
@@ -147,11 +213,17 @@ const NO_PROGRESS = {
   bytesPerSecond: null,
 };
 
+/** @param {unknown} value */
 function bytes(value) {
-  return Number.isFinite(value) && value >= 0 ? Math.round(value) : null;
+  return typeof value === "number" && Number.isFinite(value) && value >= 0
+    ? Math.round(value)
+    : null;
 }
 
-/** The parts of an electron-updater progress event the window shows. */
+/**
+ * The parts of an electron-updater progress event the window shows.
+ * @param {any} progress
+ */
 function progressPatch(progress) {
   const percent = Number(progress?.percent);
   return {
@@ -164,6 +236,25 @@ function progressPatch(progress) {
   };
 }
 
+/**
+ * @param {{
+ *   currentVersion: string,
+ *   platform: string,
+ *   arch: string,
+ *   kind: UpdateState["kind"],
+ *   getMode: () => string,
+ *   saveMode: (mode: UpdateState["mode"]) => unknown,
+ *   fetchReleases: () => Promise<unknown>,
+ *   loadAutoUpdater: () => import("electron-updater").AppUpdater,
+ *   loadSquirrel: () => Pick<import("electron").AutoUpdater, "checkForUpdates">,
+ *   send: (state: UpdateState) => void,
+ *   log: import("./types").Log,
+ *   beforeInstall?: () => void,
+ *   installFailed?: () => void,
+ *   verifier: ReturnType<typeof import("./update-verify.cjs").createReleaseVerifier> | null,
+ *   removeFile?: (file: string) => void,
+ * }} deps
+ */
 function createUpdater({
   currentVersion,
   platform,
@@ -173,12 +264,15 @@ function createUpdater({
   saveMode,
   fetchReleases,
   loadAutoUpdater,
+  loadSquirrel,
   send,
   log,
   beforeInstall,
+  installFailed,
   verifier,
   removeFile = () => {},
 }) {
+  /** @type {UpdateState} */
   const state = {
     kind,
     mode: normalizeMode(getMode()),
@@ -193,15 +287,21 @@ function createUpdater({
     error: null,
   };
   const enabled = kind === "auto" || kind === "manual";
+  /** @type {import("electron-updater").AppUpdater | null} */
   let updater = null;
+  /** @type {NodeJS.Timeout | null} */
   let timer = null;
   let checkedOnce = false;
   // The release whose signed checksums passed, and whether the downloaded
   // file matched them. Nothing installs until both are set.
+  /** @type {Verified | null} */
   let verified = null;
   let downloadVerified = false;
+  /** @type {Promise<void> | null} */
   let pendingCheck = null;
+  let installing = false;
 
+  /** @param {Partial<UpdateState>} patch */
   function update(patch) {
     Object.assign(state, patch);
     send({ ...state });
@@ -209,8 +309,9 @@ function createUpdater({
 
   function getUpdater() {
     if (updater) return updater;
-    updater = loadAutoUpdater();
-    updater.logger = {
+    const auto = loadAutoUpdater();
+    updater = auto;
+    auto.logger = {
       info: (...args) => log("[updater]", ...args),
       warn: (...args) => log("[updater]", ...args),
       error: (...args) => log("[updater]", ...args),
@@ -218,31 +319,47 @@ function createUpdater({
     };
     // Turned on only once the downloaded file is checked. On macOS this also
     // keeps the file away from Squirrel until then.
-    updater.autoInstallOnAppQuit = false;
-    updater.on("update-available", (info) =>
+    auto.autoInstallOnAppQuit = false;
+    auto.on("update-available", (info) =>
       update({
-        status: updater.autoDownload ? "downloading" : "available",
+        status: auto.autoDownload ? "downloading" : "available",
         version: info.version,
         ...NO_PROGRESS,
         error: null,
       }),
     );
-    updater.on("update-not-available", () =>
+    auto.on("update-not-available", () =>
       update({ status: "up-to-date", error: null }),
     );
-    updater.on("download-progress", (progress) =>
+    auto.on("download-progress", (progress) =>
       update({ status: "downloading", ...progressPatch(progress) }),
     );
-    updater.on("update-downloaded", (info) => {
+    auto.on("update-downloaded", (info) => {
       pendingCheck = checkDownload(info);
     });
-    updater.on("error", (error) => {
+    auto.on("error", (error) => {
       log("[updater] error:", error?.message || String(error));
       update({ status: "error", error: error?.message || String(error) });
+      if (!installing) return;
+      installing = false;
+      installFailed?.();
     });
-    return updater;
+    return auto;
   }
 
+  /**
+   * Lets the checked file install when the app quits. electron-updater only
+   * looks at the flag right after the download, which is before our check, so
+   * the step it skipped is done here.
+   * @param {any} auto
+   */
+  function installOnQuit(auto) {
+    auto.autoInstallOnAppQuit = true;
+    if (platform === "darwin") loadSquirrel().checkForUpdates();
+    else auto.addQuitHandler();
+  }
+
+  /** @param {Download} info */
   async function checkDownload(info) {
     update({ status: "downloading", progress: 100, bytesPerSecond: null });
     try {
@@ -250,7 +367,6 @@ function createUpdater({
       const name = await verifier.verifyDownload(verified, info);
       log("[updater] download matches the signed checksum of", name);
       downloadVerified = true;
-      if (updater) updater.autoInstallOnAppQuit = true;
       update({
         status: "downloaded",
         version: info.version,
@@ -260,7 +376,7 @@ function createUpdater({
     } catch (error) {
       downloadVerified = false;
       if (updater) updater.autoInstallOnAppQuit = false;
-      log("[updater] refused download:", error?.message || String(error));
+      log("[updater] refused download:", errorMessage(error));
       try {
         removeFile(info?.downloadedFile);
       } catch {
@@ -270,6 +386,12 @@ function createUpdater({
         status: "error",
         error: "The downloaded update did not pass the signature check",
       });
+      return;
+    }
+    try {
+      installOnQuit(updater);
+    } catch (error) {
+      log("[updater] will not install on quit:", errorMessage(error));
     }
   }
 
@@ -281,6 +403,7 @@ function createUpdater({
     checkedOnce = true;
     update({ status: "checking", error: null });
 
+    /** @type {Release | null} */
     let release;
     try {
       release = resolveRelease(await fetchReleases(), {
@@ -289,8 +412,8 @@ function createUpdater({
         arch,
       });
     } catch (error) {
-      log("[updater] release lookup failed:", error?.message || String(error));
-      update({ status: "error", error: error?.message || String(error) });
+      log("[updater] release lookup failed:", errorMessage(error));
+      update({ status: "error", error: errorMessage(error) });
       return { ...state };
     }
 
@@ -317,11 +440,14 @@ function createUpdater({
       if (!verifier) throw new Error("No update check");
       verified = await verifier.verifyRelease(release);
     } catch (error) {
-      log("[updater] release check failed:", error?.message || String(error));
-      if (error?.code === "unsigned") {
+      log("[updater] release check failed:", errorMessage(error));
+      if (errorCode(error) === "unsigned") {
         // Older releases have no signature: offer the link, never install.
         update({ kind: "manual", status: "available" });
-      } else if (error?.code === "signature" || error?.code === "mismatch") {
+      } else if (
+        errorCode(error) === "signature" ||
+        errorCode(error) === "mismatch"
+      ) {
         // Never installed, but the user still gets a way to the release,
         // built from our repo so a bad lookup can't point it elsewhere.
         update({
@@ -331,10 +457,8 @@ function createUpdater({
           error: "The update did not pass the signature check",
         });
       } else {
-        update({
-          status: "error",
-          error: "The update did not pass the signature check",
-        });
+        // Nothing was checked, such as with no network.
+        update({ status: "error", error: errorMessage(error) });
       }
       return { ...state };
     }
@@ -345,10 +469,12 @@ function createUpdater({
       auto.channel = release.channel;
       auto.allowDowngrade = false;
       auto.autoDownload = state.mode === "automatic";
-      await auto.checkForUpdates();
+      const found = await auto.checkForUpdates();
+      // A failed download is told through the error event.
+      found?.downloadPromise?.catch(() => {});
     } catch (error) {
-      log("[updater] check failed:", error?.message || String(error));
-      update({ status: "error", error: error?.message || String(error) });
+      log("[updater] check failed:", errorMessage(error));
+      update({ status: "error", error: errorMessage(error) });
     }
     return { ...state };
   }
@@ -362,8 +488,8 @@ function createUpdater({
       await getUpdater().downloadUpdate();
       if (pendingCheck) await pendingCheck;
     } catch (error) {
-      log("[updater] download failed:", error?.message || String(error));
-      update({ status: "error", error: error?.message || String(error) });
+      log("[updater] download failed:", errorMessage(error));
+      update({ status: "error", error: errorMessage(error) });
     }
     return { ...state };
   }
@@ -379,12 +505,14 @@ function createUpdater({
     }
     // The tray keeps windows alive on close, so mark the quit first.
     beforeInstall?.();
+    installing = true;
     setImmediate(() => getUpdater().quitAndInstall());
     return true;
   }
 
+  /** @param {string} mode */
   function setMode(mode) {
-    if (!MODES.includes(mode)) return { ...state };
+    if (!isMode(mode)) return { ...state };
     saveMode(mode);
     update({ mode });
     if (updater) updater.autoDownload = mode === "automatic";

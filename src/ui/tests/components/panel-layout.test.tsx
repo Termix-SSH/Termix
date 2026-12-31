@@ -8,39 +8,14 @@ vi.mock("react-i18next", () => ({
 
 import {
   Facts,
-  PanelSearch,
   PanelShell,
   PanelToolbar,
   Segmented,
   ToolbarBand,
   ToolbarSelect,
-  ViewToggle,
-  gridSizeStyle,
 } from "@/components/panel-layout";
-import { TileColumn } from "@/components/tile-grid/TileColumn";
-import { TileStack } from "@/components/tile-grid/TileStack";
 
 afterEach(cleanup);
-
-describe("PanelSearch", () => {
-  it("clears with the button and with Esc", () => {
-    const onChange = vi.fn();
-    const { rerender } = render(
-      <PanelSearch value="web" onChange={onChange} />,
-    );
-    fireEvent.click(screen.getByLabelText("panel.clearSearch"));
-    expect(onChange).toHaveBeenLastCalledWith("");
-
-    rerender(<PanelSearch value="db" onChange={onChange} />);
-    fireEvent.keyDown(screen.getByRole("textbox"), { key: "Escape" });
-    expect(onChange).toHaveBeenCalledTimes(2);
-  });
-
-  it("hides the clear button while empty", () => {
-    render(<PanelSearch value="" onChange={() => {}} />);
-    expect(screen.queryByLabelText("panel.clearSearch")).toBeNull();
-  });
-});
 
 describe("PanelToolbar", () => {
   it("puts search, the panel's buttons and an icon add button on one row", () => {
@@ -59,13 +34,33 @@ describe("PanelToolbar", () => {
     const add = screen.getByLabelText("New snippet");
     expect(add.textContent).toBe("");
     const row = screen
-      .getByRole("textbox")
-      .closest(".relative")!.parentElement!;
+      .getByRole("searchbox")
+      .closest("[data-slot=search-box]")!.parentElement!;
     expect(row.contains(screen.getByText("sort"))).toBe(true);
     expect(row.contains(add)).toBe(true);
     expect(row.contains(screen.getByText("target"))).toBe(false);
     fireEvent.click(add);
     expect(onAdd).toHaveBeenCalledOnce();
+  });
+
+  it("puts a full page's labeled add button first", () => {
+    render(
+      <PanelToolbar
+        search=""
+        onSearchChange={() => {}}
+        onAdd={() => {}}
+        addLabel="New macro"
+        addText
+      />,
+    );
+    const add = screen.getByRole("button", { name: "New macro" });
+    expect(add.textContent).toBe("New macro");
+    const box = screen
+      .getByRole("searchbox")
+      .closest("[data-slot=search-box]")!;
+    expect(
+      add.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it("leaves out the add button without onAdd", () => {
@@ -78,7 +73,7 @@ describe("Segmented", () => {
   it("marks the active option and reports a pick", () => {
     const onChange = vi.fn();
     render(
-      <Segmented
+      <Segmented<"hosts" | "credentials">
         value="hosts"
         onChange={onChange}
         options={[
@@ -94,50 +89,15 @@ describe("Segmented", () => {
   });
 });
 
-describe("ViewToggle", () => {
-  it("switches view and density", () => {
-    const onView = vi.fn();
-    const onDensity = vi.fn();
+describe("PanelShell", () => {
+  it("holds hidden inputs inside its scroll box", () => {
     render(
-      <ViewToggle
-        view="grid"
-        onView={onView}
-        density="comfortable"
-        onDensity={onDensity}
-      />,
+      <PanelShell chrome={false}>
+        <span>body</span>
+      </PanelShell>,
     );
-    fireEvent.click(screen.getByLabelText("panel.listView"));
-    expect(onView).toHaveBeenCalledWith("list");
-    fireEvent.click(screen.getByLabelText("panel.compactRows"));
-    expect(onDensity).toHaveBeenCalledWith("compact");
-  });
-
-  it("shows the columns picker only in grid view", () => {
-    const props = { onView: vi.fn(), columns: "auto" as const };
-    const { rerender } = render(
-      <ViewToggle view="grid" {...props} onColumns={vi.fn()} />,
-    );
-    expect(screen.getByLabelText("panel.columns.title")).toBeTruthy();
-
-    rerender(<ViewToggle view="list" {...props} onColumns={vi.fn()} />);
-    expect(screen.queryByLabelText("panel.columns.title")).toBeNull();
-
-    rerender(<ViewToggle view="grid" {...props} />);
-    expect(screen.queryByLabelText("panel.columns.title")).toBeNull();
-  });
-});
-
-describe("gridSizeStyle", () => {
-  it("fits auto cards to the pane", () => {
-    expect(gridSizeStyle("auto", 280).gridTemplateColumns).toBe(
-      "repeat(auto-fill, minmax(min(100%, 280px), 1fr))",
-    );
-  });
-
-  it("splits the width for a fixed count", () => {
-    expect(gridSizeStyle("4").gridTemplateColumns).toContain(
-      "(100% - 3 * 0.5rem) / 4",
-    );
+    // Without it a hidden select far down makes the page around it scroll.
+    expect(screen.getByText("body").parentElement).toHaveClass("relative");
   });
 });
 
@@ -165,6 +125,19 @@ describe("Facts", () => {
       </Facts>,
     );
     expect(container.querySelectorAll("[aria-hidden]")).toHaveLength(2);
+  });
+
+  it("cuts off the rule that starts a line when it wraps", () => {
+    const { container } = render(
+      <Facts wrap className="edge">
+        <span>one</span>
+        <span>two</span>
+      </Facts>,
+    );
+    const edge = container.querySelector(".edge");
+    expect(edge?.className).toContain("overflow-hidden");
+    for (const fact of edge?.firstElementChild?.children ?? [])
+      expect(fact.firstElementChild?.textContent).toBe("|");
   });
 });
 
@@ -228,10 +201,10 @@ describe("toolbar sizing", () => {
     );
     const band = screen.getByText("band");
     expect(band.className).toContain(
-      "[&_[data-slot=button][data-size=sm]]:h-8",
+      "[&_[data-slot=button][data-size=sm]]:h-control",
     );
     expect(screen.getByText("tools").parentElement!.className).toContain(
-      "[&_[data-slot=input]]:h-8",
+      "[&_[data-slot=input]]:h-control",
     );
   });
 
@@ -247,30 +220,6 @@ describe("toolbar sizing", () => {
       />,
     );
     expect(screen.getByRole("radiogroup").className).toContain("w-fit");
-  });
-
-  it("clips the last tile line when a footer is pinned", () => {
-    const { container } = render(
-      <PanelShell title="Form" footer={<span>save</span>}>
-        <TileColumn>
-          <div>field</div>
-        </TileColumn>
-      </PanelShell>,
-    );
-    expect(container.querySelector(".-mb-px")).toBeTruthy();
-  });
-});
-
-describe("ToolbarBand in a tile stack", () => {
-  it("leaves the line under it to the stack", () => {
-    render(
-      <TileStack>
-        <ToolbarBand>inside</ToolbarBand>
-      </TileStack>,
-    );
-    expect(screen.getByText("inside").parentElement!.className).toContain(
-      "[&>[data-slot=toolbar-band]]:border-b-0",
-    );
   });
 });
 

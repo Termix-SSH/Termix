@@ -10,103 +10,81 @@
  * the same reach as core. None runs any more; it waits for an update.
  */
 
-import crypto from "node:crypto";
-import fs from "node:fs";
-import path from "node:path";
-import semver from "semver";
-import * as tar from "tar";
-import { pluginLogger } from "../utils/logger.js";
 import {
-  isTermixCompatible,
+  createPluginHandle,
+  createPluginContext,
+  disposePluginHandle,
+} from "./ctx.js";
+import type { LoadedPlugin, PluginHandle, PluginSource } from "./loaded.js";
+import {
+  type PluginManifest,
   parseManifest,
-  validateThemeCss,
+  isTermixCompatible,
 } from "./manifest.js";
 import {
-  isOfficialPlugin,
-  isLegacyPlugin,
+  type KeyTier,
+  requireSignedPlugins,
+  verifyAnyTrusted,
+} from "./trust.js";
+import {
   LEGACY_COMMUNITY_ERROR,
   LEGACY_OFFICIAL_ERROR,
+  isLegacyPlugin,
+  isOfficialPlugin,
 } from "./isolation.js";
-import { getPluginRunner } from "./sandbox/runner.js";
-import { getLocalVersion } from "../utils/app-version.js";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+import fs from "node:fs";
 import {
+  getPluginManifestPath,
   getBundledPluginsDir,
   getPluginBackendEntry,
-  getPluginManifestPath,
   getPluginsDir,
   getUnpackedPluginsDir,
 } from "./paths.js";
 import {
-  requireSignedPlugins,
-  verifyAnyTrusted,
-  type KeyTier,
-} from "./trust.js";
-import { moveWithRetry } from "./fs-retry.js";
-import { revocationReason } from "./revocation-state.js";
+  PLUGIN_ID_PATTERN,
+  BuiltInFeatureIdError,
+  isRetiredLook,
+  RetiredLookError,
+  isRealPathInside,
+  prefixesOverlap,
+  removeStaleStaging,
+  ignoreBuiltInCopy,
+  SupersededUpdateError,
+  unsafeArchivePath,
+  assertBundledUpdate,
+} from "./install-checks.js";
 import {
-  createPluginContext,
-  createPluginHandle,
-  disposePluginHandle,
-  type PluginHandle,
-} from "./ctx.js";
-import { waitForRequirements } from "./service-registry.js";
+  isBuiltInFeatureId,
+  BUILT_IN_FEATURES,
+  builtInFeatureDir,
+} from "../features/list.js";
+import path from "node:path";
+import { getLocalVersion } from "../utils/app-version.js";
 import { recordConflict } from "./conflicts.js";
-import { makeTreeReadable } from "./readable-tree.js";
 import { tablePrefix } from "@termix-ssh/plugin-sdk/db";
-
-export type PluginState =
-  | "loaded"
-  | "activating"
-  | "active"
-  | "stopping"
-  | "stopped"
-  | "blocked"
-  | "failed";
-
-export type PluginSource = "bundled" | "user";
+import { pluginLogger } from "../logging/logger.js";
+import crypto from "node:crypto";
+import * as tar from "tar";
+import { makeTreeReadable } from "./readable-tree.js";
+import { moveWithRetry } from "./fs-retry.js";
+import semver from "semver";
+import { revocationReason } from "./revocation-state.js";
+import { getPluginRunner } from "./sandbox/runner.js";
+import { waitForRequirements } from "./service-registry.js";
+import { withTimeout } from "../utils/with-timeout.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 /** Defaults for the runtime error budget. Both are configurable. */
 const DEFAULT_ERROR_THRESHOLD = 5;
 const DEFAULT_ERROR_WINDOW_MS = 60_000;
 
-export interface LoadedPlugin {
-  id: string;
-  dir: string;
-  source: PluginSource;
-  manifest: PluginManifest;
-  state: PluginState;
-  handle: PluginHandle | null;
-  lastError: string | null;
-  /** Timestamps of recent runtime errors, trimmed to the window. */
-  errorTimestamps: number[];
-  /**
-   * The .tmxplug this copy was unpacked from. Set for user plugins and for a
-   * signed update that replaced a bundled plugin.
-   */
-  artifact?: string;
-  /** Key id that signed the artifact, when a trusted key signed it. */
-  signedBy?: string;
-  /** Which set of keys that key belongs to. */
-  signedTier?: KeyTier;
-  /** Root key that certified the signing key, for chain signatures. */
-  signedRoot?: string;
-  /** Set while the plugin runs in its own process. */
-  sandboxed?: boolean;
-}
-
-export {
-  isOfficialPlugin,
-  isLegacyPlugin,
-  LEGACY_COMMUNITY_ERROR,
-  LEGACY_OFFICIAL_ERROR,
-} from "./isolation.js";
+export { LEGACY_COMMUNITY_ERROR, LEGACY_OFFICIAL_ERROR } from "./isolation.js";
 
 /**
  * A plugin folder that did not load. Kept so the layout repair view can say
  * why a chosen layout or theme is missing instead of only "not installed".
  */
-export interface SkippedPlugin {
+interface SkippedPlugin {
   /** Manifest id when it could be read, else the folder or file name. */
   id: string;
   version: string | null;
@@ -115,35 +93,19 @@ export interface SkippedPlugin {
   error: string;
 }
 
-export interface PluginLoaderOptions {
+export type FeatureStarter = (
+  manifest: PluginManifest,
+) => Promise<PluginHandle>;
+
+interface PluginLoaderOptions {
   errorThreshold?: number;
   errorWindowMs?: number;
   /** Called when a plugin trips the error budget and is torn down. */
   onFailed?: (plugin: LoadedPlugin) => void;
   /** True for a loaded plugin that is still due to start (boot queue). */
   isStarting?: (pluginId: string) => boolean;
-}
-
-/**
- * Every theme file a manifest declares must sit inside the plugin and hold
- * only what a theme may hold. Refusing the plugin keeps a bad file from ever
- * being served.
- */
-function validatePluginThemes(dir: string, manifest: PluginManifest): void {
-  for (const theme of manifest.contributes?.themes ?? []) {
-    const file = path.join(dir, theme.css);
-    if (!fs.existsSync(file) || !isRealPathInside(dir, file)) {
-      throw new Error(
-        `Plugin ${manifest.id} theme ${theme.id} file ${theme.css} is missing`,
-      );
-    }
-    const errors = validateThemeCss(fs.readFileSync(file, "utf8"), theme.id);
-    if (errors.length > 0) {
-      throw new Error(
-        `Plugin ${manifest.id} theme ${theme.id} is not allowed: ${errors.join("; ")}`,
-      );
-    }
-  }
+  /** Starts a feature built into core. */
+  startFeature?: FeatureStarter;
 }
 
 /** What can still be said about a plugin folder that failed to load. */
@@ -158,7 +120,7 @@ function describeSkipped(
     version: null,
     layouts: [],
     themes: [],
-    error: error instanceof Error ? error.message : String(error),
+    error: getErrorMessage(error),
   };
   if (isArtifact) return skipped;
   try {
@@ -245,6 +207,7 @@ export class PluginLoader {
     if (!PLUGIN_ID_PATTERN.test(pluginId)) {
       throw new Error(`invalid plugin id "${pluginId}"`);
     }
+    if (isBuiltInFeatureId(pluginId)) throw new BuiltInFeatureIdError(pluginId);
     const plugin = await this.load(
       path.join(getBundledPluginsDir(), pluginId),
       "bundled",
@@ -271,9 +234,9 @@ export class PluginLoader {
       raw = JSON.parse(await fs.promises.readFile(manifestPath, "utf8"));
     } catch (error) {
       throw new Error(
-        `Could not read plugin manifest at ${manifestPath}: ${
-          error instanceof Error ? error.message : String(error)
-        }`,
+        `Could not read plugin manifest at ${manifestPath}: ${getErrorMessage(
+          error,
+        )}`,
       );
     }
 
@@ -288,6 +251,14 @@ export class PluginLoader {
       throw new Error(
         `Plugin ${manifest.id} needs Termix ${manifest.engine.termix}, but this is ${getLocalVersion()}`,
       );
+    }
+
+    if (source !== "builtin" && isBuiltInFeatureId(manifest.id)) {
+      throw new BuiltInFeatureIdError(manifest.id);
+    }
+
+    if (source !== "builtin" && isRetiredLook(manifest)) {
+      throw new RetiredLookError(manifest.id);
     }
 
     if (path.basename(dir) !== manifest.id) {
@@ -308,8 +279,6 @@ export class PluginLoader {
         `Plugin ${manifest.id} backend entry resolves outside the plugin directory`,
       );
     }
-
-    validatePluginThemes(dir, manifest);
 
     if (this.plugins.has(manifest.id)) {
       throw new Error(`another plugin already uses the id "${manifest.id}"`);
@@ -361,7 +330,7 @@ export class PluginLoader {
     this.bundledVersions.clear();
     this.skippedPlugins = [];
     await removeStaleStaging();
-    const loaded: LoadedPlugin[] = [];
+    const loaded: LoadedPlugin[] = this.registerBuiltIns();
     // Every bundled folder name, loaded or not: a bundled plugin that fails
     // to load must not leave its id free for a user plugin to take.
     const bundledIds = new Set<string>();
@@ -377,7 +346,11 @@ export class PluginLoader {
       const entries = await fs.promises.readdir(root, { withFileTypes: true });
       if (source === "bundled") {
         for (const entry of entries) {
-          if (!entry.isDirectory() || this.uninstalled.has(entry.name)) {
+          if (
+            !entry.isDirectory() ||
+            this.uninstalled.has(entry.name) ||
+            isBuiltInFeatureId(entry.name)
+          ) {
             continue;
           }
           bundledIds.add(entry.name);
@@ -394,6 +367,10 @@ export class PluginLoader {
 
         const dir = path.join(root, entry.name);
         if (source === "bundled" && this.uninstalled.has(entry.name)) continue;
+        if (entry.isDirectory() && isBuiltInFeatureId(entry.name)) {
+          ignoreBuiltInCopy(entry.name, root);
+          continue;
+        }
         try {
           if (isArtifact) {
             const plugin = await this.loadArtifact(dir, bundledIds);
@@ -425,6 +402,10 @@ export class PluginLoader {
           loaded.push(plugin);
         } catch (error) {
           // A newer image ships a newer copy, so the old update can go.
+          if (error instanceof BuiltInFeatureIdError) {
+            ignoreBuiltInCopy(error.pluginId, root);
+            continue;
+          }
           if (isArtifact && error instanceof SupersededUpdateError) {
             await fs.promises.rm(dir, { force: true }).catch(() => {});
             await fs.promises.rm(`${dir}.sig`, { force: true }).catch(() => {});
@@ -438,7 +419,7 @@ export class PluginLoader {
           );
           pluginLogger.error(
             `Skipping plugin directory ${entry.name} in ${root}`,
-            error instanceof Error ? error : new Error(String(error)),
+            error,
             { operation: "plugin_load" },
           );
         }
@@ -446,6 +427,24 @@ export class PluginLoader {
     }
 
     return loaded;
+  }
+
+  /** The features built into core, listed like plugins. Starts nothing. */
+  private registerBuiltIns(): LoadedPlugin[] {
+    return BUILT_IN_FEATURES.map(({ manifest }) => {
+      const plugin: LoadedPlugin = {
+        id: manifest.id,
+        dir: builtInFeatureDir(manifest.id),
+        source: "builtin",
+        manifest,
+        state: "loaded",
+        handle: null,
+        lastError: null,
+        errorTimestamps: [],
+      };
+      this.plugins.set(manifest.id, plugin);
+      return plugin;
+    });
   }
 
   /**
@@ -526,6 +525,7 @@ export class PluginLoader {
       if (!PLUGIN_ID_PATTERN.test(id)) {
         throw new Error(`${path.basename(file)} has no valid manifest id`);
       }
+      if (isBuiltInFeatureId(id)) throw new BuiltInFeatureIdError(id);
 
       const isUpdate = bundledIds.has(id);
       const replaced = isUpdate ? this.plugins.get(id) : undefined;
@@ -578,7 +578,7 @@ export class PluginLoader {
         .catch((error) =>
           pluginLogger.warn(`Could not remove ${staging}`, {
             operation: "plugin_load",
-            error: error instanceof Error ? error.message : String(error),
+            error: getErrorMessage(error),
           }),
         );
     }
@@ -690,6 +690,11 @@ export class PluginLoader {
 
     if (plugin.state === "active" || plugin.state === "activating") return;
 
+    if (plugin.source === "builtin") {
+      await this.activateBuiltIn(plugin);
+      return;
+    }
+
     if (
       plugin.manifest.runtime === "desktop" &&
       process.env.ELECTRON_EMBEDDED !== "true"
@@ -732,6 +737,33 @@ export class PluginLoader {
   }
 
   /**
+   * Starts a feature built into core in this process. A failure marks it
+   * failed and is logged, the same as a plugin that would not start.
+   */
+  private async activateBuiltIn(plugin: LoadedPlugin): Promise<void> {
+    plugin.state = "activating";
+    plugin.lastError = null;
+    try {
+      const start = this.options.startFeature;
+      if (!start) throw new Error("This loader starts no built-in features");
+      plugin.handle = await start(plugin.manifest);
+      plugin.state = "active";
+      plugin.errorTimestamps = [];
+      if (!this.activationOrder.includes(plugin.id)) {
+        this.activationOrder.push(plugin.id);
+      }
+      pluginLogger.success(`Started built-in feature ${plugin.id}`, {
+        operation: "plugin_activate",
+      });
+    } catch (error) {
+      plugin.lastError = getErrorMessage(error);
+      plugin.state = "failed";
+      plugin.handle = null;
+      throw error instanceof Error ? error : new Error(plugin.lastError);
+    }
+  }
+
+  /**
    * Hands an API 2 plugin to the supervisor. Core keeps a handle whose
    * deactivate stops the process; each run of the process gets its own ctx.
    */
@@ -758,7 +790,7 @@ export class PluginLoader {
       ) {
         const { runPluginDataMoves } =
           await import("../upgrade/plugin-data-moves.js");
-        await runPluginDataMoves();
+        await runPluginDataMoves(plugin.id);
       }
 
       const noop = () => undefined;
@@ -790,7 +822,7 @@ export class PluginLoader {
         operation: "plugin_activate",
       });
     } catch (error) {
-      plugin.lastError = error instanceof Error ? error.message : String(error);
+      plugin.lastError = getErrorMessage(error);
       plugin.state = "failed";
       plugin.sandboxed = false;
       await runner.unregister(plugin.id).catch(() => {});
@@ -824,7 +856,14 @@ export class PluginLoader {
     pluginLogger.error(`Plugin ${pluginId} stopped`, new Error(message), {
       operation: "plugin_runtime",
     });
-    await this.deactivate(pluginId);
+    await this.stopAsFailed(plugin, message);
+  }
+
+  private async stopAsFailed(
+    plugin: LoadedPlugin,
+    message: string,
+  ): Promise<void> {
+    await this.deactivate(plugin.id);
     plugin.state = "failed";
     plugin.lastError = message;
     plugin.errorTimestamps = [];
@@ -868,7 +907,7 @@ export class PluginLoader {
         await this.activate(id);
         activated.push(id);
       } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
+        const message = getErrorMessage(error);
         failed.set(id, message);
         pluginLogger.error(
           `Failed to activate plugin ${id}`,
@@ -911,7 +950,7 @@ export class PluginLoader {
     const plugin = this.plugins.get(pluginId);
     if (!plugin) return;
 
-    const message = error instanceof Error ? error.message : String(error);
+    const message = getErrorMessage(error);
     plugin.lastError = message;
 
     pluginLogger.error(
@@ -920,6 +959,8 @@ export class PluginLoader {
       { operation: "plugin_runtime" },
     );
 
+    // A built-in feature is part of core: it is logged, never switched off.
+    if (plugin.source === "builtin") return;
     const windowMs = this.options.errorWindowMs ?? DEFAULT_ERROR_WINDOW_MS;
     const threshold = this.options.errorThreshold ?? DEFAULT_ERROR_THRESHOLD;
     const now = Date.now();
@@ -937,11 +978,7 @@ export class PluginLoader {
       { operation: "plugin_runtime" },
     );
 
-    await this.deactivate(pluginId);
-    plugin.state = "failed";
-    plugin.lastError = message;
-    plugin.errorTimestamps = [];
-    this.options.onFailed?.(plugin);
+    await this.stopAsFailed(plugin, message);
   }
 
   /** Clears the error budget and starts the plugin again. */
@@ -956,8 +993,10 @@ export class PluginLoader {
     await this.activate(pluginId);
   }
 
-  /** Stops everything, reverse activation order. */
-  /** perPluginMs keeps one stuck plugin from holding up the rest. */
+  /**
+   * Stops everything, reverse activation order. perPluginMs keeps one stuck
+   * plugin from holding up the rest.
+   */
   async shutdown(options: { perPluginMs?: number } = {}): Promise<void> {
     const perPluginMs = options.perPluginMs ?? SHUTDOWN_PER_PLUGIN_MS;
     for (const id of [...this.activationOrder].reverse()) {
@@ -970,7 +1009,7 @@ export class PluginLoader {
       } catch (error) {
         pluginLogger.error(
           `Failed to deactivate plugin ${id} during shutdown`,
-          error instanceof Error ? error : new Error(String(error)),
+          error,
           { operation: "plugin_shutdown" },
         );
       }
@@ -986,128 +1025,3 @@ export class PluginLoader {
 }
 
 const SHUTDOWN_PER_PLUGIN_MS = 2000;
-
-function withTimeout<T>(
-  promise: Promise<T>,
-  ms: number,
-  message: string,
-): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(message)), ms);
-    promise.then(
-      (value) => {
-        clearTimeout(timer);
-        resolve(value);
-      },
-      (error) => {
-        clearTimeout(timer);
-        reject(error);
-      },
-    );
-  });
-}
-
-const PLUGIN_ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
-
-/** An installed update that the bundled copy has caught up with. */
-export class SupersededUpdateError extends Error {
-  constructor(id: string, version: string, bundledVersion: string) {
-    super(
-      `update for "${id}" is ${version}, which is not newer than the bundled ${bundledVersion}`,
-    );
-    this.name = "SupersededUpdateError";
-  }
-}
-
-/**
- * Throws unless an artifact may replace the bundled plugin with the same id:
- * a trusted key signed it and its version is strictly higher, so an old
- * signed build can never be replayed as a downgrade.
- */
-export function assertBundledUpdate(
-  id: string,
-  version: unknown,
-  signedBy: string | undefined,
-  bundledVersion: string | undefined,
-  pinnedVersion?: string,
-): void {
-  if (!signedBy) {
-    throw new Error(
-      `a bundled plugin already uses the id "${id}"; only an official signed update can replace it`,
-    );
-  }
-  if (typeof version !== "string" || !semver.valid(version)) {
-    throw new Error(`update for "${id}" has no valid version`);
-  }
-  // An admin pinning an exact older release is the one allowed downgrade.
-  if (pinnedVersion && pinnedVersion === version) return;
-  if (bundledVersion && !semver.gt(version, bundledVersion)) {
-    throw new SupersededUpdateError(id, version, bundledVersion);
-  }
-}
-
-/**
- * True when one id's table prefix starts with the other's: "foo" owns
- * p_foo_*, which already covers every table "foo-bar" (p_foo_bar_*) creates.
- */
-export function prefixesOverlap(a: string, b: string): boolean {
-  if (a === b) return false;
-  const left = tablePrefix(a);
-  const right = tablePrefix(b);
-  return left.startsWith(right) || right.startsWith(left);
-}
-
-/** Whether `target` really lives under `root`, following symlinks. */
-export function isRealPathInside(root: string, target: string): boolean {
-  try {
-    const realRoot = fs.realpathSync(root);
-    const relative = path.relative(realRoot, fs.realpathSync(target));
-    return (
-      relative === "" ||
-      (!relative.startsWith("..") && !path.isAbsolute(relative))
-    );
-  } catch {
-    return false;
-  }
-}
-
-/**
- * The first entry that would land outside the folder it is unpacked into,
- * or null. tar skips these on its own; they are refused before anything is
- * unpacked so the whole archive fails.
- */
-export async function unsafeArchivePath(file: string): Promise<string | null> {
-  let unsafe: string | null = null;
-  await tar.list({
-    file,
-    onEntry: (entry) => {
-      const name = entry.path.replace(/\\/g, "/");
-      if (
-        !unsafe &&
-        (name.startsWith("/") ||
-          /^[a-zA-Z]:/.test(name) ||
-          name.split("/").includes(".."))
-      ) {
-        unsafe = entry.path;
-      }
-    },
-  });
-  return unsafe;
-}
-
-/** Clears unpack folders an install left behind when the process died. */
-export async function removeStaleStaging(): Promise<void> {
-  const root = getUnpackedPluginsDir();
-  let entries: fs.Dirent[];
-  try {
-    entries = await fs.promises.readdir(root, { withFileTypes: true });
-  } catch {
-    return;
-  }
-  for (const entry of entries) {
-    if (!entry.isDirectory() || !entry.name.startsWith(".staging-")) continue;
-    await fs.promises
-      .rm(path.join(root, entry.name), { recursive: true, force: true })
-      .catch(() => {});
-  }
-}

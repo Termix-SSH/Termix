@@ -59,7 +59,7 @@ async function remoteAdminLevel(): Promise<LevelMap | null> {
   }
 }
 
-export function buildIndex(
+function buildIndex(
   rows: HostDefaultsRecord[],
   folders: Array<{ id: number; userId: string; name: string }>,
 ): DefaultsIndex {

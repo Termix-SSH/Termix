@@ -10,9 +10,12 @@
 const fs = require("fs");
 const path = require("path");
 const { pathToFileURL } = require("url");
+const { getUnpackedAppRoot } = require("./backend-paths.cjs");
+const { errorMessage } = require("./error-text.cjs");
 
 const SANDBOX_MESSAGE = "tmx-sandbox";
 
+/** @param {string} file */
 function realPath(file) {
   try {
     return fs.realpathSync(file);
@@ -21,6 +24,29 @@ function realPath(file) {
   }
 }
 
+/**
+ * @typedef {object} Backend the process that asks for plugins
+ * @property {(message: object, transfer?: import("electron").MessagePortMain[]) => void} postMessage
+ *
+ * @typedef {typeof import("../src/backend/plugins/sandbox/launcher/policy.js")} Policy
+ * @typedef {typeof import("../src/backend/plugins/sandbox/frames.js")} Frames
+ */
+
+/**
+ * @param {{
+ *   MessageChannelMain: typeof import("electron").MessageChannelMain,
+ *   backendDir: string,
+ *   dataRoot: string,
+ *   getRuntime: () => import("./plugin-runtime.cjs").PluginRuntime,
+ *   spawnProcess?: (command: string, args: string[], options: any) => import("child_process").ChildProcessWithoutNullStreams,
+ *   platform?: string,
+ *   mas?: boolean,
+ *   env?: NodeJS.ProcessEnv,
+ *   log?: import("./types").Log,
+ *   loadPolicy?: () => Policy,
+ *   loadFrames?: () => Frames,
+ * }} deps
+ */
 function createPluginSandboxHost(deps) {
   const {
     MessageChannelMain,
@@ -39,25 +65,26 @@ function createPluginSandboxHost(deps) {
     loadFrames = () =>
       require(path.join(backendDir, "plugins", "sandbox", "frames.js")),
   } = deps;
-  const runtimeScript = path.join(
-    backendDir,
-    "plugins",
-    "sandbox",
-    "child",
-    "runtime.js",
-  );
-  const harden = path.join(
-    backendDir,
-    "plugins",
-    "sandbox",
-    "child",
-    "harden.js",
-  );
+  // The pinned Node can't read the asar. What main itself loads stays in it,
+  // where the app's integrity check covers it.
+  const diskDir = getUnpackedAppRoot(backendDir);
+  const childDir = path.join(diskDir, "plugins", "sandbox", "child");
+  const runtimeScript = path.join(childDir, "runtime.js");
+  const harden = path.join(childDir, "harden.js");
+  /** @type {Map<string, import("child_process").ChildProcessWithoutNullStreams>} */
   const children = new Map();
+  /** @type {Policy | null} */
   let policy = null;
+  /** @type {Frames | null} */
   let frames = null;
+  /** @type {import("./plugin-runtime.cjs").PluginRuntime | null} */
   let runtime = null;
 
+  /**
+   * @param {Backend} backend
+   * @param {object} message
+   * @param {import("electron").MessagePortMain[]} [transfer]
+   */
   function reply(backend, message, transfer) {
     try {
       backend.postMessage(
@@ -65,13 +92,14 @@ function createPluginSandboxHost(deps) {
         transfer ?? [],
       );
     } catch (error) {
-      log("plugin sandbox reply failed:", error.message);
+      log("plugin sandbox reply failed:", errorMessage(error));
     }
   }
 
   /**
    * What the child gets: the checked env and the few paths Windows needs
    * (an AppContainer can't start without LOCALAPPDATA).
+   * @param {Record<string, string>} requestEnv
    */
   function childEnv(requestEnv) {
     const out = { ...requestEnv };
@@ -83,18 +111,19 @@ function createPluginSandboxHost(deps) {
     return out;
   }
 
+  /**
+   * @param {Backend} backend
+   * @param {any} request
+   */
   function spawn(backend, request) {
     const id = String(request.id ?? "");
-    policy ??= loadPolicy();
-    frames ??= loadFrames();
-    if (
-      children.has(id) ||
-      !policy.isPluginId(String(request.pluginId ?? ""))
-    ) {
+    const rules = (policy ??= loadPolicy());
+    const wire = (frames ??= loadFrames());
+    if (children.has(id) || !rules.isPluginId(String(request.pluginId ?? ""))) {
       reply(backend, { op: "error", id, message: "bad request" });
       return;
     }
-    const verdict = policy.validateSpawn(request, {
+    const verdict = rules.validateSpawn(request, {
       hardenUrl: pathToFileURL(harden).href,
       dataRoot,
     });
@@ -104,18 +133,20 @@ function createPluginSandboxHost(deps) {
       return;
     }
     runtime ??= getRuntime();
-    if (runtime.error) {
-      log("plugin runtime:", runtime.error);
-      reply(backend, { op: "error", id, message: runtime.error });
+    const { node, jail } = runtime;
+    if (runtime.error || !node || !jail) {
+      const message = runtime.error ?? "The plugin runtime is missing";
+      log("plugin runtime:", message);
+      reply(backend, { op: "error", id, message });
       return;
     }
 
     // The runtime's own folder and the package.json above it (dist/backend),
     // where Node's module type lookup stops. Without it the lookup climbs to
     // folders the fence keeps closed and fails there.
-    const jailPolicy = policy.buildJailPolicy(request, [
+    const jailPolicy = rules.buildJailPolicy(request, [
       path.dirname(runtimeScript),
-      path.resolve(backendDir, "..", "package.json"),
+      path.resolve(diskDir, "..", "package.json"),
     ]);
     const nodeArgs = [
       ...request.execArgv,
@@ -127,27 +158,27 @@ function createPluginSandboxHost(deps) {
       // Its real path: Node resolves the main script through every link on
       // the way (macOS /var is one), and reading a link needs its own grant.
       realPath(runtimeScript),
-      frames.STDIO_FLAG,
+      wire.STDIO_FLAG,
     ];
     const args = [
       ...(mas ? ["--no-seatbelt"] : []),
       JSON.stringify(jailPolicy),
       "--",
-      runtime.node,
+      node,
       ...nodeArgs,
     ];
 
     let child;
     try {
       fs.mkdirSync(String(request.dataDir), { recursive: true });
-      child = spawnProcess(runtime.jail, args, {
+      child = spawnProcess(jail, args, {
         cwd: String(request.dataDir),
         env: childEnv(request.env),
         stdio: ["pipe", "pipe", "pipe"],
         windowsHide: true,
       });
     } catch (error) {
-      reply(backend, { op: "error", id, message: error.message });
+      reply(backend, { op: "error", id, message: errorMessage(error) });
       return;
     }
     children.set(id, child);
@@ -164,7 +195,7 @@ function createPluginSandboxHost(deps) {
       started = true;
       port1.on("message", (event) => {
         try {
-          child.stdin.write(frames.encodeFrame(Buffer.from(event.data)));
+          child.stdin.write(wire.encodeFrame(Buffer.from(event.data)));
         } catch {
           // the child is gone; its exit is reported below
         }
@@ -174,9 +205,9 @@ function createPluginSandboxHost(deps) {
     });
     child.stdin.on("error", () => {});
 
-    const reader = new frames.FrameReader(
-      (payload) => port1.postMessage(payload),
-      (error) => {
+    const reader = new wire.FrameReader(
+      (/** @type {Buffer} */ payload) => port1.postMessage(payload),
+      (/** @type {Error} */ error) => {
         log(`plugin ${request.pluginId} broke its channel:`, error.message);
         child.kill();
       },
@@ -218,7 +249,11 @@ function createPluginSandboxHost(deps) {
   }
 
   return {
-    /** True when the message was a sandbox message and was handled. */
+    /**
+     * True when the message was a sandbox message and was handled.
+     * @param {any} message
+     * @param {Backend} backend
+     */
     handle(message, backend) {
       if (!message || message.type !== SANDBOX_MESSAGE) return false;
       if (message.op === "spawn") spawn(backend, message);

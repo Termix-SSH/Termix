@@ -1,6 +1,6 @@
 /** app.desktop: the server this desktop is linked to, for plugins. */
 
-import { getLinkedServerUrl } from "@/lib/linked-server";
+import { getLinkedServerUrl } from "@/api/linked-server";
 import { SYNC_CHANGED_EVENT } from "@/lib/sync-events";
 
 type RemoteServerSource = () => string | null | Promise<string | null>;

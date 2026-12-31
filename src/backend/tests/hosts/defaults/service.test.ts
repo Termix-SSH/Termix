@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
 
 const rows = vi.hoisted(() => ({
   owned: [] as Array<Record<string, unknown>>,
@@ -10,7 +10,7 @@ vi.mock("../../../database/repositories/factory.js", () => ({
     listOwnedBy: async () => rows.owned,
   }),
 }));
-vi.mock("../../../database/routes/host-plugin-settings.js", () => ({
+vi.mock("../../../hosts/host-settings-plugins.js", () => ({
   hostSettingsPlugins: () => [],
 }));
 

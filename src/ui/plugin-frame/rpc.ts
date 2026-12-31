@@ -15,8 +15,8 @@ import {
 } from "./protocol";
 import { decode, encode } from "./wire";
 
-export type CallHandler = (method: string, args: unknown[]) => unknown;
-export type EventHandler = (name: string, data: unknown) => void;
+type CallHandler = (method: string, args: unknown[]) => unknown;
+type EventHandler = (name: string, data: unknown) => void;
 
 /** Calls to a function by reference use this method name. */
 export const FN_METHOD = "fn";
@@ -24,7 +24,7 @@ export const FN_METHOD = "fn";
 const MAX_PENDING = 2_000;
 const MAX_EXPORTED = 20_000;
 
-export interface FramePortOptions {
+interface FramePortOptions {
   post: (message: FrameMessage) => void;
   onCall: CallHandler;
   onEvent?: EventHandler;

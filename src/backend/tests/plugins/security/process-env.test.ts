@@ -31,7 +31,7 @@ describe("ctx.process environment", () => {
       DATABASE_URL: "postgres://user:pass@db/termix",
       OIDC_CLIENT_SECRET: "oidc",
       INTERNAL_AUTH_TOKEN: "internal",
-      GUACAMOLE_ENCRYPTION_KEY: "guac",
+      TERMIX_SECRET_THING: "secret",
     });
     expect(Object.keys(env)).toEqual(["PATH"]);
   });

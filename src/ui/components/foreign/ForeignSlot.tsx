@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components */
 /**
  * Another plugin's part, drawn where it sits. In the page that is just the
  * component. Inside a plugin frame it is a placeholder: the shell draws the
@@ -7,18 +6,14 @@
 
 import {
   createContext,
-  useCallback,
   useContext,
-  useEffect,
-  useRef,
   type ComponentType,
   type CSSProperties,
   type HTMLAttributes,
   type ReactNode,
-  type Ref,
-  type RefCallback,
 } from "react";
-import { foreignTargetOf, getForeignRuntime } from "./foreign-runtime";
+import { foreignTargetOf, getForeignRuntime } from "@/registry/foreign-runtime";
+import { useForeignOccluder } from "@/components/foreign/use-foreign-occluder";
 
 const InteractiveContext = createContext(true);
 
@@ -40,7 +35,7 @@ export function ForeignInteractive({
   );
 }
 
-export interface ForeignSlotProps {
+interface ForeignSlotProps {
   /** A component from useSlotContributions, useExtensions or usePluginComponent. */
   of: ComponentType<Record<string, unknown>> | undefined;
   props?: Record<string, unknown>;
@@ -75,43 +70,6 @@ export function ForeignSlot({
   }
   const Component = of;
   return <Component {...(props ?? {})} />;
-}
-
-/** Whether interactive is on here (for placeholders). */
-export function useForeignInteractive(): boolean {
-  return useContext(InteractiveContext);
-}
-
-function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
-  if (typeof ref === "function") ref(value);
-  else if (ref) (ref as { current: T | null }).current = value;
-}
-
-/**
- * For menus, popovers and drag previews: while the element is on screen,
- * other plugins' views under it are hidden, since the shell draws them over
- * this frame. Does nothing in the page.
- */
-export function useForeignOccluder<T extends Element>(
-  forwarded?: Ref<T>,
-): RefCallback<T> {
-  const stop = useRef<(() => void) | null>(null);
-  const forwardedRef = useRef(forwarded);
-  forwardedRef.current = forwarded;
-  useEffect(
-    () => () => {
-      stop.current?.();
-      stop.current = null;
-    },
-    [],
-  );
-  return useCallback((node: T | null) => {
-    stop.current?.();
-    stop.current = null;
-    const runtime = getForeignRuntime();
-    if (node && runtime) stop.current = runtime.addOccluder(node);
-    assignRef(forwardedRef.current, node);
-  }, []);
 }
 
 /** A box that hides other plugins' views under it while it is mounted. */

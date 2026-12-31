@@ -16,12 +16,13 @@
  */
 
 import { sql } from "drizzle-orm";
-import { databaseLogger } from "../utils/logger.js";
+import { databaseLogger } from "../logging/logger.js";
 import { resolveDatabaseDialect } from "../database/db/dialect.js";
 import {
   runStatement,
   selectRows,
-} from "../utils/crypto-migration/raw-rows.js";
+  tableExists,
+} from "../crypto/migration/raw-rows.js";
 
 const TARGET = "p_ldap_providers";
 const SOURCES = ["p_sso_providers", "sso_providers"];
@@ -36,20 +37,11 @@ interface LegacyRow {
   updated_at: string;
 }
 
-export interface LdapProviderMigrationResult {
+interface LdapProviderMigrationResult {
   /** Directories copied into the plugin's table. */
   moved: number;
   /** Of those, how many needed a new id. */
   renumbered: number;
-}
-
-async function tableExists(name: string): Promise<boolean> {
-  try {
-    await selectRows(sql`SELECT 1 FROM ${sql.identifier(name)} WHERE 1 = 0`);
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 function isOn(value: unknown): boolean {

@@ -24,6 +24,8 @@ const LIBSECRET_STORE = "gnome-libsecret";
  *
  * Must run before the app is ready: Chromium reads the switch when the store is
  * first opened, and appending it afterwards has no effect.
+ * @param {Pick<import("electron").CommandLine, "hasSwitch" | "appendSwitch">} commandLine
+ * @param {NodeJS.ProcessEnv} env
  */
 function selectLinuxPasswordStore(commandLine, env) {
   if (commandLine.hasSwitch("password-store")) {

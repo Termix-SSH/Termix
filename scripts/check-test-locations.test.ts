@@ -32,6 +32,7 @@ describe("misplaced", () => {
       "src/backend/tests/utils/a.test.ts",
       "src/ui/tests/lib/b.test.tsx",
       "scripts/c.test.ts",
+      "packages/plugin-kit/tests/plugin-frame/g.test.ts",
       "node_modules/pkg/e.test.ts",
       "dist/f.test.ts",
     ]);
@@ -43,9 +44,11 @@ describe("misplaced", () => {
       "src/backend/utils/a.test.ts",
       "src/ui/lib/b.test.tsx",
       "packages/plugin-sdk/src/d.test.ts",
+      "packages/plugin-kit/src/ui/h.test.ts",
       "src/backend/utils/not-a-test.ts",
     ]);
     expect(misplaced(dir)).toEqual([
+      "packages/plugin-kit/src/ui/h.test.ts",
       "packages/plugin-sdk/src/d.test.ts",
       "src/backend/utils/a.test.ts",
       "src/ui/lib/b.test.tsx",

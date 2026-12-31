@@ -20,7 +20,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
   }),
 }));
 
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: async (entry: Record<string, unknown>) => {
     auditEntries.push(entry);
   },
@@ -38,7 +38,7 @@ vi.mock("../../utils/electron-ipc-bridge.js", () => ({
 import { createPluginContext, createPluginHandle } from "../../plugins/ctx.js";
 import { invalidatePluginPermissionCache } from "../../plugins/permissions.js";
 import { resetViewGrants } from "../../plugins/web-view-grants.js";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+import type { PluginManifest } from "../../plugins/sdk/manifest.js";
 
 function manifestFor(pluginId: string, capabilities: string[]): PluginManifest {
   return {

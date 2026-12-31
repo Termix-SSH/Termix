@@ -1,7 +1,7 @@
 /**
  * Shared vitest setup for core and for every plugin suite.
  *
- * The root vitest.setup.ts re-exports this so there is one copy of the
+ * The core test setup re-exports this so there is one copy of the
  * polyfills rather than two that drift apart.
  */
 

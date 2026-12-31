@@ -1,0 +1,34 @@
+import { useTranslation } from "react-i18next";
+import { ErrorLine } from "@/components/form-row";
+import { CheckIcon } from "@/components/icons";
+import { TEST_REASONS } from "@/lib/host-test-reasons";
+import { type HostTestResult } from "@/api/ssh-host-management-api";
+
+/** The answer of a test, in words. */
+export function HostTestLine({
+  result,
+  className,
+}: {
+  result: HostTestResult | null;
+  className?: string;
+}) {
+  const { t } = useTranslation();
+  if (!result) return null;
+  const reason = "reason" in result ? result.reason : null;
+  if (result.ok || reason === "new-key") {
+    return (
+      <p
+        role="status"
+        className={`flex items-center gap-1 text-normal text-fg ${className ?? ""}`}
+      >
+        {result.ok && <CheckIcon className="size-icon" />}
+        {t(result.ok ? "hostEditor.test.ok" : TEST_REASONS["new-key"])}
+      </p>
+    );
+  }
+  return (
+    <ErrorLine className={className}>
+      {t(TEST_REASONS[reason ?? "other"] ?? TEST_REASONS.other)}
+    </ErrorLine>
+  );
+}

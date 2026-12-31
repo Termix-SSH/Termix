@@ -6,11 +6,23 @@
  * it would reload every part on it).
  */
 
-const anchors = new Map<HTMLIFrameElement, HTMLElement>();
-const listeners = new Set<() => void>();
+import { createListeners } from "@/lib/listeners";
 
+const anchors = new Map<HTMLIFrameElement, HTMLElement>();
+const listeners = createListeners();
+
+let notifyQueued = false;
+
+// A view that remounts drops its anchor and sets a new one in the same
+// commit. Telling listeners once, after both, keeps the empty moment from
+// rerendering the shell and remounting the view again in a loop.
 function changed(): void {
-  for (const listener of listeners) listener();
+  if (notifyQueued) return;
+  notifyQueued = true;
+  queueMicrotask(() => {
+    notifyQueued = false;
+    listeners.emit();
+  });
 }
 
 export function setForeignAnchor(
@@ -39,7 +51,4 @@ export function shellScrollBoxOf(
   return box?.dataset.shellScroll !== undefined ? box : null;
 }
 
-export function subscribeForeignAnchors(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
+export const subscribeForeignAnchors = listeners.subscribe;

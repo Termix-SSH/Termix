@@ -61,6 +61,19 @@ function parseKeyHosts(raw: string | null): number[] | null {
   }
 }
 
+/** Addresses and ranges a key works from. */
+export function parseKeyAddresses(raw: string): string[] {
+  try {
+    const value = JSON.parse(raw);
+    return Array.isArray(value)
+      ? value.filter((entry): entry is string => typeof entry === "string")
+      : [];
+  } catch {
+    // Unreadable means no address, not every address.
+    return [];
+  }
+}
+
 export function keyGrantAllowsHost(
   grant: ApiKeyGrant | undefined,
   hostId: number,

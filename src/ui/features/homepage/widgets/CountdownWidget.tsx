@@ -1,0 +1,120 @@
+import { splitDuration } from "@/lib/format";
+import { runVisibleInterval } from "@/lib/visible-interval";
+import { useEffect, useState } from "react";
+import { StopwatchIcon } from "@/components/icons";
+import { useTranslation } from "@/app-api";
+import { registerWidget } from "./WidgetRegistry";
+import type { CountdownConfig, WidgetComponentProps } from "../types.js";
+import { GRID_SIZE } from "../types.js";
+import { WidgetTitle } from "@/components/widget-title";
+import { tokenColor } from "@/theme/token-color";
+
+function getAccentColor(): string {
+  return tokenColor("accent");
+}
+
+function UnitBlock({ value, label }: { value: number; label: string }) {
+  const accent = getAccentColor();
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <span
+        className="text-title font-strong tabular-nums"
+        style={{ color: accent }}
+      >
+        {String(value).padStart(2, "0")}
+      </span>
+      <span className="text-small text-fg-dim">{label}</span>
+    </div>
+  );
+}
+
+function CountdownWidget({
+  widget,
+  config,
+}: WidgetComponentProps<CountdownConfig>) {
+  const { t } = useTranslation();
+  const { targetDate, label, showDays, showHours } = config;
+  const [remaining, setRemaining] = useState(0);
+  const [past, setPast] = useState(false);
+
+  useEffect(() => {
+    const update = () => {
+      const diff = new Date(targetDate).getTime() - Date.now();
+      if (diff <= 0) {
+        setRemaining(0);
+        setPast(true);
+      } else {
+        setRemaining(diff);
+        setPast(false);
+      }
+    };
+    update();
+
+    return runVisibleInterval(update, 1000);
+  }, [targetDate]);
+
+  const titleBar = (
+    <WidgetTitle title={widget.title} icon={<StopwatchIcon size={12} />} />
+  );
+
+  if (!targetDate) {
+    return (
+      <div className="flex flex-col w-full h-full overflow-hidden">
+        {titleBar}
+        <div className="flex items-center justify-center flex-1 text-small text-fg-dim">
+          {t("homepage.countdownNoDate")}
+        </div>
+      </div>
+    );
+  }
+
+  if (past) {
+    return (
+      <div className="flex flex-col w-full h-full overflow-hidden">
+        {titleBar}
+        <div className="flex flex-col items-center justify-center flex-1 gap-1">
+          <StopwatchIcon size={16} className="text-fg-dim" />
+          <span className="text-small text-fg-dim">
+            {t("homepage.countdownPast")}
+          </span>
+          {label && <span className="text-small text-fg-dim">{label}</span>}
+        </div>
+      </div>
+    );
+  }
+
+  const { days, hours, minutes, seconds } = splitDuration(remaining / 1000);
+
+  return (
+    <div className="flex flex-col w-full h-full overflow-hidden">
+      {titleBar}
+      <div className="flex flex-col items-center justify-center flex-1 gap-2 p-2">
+        {label && (
+          <span className="text-small font-strong text-fg-dim">{label}</span>
+        )}
+        <div className="flex items-center gap-3 flex-wrap justify-center">
+          {showDays && (
+            <UnitBlock value={days} label={t("homepage.countdownDays")} />
+          )}
+          {showHours && (
+            <UnitBlock value={hours} label={t("homepage.countdownHours")} />
+          )}
+          <UnitBlock value={minutes} label={t("homepage.countdownMinutes")} />
+          <UnitBlock value={seconds} label={t("homepage.countdownSeconds")} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+registerWidget<CountdownConfig>({
+  id: "countdown",
+  name: "Countdown",
+  description: "Counts down to a target date and time",
+  category: "info",
+  icon: <StopwatchIcon size={16} />,
+  defaultConfig: { targetDate: "", label: "", showDays: true, showHours: true },
+  defaultSize: { w: GRID_SIZE * 8, h: GRID_SIZE * 5 },
+  minSize: { w: GRID_SIZE * 4, h: GRID_SIZE * 3 },
+  component: CountdownWidget,
+});

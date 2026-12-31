@@ -13,6 +13,27 @@ import {
 afterEach(cleanup);
 
 describe("DropdownMenuSubContent", () => {
+  it("keeps the open menu inside the full screen pane", () => {
+    const pane = document.body.appendChild(document.createElement("section"));
+    Object.defineProperty(document, "fullscreenElement", {
+      configurable: true,
+      value: pane,
+    });
+    try {
+      render(
+        <DropdownMenu open>
+          <DropdownMenuTrigger>Display</DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem>Scale</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>,
+      );
+      expect(pane.contains(screen.getByText("Scale"))).toBe(true);
+    } finally {
+      Reflect.deleteProperty(document, "fullscreenElement");
+      pane.remove();
+    }
+  });
   it("renders outside the parent menu so its scroll area can't clip it", () => {
     render(
       <DropdownMenu open>
@@ -33,5 +54,10 @@ describe("DropdownMenuSubContent", () => {
     );
     expect(parent).toBeTruthy();
     expect(parent!.contains(item)).toBe(false);
+    // A long list scrolls instead of running off the screen.
+    const sub = document.querySelector<HTMLElement>(
+      '[data-slot="dropdown-menu-sub-content"]',
+    )!;
+    expect(sub.style.maxHeight).toContain("available-height");
   });
 });

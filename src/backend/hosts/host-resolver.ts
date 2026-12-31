@@ -9,17 +9,24 @@ import {
   createCurrentUserRepository,
 } from "../database/repositories/factory.js";
 import type { HostResolutionHostRecord } from "../database/repositories/host-resolution-repository.js";
-import { logAudit } from "../utils/audit-logger.js";
-import { logger } from "../utils/logger.js";
-import { resolveRecipientSharedHostAuthentication } from "../utils/shared-host-auth-resolver.js";
+import { logAudit } from "../audit/audit-logger.js";
+import { systemLogger } from "../logging/logger.js";
+import {
+  loadSharedSshLogins,
+  resolveRecipientSharedHostAuthentication,
+  type SharedSshLogins,
+} from "../rbac/shared-host-auth-resolver.js";
+import type { HostAccessInfo } from "../rbac/permission-manager.js";
 import {
   pickResolvedPassword,
   pickResolvedUsername,
   expandExternalUsername,
+  loginKind,
 } from "./credential-username.js";
 import type { SSHHost } from "../../types/index.js";
+import { parseArray } from "../utils/values.js";
 
-const sshLogger = logger;
+const sshLogger = systemLogger;
 
 /**
  * Resolve a host the client named by its sync identity.
@@ -53,12 +60,14 @@ export async function resolveHostBySyncId(
   return resolveHostById(hostId, userId, options);
 }
 
-export interface ResolveHostOptions {
+interface ResolveHostOptions {
   /**
    * A shared host the user can reach but has no login for comes back without
    * one and with `loginRequired: true`, instead of null.
    */
   allowMissingLogin?: boolean;
+  /** For a caller that reads the plugin settings of many hosts itself. */
+  withoutPluginSettings?: boolean;
 }
 
 /**
@@ -75,7 +84,7 @@ export async function resolveHostOrigin(
   connectionOrigin: "local" | "remote" | null;
   localOnly: boolean;
 } | null> {
-  const { PermissionManager } = await import("../utils/permission-manager.js");
+  const { PermissionManager } = await import("../rbac/permission-manager.js");
   const access = await PermissionManager.getInstance().canAccessHost(
     userId,
     hostId,
@@ -101,7 +110,7 @@ export async function resolveHostById(
   userId: string,
   options: ResolveHostOptions = {},
 ): Promise<SSHHost | null> {
-  const { PermissionManager } = await import("../utils/permission-manager.js");
+  const { PermissionManager } = await import("../rbac/permission-manager.js");
   const access = await PermissionManager.getInstance().canAccessHost(
     userId,
     hostId,
@@ -109,73 +118,159 @@ export async function resolveHostById(
   );
   if (!access.hasAccess) return null;
 
-  const repository = createCurrentHostResolutionRepository();
-
   // Decrypt under the owner's DEK: shared hosts carry owner-encrypted fields
   // (socks5Password, inline auth, ...) that the requester's key cannot open.
+  const repository = createCurrentHostResolutionRepository();
   const ownerId = (await repository.findHostOwnerId(hostId)) ?? userId;
-  const resolvedHost = await repository.findHostById(hostId, ownerId);
-  if (!resolvedHost) return null;
+  const host = await repository.findHostById(hostId, ownerId);
+  return host && resolveStoredHost(host, ownerId, access, userId, options);
+}
 
-  const host = resolvedHost as Record<string, unknown>;
+/**
+ * resolveHostById for many hosts: what the user may reach and has stored is
+ * read once. Not for opening a connection, it does not note that a grant was
+ * used.
+ */
+export async function hostResolverFor(
+  userId: string,
+  hostIds: number[],
+  options: ResolveHostOptions = {},
+): Promise<(hostId: number) => Promise<SSHHost | null>> {
+  const { PermissionManager } = await import("../rbac/permission-manager.js");
+  const accessTo =
+    await PermissionManager.getInstance().hostAccessChecker(userId);
+  const rows = await createCurrentHostResolutionRepository().listHostsByIds(
+    hostIds.filter((id) => accessTo(id).hasAccess),
+  );
+  const shared = await loadSharedSshLogins(
+    userId,
+    [...rows.values()].flatMap((row) => row.credentialId ?? []),
+  );
+  return async (hostId) => {
+    const host = rows.get(hostId);
+    if (!host) return null;
+    const access = accessTo(hostId);
+    return resolveStoredHost(
+      host,
+      host.userId,
+      access,
+      userId,
+      options,
+      shared,
+    );
+  };
+}
+
+async function auditAdminAccess(
+  host: Record<string, unknown>,
+  hostId: number,
+  ownerId: string,
+  userId: string,
+): Promise<void> {
+  try {
+    const admin = await createCurrentUserRepository().findById(userId);
+    void logAudit({
+      userId,
+      username: admin?.username ?? "unknown",
+      action: "admin_connect_host",
+      resourceType: "host",
+      resourceId: String(hostId),
+      resourceName: (host.name as string) || (host.ip as string) || "",
+      details: JSON.stringify({ ownerId }),
+      success: true,
+    });
+  } catch {
+    // never block resolution on audit bookkeeping
+  }
+}
+
+/** Fills in the login of the saved credential a host points at. */
+async function fillOwnerCredential(
+  host: Record<string, unknown>,
+  hostId: number,
+  ownerId: string,
+): Promise<void> {
+  const credentialId = host.credentialId as number | null | undefined;
+  if (!credentialId) return;
+  try {
+    const credential = await findUsableCredential(credentialId, ownerId);
+    if (!credential) return;
+    host.password = pickResolvedPassword(host.password, credential.password);
+    // Prefer the normalised private key; fall back to raw key field
+    host.key = credential.privateKey || credential.key;
+    host.keyPassword = credential.keyPassword;
+    host.keyType = credential.keyType;
+    // CA-signed certificate for cert-based auth
+    host.certPublicKey = credential.certPublicKey || null;
+    host.username = pickResolvedUsername(
+      host.username,
+      credential.username,
+      host.overrideCredentialUsername,
+    );
+    host.authType = loginKind(host.key, host.password, credential.authType);
+  } catch (e) {
+    sshLogger.warn("Failed to resolve credential for host", {
+      operation: "host_resolver_credential",
+      hostId,
+      error: getErrorMessage(e, "Unknown"),
+    });
+  }
+}
+
+/** A login kept on this desktop beats the one synced for a shared host. */
+async function fillDeviceLogin(
+  host: Record<string, unknown>,
+  userId: string,
+): Promise<void> {
+  const login = await resolveDeviceLogin(host, userId, "ssh").catch(() => null);
+  if (!login) return;
+  host.password = login.password;
+  host.key = login.privateKey || login.key;
+  host.keyPassword = login.keyPassword;
+  host.keyType = login.keyType;
+  host.certPublicKey = login.certPublicKey || null;
+  host.username = login.username || host.username;
+  host.authType = loginKind(host.key, host.password, login.authType);
+  host.credentialId = null;
+  host.loginLent = false;
+}
+
+async function resolveStoredHost(
+  row: HostResolutionHostRecord,
+  ownerId: string,
+  access: HostAccessInfo,
+  userId: string,
+  options: ResolveHostOptions,
+  shared?: SharedSshLogins,
+): Promise<SSHHost | null> {
+  const hostId = row.id;
+  const host = row as Record<string, unknown>;
 
   // Admin bypass resolves like the owner would; every such access is audited.
   const ownerEquivalent = userId === ownerId || access.isAdminBypass === true;
-
   if (access.isAdminBypass && userId !== ownerId) {
-    try {
-      const admin = await createCurrentUserRepository().findById(userId);
-      void logAudit({
-        userId,
-        username: admin?.username ?? "unknown",
-        action: "admin_connect_host",
-        resourceType: "host",
-        resourceId: String(hostId),
-        resourceName: (host.name as string) || (host.ip as string) || "",
-        details: JSON.stringify({ ownerId }),
-        success: true,
-      });
-    } catch {
-      // never block resolution on audit bookkeeping
-    }
+    await auditAdminAccess(host, hostId, ownerId, userId);
   }
+  // Owner-only operational secrets are never shared.
+  if (!ownerEquivalent) host.sudoPassword = null;
 
-  if (!ownerEquivalent) {
-    // Owner-only operational secrets are never shared.
-    host.sudoPassword = null;
-  }
-
-  // Parse JSON fields
-  if (typeof host.jumpHosts === "string" && host.jumpHosts) {
-    try {
-      host.jumpHosts = JSON.parse(host.jumpHosts as string);
-    } catch {
-      host.jumpHosts = [];
-    }
+  for (const list of ["jumpHosts", "socks5ProxyChain", "portKnockSequence"]) {
+    if (host[list]) host[list] = parseArray(host[list]);
   }
   // Stored as the text "true"/"false"; the string "false" is truthy and would
   // make the password provider skip password auth.
   host.forceKeyboardInteractive =
     String(host.forceKeyboardInteractive) === "true";
   host.sshOptions = parseSshOptions(host.sshOptions);
-  if (typeof host.socks5ProxyChain === "string" && host.socks5ProxyChain) {
-    try {
-      host.socks5ProxyChain = JSON.parse(host.socks5ProxyChain as string);
-    } catch {
-      host.socks5ProxyChain = [];
-    }
-  }
-  if (typeof host.portKnockSequence === "string" && host.portKnockSequence) {
-    try {
-      host.portKnockSequence = JSON.parse(host.portKnockSequence as string);
-    } catch {
-      host.portKnockSequence = [];
-    }
-  }
 
-  let sharedAuthResolution: SharedAuthResolution | undefined;
+  let sharedAuthResolution: SharedAuthResolution | null | undefined;
   if (!ownerEquivalent) {
-    sharedAuthResolution = await resolveRecipientSshAuth(host, hostId, userId);
+    sharedAuthResolution = await resolveRecipientSshAuth(
+      host,
+      hostId,
+      userId,
+      shared,
+    );
     if (!sharedAuthResolution) {
       if (!options.allowMissingLogin) return null;
       // resolveRecipientSshAuth already cleared the owner's login.
@@ -183,61 +278,13 @@ export async function resolveHostById(
       host.loginRequired = true;
       sharedAuthResolution = "secretless";
     }
+    // The owner lent the login: it connects, but nothing may show it.
+    host.loginLent = sharedAuthResolution === "shared-snapshot";
   } else {
-    const effectiveCredentialId = host.credentialId as
-      number | null | undefined;
-
-    if (effectiveCredentialId) {
-      try {
-        const cred = (await findUsableCredential(
-          effectiveCredentialId,
-          ownerId,
-        )) as Record<string, unknown> | null;
-
-        if (cred) {
-          host.password = pickResolvedPassword(host.password, cred.password);
-          // Prefer the normalised private key; fall back to raw key field
-          host.key = (cred.privateKey || cred.key) as string | null;
-          host.keyPassword = cred.keyPassword;
-          host.keyType = cred.keyType;
-          // CA-signed certificate for cert-based auth
-          (host as Record<string, unknown>).certPublicKey =
-            cred.certPublicKey || null;
-          host.username = pickResolvedUsername(
-            host.username,
-            cred.username,
-            host.overrideCredentialUsername,
-          );
-          host.authType = host.key
-            ? "key"
-            : host.password
-              ? "password"
-              : "none";
-        }
-      } catch (e) {
-        sshLogger.warn("Failed to resolve credential for host", {
-          operation: "host_resolver_credential",
-          hostId,
-          error: getErrorMessage(e, "Unknown"),
-        });
-      }
-    }
+    await fillOwnerCredential(host, hostId, ownerId);
   }
 
-  // A login kept on this desktop beats the one synced for a shared host.
-  const deviceLogin = await resolveDeviceLogin(host, userId, "ssh").catch(
-    () => null,
-  );
-  if (deviceLogin) {
-    host.password = deviceLogin.password;
-    host.key = deviceLogin.privateKey || deviceLogin.key;
-    host.keyPassword = deviceLogin.keyPassword;
-    host.keyType = deviceLogin.keyType;
-    host.certPublicKey = deviceLogin.certPublicKey || null;
-    host.username = deviceLogin.username || host.username;
-    host.authType = host.key ? "key" : host.password ? "password" : "none";
-    host.credentialId = null;
-  }
+  await fillDeviceLogin(host, userId);
 
   host.username = await expandExternalUsername(
     host.username as string | undefined,
@@ -264,11 +311,13 @@ export async function resolveHostById(
     throw error;
   }
 
+  if (options.withoutPluginSettings) return host as unknown as SSHHost;
+
   // Keyboard-interactive handlers run synchronously mid-handshake and can
   // only read their host settings from here.
   try {
     const { loadHostPluginSettings } =
-      await import("../database/routes/host-plugin-settings.js");
+      await import("./host-plugin-settings.js");
     const settings = (await loadHostPluginSettings([hostId])).get(hostId);
     if (settings) host.pluginSettings = settings;
   } catch (e) {
@@ -295,6 +344,7 @@ async function resolveRecipientSshAuth(
   host: Record<string, unknown>,
   hostId: number,
   userId: string,
+  shared?: SharedSshLogins,
 ): Promise<SharedAuthResolution | null> {
   const ownerAuthHost = { ...host } as HostResolutionHostRecord;
 
@@ -313,6 +363,7 @@ async function resolveRecipientSshAuth(
       hostId,
       userId,
       "ssh",
+      shared,
     );
 
     if (resolution.source === "personal-override") {
@@ -323,7 +374,7 @@ async function resolveRecipientSshAuth(
       host.keyType = credential.keyType;
       host.certPublicKey = credential.certPublicKey || null;
       host.username = credential.username || host.username;
-      host.authType = host.key ? "key" : host.password ? "password" : "none";
+      host.authType = loginKind(host.key, host.password, credential.authType);
       return "recipient-override";
     }
 
@@ -337,12 +388,13 @@ async function resolveRecipientSshAuth(
         host.key = sharedAuth.key || null;
         host.keyPassword = sharedAuth.keyPassword || null;
         host.keyType = sharedAuth.keyType || null;
+        host.certPublicKey = sharedAuth.fields?.certPublicKey || null;
         host.username = pickResolvedUsername(
           host.username,
           sharedAuth.username,
           host.overrideCredentialUsername,
         );
-        host.authType = host.key ? "key" : host.password ? "password" : "none";
+        host.authType = loginKind(host.key, host.password, sharedAuth.authType);
         return "shared-snapshot";
       }
     }

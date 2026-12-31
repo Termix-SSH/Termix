@@ -36,6 +36,7 @@ describe("checkPluginSql", () => {
     ["select * from p_snippets_snippets; delete from users", "more than one"],
     ["attach database '/data/db.sqlite' as other", "attach"],
     ["pragma table_info(users)", "pragma"],
+    ['select "sqlite3mc_version"()', "sqlite3mc_version"],
     ["select load_extension('x')", "load_extension"],
     ["select * from sqlite_master", "sqlite"],
     ['select * from "main"."users"', "schema"],

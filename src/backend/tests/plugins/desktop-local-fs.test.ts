@@ -421,6 +421,39 @@ describe("local rename", () => {
     expect(await fsp.readFile(b, "utf8")).toBe("source");
   });
 
+  it("renames on a drive without hard links", async () => {
+    const a = path.join(root, "a");
+    const b = path.join(root, "b");
+    await fsp.writeFile(a, "source");
+    const link = async () => {
+      throw Object.assign(new Error("EPERM"), { code: "EPERM" });
+    };
+    await renameLocalPath(a, b, { link });
+    expect(fs.existsSync(a)).toBe(false);
+    expect(await fsp.readFile(b, "utf8")).toBe("source");
+  });
+
+  it("renames a link itself, not what it points at", async () => {
+    const a = path.join(root, "a");
+    await fsp.symlink("nowhere", a);
+    await renameLocalPath(a, path.join(root, "b"));
+    expect(await fsp.readlink(path.join(root, "b"))).toBe("nowhere");
+  });
+
+  it("changes only the case of a name where both are one file", async () => {
+    const a = path.join(root, "notes");
+    const b = path.join(root, "Notes");
+    await fsp.writeFile(a, "x");
+    // On a disk that tells them apart, two files stay two files.
+    if (!fs.existsSync(b)) {
+      await fsp.writeFile(b, "y");
+      await expect(renameEntry(a, "Notes")).rejects.toThrow(/already exists/);
+      return;
+    }
+    await renameEntry(a, "Notes");
+    expect(await fsp.readdir(root)).toEqual(["Notes"]);
+  });
+
   it("renameEntry only takes a plain name in the same folder", async () => {
     const a = path.join(root, "a");
     await fsp.writeFile(a, "x");

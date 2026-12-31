@@ -28,8 +28,8 @@ describe("DataValues", () => {
     expect(bars).toHaveLength(4);
     expect(bars[0].textContent).toContain("CPU");
     expect(bars[0].textContent).toContain("42%");
-    expect(bars[1].innerHTML).toContain("bg-warning");
-    expect(bars[2].innerHTML).toContain("bg-destructive");
+    expect(bars[1].innerHTML).toContain("bg-warn");
+    expect(bars[2].innerHTML).toContain("bg-error");
     expect(bars[3].textContent).toContain("-");
   });
 
@@ -114,8 +114,8 @@ describe("DataValues", () => {
     const values = container.querySelectorAll("[data-data-bar-value]");
     expect(values).toHaveLength(2);
     expect(values[0]!.textContent).toBe("5%");
-    expect(values[0]!.className).toContain("text-left");
-    expect(values[0]!.className).not.toContain("text-right");
+    expect(values[0]!.className).toContain("text-start");
+    expect(values[0]!.className).not.toContain("text-end");
   });
 
   it("draws a badge's icon and color, and an icon only badge with its label hidden", () => {

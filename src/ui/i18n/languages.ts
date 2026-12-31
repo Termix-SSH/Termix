@@ -1,7 +1,7 @@
 import languages from "../locales/languages.json";
 
 /** One translated language. The translator in Termix-Registry keeps a copy of this list. */
-export interface Language {
+interface Language {
   code: string;
   file: string;
   name: string;

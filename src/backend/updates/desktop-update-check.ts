@@ -5,9 +5,9 @@
 
 import { sendCoreAlert } from "../notify/core-notify.js";
 import { getLocalVersion } from "../utils/app-version.js";
-import { compareSemver, fetchLatestRelease } from "../utils/latest-release.js";
+import { compareSemver, fetchLatestRelease } from "./latest-release.js";
 import { getCoreChannel } from "./update-channel.js";
-import { systemLogger } from "../utils/logger.js";
+import { coreTimers } from "../schedule/timers.js";
 import {
   createCurrentUserPreferenceRepository,
   createCurrentUserRepository,
@@ -15,8 +15,6 @@ import {
 
 const CHECK_EVERY_MS = 12 * 60 * 60 * 1000;
 const FIRST_CHECK_MS = 60 * 1000;
-
-let timer: NodeJS.Timeout | null = null;
 
 /** Whether every local user turned the update check off. */
 async function checkDisabled(): Promise<boolean> {
@@ -52,15 +50,8 @@ export async function checkForDesktopUpdate(): Promise<void> {
 }
 
 export function startDesktopUpdateCheck(): void {
-  if (timer) return;
-  const run = () =>
-    void checkForDesktopUpdate().catch((error) => {
-      systemLogger.warn("Update check failed", {
-        operation: "desktop_update_check",
-        error: error instanceof Error ? error.message : String(error),
-      });
-    });
-  setTimeout(run, FIRST_CHECK_MS).unref?.();
-  timer = setInterval(run, CHECK_EVERY_MS);
-  timer.unref?.();
+  coreTimers.every(CHECK_EVERY_MS, checkForDesktopUpdate, {
+    id: "desktop_update_check",
+    firstAfterMs: FIRST_CHECK_MS,
+  });
 }

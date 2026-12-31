@@ -6,7 +6,7 @@
 import {
   coerceSettingValue,
   validateSettingValue,
-} from "@termix-ssh/plugin-sdk/settings";
+} from "../../plugins/sdk/settings.js";
 import { createCurrentHostDefaultsRepository } from "../../database/repositories/factory.js";
 import type { HostDefaultsScope } from "../../database/repositories/host-defaults-repository.js";
 import { validateSettingsSave } from "../../plugins/settings.js";
@@ -35,14 +35,14 @@ import {
   type HostLevels,
 } from "./resolve.js";
 import { canWriteSettingField } from "../../plugins/settings-access.js";
-import { hostSettingsPlugins } from "../../database/routes/host-plugin-settings.js";
+import { hostSettingsPlugins } from "../host-settings-plugins.js";
 
 export interface LevelChangeInput {
   set?: Record<string, unknown>;
   unset?: string[];
 }
 
-export interface ValidatedLevelChange {
+interface ValidatedLevelChange {
   set: Map<string, unknown>;
   unset: Set<string>;
   errors: Record<string, string>;

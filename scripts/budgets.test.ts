@@ -2,14 +2,27 @@ import { describe, expect, it } from "vitest";
 import {
   backendRssMb,
   countRequests,
+  limitFailures,
+  limitTable,
   lowestSample,
+  median,
   newestDevBranch,
   overBudget,
   parseArgs,
+  percentile,
   requestKey,
+  SETUP_BUTTONS,
 } from "./budgets/lib.mjs";
 
 describe("budget scripts", () => {
+  it("skips setup before pressing Next on the plugin choice", () => {
+    const pick = (labels: string[]) =>
+      SETUP_BUTTONS.map((re) => labels.find((l) => re.test(l))).find(Boolean);
+    expect(pick(["Next", "Skip setup"])).toBe("Skip setup");
+    expect(pick(["Back", "Next"])).toBe("Next");
+    expect(pick(["Next step"])).toBeUndefined();
+  });
+
   it("reads flags", () => {
     expect(
       parseArgs(["--url", "http://x", "--warm", "--out", "r.json"]),
@@ -67,6 +80,29 @@ describe("budget scripts", () => {
     expect(
       overBudget({ framesAfterLogin: 1 }, { framesAfterLogin: 30 }),
     ).toEqual([]);
+    expect(
+      overBudget(
+        { firstLoadJsKb: 900, allHostsMs: 400 },
+        { firstLoadJsKb: 800, allHostsMs: 1000 },
+      ),
+    ).toEqual([{ field: "firstLoadJsKb", value: 900, limit: 800 }]);
+  });
+
+  it("requires every configured server measurement", () => {
+    const limits = {
+      idleRssMb: 210,
+      inUseRssMb: 315,
+      idleWorkingSetMb: 210,
+      inUseWorkingSetMb: 315,
+      imageMb: 400,
+      freshStartMs: 3500,
+      startMs: 3500,
+    };
+    expect(overBudget({}, limits)).toHaveLength(7);
+    expect(overBudget(limits, limits)).toEqual([]);
+    expect(overBudget({ ...limits, startMs: 3501 }, limits)).toEqual([
+      { field: "startMs", value: 3501, limit: 3500 },
+    ]);
   });
 
   it("picks the newest dev branch", () => {
@@ -105,5 +141,25 @@ describe("budget scripts", () => {
     });
     expect(lowest).toBe(100);
     expect(calls).toBe(1);
+  });
+
+  it("takes the median and the 95th percentile", () => {
+    const values = Array.from({ length: 20 }, (_, i) => 20 - i);
+    expect(median([9, 1, 5])).toBe(5);
+    expect(percentile(values, 95)).toBe(19);
+    expect(percentile([3], 95)).toBe(3);
+    expect(percentile([], 50)).toBeNull();
+  });
+
+  it("fails numbers over their limit and missing ones", () => {
+    const limits = { terminalOpenMs: 100, keyToScreenMs: 50, hostsOpenMs: 10 };
+    const result = { terminalOpenMs: 100, keyToScreenMs: 51 };
+    expect(limitFailures(result, limits)).toEqual([
+      "keyToScreenMs is 51, the limit is 50",
+      "hostsOpenMs is missing, the limit is 10",
+    ]);
+    expect(limitTable("Feel", result, limits)).toContain(
+      "| keyToScreenMs | 51 | 50 | over |",
+    );
   });
 });

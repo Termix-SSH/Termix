@@ -18,7 +18,7 @@ export type SplitPresetId =
   | "grid-5"
   | "grid-6";
 
-export interface SplitPreset {
+interface SplitPreset {
   id: SplitPresetId;
   titleKey: string;
   panes: number;
@@ -115,7 +115,7 @@ export function applyPreset(state: SplitState, id: SplitPresetId): SplitState {
 }
 
 /** Split modes from before the layout tree, still found in storage and old workspaces. */
-export type LegacySplitMode =
+type LegacySplitMode =
   | "2-way"
   | "2-way-horizontal"
   | "3-way"

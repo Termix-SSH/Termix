@@ -1,0 +1,238 @@
+{
+  "nav": {
+    "alerts": "Alertes"
+  },
+  "permissions": {
+    "use": {
+      "title": "Utiliser les alertes",
+      "description": "Recevez des alertes dans la boîte de réception et envoyez-les à vos propres canaux."
+    }
+  },
+  "settings": {
+    "group": {
+      "general": "Général",
+      "email": "E-mail",
+      "mobile": "Application mobile"
+    },
+    "mobileHint": "Un téléphone lié depuis l'application Termix. Désactivez-le ou modifiez les alertes qu'il reçoit dans les paramètres de l'application.",
+    "admin": {
+      "announcements": {
+        "label": "Annonces Termix",
+        "description": "Afficher les nouvelles de l'équipe Termix, comme les avis de sécurité et les nouvelles versions, dans la boîte de réception de tous les utilisateurs."
+      },
+      "retentionDays": {
+        "label": "Conserver les alertes pendant (jours)",
+        "description": "Les anciennes alertes sont supprimées de toutes les boîtes de réception."
+      },
+      "smtpHost": {
+        "label": "Serveur SMTP",
+        "description": "Nécessaire pour les canaux e-mail. Laissez vide pour désactiver l'e-mail.",
+        "placeholder": "smtp.example.com"
+      },
+      "smtpPort": {
+        "label": "Port SMTP",
+        "description": "Généralement 587 avec STARTTLS ou 465 avec TLS."
+      },
+      "smtpSecure": {
+        "label": "Utiliser TLS dès le début",
+        "description": "Activez pour le port 465. Laissez désactivé pour le port 587, qui passe automatiquement en TLS."
+      },
+      "smtpUser": {
+        "label": "Nom d'utilisateur SMTP",
+        "description": "Laissez vide si le serveur ne nécessite pas de connexion."
+      },
+      "smtpPassword": {
+        "label": "Mot de passe SMTP",
+        "description": "Stocké de manière chiffrée."
+      },
+      "smtpFrom": {
+        "label": "Adresse d'expéditeur",
+        "description": "L'adresse à partir de laquelle les alertes sont envoyées.",
+        "placeholder": "Termix <alerts@example.com>"
+      }
+    },
+    "user": {
+      "popups": {
+        "label": "Pop-ups d'alertes",
+        "description": "Quelles nouvelles alertes apparaissent sous forme de pop-up pendant que vous utilisez Termix. Elles arrivent toujours dans la boîte de réception.",
+        "all": "Toutes les alertes",
+        "warning": "Avertissements et critiques",
+        "critical": "Critiques uniquement",
+        "off": "Aucune"
+      },
+      "alwaysShowActions": {
+        "label": "Toujours afficher les boutons",
+        "description": "Gardez les boutons sous chaque alerte, canal et règle visibles. Désactivez pour les afficher uniquement au survol."
+      }
+    }
+  },
+  "sections": {
+    "inbox": "Boîte de réception",
+    "channels": "Canaux",
+    "rules": "Règles de livraison"
+  },
+  "severity": {
+    "info": "Info",
+    "success": "Succès",
+    "warning": "Avertissement",
+    "critical": "Critique"
+  },
+  "inbox": {
+    "sourceTermix": "Termix",
+    "openLink": "Ouvrir",
+    "view": "Voir",
+    "viewInInbox": "Voir dans la boîte de réception",
+    "close": "Fermer",
+    "unread": "Non lu",
+    "deliveryFailed_one": "{{count}} canal a échoué",
+    "deliveryFailed_many": "{{count}} canaux ont échoué",
+    "deliveryFailed_other": "{{count}} canaux ont échoué",
+    "markRead": "Marquer comme lu",
+    "markUnread": "Marquer comme non lu",
+    "markAllRead": "Tout marquer comme lu",
+    "delete": "Supprimer",
+    "clearRead": "Supprimer les alertes lues",
+    "cleared_one": "{{count}} alerte supprimée",
+    "cleared_many": "{{count}} alertes supprimées",
+    "cleared_other": "{{count}} alertes supprimées",
+    "filterAll": "Tout",
+    "filterUnread": "Non lu",
+    "anySeverity": "Toute sévérité",
+    "anySource": "Toute source",
+    "openAll": "Ouvrir dans un onglet",
+    "empty": "Aucune alerte pour le moment.",
+    "emptyUnread": "Vous êtes à jour.",
+    "loadMore": "Charger plus",
+    "deleteConfirm": "Supprimer l'alerte {{title}} ?",
+    "clearReadConfirm": "Supprimer toutes les alertes lues ?",
+    "search": "Rechercher des alertes",
+    "noMatches": "Aucune alerte ne correspond à votre recherche."
+  },
+  "channels": {
+    "intro": "Les canaux sont les destinations où les alertes peuvent être envoyées en dehors de Termix. Les règles de livraison déterminent quelles alertes les utilisent.",
+    "add": "Ajouter un canal",
+    "edit": "Modifier le canal",
+    "test": "Envoyer un test",
+    "testSent": "Alerte de test envoyée",
+    "testFailed": "Échec du test : {{error}}",
+    "deleteConfirm": "Supprimer le canal « {{name}} » ?",
+    "deleted": "Canal supprimé",
+    "empty": "Aucun canal pour le moment.",
+    "enabled": "Activé",
+    "needsSave": "Ce canal doit être ouvert et enregistré à nouveau avant de pouvoir envoyer des alertes.",
+    "name": "Nom",
+    "nameRequired": "Le nom est requis",
+    "type": "Type",
+    "types": {
+      "webhook": "Webhook",
+      "ntfy": "ntfy",
+      "discord": "Discord",
+      "telegram": "Telegram",
+      "slack": "Slack",
+      "teams": "Teams",
+      "gotify": "Gotify",
+      "pushover": "Pushover",
+      "matrix": "Matrix",
+      "email": "E-mail"
+    },
+    "emailUnavailable": "L'e-mail nécessite un serveur SMTP, configuré par un administrateur dans les paramètres des alertes.",
+    "webhookUrl": "URL",
+    "webhookHint": "Reçoit un corps JSON pour chaque alerte.",
+    "method": "Méthode",
+    "headers": "En-têtes",
+    "headersHint": "Un par ligne, comme Nom : valeur. Une valeur enregistrée est masquée, laissez-la vide pour la conserver.",
+    "savedKeep": "Sauvegardé. Laissez vide pour le conserver",
+    "savedUrl": "Sauvegardé pour {{origin}}. Laissez vide pour le conserver",
+    "bodyTemplate": "Modèle du corps du message (facultatif)",
+    "bodyTemplateHint": "Votre propre corps JSON, pour des services comme Mattermost. Mettez les valeurs entre guillemets : {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Laisser vide envoie le corps standard.",
+    "telegramToken": "Jeton du bot",
+    "telegramTokenHint": "Créez un bot avec BotFather dans Telegram et collez le jeton qu'il vous fournit.",
+    "telegramChat": "ID de la conversation",
+    "telegramChatHint": "La conversation, le groupe ou le canal où publier, comme -1001234567890 ou @mychannel. Ajoutez d'abord le bot à cette conversation.",
+    "ntfyServer": "URL du serveur",
+    "ntfyTopic": "Sujet",
+    "ntfyToken": "Jeton d'accès (facultatif)",
+    "slackUrl": "URL du webhook Slack",
+    "slackHint": "Ajoutez une application Incoming Webhooks à votre espace de travail Slack et sélectionnez un canal.",
+    "teamsUrl": "URL du workflow Teams",
+    "teamsHint": "Dans le canal Teams, ajoutez le workflow « Publier dans un canal lors de la réception d’une requête webhook » et collez son URL.",
+    "gotifyServer": "URL du serveur",
+    "gotifyToken": "Jeton de l’application",
+    "gotifyTokenHint": "Créez une application dans Gotify sous la section Applications et collez son jeton.",
+    "pushoverToken": "Jeton de l’application",
+    "pushoverTokenHint": "Créez une application sur pushover.net et collez son jeton API.",
+    "pushoverUser": "Clé utilisateur ou groupe",
+    "pushoverUserHint": "Affichée sur votre tableau de bord pushover.net.",
+    "matrixServer": "URL du serveur hébergeur",
+    "matrixRoom": "ID de la salle",
+    "matrixRoomHint": "Paramètres de la salle, Avancé, comme !abcdef:matrix.org. Invitez d’abord le compte du bot dans la salle.",
+    "matrixToken": "Jeton d’accès",
+    "matrixTokenHint": "Le jeton d’accès du compte qui publie les messages. Utilisez un compte bot séparé.",
+    "discordUrl": "URL du webhook Discord",
+    "discordHint": "Depuis les paramètres du canal dans Discord, sous Intégrations.",
+    "discordUsername": "Nom d'affichage (facultatif)",
+    "discordAvatar": "URL de l'avatar (facultatif)",
+    "emailTo": "Envoyer à",
+    "emailHint": "Séparez plusieurs adresses par des virgules.",
+    "privateNetwork": "Autoriser une adresse de réseau privé",
+    "privateNetworkHint": "Fonctionne uniquement pour les hôtes autorisés par un administrateur dans la liste des points de terminaison privés."
+  },
+  "rules": {
+    "intro": "Une règle de livraison envoie les alertes correspondantes à vos canaux. Les alertes restent également dans la boîte de réception.",
+    "add": "Ajouter une règle",
+    "edit": "Modifier la règle",
+    "empty": "Aucune règle pour le moment, les alertes n'apparaissent donc que dans la boîte de réception.",
+    "needChannel": "Ajoutez d'abord un canal.",
+    "enabled": "Activé",
+    "name": "Nom",
+    "nameRequired": "Le nom est requis",
+    "match": "Alertes à envoyer",
+    "matchHint": "* pour tout, automations.* pour tout ce qui provient des automatisations, ou un type exact.",
+    "minSeverity": "Au moins",
+    "channels": "Envoyer à",
+    "channelRequired": "Sélectionnez au moins un canal",
+    "deleteConfirm": "Supprimer la règle « {{name}} » ?",
+    "everything": "Tout",
+    "summary": "{{match}}, {{severity}} ou plus, vers {{channels}}"
+  },
+  "actions": {
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "delete": "Supprimer"
+  },
+  "widget": {
+    "name": "Flux d'alertes",
+    "description": "Vos dernières alertes, avec un moyen rapide de les marquer comme lues",
+    "maxItems": "Nombre maximal d'éléments",
+    "showRead": "Afficher les alertes lues",
+    "allClear": "Tout est clair",
+    "loading": "Chargement..."
+  },
+  "plugin": {
+    "name": "Alertes",
+    "description": "Une seule boîte de réception pour toutes les alertes de Termix, avec envoi vers les webhooks, ntfy, Discord et le courrier électronique."
+  },
+  "alertSettings": {
+    "title": "Paramètres des alertes",
+    "display": "Affichage"
+  },
+  "card": {
+    "title": "Alertes",
+    "denied": "Vous ne pouvez pas voir les alertes."
+  },
+  "operations": {
+    "unread": {
+      "title": "Alertes non lues"
+    },
+    "send": {
+      "title": "M'envoyer une alerte",
+      "alertTitle": "Titre",
+      "body": "Message",
+      "severity": "Gravité",
+      "info": "Information",
+      "success": "Succès",
+      "warning": "Avertissement",
+      "critical": "Critique"
+    }
+  }
+}

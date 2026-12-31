@@ -36,7 +36,7 @@ export function revokedKeyIds(tier: ChainTier): Set<string> {
   return ids;
 }
 
-export interface RevocationSubject {
+interface RevocationSubject {
   id: string;
   version: string;
   signedTier?: string;

@@ -8,7 +8,7 @@ const h = vi.hoisted(() => ({ granted: new Set<string>() }));
 
 vi.mock("../../plugins/permissions.js", async () => {
   const { PluginCapabilityError } =
-    await import("@termix-ssh/plugin-sdk/backend");
+    await import("../../plugins/sdk/backend.js");
   return {
     assertCapability: async (
       pluginId: string,
@@ -24,8 +24,7 @@ vi.mock("../../plugins/permissions.js", async () => {
 
 const { createPluginProcess } = await import("../../plugins/ctx-process.js");
 const { DisposableBag } = await import("../../plugins/disposables.js");
-const { PluginCapabilityError } =
-  await import("@termix-ssh/plugin-sdk/backend");
+const { PluginCapabilityError } = await import("../../plugins/sdk/backend.js");
 
 const DECLARED = ["process:spawn", "network:outbound"];
 

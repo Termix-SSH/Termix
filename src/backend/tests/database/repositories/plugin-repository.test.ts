@@ -12,12 +12,10 @@ describe("PluginRepository", () => {
     }
   });
 
-  async function createRepository(
-    onWrite?: () => void | Promise<void>,
-  ): Promise<PluginRepository> {
+  async function createRepository(): Promise<PluginRepository> {
     adapter = new TestSqliteDatabase();
     const context = await adapter.connect();
-    return new PluginRepository(context, onWrite);
+    return new PluginRepository(context);
   }
 
   it("creates, finds, and lists plugins", async () => {
@@ -56,10 +54,7 @@ describe("PluginRepository", () => {
   });
 
   it("updates only the provided fields", async () => {
-    let writes = 0;
-    const repo = await createRepository(() => {
-      writes += 1;
-    });
+    const repo = await createRepository();
 
     await repo.create({
       id: "plugin-a",
@@ -67,7 +62,6 @@ describe("PluginRepository", () => {
       version: "1.0.0",
       manifestJson: "{}",
     });
-    expect(writes).toBe(1);
 
     const updated = await repo.update("plugin-a", {
       version: "1.1.0",
@@ -80,17 +74,12 @@ describe("PluginRepository", () => {
       version: "1.1.0",
       state: "enabled",
     });
-    expect(writes).toBe(2);
 
     expect(await repo.update("missing", { state: "enabled" })).toBeNull();
-    expect(writes).toBe(2);
   });
 
   it("deletes a plugin and reports whether a row was removed", async () => {
-    let writes = 0;
-    const repo = await createRepository(() => {
-      writes += 1;
-    });
+    const repo = await createRepository();
 
     await repo.create({
       id: "plugin-a",
@@ -98,13 +87,10 @@ describe("PluginRepository", () => {
       version: "1.0.0",
       manifestJson: "{}",
     });
-    expect(writes).toBe(1);
 
     expect(await repo.delete("missing")).toBe(false);
-    expect(writes).toBe(1);
 
     expect(await repo.delete("plugin-a")).toBe(true);
-    expect(writes).toBe(2);
     expect(await repo.findById("plugin-a")).toBeNull();
   });
 

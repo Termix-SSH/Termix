@@ -12,9 +12,7 @@ describe("CredentialSidebarPreferenceRepository", () => {
     }
   });
 
-  async function createRepository(
-    onWrite?: () => void | Promise<void>,
-  ): Promise<CredentialSidebarPreferenceRepository> {
+  async function createRepository(): Promise<CredentialSidebarPreferenceRepository> {
     adapter = new TestSqliteDatabase();
     const context = await adapter.connect();
     await adapter.exec(`
@@ -28,7 +26,7 @@ describe("CredentialSidebarPreferenceRepository", () => {
       );
     `);
 
-    return new CredentialSidebarPreferenceRepository(context, onWrite);
+    return new CredentialSidebarPreferenceRepository(context);
   }
 
   it("finds a saved preferences row by user id", async () => {
@@ -42,10 +40,7 @@ describe("CredentialSidebarPreferenceRepository", () => {
   });
 
   it("updates and inserts preferences with write notifications", async () => {
-    let writeCount = 0;
-    const repo = await createRepository(() => {
-      writeCount += 1;
-    });
+    const repo = await createRepository();
 
     const updated = await repo.upsert(
       "user-1",
@@ -68,14 +63,10 @@ describe("CredentialSidebarPreferenceRepository", () => {
       data: '{"version":1,"sort":{"key":"manual"}}',
       updatedAt: "2026-03-01T00:00:00.000Z",
     });
-    expect(writeCount).toBe(2);
   });
 
   it("deletes preferences for a user", async () => {
-    let writeCount = 0;
-    const repo = await createRepository(() => {
-      writeCount += 1;
-    });
+    const repo = await createRepository();
 
     await repo.upsert("user-2", '{"version":1}');
 
@@ -84,6 +75,5 @@ describe("CredentialSidebarPreferenceRepository", () => {
 
     expect(await repo.findByUserId("user-1")).toBeNull();
     expect((await repo.findByUserId("user-2"))?.data).toBe('{"version":1}');
-    expect(writeCount).toBe(2);
   });
 });

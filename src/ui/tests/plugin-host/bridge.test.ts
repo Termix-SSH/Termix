@@ -1,3 +1,4 @@
+import { toHostRecord, toPluginHostRecord } from "@/plugin-host/host-record";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 
@@ -10,12 +11,8 @@ vi.mock("@/api/plugins-api", async (importOriginal) => ({
   getPluginHostSettings,
 }));
 
-import {
-  pluginHostBridge,
-  toHostRecord,
-  toPluginHostRecord,
-} from "@/plugin-host/bridge";
-import { registerHostProtocol } from "@/sidebar/host-protocols";
+import { pluginHostBridge } from "@/plugin-host/bridge";
+import { registerHostProtocol } from "@/registry/host-protocols";
 import { PLUGIN_SETTINGS_CHANGED_EVENT } from "@/api/plugins-api";
 
 afterEach(cleanup);
@@ -121,11 +118,9 @@ describe("toHostRecord", () => {
 });
 
 describe("useTheme", () => {
-  it("reports the mode of the shown theme, plugin themes included", async () => {
-    const { ThemeProvider, useTheme: useAppTheme } =
-      await import("@/components/theme-provider");
-    const { setPluginThemes, resetPluginThemes } =
-      await import("@/look/theme-registry");
+  it("reports the mode of the shown theme", async () => {
+    const { ThemeProvider } = await import("@/look/theme-provider");
+    const { useTheme: useAppTheme } = await import("@/look/use-theme");
     const { createElement } = await import("react");
     let setTheme: ((id: string) => void) | null = null;
     const { result } = renderHook(
@@ -136,6 +131,7 @@ describe("useTheme", () => {
       {
         wrapper: ({ children }: { children: React.ReactNode }) =>
           createElement(ThemeProvider, {
+            defaultTheme: "dark",
             storageKey: "bridge-theme",
             children,
           }),
@@ -144,23 +140,13 @@ describe("useTheme", () => {
     expect(result.current.theme).toBe("dark");
     act(() => setTheme!("light"));
     expect(result.current.theme).toBe("light");
-    act(() =>
-      setPluginThemes([
-        {
-          id: "paper",
-          label: "Paper",
-          mode: "light",
-          swatch: { background: "#fff", panel: "#eee", text: "#111" },
-          pluginId: "x",
-        },
-      ]),
-    );
-    act(() => setTheme!("paper"));
+    act(() => setTheme!("solarized"));
+    expect(result.current.theme).toBe("dark");
+    act(() => setTheme!("high-contrast-light"));
     expect(result.current.theme).toBe("light");
-    // Gone themes follow the OS once the plugin list is known.
-    act(() => setTheme!("dracula"));
+    // A theme that is not built in follows the OS.
+    act(() => setTheme!("paper"));
     expect(["light", "dark"]).toContain(result.current.theme);
-    resetPluginThemes();
     localStorage.removeItem("bridge-theme");
   });
 });

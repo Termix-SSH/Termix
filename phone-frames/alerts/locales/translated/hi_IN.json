@@ -1,0 +1,236 @@
+{
+  "nav": {
+    "alerts": "अलर्ट"
+  },
+  "permissions": {
+    "use": {
+      "title": "अलर्ट का उपयोग करें",
+      "description": "इनबॉक्स में अलर्ट प्राप्त करें और उन्हें अपने चैनलों पर भेजें।"
+    }
+  },
+  "settings": {
+    "group": {
+      "general": "सामान्य",
+      "email": "ईमेल",
+      "mobile": "मोबाइल ऐप"
+    },
+    "mobileHint": "Termix ऐप से लिंक किया गया फ़ोन। ऐप की सेटिंग्स में जाकर इसे बंद करें या यह बदलें कि इस पर कौन-सी अलर्ट आती हैं।",
+    "admin": {
+      "announcements": {
+        "label": "Termix घोषणाएं",
+        "description": "सभी के इनबॉक्स में Termix टीम की ओर से समाचार, जैसे सुरक्षा सूचनाएं और रिलीज, दिखाएं।"
+      },
+      "retentionDays": {
+        "label": "अलर्ट रखें (दिन)",
+        "description": "पुराने अलर्ट सभी इनबॉक्स से हटा दिए जाएंगे।"
+      },
+      "smtpHost": {
+        "label": "SMTP सर्वर",
+        "description": "ईमेल चैनलों के लिए आवश्यक। ईमेल बंद करने के लिए खाली छोड़ दें।",
+        "placeholder": "smtp.example.com"
+      },
+      "smtpPort": {
+        "label": "SMTP पोर्ट",
+        "description": "आमतौर पर STARTTLS के साथ 587 या TLS के साथ 465।"
+      },
+      "smtpSecure": {
+        "label": "शुरुआत से ही TLS का उपयोग करें",
+        "description": "पोर्ट 465 के लिए इसे चालू करें। 587 के लिए इसे बंद रखें, जो स्वचालित रूप से TLS पर अपग्रेड होता है।"
+      },
+      "smtpUser": {
+        "label": "SMTP उपयोगकर्ता नाम",
+        "description": "यदि सर्वर को लॉगिन की आवश्यकता नहीं है तो खाली छोड़ दें।"
+      },
+      "smtpPassword": {
+        "label": "SMTP पासवर्ड",
+        "description": "एन्क्रिप्टेड रूप में संग्रहीत।"
+      },
+      "smtpFrom": {
+        "label": "प्रेषक पता",
+        "description": "अलर्ट किस पते से आते हैं।",
+        "placeholder": "Termix <alerts@example.com>"
+      }
+    },
+    "user": {
+      "popups": {
+        "label": "अलर्ट पॉपअप",
+        "description": "Termix का उपयोग करते समय कौन से नए अलर्ट पॉपअप होते हैं। वे हमेशा इनबॉक्स में आते हैं।",
+        "all": "सभी अलर्ट",
+        "warning": "चेतावनी और महत्वपूर्ण",
+        "critical": "केवल महत्वपूर्ण",
+        "off": "कोई नहीं"
+      },
+      "alwaysShowActions": {
+        "label": "हमेशा बटन दिखाएं",
+        "description": "प्रत्येक अलर्ट, चैनल और नियम के नीचे बटन दृश्यमान रखें। केवल होवर पर दिखाने के लिए इसे बंद करें।"
+      }
+    }
+  },
+  "sections": {
+    "inbox": "इनबॉक्स",
+    "channels": "चैनल",
+    "rules": "डिलीवरी नियम"
+  },
+  "severity": {
+    "info": "सूचना",
+    "success": "सफलता",
+    "warning": "चेतावनी",
+    "critical": "महत्वपूर्ण"
+  },
+  "inbox": {
+    "sourceTermix": "Termix",
+    "openLink": "खोलें",
+    "view": "देखें",
+    "viewInInbox": "इनबॉक्स में देखें",
+    "close": "बंद करें",
+    "unread": "अपठित",
+    "deliveryFailed_one": "{{count}} चैनल विफल",
+    "deliveryFailed_other": "{{count}} चैनल विफल",
+    "markRead": "पढ़ा हुआ चिह्नित करें",
+    "markUnread": "अपठित चिह्नित करें",
+    "markAllRead": "सभी को पढ़ा हुआ चिह्नित करें",
+    "delete": "हटाएं",
+    "clearRead": "पढ़े गए अलर्ट हटाएं",
+    "cleared_one": "{{count}} अलर्ट हटाया गया",
+    "cleared_other": "{{count}} अलर्ट हटाए गए",
+    "filterAll": "सभी",
+    "filterUnread": "अपठित",
+    "anySeverity": "कोई भी गंभीरता",
+    "anySource": "कोई भी स्रोत",
+    "openAll": "टैब में खोलें",
+    "empty": "अभी तक कोई अलर्ट नहीं।",
+    "emptyUnread": "आप सब कुछ पढ़ चुके हैं।",
+    "loadMore": "और लोड करें",
+    "deleteConfirm": "क्या आप अलर्ट {{title}} को हटाना चाहते हैं?",
+    "clearReadConfirm": "क्या सभी पढ़े गए अलर्ट हटाए जाएं?",
+    "search": "अलर्ट खोजें",
+    "noMatches": "आपकी खोज से मेल खाने वाला कोई अलर्ट नहीं मिला।"
+  },
+  "channels": {
+    "intro": "चैनल वे स्थान हैं जहां अलर्ट Termix के बाहर जा सकते हैं। डिलीवरी नियम तय करते हैं कि कौन से अलर्ट उनका उपयोग करते हैं।",
+    "add": "चैनल जोड़ें",
+    "edit": "चैनल संपादित करें",
+    "test": "टेस्ट भेजें",
+    "testSent": "टेस्ट अलर्ट भेजा गया",
+    "testFailed": "टेस्ट विफल: {{error}}",
+    "deleteConfirm": "क्या चैनल \"{{name}}\" हटाया जाए?",
+    "deleted": "चैनल हटाया गया",
+    "empty": "अभी तक कोई चैनल नहीं।",
+    "enabled": "सक्रिय",
+    "needsSave": "भेजने से पहले इस चैनल को फिर से खोलना और सहेजना होगा।",
+    "name": "नाम",
+    "nameRequired": "नाम आवश्यक है",
+    "type": "प्रकार",
+    "types": {
+      "webhook": "वेबहुक",
+      "ntfy": "ntfy",
+      "discord": "Discord",
+      "telegram": "Telegram",
+      "slack": "Slack",
+      "teams": "Teams",
+      "gotify": "Gotify",
+      "pushover": "Pushover",
+      "matrix": "Matrix",
+      "email": "ईमेल"
+    },
+    "emailUnavailable": "ईमेल के लिए एक SMTP सर्वर की आवश्यकता होती है, जिसे एक प्रशासक अलर्ट सेटिंग्स में सेटअप करता है।",
+    "webhookUrl": "URL",
+    "webhookHint": "हर अलर्ट के लिए एक JSON बॉडी प्राप्त करता है।",
+    "method": "विधि",
+    "headers": "हेडर",
+    "headersHint": "प्रत्येक पंक्ति में एक, जैसे नाम: मान। एक सहेजा गया मान छिपा रहता है, इसे बनाए रखने के लिए इसे खाली छोड़ दें।",
+    "savedKeep": "सहेजा गया। इसे बनाए रखने के लिए खाली छोड़ दें",
+    "savedUrl": "{{origin}} के लिए सहेजा गया। इसे बनाए रखने के लिए खाली छोड़ दें",
+    "bodyTemplate": "बॉडी टेम्पलेट (वैकल्पिक)",
+    "bodyTemplateHint": "अपना JSON बॉडी, Mattermost जैसे सेवाओं के लिए। मानों को उद्धरण चिह्नों में रखें: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}। खाली छोड़ने पर मानक बॉडी भेजी जाती है।",
+    "telegramToken": "बॉट टोकन",
+    "telegramTokenHint": "Telegram में BotFather के साथ एक बॉट बनाएं और जो टोकन वह आपको देता है उसे पेस्ट करें।",
+    "telegramChat": "चैट ID",
+    "telegramChatHint": "वह चैट, ग्रुप या चैनल जहाँ पोस्ट करना है, जैसे -1001234567890 या @mychannel। पहले उसमें बॉट को जोड़ें।",
+    "ntfyServer": "सर्वर URL",
+    "ntfyTopic": "विषय",
+    "ntfyToken": "एक्सेस टोकन (वैकल्पिक)",
+    "slackUrl": "Slack webhook URL",
+    "slackHint": "अपने Slack वर्कस्पेस में Incoming Webhooks ऐप जोड़ें और एक चैनल चुनें।",
+    "teamsUrl": "Teams workflow URL",
+    "teamsHint": "Teams चैनल में, वर्कफ़्लो 'Post to a channel when a webhook request is received' जोड़ें और उसका URL पेस्ट करें।",
+    "gotifyServer": "सर्वर URL",
+    "gotifyToken": "ऐप टोकन",
+    "gotifyTokenHint": "Gotify में Apps के तहत एक ऐप बनाएं और उसका टोकन पेस्ट करें।",
+    "pushoverToken": "एप्लिकेशन टोकन",
+    "pushoverTokenHint": "pushover.net पर एक एप्लिकेशन बनाएं और उसका API टोकन पेस्ट करें।",
+    "pushoverUser": "उपयोगकर्ता या समूह कुंजी",
+    "pushoverUserHint": "आपके pushover.net डैशबोर्ड पर दिखाया गया।",
+    "matrixServer": "होमसर्वर URL",
+    "matrixRoom": "रूम ID",
+    "matrixRoomHint": "रूम सेटिंग्स, एडवांस्ड, जैसे !abcdef:matrix.org। पहले बॉट खाते को रूम में आमंत्रित करें।",
+    "matrixToken": "एक्सेस टोकन",
+    "matrixTokenHint": "पोस्ट करने वाले खाते का एक्सेस टोकन। एक अलग बॉट खाता का उपयोग करें।",
+    "discordUrl": "Discord वेबहुक URL",
+    "discordHint": "Discord में चैनल की सेटिंग्स से, इंटीग्रेशन के तहत।",
+    "discordUsername": "प्रदर्शन नाम (वैकल्पिक)",
+    "discordAvatar": "अवतार URL (वैकल्पिक)",
+    "emailTo": "भेजें",
+    "emailHint": "एक से अधिक पते को कॉमा से अलग करें।",
+    "privateNetwork": "निजी नेटवर्क पते की अनुमति दें",
+    "privateNetworkHint": "केवल उन होस्ट के लिए काम करता है जिन्हें एक प्रशासक निजी एंडपॉइंट सूची में अनुमति देता है।"
+  },
+  "rules": {
+    "intro": "एक डिलीवरी नियम मिलान वाले अलर्ट को आपके चैनलों पर भेजता है। अलर्ट हमेशा इनबॉक्स में भी रहते हैं।",
+    "add": "नियम जोड़ें",
+    "edit": "नियम संपादित करें",
+    "empty": "अभी तक कोई नियम नहीं, इसलिए अलर्ट केवल इनबॉक्स में दिखाई देते हैं।",
+    "needChannel": "पहले एक चैनल जोड़ें।",
+    "enabled": "सक्रिय",
+    "name": "नाम",
+    "nameRequired": "नाम आवश्यक है",
+    "match": "भेजने के लिए अलर्ट",
+    "matchHint": "सभी के लिए *, ऑटोमेशन से सभी के लिए automations.*, या एक सटीक प्रकार।",
+    "minSeverity": "कम से कम",
+    "channels": "भेजें",
+    "channelRequired": "कम से कम एक चैनल चुनें",
+    "deleteConfirm": "क्या नियम \"{{name}}\" हटाया जाए?",
+    "everything": "सब कुछ",
+    "summary": "{{match}}, {{severity}} या उससे ऊपर, {{channels}} पर"
+  },
+  "actions": {
+    "cancel": "रद्द करें",
+    "save": "सहेजें",
+    "delete": "हटाएं"
+  },
+  "widget": {
+    "name": "अलर्ट फ़ीड",
+    "description": "आपके नवीनतम अलर्ट, उन्हें पढ़ा हुआ चिह्नित करने का एक तेज़ तरीके के साथ",
+    "maxItems": "अधिकतम आइटम",
+    "showRead": "पढ़े गए अलर्ट दिखाएं",
+    "allClear": "सब ठीक है",
+    "loading": "लोड हो रहा है..."
+  },
+  "plugin": {
+    "name": "अलर्ट",
+    "description": "Termix में हर अलर्ट के लिए एक इनबॉक्स, जिसमें वेबहुक, ntfy, Discord और ईमेल पर डिलीवरी शामिल है।"
+  },
+  "alertSettings": {
+    "title": "अलर्ट सेटिंग्स",
+    "display": "डिस्प्ले"
+  },
+  "card": {
+    "title": "अलर्ट",
+    "denied": "आप अलर्ट नहीं देख सकते।"
+  },
+  "operations": {
+    "unread": {
+      "title": "अनपढ़ अलर्ट"
+    },
+    "send": {
+      "title": "मुझे एक अलर्ट भेजें",
+      "alertTitle": "शीर्षक",
+      "body": "संदेश",
+      "severity": "गंभीरता",
+      "info": "जानकारी",
+      "success": "सफलता",
+      "warning": "चेतावनी",
+      "critical": "गंभीर"
+    }
+  }
+}

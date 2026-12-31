@@ -58,16 +58,16 @@ describe("useStatusColorScheme", () => {
 
 describe("getStatusClasses", () => {
   it("uses green/red for the status scheme", () => {
-    expect(getStatusClasses(true, "status", "dot")).toContain("emerald");
-    expect(getStatusClasses(false, "status", "dot")).toContain("red");
+    expect(getStatusClasses(true, "status", "dot")).toContain("bg-ok");
+    expect(getStatusClasses(false, "status", "dot")).toContain("bg-error");
   });
 
   it("uses the accent color for the accent scheme", () => {
-    expect(getStatusClasses(true, "accent", "dot")).toContain("accent-brand");
+    expect(getStatusClasses(true, "accent", "dot")).toContain("bg-accent");
   });
 
-  it("draws an unchecked host as loading", () => {
-    expect(getStatusClasses("unknown", "accent", "dot")).toContain("pulse");
-    expect(getStatusClasses("unknown", "status", "dot")).toContain("pulse");
+  it("draws an unchecked host dim, with no animation", () => {
+    expect(getStatusClasses("unknown", "accent", "dot")).toContain("bg-fg-dim");
+    expect(getStatusClasses("unknown", "status", "dot")).toContain("bg-warn");
   });
 });

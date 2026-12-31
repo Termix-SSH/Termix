@@ -10,11 +10,11 @@ import type {
   PluginLoginMethod,
   PluginSecondFactor,
   PluginWebAuthnCeremony,
-} from "@termix-ssh/plugin-sdk/backend";
+} from "../plugins/sdk/backend.js";
 
 export type LoginMethod = PluginLoginMethod & { pluginId: string };
 export type SecondFactor = PluginSecondFactor & { pluginId: string };
-export type WebAuthnCeremony = PluginWebAuthnCeremony & { pluginId: string };
+type WebAuthnCeremony = PluginWebAuthnCeremony & { pluginId: string };
 
 const loginMethods = new Map<string, LoginMethod>();
 const secondFactors = new Map<string, SecondFactor>();
@@ -67,6 +67,16 @@ export function getSecondFactor(
 
 export function listSecondFactors(): SecondFactor[] {
   return [...secondFactors.values()];
+}
+
+/** What a browser may know about a factor, to draw its step. */
+export function publicSecondFactor(factor: SecondFactor) {
+  return {
+    id: factor.id,
+    pluginId: factor.pluginId,
+    labelKey: factor.labelKey,
+    ...(factor.prompt ? { prompt: factor.prompt } : {}),
+  };
 }
 
 export function registerWebAuthnCeremony(

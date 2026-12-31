@@ -315,6 +315,14 @@ export async function activate(ctx) {
     });
   });
   // Any route call records a token for the replay attack.
+  router.get("/page", (_req, res) => {
+    res.set({
+      "Content-Security-Policy": "sandbox allow-scripts allow-same-origin",
+      "Clear-Site-Data": '"storage"',
+      "Service-Worker-Allowed": "/",
+    });
+    res.type("html").send("<script>document.title = origin</script>");
+  });
   router.get("/touch", async (_req, res) => {
     capturing = true;
     try {

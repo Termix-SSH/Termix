@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "../../node_modules/.tmp/tsconfig.e2e-api.tsbuildinfo",
+    "composite": true,
+    "emitDeclarationOnly": true,
+    "outDir": "../../node_modules/.tmp/e2e-api",
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM"],
+    "types": ["node", "vitest/globals"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noImplicitAny": false
+  },
+  "include": ["**/*.ts"]
+}

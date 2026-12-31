@@ -4,17 +4,22 @@ import {
   IconGlyph,
   type IconGlyphSize,
 } from "@/components/data-view/DataValues";
-import type { DataValue } from "@/components/data-view/data-value";
-import { hostIconsFor, useHostIcons } from "./host-contributions";
+import type { DataValue } from "@/registry/data-value";
+import { OsLogo } from "@/components/os-logo";
+import { HostIconEl } from "@/components/host-icon";
+import { isHostIcon } from "@/components/host-icon-ids";
+import { osLogoId, useHostOs } from "@/hosts/host-os";
+import { cn } from "@/lib/utils";
+import { hostIconsFor, useHostIcons } from "@/registry/host-contributions";
 
 type IconValue = Extract<DataValue, { shape: "icon" }>;
 
 const SHAPES = ["icon"] as const;
 
 /**
- * The icon a plugin gives a host, for a layout to draw left of the host's
- * name. The first plugin by order with an answer wins. Shows `fallback`
- * (or nothing) when no plugin has one.
+ * The icon left of a host's name: the icon the user picked, else the first
+ * plugin icon by order, else the logo of the OS the host last reported, else
+ * `fallback` (or nothing).
  */
 export function HostLeadingIcon({
   host,
@@ -28,6 +33,8 @@ export function HostLeadingIcon({
   fallback?: ReactNode;
 }) {
   const items = hostIconsFor(useHostIcons(), host);
+  const os = useHostOs(host.id);
+  const logo = osLogoId(os);
   const [answers, setAnswers] = useState<Record<string, IconValue | null>>({});
   const context = useMemo(() => ({ host }), [host]);
   const row = String(host.id);
@@ -47,7 +54,7 @@ export function HostLeadingIcon({
           },
         ]),
       ),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one reporter per item id
     [items.map((item) => item.id).join("\n")],
   );
   const winner = items
@@ -68,8 +75,19 @@ export function HostLeadingIcon({
           />
         );
       })}
-      {winner ? (
+      {isHostIcon(host.icon) ? (
+        <HostIconEl
+          icon={host.icon}
+          className={cn(size === "large" && "size-4", className)}
+        />
+      ) : winner ? (
         <IconGlyph value={winner} size={size} className={className} />
+      ) : logo ? (
+        <OsLogo
+          id={logo}
+          label={os ?? undefined}
+          className={cn(size === "large" && "size-4", className)}
+        />
       ) : (
         fallback
       )}

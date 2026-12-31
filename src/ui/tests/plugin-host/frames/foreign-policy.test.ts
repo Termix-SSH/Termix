@@ -1,14 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { PluginSummary } from "@/api/plugins-api";
 import { mayPlaceForeign } from "@/plugin-host/frames/foreign-policy";
-import {
-  resetPluginStore,
-  setPluginSummaries,
-} from "@/plugin-host/plugin-store";
+import { resetPluginStore, setPluginSummaries } from "@/registry/plugin-store";
 import {
   declareActionSlot,
   resetActionRegistry,
-} from "@/shell/action-registry";
+} from "@/registry/action-registry";
 
 const summary = (id: string, uses: string[] = []): PluginSummary =>
   ({
@@ -47,7 +44,8 @@ afterEach(() => {
 
 describe("who may place other plugins' views", () => {
   it("lets a plugin embed a tab only when a host action opens it", async () => {
-    const { registerHostAction } = await import("@/sidebar/host-contributions");
+    const { registerHostAction } =
+      await import("@/registry/host-contributions");
     const remove = registerHostAction({
       id: "files",
       pluginId: "file-manager",

@@ -1,7 +1,4 @@
-import { authApi, handleApiError } from "@/main-axios";
-
-// ACCOUNTS, INVITES AND ACCESS REVIEW
-// ============================================================================
+import { authApi, handleApiError } from "@/api/client";
 
 export type UserStatusFilter = "active" | "disabled" | "pending";
 
@@ -45,7 +42,7 @@ export interface UserProfileUpdate {
 }
 
 export async function updateMyProfile(
-  update: UserProfileUpdate,
+  update: UserProfileUpdate & { currentPassword?: string },
 ): Promise<UserProfile> {
   try {
     const response = await authApi.patch("/users/me/profile", update);

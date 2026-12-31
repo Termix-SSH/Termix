@@ -1,15 +1,15 @@
 import express, { type Request, type Response } from "express";
 import type { AuthenticatedRequest } from "../../types/index.js";
-import { AuthManager } from "../utils/auth-manager.js";
+import { AuthManager } from "../auth/auth-manager.js";
 import { getLocalVersion } from "../utils/app-version.js";
-import { logAudit, getAuditUsername } from "../utils/audit-logger.js";
-import { systemLogger } from "../utils/logger.js";
+import { logAudit, getAuditUsername } from "../audit/audit-logger.js";
+import { systemLogger } from "../logging/logger.js";
 import {
   readLogLines,
   type BufferedLevel,
   type LogQuery,
-} from "../utils/log-buffer.js";
-import { getClientIp } from "../utils/request-origin.js";
+} from "../logging/log-buffer.js";
+import { getClientIp } from "../http/request-origin.js";
 import { safeModeOn } from "../plugins/safe-mode.js";
 import { describeRequest } from "./request-info.js";
 import { describeServer } from "./server-info.js";

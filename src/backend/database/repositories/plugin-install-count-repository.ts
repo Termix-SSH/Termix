@@ -2,19 +2,16 @@ import { and, eq } from "drizzle-orm";
 import { pluginInstallCounts } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
 
-export type PluginInstallCountRecord = typeof pluginInstallCounts.$inferSelect;
+type PluginInstallCountRecord = typeof pluginInstallCounts.$inferSelect;
 
-export interface PluginInstallCountInput {
+interface PluginInstallCountInput {
   pluginId: string;
   count: number;
 }
 
 /** Download counts for the store, one row per plugin and registry. */
 export class PluginInstallCountRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async listByRegistry(
     registryId: string,
@@ -58,7 +55,6 @@ export class PluginInstallCountRepository {
       }
       written += 1;
     }
-    if (written > 0) await this.onWrite?.();
     return written;
   }
 }

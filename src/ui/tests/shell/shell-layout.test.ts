@@ -6,7 +6,7 @@ import {
   resolveLayoutTabTarget as resolveWorkspaceTabTarget,
   snapshotData,
 } from "@/shell/shell-layout";
-import { registerTabType, resetTabTypes } from "@/shell/tab-registry";
+import { registerTabType, resetTabTypes } from "@/registry/tab-registry";
 import { makeSplitTab } from "@/shell/split/split-tabs";
 import {
   createPane,

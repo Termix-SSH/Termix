@@ -17,7 +17,7 @@ import path from "node:path";
 import { PluginLoader } from "../../plugins/loader.js";
 import { createFixturePlugin } from "./fixture-plugin.js";
 
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   pluginLogger: {
     debug: vi.fn(),
     info: vi.fn(),
@@ -95,7 +95,7 @@ describe("shutdownPlugins closes what plugins own", () => {
     const bundled = tempRoot("termix-bundled-");
     const user = tempRoot("termix-data-");
     createFixturePlugin({
-      id: "docker",
+      id: "container-tool",
       root: bundled,
       backendSource: DOCKER_LIKE,
     });
@@ -104,7 +104,7 @@ describe("shutdownPlugins closes what plugins own", () => {
 
     const loader = new PluginLoader();
     await loader.loadAll();
-    await loader.activate("docker");
+    await loader.activate("container-tool");
 
     expect(await isListening(CONSOLE_PORT)).toBe(true);
 

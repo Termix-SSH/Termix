@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "name": "Monokai",
+  "author": "Termix",
+  "base": "dark",
+  "tokens": {
+    "content": "#272822",
+    "frame": "#2f302a",
+    "field": "#1e1f1c",
+    "group": "#36372f",
+    "hover": "#3e3d32",
+    "line": "#4e4d42",
+    "fg": "#f8f8f2",
+    "fg-dim": "#b8b5a2",
+    "selected": "#4a4a30",
+    "selected-fg": "#ffffff",
+    "primary": "#5b5a4d",
+    "primary-fg": "#ffffff",
+    "accent": "#f92672",
+    "accent-fg": "#ffffff",
+    "link": "#66d9ef",
+    "ok": "#a6e22e",
+    "warn": "#e6db74",
+    "error": "#fe7f9c",
+    "focus": "#f92672",
+    "scrollbar": "#65645a"
+  }
+}

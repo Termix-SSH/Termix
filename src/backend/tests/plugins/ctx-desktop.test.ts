@@ -19,7 +19,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
   }),
 }));
 
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: async (entry: Record<string, unknown>) => {
     auditEntries.push(entry);
   },
@@ -41,7 +41,7 @@ import {
   readViewGrant,
   resetViewGrants,
 } from "../../plugins/web-view-grants.js";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+import type { PluginManifest } from "../../plugins/sdk/manifest.js";
 
 function manifestFor(pluginId: string, capabilities: string[]): PluginManifest {
   return {

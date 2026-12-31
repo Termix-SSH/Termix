@@ -1,10 +1,12 @@
 const fs = require("fs");
 const path = require("path");
+const { errorMessage } = require("./error-text.cjs");
 
 const DEFAULT_MAX_TOTAL_BYTES = 512 * 1024 * 1024;
 const DEFAULT_TTL_MS = 30 * 60 * 1000;
 const DEFAULT_SWEEP_INTERVAL_MS = 5 * 60 * 1000;
 
+/** @param {unknown} fileName */
 function sanitizeFileName(fileName) {
   const baseName = path.basename(String(fileName || "file"));
   const cleaned = baseName.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_");
@@ -14,6 +16,10 @@ function sanitizeFileName(fileName) {
   return cleaned;
 }
 
+/**
+ * @param {unknown} content
+ * @param {string} [encoding]
+ */
 function decodeFileContent(content, encoding) {
   if (encoding === "base64") {
     return Buffer.from(String(content || ""), "base64");
@@ -21,6 +27,17 @@ function decodeFileContent(content, encoding) {
   return Buffer.from(String(content || ""), "utf8");
 }
 
+/**
+ * @param {{
+ *   getTempRoot: () => string,
+ *   maxTotalBytes?: number,
+ *   ttlMs?: number,
+ *   sweepIntervalMs?: number,
+ *   now?: () => number,
+ *   log?: import("./types").Log,
+ *   fsImpl?: typeof import("fs"),
+ * }} options
+ */
 function createTempFileManager({
   getTempRoot,
   maxTotalBytes = DEFAULT_MAX_TOTAL_BYTES,
@@ -30,8 +47,10 @@ function createTempFileManager({
   log = () => {},
   fsImpl = fs,
 }) {
+  /** @type {Map<string, { path: string, dir: string, size: number, createdAt: number }>} */
   const entries = new Map();
   let totalBytes = 0;
+  /** @type {NodeJS.Timeout | null} */
   let sweepTimer = null;
 
   function ensureTempRoot() {
@@ -45,14 +64,16 @@ function createTempFileManager({
     return `${now()}-${suffix}`;
   }
 
+  /** @param {string} dirPath */
   function removeDir(dirPath) {
     try {
       fsImpl.rmSync(dirPath, { recursive: true, force: true });
     } catch (error) {
-      log("Failed to clean up temporary file:", error.message);
+      log("Failed to clean up temporary file:", errorMessage(error));
     }
   }
 
+  /** @param {string} tempId */
   function cleanupTempFile(tempId) {
     const entry = entries.get(tempId);
     if (!entry) return;
@@ -104,6 +125,7 @@ function createTempFileManager({
     }
   }
 
+  /** @param {number} incomingBytes */
   function assertWithinQuota(incomingBytes) {
     if (totalBytes + incomingBytes > maxTotalBytes) {
       throw new Error(
@@ -112,6 +134,11 @@ function createTempFileManager({
     }
   }
 
+  /**
+   * @param {string} fileName
+   * @param {string} content
+   * @param {string} [encoding]
+   */
   function createTempFile(fileName, content, encoding = "utf8") {
     cleanupExpired();
     const buffer = decodeFileContent(content, encoding);
@@ -140,6 +167,10 @@ function createTempFileManager({
     return { tempId, path: filePath };
   }
 
+  /**
+   * @param {string} folderName
+   * @param {{ relativePath: string, content: string, encoding?: string }[]} [files]
+   */
   function createTempFolder(folderName, files = []) {
     cleanupExpired();
 
@@ -197,6 +228,7 @@ function createTempFileManager({
     return { tempId, path: folderPath };
   }
 
+  /** @param {string} tempId */
   function getTempPath(tempId) {
     return entries.get(tempId)?.path;
   }
@@ -213,9 +245,7 @@ function createTempFileManager({
     sweepTimer = setInterval(() => {
       cleanupExpired();
     }, sweepIntervalMs);
-    if (typeof sweepTimer.unref === "function") {
-      sweepTimer.unref();
-    }
+    sweepTimer.unref?.();
   }
 
   function stopCleanupTimer() {

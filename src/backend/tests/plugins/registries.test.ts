@@ -32,8 +32,8 @@ vi.mock("../../plugins/registry-index.js", async (importOriginal) => {
 });
 
 const registries = await import("../../plugins/registries.js");
-const { getCustomPluginKeys, pluginKeyId } =
-  await import("../../plugins/trust.js");
+const { pluginKeyId } = await import("../../plugins/trust-chain.js");
+const { getCustomPluginKeys } = await import("../../plugins/trust.js");
 
 function newKey(): string {
   return crypto
@@ -70,6 +70,10 @@ describe("registry sources", () => {
       ["community", "community"],
     ]);
     await registries.setRegistryEnabled("community", false);
+    expect((await registries.readRegistriesConfig()).community).toEqual({
+      enabled: false,
+      answered: true,
+    });
     expect((await registries.listSources()).map((s) => s.id)).toEqual([
       "official",
     ]);

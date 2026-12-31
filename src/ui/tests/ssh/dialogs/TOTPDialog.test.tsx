@@ -25,6 +25,19 @@ describe("TOTPDialog", () => {
     expect(onSubmit).toHaveBeenCalledWith("123456");
   });
 
+  it("says when the last code was wrong", () => {
+    render(
+      <TOTPDialog
+        isOpen
+        retry
+        prompt=""
+        onSubmit={vi.fn()}
+        onCancel={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole("alert").textContent).toBe("sshAuth.totpWrong");
+  });
+
   it("sends an empty answer for a push prompt and then waits", () => {
     const onSubmit = vi.fn();
     render(

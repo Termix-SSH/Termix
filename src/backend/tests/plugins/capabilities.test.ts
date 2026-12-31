@@ -43,7 +43,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
   }),
 }));
 
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: async (entry: Record<string, unknown>) => {
     auditEntries.push(entry);
   },
@@ -226,12 +226,12 @@ describe("ctx.asUser", () => {
 });
 
 describe("ctx.registry namespacing", () => {
-  it("lets a plugin provide and revoke its own keys", () => {
+  it("lets a plugin provide and revoke its own keys", async () => {
     const ctx = context([]);
     const value = { ok: true };
 
     ctx.registry.provide("sample-plugin.thing", value);
-    expect(ctx.registry.consume("sample-plugin.thing")).toBe(value);
+    expect(await ctx.registry.consume("sample-plugin.thing")).toBe(value);
     expect(ctx.registry.revoke("sample-plugin.thing", value)).toBe(true);
   });
 

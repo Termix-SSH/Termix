@@ -3,6 +3,7 @@
 // starts the editor, so a fenced plugin process never starts programs itself.
 
 const path = require("path");
+const { errorMessage } = require("./error-text.cjs");
 
 // Files the system would run rather than open, refused without an editor.
 const LAUNCHABLE = new Set([
@@ -56,6 +57,7 @@ const LAUNCHABLE = new Set([
   "sh",
 ]);
 
+/** @param {string} filePath */
 function isLaunchable(filePath) {
   // Windows drops trailing dots and spaces, so "a.exe. " is a.exe.
   const name = path.basename(String(filePath)).replace(/[. ]+$/, "");
@@ -65,6 +67,14 @@ function isLaunchable(filePath) {
 /**
  * deps: editorPath() gives the saved editor or null, openPath is
  * shell.openPath (resolves to an error text or ""), spawn is for tests.
+ * @param {string} filePath
+ * @param {{
+ *   editorPath: () => string | null,
+ *   openPath: (target: string) => Promise<string>,
+ *   spawn?: typeof import("child_process").spawn,
+ *   platform?: NodeJS.Platform,
+ * }} deps
+ * @returns {Promise<import("./types").ActionResult>}
  */
 async function openInEditor(filePath, deps) {
   const spawn = deps.spawn ?? require("child_process").spawn;
@@ -82,12 +92,19 @@ async function openInEditor(filePath, deps) {
   return new Promise((resolve) => {
     let child;
     try {
-      child = spawn(editor, [filePath], {
+      // An app on macOS is a folder, which only the system can start.
+      const isBundle =
+        (deps.platform ?? process.platform) === "darwin" &&
+        /\.app\/?$/i.test(editor);
+      const [program, args] = isBundle
+        ? ["/usr/bin/open", ["-a", editor, filePath]]
+        : [editor, [filePath]];
+      child = spawn(program, args, {
         detached: true,
         stdio: "ignore",
       });
     } catch (error) {
-      resolve({ success: false, error: error.message });
+      resolve({ success: false, error: errorMessage(error) });
       return;
     }
     child.once("error", (error) =>

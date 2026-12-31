@@ -5,7 +5,7 @@ import {
   resetAppViewLink,
   useAppViewLink,
 } from "@/shell/controller/use-app-view-link";
-import { registerTabType, resetTabTypes } from "@/shell/tab-registry";
+import { registerTabType, resetTabTypes } from "@/registry/tab-registry";
 
 const Empty = () => null;
 

@@ -9,7 +9,7 @@ const CLOSED = 3;
 /** Bytes held for a handler that has not listened yet before the port pauses. */
 const HELD_BYTES = 1024 * 1024;
 
-export type ChildSocket = EventEmitter & Record<string, unknown>;
+type ChildSocket = EventEmitter & Record<string, unknown>;
 
 /**
  * The plugin side of a socket, shaped like a `ws` WebSocket. Messages that

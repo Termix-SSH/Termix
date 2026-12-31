@@ -1,14 +1,22 @@
-/* eslint-disable react-hooks/exhaustive-deps */
+import { mirrored } from "@/i18n/direction";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
-import { Columns2, Maximize2, RotateCcw, Rows2, X } from "lucide-react";
-import type { TabHandle } from "@termix-ssh/plugin-sdk/frontend";
+import {
+  ColumnsIcon,
+  RowsIcon,
+  ScreenFullIcon,
+  UndoIcon,
+  XIcon,
+} from "@/components/icons";
+import type { TabHandle } from "@/app-api";
 import type { Host } from "@/types/ui-types";
 import { createId } from "@/lib/create-id";
-import { registerPaletteEntry } from "@/shell/palette-registry";
-import type { TabShellCallbacks } from "@/shell/tab-registry";
-import { runHostAction } from "@/sidebar/host-contributions";
+import { registerPaletteEntry } from "@/registry/palette-registry";
+import {
+  type HostActionDef,
+  runHostAction,
+} from "@/registry/host-contributions";
 import type { SplitViewActions } from "@/shell/split/SplitView";
 import type { PickHostTarget } from "@/shell/split/EmptyPanePicker";
 import {
@@ -18,10 +26,12 @@ import {
   isSplitTab,
   makeSplitTab,
   nextSplitNumber,
+  paneToolMove,
   placeTabInPane,
   splitTabOf,
   summarizeSplits,
   updateSplit,
+  type PaneToolPick,
   type SplitTab,
   type TabSplitAction,
 } from "@/shell/split/split-tabs";
@@ -66,9 +76,12 @@ import {
   setSplitOpener,
   type SplitOpenTarget,
 } from "@/shell/split/split-targets";
-import { useTabTypes } from "@/shell/tab-registry";
+import { type TabShellCallbacks, useTabTypes } from "@/registry/tab-registry";
 import { useSplitLabel, type TabsState } from "./use-tabs";
 import type { ShellSplit } from "./types";
+
+/** How long a click in the tool row aims what it opens at the focused pane. */
+const AIM_MS = 3000;
 
 export interface SplitActions {
   splitActive: (edge: "right" | "bottom") => void;
@@ -233,11 +246,13 @@ export function useSplit({
 
   function handleTabSplitAction(action: TabSplitAction) {
     switch (action.kind) {
+      // Menus and drops name a side of the screen; the tree counts from the
+      // start.
       case "split":
-        splitTabAt(action.tabId, action.edge);
+        splitTabAt(action.tabId, mirrored(action.edge));
         break;
       case "splitActive":
-        splitTabAt(activeTabIdRef.current, action.edge);
+        splitTabAt(activeTabIdRef.current, mirrored(action.edge));
         break;
       case "preset":
         applyLayoutPreset(action.presetId);
@@ -253,7 +268,11 @@ export function useSplit({
         break;
       case "addPane":
         commitSplit(action.splitTabId, (state) => {
-          const result = addPaneAtEdge(state, action.edge, action.tabId);
+          const result = addPaneAtEdge(
+            state,
+            mirrored(action.edge),
+            action.tabId,
+          );
           if (!result) warnSplitFull();
           return result ? result.state : state;
         });
@@ -298,11 +317,12 @@ export function useSplit({
     (source: SplitDragSource, hover: SplitDropHover) => void
   >(() => {});
   splitDropRef.current = (source, hover) => {
+    const target = mirrored(hover.target);
     if (source.kind === "pane") {
       const toPaneId = hover.paneId;
       if (!toPaneId) return;
       editSplit(source.splitTabId, (state) =>
-        movePane(state, source.paneId, toPaneId, hover.target),
+        movePane(state, source.paneId, toPaneId, target),
       );
       return;
     }
@@ -310,16 +330,16 @@ export function useSplit({
       (tab) => tab.id === activeTabIdRef.current,
     );
     if (hover.paneId === null) {
-      if (hover.target === "center") return;
+      if (target === "center") return;
       const other =
         active && canJoinSplit(active) && active.id !== source.tabId
           ? active.id
           : null;
       const dragged = createPane(source.tabId);
       const rest = createPane(other);
-      const leading = hover.target === "left" || hover.target === "top";
+      const leading = target === "left" || target === "top";
       const root = createSplitNode(
-        hover.target === "left" || hover.target === "right" ? "row" : "column",
+        target === "left" || target === "right" ? "row" : "column",
         leading ? [dragged, rest] : [rest, dragged],
       );
       openSplitTab(createSplitState(root, dragged.id));
@@ -327,11 +347,11 @@ export function useSplit({
     }
     if (!isSplitTab(active)) return;
     const paneId = hover.paneId;
-    if (hover.target === "center") {
+    if (target === "center") {
       setTabs((prev) => placeTabInPane(prev, active.id, paneId, source.tabId));
       return;
     }
-    const edge = hover.target;
+    const edge = target;
     commitSplit(active.id, (state) => {
       const result = splitPane(state, paneId, edge, source.tabId);
       if (!result) warnSplitFull();
@@ -396,7 +416,7 @@ export function useSplit({
       registerPaletteEntry({
         id: "core.reconnectDisconnected",
         titleKey: "nav.reconnectDisconnectedTerminals",
-        icon: RotateCcw,
+        icon: UndoIcon,
         keywords: ["reconnect", "disconnected", "ssh", "all", "network"],
         scope: "global",
         run: () => tabsState.reconnectAllRef.current(),
@@ -404,7 +424,7 @@ export function useSplit({
       registerPaletteEntry({
         id: "core.split.right",
         titleKey: "splitScreen.splitRight",
-        icon: Columns2,
+        icon: ColumnsIcon,
         keywords: ["split", "pane"],
         scope: "global",
         run: () => splitActionsRef.current?.splitActive("right"),
@@ -412,7 +432,7 @@ export function useSplit({
       registerPaletteEntry({
         id: "core.split.down",
         titleKey: "splitScreen.splitDown",
-        icon: Rows2,
+        icon: RowsIcon,
         keywords: ["split", "pane"],
         scope: "global",
         run: () => splitActionsRef.current?.splitActive("bottom"),
@@ -420,7 +440,7 @@ export function useSplit({
       registerPaletteEntry({
         id: "core.split.zoom",
         titleKey: "splitScreen.zoom",
-        icon: Maximize2,
+        icon: ScreenFullIcon,
         keywords: ["split", "pane"],
         scope: "global",
         when: activeIsSplit,
@@ -429,7 +449,7 @@ export function useSplit({
       registerPaletteEntry({
         id: "core.split.closePane",
         titleKey: "splitScreen.closePane",
-        icon: X,
+        icon: XIcon,
         keywords: ["split", "pane"],
         scope: "global",
         when: activeIsSplit,
@@ -441,6 +461,7 @@ export function useSplit({
       disposeDrop();
       for (const dispose of entries) dispose();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- registers once, everything it calls reads refs
   }, []);
 
   const activeTab = tabs.find((tab) => tab.id === activeTabId);
@@ -481,7 +502,7 @@ export function useSplit({
       }),
     );
     setActiveTabId(parent.id);
-  }, [activeTab, tabs, tabsReady]);
+  }, [activeTab, tabs, tabsReady, setActiveTabId, setTabs]);
 
   // Moving focus to a pane moves keyboard focus into its session, unless the
   // user is in a menu or already typing in that pane.
@@ -518,7 +539,7 @@ export function useSplit({
       cancelAnimationFrame(frame);
       if (timer) clearTimeout(timer);
     };
-  }, [focusedPaneId, focusedPaneTabId]);
+  }, [focusedPaneId, focusedPaneTabId, paneEls, tabsRef]);
 
   useEffect(() => {
     publishSplitTargets({
@@ -562,6 +583,48 @@ export function useSplit({
       callbacks.openTab(host, type, { ...options, forceNewTab: true }),
   };
 
+  /** A host tool picked in a pane, or in the main tool row for the focused one. */
+  function showTool(
+    paneId: string,
+    host: Host,
+    pick: PaneToolPick,
+    action?: HostActionDef,
+  ) {
+    const split = tabsRef.current.find(
+      (tab) => tab.id === activeTabIdRef.current,
+    );
+    if (!isSplitTab(split)) return;
+    const move = paneToolMove(tabsRef.current, split, paneId, host.id, pick);
+    switch (move.kind) {
+      case "stay":
+        editSplit(split.id, (state) => focusPane(state, paneId));
+        break;
+      case "focus":
+        editSplit(split.id, (state) => focusPane(state, move.paneId));
+        break;
+      case "show":
+        setActiveTabId(move.tabId);
+        break;
+      case "move":
+        setTabs((prev) => placeTabInPane(prev, split.id, paneId, move.tabId));
+        break;
+      case "open":
+        targetPane(split.id, paneId);
+        if (action) runHostAction(action, host, pickerShell);
+        else if ("type" in pick) pickerShell.openTab(host, pick.type);
+        break;
+    }
+  }
+
+  function aimFocusedPane() {
+    const split = tabsRef.current.find(
+      (tab) => tab.id === activeTabIdRef.current,
+    );
+    if (isSplitTab(split)) {
+      targetPane(split.id, split.split.focusedPaneId, false, AIM_MS);
+    }
+  }
+
   const split: ShellSplit = {
     active: activeSplit,
     paneIdByTabId,
@@ -575,7 +638,12 @@ export function useSplit({
         (tab) => !tab.parentSplitTabId && canJoinSplit(tab),
       ),
       newTabOptions: tabTypes
-        .filter((def) => def.multiInstance)
+        // Tabs that open from something else, like a guest or a shared link,
+        // have nothing to show on their own.
+        .filter(
+          (def) =>
+            def.multiInstance && !def.requiresHost && def.persistent !== false,
+        )
         .map((def) => ({
           type: def.id,
           label: def.titleKey ? t(def.titleKey) : def.id,
@@ -600,6 +668,8 @@ export function useSplit({
       },
       closePane: closePaneOf,
     },
+    showTool,
+    aimFocusedPane,
   };
 
   return {

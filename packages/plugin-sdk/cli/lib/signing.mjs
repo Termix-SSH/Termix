@@ -10,7 +10,7 @@ export function sha256(buffer) {
   return crypto.createHash("sha256").update(buffer).digest();
 }
 
-export function publicKeyFromRaw(base64) {
+function publicKeyFromRaw(base64) {
   const raw = Buffer.from(base64.trim(), "base64");
   if (raw.length !== 32) throw new Error("A public key is 32 bytes, base64");
   return crypto.createPublicKey({
@@ -20,7 +20,7 @@ export function publicKeyFromRaw(base64) {
   });
 }
 
-export function rawPublicKey(keyObject) {
+function rawPublicKey(keyObject) {
   const der = keyObject.export({ format: "der", type: "spki" });
   return der.subarray(SPKI_PREFIX.length).toString("base64");
 }

@@ -1,7 +1,26 @@
-import { databaseLogger } from "../../utils/logger.js";
+import { databaseLogger } from "../../logging/logger.js";
 import { recompute } from "./recompute.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
-export { applyHostDefaultsToWrite } from "./write-rules.js";
+export {
+  applyHostDefaultsToWrite,
+  loadDefaultsContext,
+  type DefaultsContext,
+} from "./write-rules.js";
+
+/** Whether a write puts a host in another folder or under another parent. */
+export function hostMoved(
+  columns: Record<string, unknown>,
+  stored:
+    { folder?: string | null; parentHostId?: number | null } | null | undefined,
+): boolean {
+  if (!stored) return false;
+  return (["folder", "parentHostId"] as const).some(
+    (key) =>
+      columns[key] !== undefined &&
+      (columns[key] ?? null) !== (stored[key] ?? null),
+  );
+}
 
 /**
  * Brings one host's plugin settings in line with its defaults after a write,
@@ -21,7 +40,7 @@ export async function applyDefaultsAfterHostWrite(
     databaseLogger.warn("Could not apply host defaults after a write", {
       operation: "host_defaults_after_write",
       hostId,
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
   }
 }
@@ -40,7 +59,7 @@ export async function applyDefaultsAfterHostWrites(
     databaseLogger.warn("Could not apply host defaults after a write", {
       operation: "host_defaults_after_write",
       hosts: hostIds.length,
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
   }
 }

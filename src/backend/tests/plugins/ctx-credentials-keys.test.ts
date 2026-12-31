@@ -4,7 +4,7 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { generateSshKeyPair } from "../../../../packages/plugin-sdk/src/ssh-keys.js";
+import { generateSshKeyPair } from "../../plugins/sdk/ssh-keys.js";
 
 const grants = new Map<string, string[]>();
 const auditEntries: Array<Record<string, unknown>> = [];
@@ -27,12 +27,12 @@ vi.mock("../../database/repositories/factory.js", () => ({
     findCredentialByIdForUser: async () => state.credential,
   }),
 }));
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: async (entry: Record<string, unknown>) => {
     auditEntries.push(entry);
   },
 }));
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       hasPermission: async (_user: string, name: string) =>
@@ -50,7 +50,7 @@ vi.mock("../../hosts/usable-credential.js", () => ({
 import { createPluginContext, createPluginHandle } from "../../plugins/ctx.js";
 import { invalidatePluginPermissionCache } from "../../plugins/permissions.js";
 import { runAsActor } from "../../plugins/actor.js";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+import type { PluginManifest } from "../../plugins/sdk/manifest.js";
 
 function contextFor(capabilities: string[]) {
   const manifest = {

@@ -1,6 +1,14 @@
 import { isValidElement, type ReactNode } from "react";
-import { getActionSlot } from "@/shell/action-registry";
-import type { FrameFit } from "./PluginFrameView";
+import { getActionSlot } from "@/registry/action-registry";
+
+/**
+ * fill: takes the box it is given. content: full width, as tall as the
+ * view. inline: as wide and tall as the view, for a toolbar button.
+ * bar: as wide as the view and as tall as the bar it sits in, for a button
+ * that fills a tab bar. overlay: fills the box, see-through, and only takes clicks while the view
+ * draws something.
+ */
+export type FrameFit = "fill" | "content" | "inline" | "bar" | "overlay";
 
 /**
  * A guess for slots whose owner did not declare a fit: toolbars, row items

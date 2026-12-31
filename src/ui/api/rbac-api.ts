@@ -1,16 +1,11 @@
 import i18n from "i18next";
-import {
-  handleApiError,
-  rbacApi,
-  type AccessRecord,
-  type Role,
-  type UserRole,
-} from "@/main-axios";
+import { handleApiError, rbacApi } from "@/api/client";
+import type { AccessRecord, Role, UserRole } from "@/api/types";
 import type { AuthOverrideProtocol } from "@/types/auth-protocols";
 import {
   getConnectedRemoteApi,
   resolveRemoteHostId,
-} from "@/lib/remote-server-api";
+} from "@/api/remote-server-api";
 
 async function getSharingTarget(hostId: number, syncId?: string | null) {
   const api = await getConnectedRemoteApi();
@@ -66,13 +61,6 @@ export async function updateRole(
 ): Promise<{ role: Role }> {
   try {
     const response = await rbacApi.put(`/rbac/roles/${roleId}`, roleData);
-    if (roleData.permissions) {
-      // The editing admin may hold this role, so re-read our own grants
-      // rather than leaving gated UI stale until the next reload.
-      const { notifyPermissionsChanged } =
-        await import("@/hooks/use-permissions");
-      notifyPermissionsChanged();
-    }
     return response.data;
   } catch (error) {
     throw handleApiError(error, "update role");
@@ -134,17 +122,6 @@ export interface RoleMember {
   username: string;
   grantedAt: string;
   grantedBy: string | null;
-}
-
-export async function getRoleMembers(
-  roleId: number,
-): Promise<{ members: RoleMember[] }> {
-  try {
-    const response = await rbacApi.get(`/rbac/roles/${roleId}/members`);
-    return response.data;
-  } catch (error) {
-    throw handleApiError(error, "get role members");
-  }
 }
 
 export type SharePermissionLevel = "connect" | "view" | "edit" | "manage";
@@ -329,30 +306,6 @@ export async function getMyPermissions(): Promise<MyPermissions> {
     return response.data;
   } catch (error) {
     throw handleApiError(error, "fetch permissions");
-  }
-}
-
-export async function getSharedHosts(): Promise<{
-  sharedHosts: Array<{
-    id: number;
-    name: string | null;
-    ip: string;
-    port: number;
-    username: string;
-    folder: string | null;
-    tags: string | null;
-    permissionLevel: SharePermissionLevel;
-    expiresAt: string | null;
-    grantedBy: string;
-    ownerUsername: string;
-  }>;
-}> {
-  try {
-    const api = (await getConnectedRemoteApi()) ?? rbacApi;
-    const response = await api.get("/rbac/shared-hosts");
-    return response.data;
-  } catch (error) {
-    throw handleApiError(error, "fetch shared hosts");
   }
 }
 

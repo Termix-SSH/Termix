@@ -23,6 +23,8 @@ export interface ErrorEntry {
   where?: string;
   /** CSP: the directive and the blocked address. */
   directive?: string;
+  /** CSP: only reported, the page went on. */
+  reportOnly?: boolean;
   blocked?: string;
 }
 
@@ -98,7 +100,7 @@ export function clip(text: string, max = LIMITS.text): string {
   return masked.length > max ? `${masked.slice(0, max)}...(cut)` : masked;
 }
 
-export function now(): string {
+function now(): string {
   return new Date().toISOString();
 }
 

@@ -1,6 +1,6 @@
 /**
  * Secrets masked before anything is kept for a diagnostics report. Mirrors
- * the server's patterns in src/backend/utils/logger.ts.
+ * the server's patterns in src/backend/logging/logger.ts.
  */
 const SECRET_PATTERNS: [RegExp, string][] = [
   [

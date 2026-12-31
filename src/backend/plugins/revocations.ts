@@ -11,14 +11,14 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { pluginLogger } from "../utils/logger.js";
+import { pluginLogger } from "../logging/logger.js";
+import { coreTimers } from "../schedule/timers.js";
 import { getPluginsDir } from "./paths.js";
 import {
   canonicalJson,
   parseEnvelope,
   verifyRevocationList,
   type ChainTier,
-  type RevocationBody,
   type RevocationList,
 } from "./trust-chain.js";
 import {
@@ -28,13 +28,14 @@ import {
   setRevocationList,
 } from "./revocation-state.js";
 import { trustRoots, verifyChainSignature } from "./trust.js";
-import type { LoadedPlugin } from "./loader.js";
+import type { LoadedPlugin } from "./loaded.js";
+import { activatePlugin, deactivatePlugin } from "./activation.js";
+import { getPluginRuntime } from "./runtime.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 const TIERS: ChainTier[] = ["official", "community"];
 const FIRST_CHECK_MS = 30_000;
 const CHECK_EVERY_MS = 24 * 60 * 60_000;
-
-let timer: NodeJS.Timeout | null = null;
 
 /** A dot folder, which the loader's scan skips. */
 export function getTrustDir(): string {
@@ -119,16 +120,15 @@ export async function loadStoredRevocations(): Promise<void> {
     } catch (error) {
       if ((error as NodeJS.ErrnoException)?.code === "ENOENT") continue;
       pluginLogger.warn(
-        `Stored ${tier} revocation list was not used: ${
-          error instanceof Error ? error.message : String(error)
-        }`,
+        `Stored ${tier} revocation list was not used: ${getErrorMessage(
+          error,
+        )}`,
         { operation: "plugin_trust" },
       );
     }
   }
 }
 
-/** Fetches both lists. Returns the tiers whose list changed. */
 const FAILING_KEY = "revocation_check_failing";
 
 /**
@@ -148,7 +148,7 @@ async function noteCheckOutcome(failures: string[]): Promise<void> {
     }
     if (failing) return;
     await settings.set(FAILING_KEY, "true");
-    const { logAudit } = await import("../utils/audit-logger.js");
+    const { logAudit } = await import("../audit/audit-logger.js");
     await logAudit({
       userId: null,
       username: "system",
@@ -163,6 +163,7 @@ async function noteCheckOutcome(failures: string[]): Promise<void> {
   }
 }
 
+/** Fetches both lists. Returns the tiers whose list changed. */
 export async function fetchRevocations(): Promise<ChainTier[]> {
   const { fetchRegistryJson } = await import("./registry-index.js");
   const changed: ChainTier[] = [];
@@ -175,7 +176,7 @@ export async function fetchRevocations(): Promise<ChainTier[]> {
         changed.push(tier);
       }
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = getErrorMessage(error);
       failures.push(`${tier}: ${message}`);
       pluginLogger.warn(
         `Could not update the ${tier} revocation list: ${message}`,
@@ -195,8 +196,6 @@ export async function applyRevocations(): Promise<{
   stopped: string[];
   restored: string[];
 }> {
-  const { getPluginRuntime, deactivatePlugin, activatePlugin } =
-    await import("./index.js");
   const { createCurrentPluginRepository } =
     await import("../database/repositories/factory.js");
   const { sendCoreAlert } = await import("../notify/core-notify.js");
@@ -262,9 +261,9 @@ export async function applyRevocations(): Promise<{
         restored.push(plugin.id);
       } catch (error) {
         pluginLogger.warn(
-          `Could not restart ${plugin.id} after its revocation was lifted: ${
-            error instanceof Error ? error.message : String(error)
-          }`,
+          `Could not restart ${plugin.id} after its revocation was lifted: ${getErrorMessage(
+            error,
+          )}`,
           { operation: "plugin_trust" },
         );
       }
@@ -332,9 +331,9 @@ export async function upgradeLegacySignatures(
         }
       } catch (error) {
         pluginLogger.warn(
-          `Could not move ${plugin.id} to a chain signature: ${
-            error instanceof Error ? error.message : String(error)
-          }`,
+          `Could not move ${plugin.id} to a chain signature: ${getErrorMessage(
+            error,
+          )}`,
           { operation: "plugin_trust" },
         );
       }
@@ -343,9 +342,8 @@ export async function upgradeLegacySignatures(
   return upgraded;
 }
 
-export async function runTrustCheck(): Promise<void> {
+async function runTrustCheck(): Promise<void> {
   const changed = await fetchRevocations();
-  const { getPluginRuntime } = await import("./index.js");
   const plugins = getPluginRuntime().loader.list();
   const upgraded = await upgradeLegacySignatures(plugins);
   if (upgraded.length > 0) {
@@ -358,25 +356,8 @@ export async function runTrustCheck(): Promise<void> {
 }
 
 export function startTrustChecks(): void {
-  if (timer) return;
-  const run = () =>
-    void runTrustCheck().catch((error) => {
-      pluginLogger.warn(
-        `Plugin trust check failed: ${
-          error instanceof Error ? error.message : String(error)
-        }`,
-        { operation: "plugin_trust" },
-      );
-    });
-  setTimeout(run, FIRST_CHECK_MS).unref?.();
-  timer = setInterval(run, CHECK_EVERY_MS);
-  timer.unref?.();
+  coreTimers.every(CHECK_EVERY_MS, runTrustCheck, {
+    id: "plugin_trust",
+    firstAfterMs: FIRST_CHECK_MS,
+  });
 }
-
-/** Test seam. */
-export function stopTrustChecks(): void {
-  if (timer) clearInterval(timer);
-  timer = null;
-}
-
-export type { RevocationBody };

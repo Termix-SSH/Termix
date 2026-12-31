@@ -1,35 +1,27 @@
 import {
-  KeyRound,
-  Plug,
-  Server,
-  LibraryBig,
-  Puzzle,
-  Settings,
-  Zap,
-  type LucideIcon,
-} from "lucide-react";
+  GearIcon,
+  KeyIcon,
+  PlugIcon,
+  ServerIcon,
+  ZapIcon,
+  type Icon,
+} from "@/components/icons";
 import { useMemo, useSyncExternalStore } from "react";
 import { usePermissions } from "@/hooks/use-permissions";
-import { useAreaPreferences } from "@/contexts/UiPreferencesContext";
+import { useAreaPreferences } from "@/contexts/ui-preferences";
 import { isElectron } from "@/lib/electron";
 import { createRegistry } from "@/lib/registry";
-import { getPanel } from "@/shell/panel-registry";
-import { getTabType } from "@/shell/tab-registry";
+import { getPanel } from "@/registry/panel-registry";
+import { getTabType } from "@/registry/tab-registry";
 
 /**
- * The one list of navigation destinations.
- *
- * This used to be duplicated in four places -- AppRail's button array, the
- * visibility toggles in UserProfilePanel, AppShell's sidebar title map, and
- * the mobile bar's own primary/more lists -- which drifted: half the sidebar
- * titles were hardcoded English, the alerts entry had no visibility toggle,
- * and the mobile bar ignored hidden tabs entirely. Everything now derives from
- * here, so adding a destination is a single edit.
+ * The one list of navigation destinations. Everything that shows or names a
+ * destination reads it from here.
  */
 export interface RailItemDef {
   /** Matches RailView, or a TabType for entries that open a tab instead. */
   id: string;
-  icon: LucideIcon;
+  icon: Icon;
   /** i18n key; every label goes through t() so nothing is hardcoded English. */
   labelKey: string;
   /** Tab-opening entries rather than sidebar panels. */
@@ -75,27 +67,26 @@ export interface RailItemDef {
 }
 
 /** Things you keep, things you do, and the instance itself. */
-export type RailGroup = "objects" | "tools" | "system";
-export const RAIL_GROUP_ORDER: RailGroup[] = ["objects", "tools", "system"];
+type RailGroup = "objects" | "tools" | "system";
 
 export const RAIL_ITEMS: RailItemDef[] = [
   {
     id: "hosts",
-    icon: Server,
+    icon: ServerIcon,
     labelKey: "nav.hosts",
     mobilePrimary: true,
     group: "objects",
   },
   {
     id: "credentials",
-    icon: KeyRound,
+    icon: KeyIcon,
     labelKey: "nav.credentials",
     separatorAfter: true,
     group: "objects",
   },
   {
     id: "connections",
-    icon: Plug,
+    icon: PlugIcon,
     labelKey: "nav.connections",
     separatorAfter: true,
     rightDockable: true,
@@ -103,7 +94,7 @@ export const RAIL_ITEMS: RailItemDef[] = [
   },
   {
     id: "quick-connect",
-    icon: Zap,
+    icon: ZapIcon,
     labelKey: "nav.quickConnect",
     separatorAfter: true,
     mobilePrimary: true,
@@ -111,7 +102,7 @@ export const RAIL_ITEMS: RailItemDef[] = [
   },
   {
     id: "plugins",
-    icon: Puzzle,
+    icon: PlugIcon,
     labelKey: "nav.plugins",
     kind: "tab",
     placement: "footer",
@@ -119,16 +110,6 @@ export const RAIL_ITEMS: RailItemDef[] = [
     permission: "admin.plugins.manage",
   },
 ];
-
-/** Main rail items split into their bands, in band order, empty bands left out. */
-export function groupRailItems(
-  items: RailItemDef[],
-): { group: RailGroup; items: RailItemDef[] }[] {
-  return RAIL_GROUP_ORDER.map((group) => ({
-    group,
-    items: items.filter((item) => (item.group ?? "tools") === group),
-  })).filter((band) => band.items.length > 0);
-}
 
 /**
  * Rail items registered by plugins at runtime. Reactive, because a plugin can
@@ -273,9 +254,8 @@ export function moveRailItem(
 }
 
 /** Places outside the rail that still need a title, like the Settings tab. */
-export const RAIL_UTILITY_ITEMS: RailItemDef[] = [
-  { id: "settings", icon: Settings, labelKey: "nav.settings" },
-  { id: "host-manager", icon: LibraryBig, labelKey: "nav.manage" },
+const RAIL_UTILITY_ITEMS: RailItemDef[] = [
+  { id: "settings", icon: GearIcon, labelKey: "nav.settings" },
 ];
 
 /** Ids that may be opened in the right dock. */
@@ -292,18 +272,6 @@ export function promotableIds(): string[] {
       (item) => item.promotable && (getTabType(item.id) || getPanel(item.id)),
     )
     .map((item) => item.id);
-}
-
-/** Ids a user is allowed to hide from Appearance > Sidebar > Navigation. */
-export function hideableRailIds(): string[] {
-  return visibleRailItems()
-    .filter((item) => !item.alwaysVisible && item.hideable !== false)
-    .map((item) => item.id);
-}
-
-/** Whether a rail view is one of core's own, rather than a plugin's. */
-export function isCoreRailView(id: string): boolean {
-  return [...RAIL_ITEMS, ...RAIL_UTILITY_ITEMS].some((item) => item.id === id);
 }
 
 /** Translated label for any rail destination, including registered ones. */

@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "name": "Tokyo Night",
+  "author": "Termix",
+  "base": "dark",
+  "tokens": {
+    "content": "#1a1b26",
+    "frame": "#1f2233",
+    "field": "#16161e",
+    "group": "#24283b",
+    "hover": "#292e42",
+    "line": "#343852",
+    "fg": "#c0caf5",
+    "fg-dim": "#a0a8cf",
+    "selected": "#283457",
+    "selected-fg": "#ffffff",
+    "primary": "#414868",
+    "primary-fg": "#ffffff",
+    "accent": "#7aa2f7",
+    "accent-fg": "#1a1b26",
+    "link": "#8db0fb",
+    "ok": "#9ece6a",
+    "warn": "#e0af68",
+    "error": "#f7768e",
+    "focus": "#7aa2f7",
+    "scrollbar": "#414868"
+  }
+}

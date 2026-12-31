@@ -5,7 +5,7 @@ import {
   createPerformanceIndexes,
 } from "../../../database/db/performance-indexes.js";
 
-vi.mock("../../../utils/logger.js", () => ({
+vi.mock("../../../logging/logger.js", () => ({
   databaseLogger: {
     info: vi.fn(),
     warn: vi.fn(),

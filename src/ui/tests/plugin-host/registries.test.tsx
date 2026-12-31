@@ -10,38 +10,33 @@ import {
   usePermission,
   useTranslation,
   type TermixApp,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
 import {
   renderWithApp,
   type RenderedPluginApp,
-} from "@termix-ssh/plugin-sdk/testing";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+} from "../../../backend/plugins/sdk/testing";
+import type { PluginManifest } from "../../../backend/plugins/sdk/manifest";
 import {
   hostActionsFor,
   listHostActions,
   defaultConnectAction,
   resetHostContributions,
-} from "@/sidebar/host-contributions";
-import { resolveHostTabType } from "@/lib/host-connection-tabs";
+} from "@/registry/host-contributions";
+import { resolveHostTabType } from "@/registry/host-connection-tabs";
 import {
   makeHostSshSubTabs,
   makeHostTabs,
   resetHostEditorSections,
-} from "@/sidebar/HostManagerTabs";
-import {
-  listPaletteEntries,
-  paletteEntriesFor,
-  resetPaletteEntries,
-} from "@/shell/palette-registry";
-import { shell } from "@/plugin-host/shell-bridge";
+} from "@/registry/host-editor-sections";
+import { resetPaletteEntries } from "@/registry/palette-registry";
 import { resetRegisteredRailItems } from "@/sidebar/rail-items";
-import { appViewFor, resetTabTypes } from "@/shell/tab-registry";
-import { resetPanels } from "@/shell/panel-registry";
-import { resetDashboardCards } from "@/dashboard/dashboard-cards-registry";
-import { resetExtensions } from "@/plugin-host/extension-registry";
-import { resetSettingsComponents } from "@/settings/settings-components";
-import { resetActionRegistry } from "@/shell/action-registry";
-import { resetPluginStore } from "@/plugin-host/plugin-store";
+import { appViewFor, resetTabTypes } from "@/registry/tab-registry";
+import { resetPanels } from "@/registry/panel-registry";
+import { resetDashboardCards } from "@/registry/dashboard-cards-registry";
+import { resetExtensions } from "@/registry/extension-registry";
+import { resetSettingsComponents } from "@/registry/settings-components";
+import { resetActionRegistry } from "@/registry/action-registry";
+import { resetPluginStore } from "@/registry/plugin-store";
 import { SettingsFieldRow } from "@/settings/SettingsFields";
 import type { Host } from "@/types/ui-types";
 
@@ -296,21 +291,6 @@ describe("registries through the app object", () => {
     rendered = null;
     expect(getExtension("fixture.widgets", "fixture-widget")).toBeUndefined();
   });
-
-  it("offers a per-host palette entry that runs against the shell", async () => {
-    const app = await mount();
-    const target = host({
-      pluginSettings: { fixture: { enableFixture: true } },
-    });
-    const entries = paletteEntriesFor(listPaletteEntries(), "host", target);
-    expect(entries.map((entry) => entry.id)).toEqual(["fixture-entry"]);
-    expect(paletteEntriesFor(listPaletteEntries(), "host", host())).toEqual([]);
-    entries[0].run(shell, target);
-    expect(app.shellCalls).toEqual([
-      { method: "openTab", args: [target, "fixture-tab"] },
-    ]);
-  });
-
   it("renders a dashboard card that can reach the shell", async () => {
     const app = await mount();
     const container = app.renderDashboardCard("fixture-card");

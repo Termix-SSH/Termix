@@ -23,10 +23,6 @@ describe("serviceRunArgs", () => {
     expect(args).toContain("termix-dev-postgres:/var/lib/postgresql/data");
     expect(args.at(-1)).toBe("postgres:16");
   });
-
-  it("adds no volume for guacd", () => {
-    expect(serviceRunArgs(SERVICES.guacd)).not.toContain("-v");
-  });
 });
 
 describe("serviceEnv", () => {
@@ -35,26 +31,16 @@ describe("serviceEnv", () => {
   });
 
   it("points a local backend at the published ports", () => {
-    expect(
-      serviceEnv(parseDevArgs(["--db", "postgres", "--guacd"]), false),
-    ).toEqual({
+    expect(serviceEnv(parseDevArgs(["--db", "postgres"]), false)).toEqual({
       DATABASE_DIALECT: "postgres",
       DATABASE_URL: "postgres://termix:termix@127.0.0.1:55432/termix",
-      GUACD_HOST: "127.0.0.1",
-      GUACD_PORT: "4822",
-      REMOTE_DESKTOP_ENGINE: "guacd",
     });
   });
 
   it("points a container at the other containers by name", () => {
-    expect(
-      serviceEnv(parseDevArgs(["--db", "mysql", "--guacd"]), true),
-    ).toEqual({
+    expect(serviceEnv(parseDevArgs(["--db", "mysql"]), true)).toEqual({
       DATABASE_DIALECT: "mysql",
       DATABASE_URL: "mysql://root:termix@termix-dev-mysql:3306/termix",
-      GUACD_HOST: "termix-dev-guacd",
-      GUACD_PORT: "4822",
-      REMOTE_DESKTOP_ENGINE: "guacd",
     });
   });
 });
@@ -63,12 +49,12 @@ describe("appRunArgs", () => {
   it("mounts the data and the staged plugins", () => {
     const args = appRunArgs({
       port: 9000,
-      env: { GUACD_HOST: "termix-dev-guacd" },
+      env: { DATABASE_DIALECT: "mysql" },
       dataMount: "termix-dev-data",
       pluginsDir: "/repo/dist/plugins",
     });
     expect(args).toContain("9000:8080");
-    expect(args).toContain("GUACD_HOST=termix-dev-guacd");
+    expect(args).toContain("DATABASE_DIALECT=mysql");
     expect(args).toContain("termix-dev-data:/app/data");
     expect(args).toContain("/repo/dist/plugins:/app/dist/plugins");
     expect(args.at(-1)).toBe("termix:dev");

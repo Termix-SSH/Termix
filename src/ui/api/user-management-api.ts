@@ -1,8 +1,8 @@
-import { authApi, handleApiError, type UserInfo } from "@/main-axios";
-import { getConnectedRemoteApi } from "@/lib/remote-server-api";
-
-// USER MANAGEMENT
-// ============================================================================
+import { authApi, handleApiError } from "@/api/client";
+import type { UserInfo } from "@/api/types";
+import { getConnectedRemoteApi } from "@/api/remote-server-api";
+export { getPasswordResetAllowed } from "./auth-api";
+import type { PasswordRules } from "./auth-api";
 
 export type UserListOptions = {
   /** Case-insensitive username substring filter. */
@@ -55,6 +55,32 @@ export async function getSessions(): Promise<{
   }
 }
 
+export interface LoginHistoryEntry {
+  id: number;
+  createdAt: string;
+  success: boolean;
+  method: string;
+  ipAddress: string;
+  device: string;
+  reason: string | null;
+}
+
+/** Sign ins and failed tries, newest first. Your own without a user id. */
+export async function getLoginHistory(
+  userId?: string,
+): Promise<LoginHistoryEntry[]> {
+  try {
+    const response = await authApi.get(
+      userId
+        ? `/users/admin/${encodeURIComponent(userId)}/login-history`
+        : "/users/me/login-history",
+    );
+    return response.data?.entries ?? [];
+  } catch (error) {
+    handleApiError(error, "list sign ins");
+  }
+}
+
 export async function revokeSession(
   sessionId: string,
 ): Promise<{ success: boolean; message: string }> {
@@ -96,10 +122,25 @@ export interface ApiKey {
   hostIds?: number[] | string | null;
   /** Runs what approval rules would hold for a person. */
   autoApprove?: boolean;
+  /** Addresses and ranges the key works from. Null for anywhere. */
+  allowedAddresses?: string[] | string | null;
 }
 
-/** Only for keys limited to actions. */
+/** The addresses a key is held to. The server lists them as JSON text. */
+export function apiKeyAddresses(key: ApiKey): string[] {
+  const value = key.allowedAddresses;
+  if (typeof value !== "string") return value ?? [];
+  try {
+    return JSON.parse(value) as string[];
+  } catch {
+    return [];
+  }
+}
+
 export interface ApiKeyGrant {
+  /** Addresses and ranges the key works from. */
+  allowedAddresses?: string[];
+  // The rest is only for keys limited to actions.
   hostIds?: number[];
   autoApprove?: boolean;
 }
@@ -153,67 +194,21 @@ export async function deleteApiKey(
   }
 }
 
-/** The signed in user's own API keys. */
+/** The signed in user's own keys, for anyone. */
 export async function getMyApiKeys(): Promise<{ apiKeys: ApiKey[] }> {
   try {
     const response = await authApi.get("/users/api-keys/mine");
     return response.data;
   } catch (error) {
-    handleApiError(error, "fetch your API keys");
+    handleApiError(error, "fetch API keys");
   }
 }
 
-/** An action key for the signed in admin. Plugin pages may call it after a click. */
-export async function createMyApiKey(
-  name: string,
-  scopes: string[],
-  options: { expiresAt?: string | null } & ApiKeyGrant = {},
-): Promise<CreatedApiKey> {
+export async function deleteMyApiKey(keyId: string): Promise<void> {
   try {
-    const response = await authApi.post("/users/api-keys/mine", {
-      name,
-      scopes,
-      ...options,
-    });
-    return response.data;
+    await authApi.delete(`/users/api-keys/mine/${encodeURIComponent(keyId)}`);
   } catch (error) {
-    handleApiError(error, "create API key");
-  }
-}
-
-export async function revokeMyApiKey(
-  keyId: string,
-): Promise<{ success: boolean }> {
-  try {
-    const response = await authApi.delete(
-      `/users/api-keys/mine/${encodeURIComponent(keyId)}`,
-    );
-    return response.data;
-  } catch (error) {
-    handleApiError(error, "revoke your API key");
-  }
-}
-
-export async function revokeAllMyApiKeys(): Promise<{ count: number }> {
-  try {
-    const response = await authApi.post("/users/api-keys/mine/revoke-all");
-    return response.data;
-  } catch (error) {
-    handleApiError(error, "revoke your API keys");
-  }
-}
-
-/** Admin only: ends every session but this one, and every key when asked. */
-export async function revokeEveryoneSessions(options?: {
-  apiKeys?: boolean;
-}): Promise<{ sessions: number; apiKeys: number }> {
-  try {
-    const response = await authApi.post("/users/sessions/revoke-everyone", {
-      apiKeys: options?.apiKeys === true,
-    });
-    return response.data;
-  } catch (error) {
-    handleApiError(error, "sign everyone out");
+    handleApiError(error, "delete API key");
   }
 }
 
@@ -260,47 +255,41 @@ export interface AdminHold {
 
 export async function getAdminHoldSettings(): Promise<AdminHoldSettings> {
   try {
-    const response = await authApi.get("/users/admin-holds/settings");
-    return response.data;
+    return (await authApi.get("/users/admin-holds/settings")).data;
   } catch (error) {
-    handleApiError(error, "read the admin wait setting");
+    throw handleApiError(error, "read the admin wait");
   }
 }
 
-export async function setAdminHoldMinutes(
-  minutes: number,
-): Promise<{ held: false; minutes: number } | AdminHoldTicket> {
+/** Turning it off or shortening it can wait too, and then answers a ticket. */
+export async function setAdminHoldMinutes(minutes: number): Promise<unknown> {
   try {
-    const response = await authApi.put("/users/admin-holds/settings", {
-      minutes,
-    });
-    return response.data;
+    return (await authApi.put("/users/admin-holds/settings", { minutes })).data;
   } catch (error) {
-    handleApiError(error, "save the admin wait setting");
+    throw handleApiError(error, "save the admin wait");
   }
 }
 
-export async function getAdminHolds(): Promise<{ holds: AdminHold[] }> {
+export async function getAdminHolds(): Promise<AdminHold[]> {
   try {
-    const response = await authApi.get("/users/admin-holds");
-    return response.data;
+    return (await authApi.get("/users/admin-holds")).data?.holds ?? [];
   } catch (error) {
-    handleApiError(error, "list waiting admin changes");
+    throw handleApiError(error, "list waiting admin changes");
   }
 }
 
-export async function cancelAdminHold(
-  holdId: string,
-): Promise<{ cancelled: boolean }> {
+async function decideAdminHold(id: string, answer: "approve" | "cancel") {
   try {
-    const response = await authApi.post(
-      `/users/admin-holds/${encodeURIComponent(holdId)}/cancel`,
+    await authApi.post(
+      `/users/admin-holds/${encodeURIComponent(id)}/${answer}`,
     );
-    return response.data;
   } catch (error) {
-    handleApiError(error, "cancel the admin change");
+    throw handleApiError(error, `${answer} an admin change`);
   }
 }
+
+export const approveAdminHold = (id: string) => decideAdminHold(id, "approve");
+export const cancelAdminHold = (id: string) => decideAdminHold(id, "cancel");
 
 export async function makeUserAdmin(
   userId: string,
@@ -503,12 +492,23 @@ export async function updatePasswordLoginAllowed(
   }
 }
 
-export async function getPasswordResetAllowed(): Promise<boolean> {
+export async function updatePasswordRules(
+  rules: Partial<PasswordRules>,
+): Promise<PasswordRules> {
   try {
-    const response = await authApi.get("/users/password-reset-allowed");
-    return response.data.allowed;
+    const response = await authApi.patch("/users/password-rules", rules);
+    return response.data;
   } catch (error) {
-    handleApiError(error, "get password reset allowed");
+    handleApiError(error, "update the password rules");
+  }
+}
+
+export async function updateSignInMessage(message: string): Promise<string> {
+  try {
+    const response = await authApi.patch("/users/sign-in-message", { message });
+    return response.data.message;
+  } catch (error) {
+    handleApiError(error, "update the sign in message");
   }
 }
 
@@ -524,5 +524,3 @@ export async function updatePasswordResetAllowed(
     handleApiError(error, "update password reset allowed");
   }
 }
-
-// ============================================================================

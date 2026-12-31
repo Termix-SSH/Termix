@@ -1,7 +1,35 @@
 {
-  "about": "Limits for the Budgets workflow with every plugin on. Frames, heap and time are the warm load after login; backend memory is the server at rest before the browser logs in. Set from the 2026-11-15 run (22 frames, 130 to 220 MB heap, 2 s, 2295 MB) plus headroom for runner noise; lower them when a change makes things cheaper.",
-  "framesAfterLogin": 26,
-  "jsHeapMb": 280,
-  "backendRssMb": 2800,
-  "timeToDashboardMs": 4000
+  "about": "Docker on Linux with 100 saved hosts, three SSH terminals and the host list open. Memory is the median cgroup working set and summed process RSS in MiB. Allow 5 percent for memory and half a second for startup. Image is the size of the files in it, the same on every Docker store. First load JS is the compressed JS the first visit downloads until the dashboard shows: about 165 KB of packages, 65 KB for the login page and 250 KB for the shell, dashboard and host list. allHostsMs is the Hosts click until the first row shows.",
+  "idleRssMb": 210,
+  "inUseRssMb": 315,
+  "idleWorkingSetMb": 210,
+  "inUseWorkingSetMb": 315,
+  "imageMb": 310,
+  "freshStartMs": 3500,
+  "startMs": 3500,
+  "framesAfterLogin": 0,
+  "jsHeapMb": 40,
+  "timeToDashboardMs": 1500,
+  "firstLoadJsKb": 510,
+  "allHostsMs": 1000,
+  "bigDatabase": {
+    "upgradeMs": 15000,
+    "upgradePeakMb": 1100,
+    "secondStartMs": 5000,
+    "secondStartPeakMb": 200
+  },
+  "feel": {
+    "terminalOpenMs": 1000,
+    "keyToScreenMs": 50,
+    "keyToScreenP95Ms": 100,
+    "filesFirstRowsMs": 500,
+    "filesCompleteMs": 500,
+    "hostsOpenMs": 300,
+    "hostsSearchMs": 60,
+    "hostsScrollFrameMs": 70,
+    "sidebarOpenMs": 100,
+    "sidebarSearchMs": 120,
+    "sidebarScrollFrameMs": 50,
+    "chart90DaysMs": 400
+  }
 }

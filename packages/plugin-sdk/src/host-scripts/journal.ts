@@ -201,7 +201,7 @@ export function parseBoots(output: string): BootView[] {
   const boots: BootView[] = [];
   for (const line of output.split("\n")) {
     const match =
-      /^\s*(-?\d+)\s+([0-9a-f]{32})\s+(\w{3} \S+ \S+ \S+)\s*.?\s*(\w{3} \S+ \S+ \S+)?/.exec(
+      /^\s*(-?\d+)\s+([0-9a-f]{32})\s+(\w{3} \S+ \S+ [^\s\u2014]+)(?:\s*.?\s*(\w{3} \S+ \S+ \S+))?/.exec(
         line,
       );
     if (!match) continue;

@@ -5,7 +5,7 @@
  */
 import { describe, expect, it, vi } from "vitest";
 import type { Request } from "express";
-import { LoginMethodError } from "@termix-ssh/plugin-sdk/backend";
+import { LoginMethodError } from "../../../plugins/sdk/backend.js";
 import {
   applyCookieDirectives,
   plainLoginRequest,

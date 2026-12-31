@@ -1,20 +1,5 @@
-import {
-  afterEach,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
-import {
-  connectFrameCapture,
-  formatConsoleArgs,
-  installFrameCapture,
-  installPageCapture,
-  resetFrameCapture,
-  type FrameDiagBatch,
-} from "@/diagnostics/capture";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { formatConsoleArgs, installPageCapture } from "@/diagnostics/capture";
 import {
   captureSnapshot,
   LIMITS,
@@ -112,37 +97,25 @@ describe("page capture", () => {
     expect(errors.map((e) => e.kind)).toEqual(["error", "rejection"]);
     expect(errors[0].message).toBe("Error: boom");
   });
+
+  it("tells a report of the page policy from a block", () => {
+    for (const disposition of ["enforce", "report"])
+      document.dispatchEvent(
+        Object.assign(new Event("securitypolicyviolation"), {
+          disposition,
+          effectiveDirective: "style-src-elem",
+          blockedURI: "inline",
+        }),
+      );
+    const [blocked, reported] = captureSnapshot().errors.slice(-2);
+    expect(blocked.message).toBe("Blocked by style-src-elem");
+    expect(blocked.reportOnly).toBeUndefined();
+    expect(reported).toMatchObject({ kind: "csp", reportOnly: true });
+    expect(reported.message).toContain("not blocked");
+  });
 });
 
 describe("frames", () => {
-  afterEach(() => resetFrameCapture());
-
-  it("queues until connected, then sends batches", async () => {
-    vi.useFakeTimers();
-    const frameWindow = {
-      console: {
-        log: vi.fn(),
-        warn: vi.fn(),
-        error: vi.fn(),
-        info: vi.fn(),
-        debug: vi.fn(),
-      },
-      addEventListener: vi.fn(),
-      document: { addEventListener: vi.fn() },
-    } as unknown as Window & typeof globalThis;
-    installFrameCapture(frameWindow);
-    frameWindow.console.error("frame broke");
-    const sent: FrameDiagBatch[] = [];
-    connectFrameCapture((batch) => sent.push(batch));
-    await vi.advanceTimersByTimeAsync(1100);
-    expect(sent).toHaveLength(1);
-    expect(sent[0].console?.[0]).toMatchObject({
-      level: "error",
-      text: "frame broke",
-    });
-    vi.useRealTimers();
-  });
-
   it("tags frame lines with the connection's plugin and caps them", () => {
     receiveFrameDiag("docker", {
       console: [

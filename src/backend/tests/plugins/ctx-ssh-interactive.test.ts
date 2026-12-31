@@ -13,13 +13,13 @@ const h = vi.hoisted(() => ({
   built: [] as Array<Record<string, unknown>>,
 }));
 
-vi.mock("../../utils/logger.js", () => {
+vi.mock("../../logging/logger.js", () => {
   const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() };
   return { pluginLogger: log, sshLogger: log, logger: log, authLogger: log };
 });
 vi.mock("../../plugins/permissions.js", async () => {
   const { PluginCapabilityError } =
-    await import("@termix-ssh/plugin-sdk/backend");
+    await import("../../plugins/sdk/backend.js");
   return {
     assertCapability: async (
       pluginId: string,
@@ -45,8 +45,10 @@ vi.mock("../../plugins/permissions.js", async () => {
       new PluginCapabilityError(pluginId, capability),
   };
 });
-vi.mock("../../plugins/actor.js", () => ({ getActor: () => h.actor }));
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../plugins/actor.js", async () => ({
+  ...(await import("../fixtures/actor.js")).fakeActor(() => h.actor),
+}));
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       canAccessHost: async (_userId: string, hostId: number) => ({
@@ -111,7 +113,7 @@ const { DisposableBag } = await import("../../plugins/disposables.js");
 const { registerSshAuthProvider, resetSshAuthRegistryForTests } =
   await import("../../hosts/connect/auth-provider-registry.js");
 const { PluginCapabilityError, PluginSshInteractionError } =
-  await import("@termix-ssh/plugin-sdk/backend");
+  await import("../../plugins/sdk/backend.js");
 
 const ALL = ["ssh:connect", "credentials:use", "credentials:read"];
 

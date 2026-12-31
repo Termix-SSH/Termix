@@ -20,6 +20,8 @@
 
 # Scripts the release and publish workflows run
 /scripts/beta-version.cjs @LukeGus
+/scripts/build-old-plugins.mjs @LukeGus
+/scripts/docker-tags.cjs @LukeGus
 /scripts/fix-update-info.cjs @LukeGus
 /scripts/generate-appstore-notes.cjs @LukeGus
 /scripts/generate-beta-body.cjs @LukeGus
@@ -29,7 +31,6 @@
 /scripts/install-windows-sharp.cjs @LukeGus
 /scripts/latest-dev-branch.cjs @LukeGus
 /scripts/parse-dev-branch.cjs @LukeGus
-/scripts/pin-bundled-plugins.cjs @LukeGus
 /scripts/sync-version.cjs @LukeGus
 /scripts/verify-macos-sharp.cjs @LukeGus
 /scripts/check-workflow-secrets.cjs @LukeGus

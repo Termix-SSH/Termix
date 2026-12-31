@@ -16,9 +16,9 @@
 
 import fs from "fs";
 import path from "path";
-import { FieldCrypto } from "../utils/field-crypto.js";
-import { DataCrypto } from "../utils/data-crypto.js";
-import { databaseLogger } from "../utils/logger.js";
+import { FieldCrypto } from "../crypto/field-crypto.js";
+import { DataCrypto } from "../crypto/data-crypto.js";
+import { databaseLogger } from "../logging/logger.js";
 import type {
   ResealRow,
   ResealTable,
@@ -27,7 +27,7 @@ import type {
 export const FIELD_RESEAL_MARKER = "field_reseal_v1";
 const BATCH = 500;
 
-export interface FieldResealResult {
+interface FieldResealResult {
   resealed: number;
   /** Values whose owner's data key is not open yet. */
   pending: number;
@@ -36,7 +36,7 @@ export interface FieldResealResult {
   backupFile: string | null;
 }
 
-export interface FieldResealDeps {
+interface FieldResealDeps {
   tables: ResealTable[];
   dataKey(userId: string): Buffer | null;
   backupDir: string;
@@ -69,6 +69,49 @@ function openBackup(dir: string, now: Date): { file: string; fd: number } {
   return { file, fd };
 }
 
+interface Change {
+  row: ResealRow;
+  values: Record<string, string>;
+  old: Record<string, string>;
+}
+
+/** The fields of one row sealed again, or null when none need it. */
+function resealRow(
+  row: ResealRow,
+  fields: Record<string, string>,
+  deps: FieldResealDeps,
+  result: FieldResealResult,
+): Change | null {
+  const values: Record<string, string> = {};
+  const old: Record<string, string> = {};
+  let key: Buffer | null | undefined;
+  for (const [column, fieldName] of Object.entries(fields)) {
+    const value = row.values[column];
+    if (!value || !FieldCrypto.isEncrypted(value)) continue;
+    if (FieldCrypto.sealedRecordId(value) === row.recordId) continue;
+    if (key === undefined) key = deps.dataKey(row.ownerId);
+    if (!key) {
+      result.pending++;
+      continue;
+    }
+    let plain: string;
+    try {
+      plain = openAnyName(value, key, fieldName);
+    } catch {
+      result.unreadable++;
+      continue;
+    }
+    values[column] = FieldCrypto.encryptField(
+      plain,
+      key,
+      row.recordId,
+      fieldName,
+    );
+    old[column] = value;
+  }
+  return Object.keys(values).length ? { row, values, old } : null;
+}
+
 /** Runs the reseal over the given tables. Exported for tests. */
 export async function resealFields(
   deps: FieldResealDeps,
@@ -89,40 +132,10 @@ export async function resealFields(
         if (rows.length === 0) break;
         afterId = rows[rows.length - 1].id;
 
-        const changes: Array<{
-          row: ResealRow;
-          values: Record<string, string>;
-          old: Record<string, string>;
-        }> = [];
+        const changes: Change[] = [];
         for (const row of rows) {
-          const values: Record<string, string> = {};
-          const old: Record<string, string> = {};
-          let key: Buffer | null | undefined;
-          for (const [column, fieldName] of Object.entries(table.fields)) {
-            const value = row.values[column];
-            if (!value || !FieldCrypto.isEncrypted(value)) continue;
-            if (FieldCrypto.sealedRecordId(value) === row.recordId) continue;
-            if (key === undefined) key = deps.dataKey(row.ownerId);
-            if (!key) {
-              result.pending++;
-              continue;
-            }
-            let plain: string;
-            try {
-              plain = openAnyName(value, key, fieldName);
-            } catch {
-              result.unreadable++;
-              continue;
-            }
-            values[column] = FieldCrypto.encryptField(
-              plain,
-              key,
-              row.recordId,
-              fieldName,
-            );
-            old[column] = value;
-          }
-          if (Object.keys(values).length) changes.push({ row, values, old });
+          const change = resealRow(row, table.fields, deps, result);
+          if (change) changes.push(change);
         }
         if (changes.length === 0) continue;
 
@@ -148,17 +161,17 @@ export async function resealFields(
   return result;
 }
 
-let running: Promise<FieldResealResult | null> | null = null;
+let last: Promise<unknown> = Promise.resolve();
 
 /**
  * Boot entry. Also called when a user's data key opens for the first time, so
- * their rows move before anything reads them.
+ * their rows move before anything reads them. Each call gets a run of its own:
+ * one that is under way may be past the rows of the user who just signed in.
  */
 export function runFieldResealMigration(): Promise<FieldResealResult | null> {
-  running ??= runOnce().finally(() => {
-    running = null;
-  });
-  return running;
+  const next = last.then(runOnce);
+  last = next.catch(() => {});
+  return next;
 }
 
 async function runOnce(): Promise<FieldResealResult | null> {
@@ -175,12 +188,6 @@ async function runOnce(): Promise<FieldResealResult | null> {
     dataKey: (userId) => DataCrypto.getUserDataKey(userId),
     backupDir: path.join(dataDir, "backups"),
   });
-
-  if (result.resealed > 0) {
-    const { DatabaseSaveTrigger } =
-      await import("../utils/database-save-trigger.js");
-    await DatabaseSaveTrigger.forceSave("field_reseal");
-  }
   if (result.pending === 0) {
     await settings.set(FIELD_RESEAL_MARKER, "done");
   }

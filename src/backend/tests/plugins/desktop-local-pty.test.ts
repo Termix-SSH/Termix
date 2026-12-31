@@ -2,9 +2,10 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   repairSpawnHelpers,
-  resolveLocalShell,
   sanitizeChildEnv,
+  skipConsoleListFork,
 } from "../../plugins/desktop-local/local-pty.js";
+import { resolveLocalShell } from "../../plugins/desktop-local/local-shells.js";
 
 describe("resolveLocalShell", () => {
   it("starts the default WSL distribution without PowerShell arguments", () => {
@@ -118,5 +119,30 @@ describe("sanitizeChildEnv", () => {
       SHELL: "/bin/zsh",
       LANG: "en_US.UTF-8",
     });
+  });
+});
+
+describe("skipConsoleListFork", () => {
+  const agent = () => ({
+    _innerPid: 4242,
+    _getConsoleProcessList: () => {
+      throw new Error("child_process.fork() is not supported");
+    },
+  });
+
+  it("closes a desktop shell without forking a helper", async () => {
+    const child = { _agent: agent() };
+    skipConsoleListFork(child, true);
+    await expect(child._agent._getConsoleProcessList()).resolves.toEqual([
+      4242,
+    ]);
+  });
+
+  it("leaves node-pty alone outside the desktop app and off Windows", () => {
+    const child = { _agent: agent() };
+    const original = child._agent._getConsoleProcessList;
+    skipConsoleListFork(child, false);
+    expect(child._agent._getConsoleProcessList).toBe(original);
+    expect(() => skipConsoleListFork({ pid: 1 }, true)).not.toThrow();
   });
 });

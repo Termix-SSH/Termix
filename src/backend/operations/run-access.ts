@@ -5,7 +5,7 @@
 
 import { createCurrentOperationRepository } from "../database/repositories/factory.js";
 import type { OperationRunRecord } from "../database/repositories/operation-repository.js";
-import { PermissionManager } from "../utils/permission-manager.js";
+import { PermissionManager } from "../rbac/permission-manager.js";
 import type { ActorOrigin } from "../plugins/actor.js";
 import { getAction } from "./registry.js";
 import type { ApiKeyGrant } from "./key-scopes.js";
@@ -22,12 +22,23 @@ export async function canSeeRun(
   run: OperationRunRecord,
   userId: string,
 ): Promise<boolean> {
+  return (await runsSeenBy([run], userId)).length > 0;
+}
+
+/** The runs this user may see, without a query for each. */
+export async function runsSeenBy(
+  runs: OperationRunRecord[],
+  userId: string,
+): Promise<OperationRunRecord[]> {
+  if (runs.every((run) => run.userId === userId)) return runs;
   const permissions = PermissionManager.getInstance();
-  if (run.userId === userId) return true;
-  if (await permissions.hasPermission(userId, VIEW_ALL_RUNS)) return true;
-  if (run.hostId === null) return false;
-  const access = await permissions.canAccessHost(userId, run.hostId, "manage");
-  return access.hasAccess;
+  if (await permissions.hasPermission(userId, VIEW_ALL_RUNS)) return runs;
+  const access = await permissions.hostAccessChecker(userId);
+  return runs.filter(
+    (run) =>
+      run.userId === userId ||
+      (run.hostId !== null && access(run.hostId, "manage").hasAccess),
+  );
 }
 
 /** Null when the run does not exist or the user can't see it. */

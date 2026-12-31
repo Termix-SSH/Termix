@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({ valid: true }));
 
-vi.mock("../../auth/core-auth.js", () => ({
+vi.mock("../../auth/builtin-login-methods.js", () => ({
   ensureCoreLoginProviders: vi.fn(),
 }));
 vi.mock("../../auth/login-pipeline.js", () => ({}));
@@ -15,16 +15,16 @@ vi.mock("../../auth/registry.js", () => ({
   listSecondFactors: () => [],
 }));
 vi.mock("../../auth/login-descriptors.js", () => ({}));
-vi.mock("../../utils/trusted-proxy-auth.js", () => ({
+vi.mock("../../auth/trusted-proxy-auth.js", () => ({
   isTrustedProxyAuthEnabled: () => false,
 }));
 vi.mock("../../auth/policy.js", () => ({
   rememberDeviceAllowed: async () => true,
 }));
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   authLogger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() },
 }));
-vi.mock("../../utils/auth-manager.js", () => ({
+vi.mock("../../auth/auth-manager.js", () => ({
   AuthManager: {
     getInstance: () => ({
       verifyJWTToken: async () => (h.valid ? { userId: "u1" } : null),
@@ -38,7 +38,7 @@ import {
   createAppHandoff,
   redeemAppHandoff,
 } from "../../auth/app-handoff.js";
-import { registerAuthRoutes } from "../../database/routes/auth-routes.js";
+import { registerAuthRoutes } from "../../auth/routes/auth-routes.js";
 
 const verifier = "v".repeat(43);
 const challenge = crypto

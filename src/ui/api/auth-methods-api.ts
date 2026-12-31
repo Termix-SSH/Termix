@@ -3,8 +3,8 @@ import {
   handleApiError,
   markUserAuthenticated,
   TRUST_TOKEN_KEY,
-  type AuthResponse,
-} from "@/main-axios";
+} from "@/api/client";
+import type { AuthResponse } from "@/api/types";
 
 /** A field the login screen draws for a plugin's method or factor. */
 export interface LoginField {
@@ -63,26 +63,41 @@ function remember(
   return data;
 }
 
+/** What /users/auth/methods says to a signed out browser. */
+interface PublicMethods {
+  methods?: PublicLoginMethod[];
+  secondFactors?: SecondFactorRef[];
+  restoring?: RestoringLogin[];
+  rememberDevice?: boolean;
+}
+
+let methodsRequest: Promise<PublicMethods> | null = null;
+
+/** The login page asks for its parts at the same time, in one request. */
+function publicMethods(): Promise<PublicMethods> {
+  methodsRequest ??= authApi
+    .get("/users/auth/methods")
+    .then(
+      (response) => (response.data ?? {}) as PublicMethods,
+      () => ({}),
+    )
+    .finally(() => {
+      methodsRequest = null;
+    });
+  return methodsRequest;
+}
+
+const listOf = <T>(value: T[] | undefined): T[] =>
+  Array.isArray(value) ? value : [];
+
 /** Enabled login methods for the login screen. Public. */
 export async function getLoginMethods(): Promise<PublicLoginMethod[]> {
-  try {
-    const response = await authApi.get("/users/auth/methods");
-    return Array.isArray(response.data?.methods) ? response.data.methods : [];
-  } catch {
-    return [];
-  }
+  return listOf((await publicMethods()).methods);
 }
 
 /** Every second factor with how to ask for it. Public. */
 export async function getPublicSecondFactors(): Promise<SecondFactorRef[]> {
-  try {
-    const response = await authApi.get("/users/auth/methods");
-    return Array.isArray(response.data?.secondFactors)
-      ? response.data.secondFactors
-      : [];
-  } catch {
-    return [];
-  }
+  return listOf((await publicMethods()).secondFactors);
 }
 
 /** A passkey method's options for the browser prompt. Public. */
@@ -133,14 +148,20 @@ export async function finishPluginCeremony(
   return (result.data ?? {}) as Record<string, unknown>;
 }
 
+/** A login plugin still coming back after an update. */
+export interface RestoringLogin {
+  name: string;
+  failed: boolean;
+}
+
+/** Login plugins still coming back after an update. Public. */
+export async function getRestoringLogins(): Promise<RestoringLogin[]> {
+  return listOf((await publicMethods()).restoring);
+}
+
 /** False when the login policy turned remember me off. Public. */
 export async function getRememberDeviceAllowed(): Promise<boolean> {
-  try {
-    const response = await authApi.get("/users/auth/methods");
-    return response.data?.rememberDevice !== false;
-  } catch {
-    return true;
-  }
+  return (await publicMethods()).rememberDevice !== false;
 }
 
 export async function submitLoginMethod(
@@ -217,18 +238,26 @@ export async function challengeSecondFactor(
   return response.data?.challenge ?? null;
 }
 
+/** Which server a second factor is proven to: this one unless given. */
+type StepUpApi = Pick<typeof authApi, "get" | "post">;
+
 /** The second factors the signed in user can prove. */
-export async function listStepUpFactors(): Promise<SecondFactorRef[]> {
+export async function listStepUpFactors(
+  api: StepUpApi = authApi,
+): Promise<SecondFactorRef[]> {
   try {
-    const response = await authApi.get("/users/auth/step-up/factors");
+    const response = await api.get("/users/auth/step-up/factors");
     return response.data?.factors ?? [];
   } catch (error) {
     throw handleApiError(error, "list second factors");
   }
 }
 
-export async function challengeStepUp(factorId: string): Promise<unknown> {
-  const response = await authApi.post(
+export async function challengeStepUp(
+  factorId: string,
+  api: StepUpApi = authApi,
+): Promise<unknown> {
+  const response = await api.post(
     `/users/auth/step-up/${encodeURIComponent(factorId)}/challenge`,
     {},
   );
@@ -239,9 +268,10 @@ export async function challengeStepUp(factorId: string): Promise<unknown> {
 export async function verifyStepUp(
   factorId: string,
   body: Record<string, unknown>,
+  api: StepUpApi = authApi,
 ): Promise<void> {
   try {
-    await authApi.post(
+    await api.post(
       `/users/auth/step-up/${encodeURIComponent(factorId)}/verify`,
       body,
     );
@@ -287,6 +317,8 @@ export interface SshAuthProviderSummary {
   pluginId: string;
   fields: Array<Record<string, unknown>>;
   credentialType: boolean;
+  /** An old name for another type. */
+  aliasOf?: string;
   needsUserInteraction: boolean;
   supportsBackground: boolean;
   /** Offered in Quick Connect, for a host that is never saved. */

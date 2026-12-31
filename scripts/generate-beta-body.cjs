@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * Writes the body of a beta release: what a beta is, how to get it, how to
- * leave, and the commits since the previous beta (or stable release) grouped
- * by their feat:/fix: prefix.
+ * Writes the body of a beta release: what to test (the features and fixes
+ * since the previous beta, or since the last stable for beta 1), how to send
+ * feedback, how to get it and how to go back.
  *
- * node scripts/generate-beta-body.cjs --version 26.11.0-beta.2 \
- *   --branch dev-26.11.0 --sha <head> [--prev <ref>]
+ * node scripts/generate-beta-body.cjs --version 27.1.0-beta.2 \
+ *   --branch dev-27.1.0 --sha <head> [--prev <ref>]
  */
 
 const { execFileSync } = require("child_process");
@@ -54,42 +54,56 @@ function renderBody({ version, branch, sha, prev, subjects, repo = REPO }) {
   const shown = subjects.slice(0, MAX_COMMITS);
   const groups = groupCommits(shown);
   const list = (items) => items.map((item) => `- ${item}`).join("\n");
-  const sections = [
-    ["Features", groups.features],
-    ["Fixes", groups.fixes],
-    ["Other changes", groups.other],
-  ]
-    .filter(([, items]) => items.length > 0)
-    .map(([title, items]) => `### ${title}\n\n${list(items)}`);
+  const base = version.replace(/-beta\.\d+$/, "");
+  const feedback = `https://github.com/${repo}/issues/new?template=beta_feedback.yml&termix-version=${encodeURIComponent(version)}`;
 
-  let changes;
+  const test = [];
+  if (groups.features.length) {
+    test.push(`New since ${prev}. Try these:\n\n${list(groups.features)}`);
+  }
+  if (groups.fixes.length) {
+    test.push(
+      `Fixed since ${prev}. Check they stay fixed:\n\n${list(groups.fixes)}`,
+    );
+  }
   if (!prev) {
-    changes = "First beta of this version.";
-  } else if (sections.length === 0) {
-    changes = "No changes since the last release.";
-  } else {
-    changes = sections.join("\n\n");
-    if (subjects.length > MAX_COMMITS) {
-      changes += `\n\n...and ${subjects.length - MAX_COMMITS} more.`;
-    }
-    changes += `\n\n[Full diff](https://github.com/${repo}/compare/${prev}...${sha})`;
+    test.push("First beta of this version.");
+  } else if (!test.length) {
+    test.push(`Nothing new to try since ${prev}.`);
+  }
+  test.push(
+    "Then use it the way you normally do for a few days. That finds more than any list.",
+  );
+  if (subjects.length > MAX_COMMITS) {
+    test.push(`...and ${subjects.length - MAX_COMMITS} more commits.`);
   }
 
+  const other = groups.other.length
+    ? `\n<details>\n<summary>Other changes</summary>\n\n${list(groups.other)}\n\n</details>\n`
+    : "";
+  const diff = prev
+    ? `\n[Full diff](https://github.com/${repo}/compare/${prev}...${sha})\n`
+    : "";
+
   return `> [!WARNING]
-> This is a beta of the next Termix release, built from \`${branch}\`. It can have bugs, so keep a backup and don't use it where you can't afford problems.
+> This is a beta of Termix ${base}, built from \`${branch}\`. It can have bugs. Back up your data folder before you try it, since a beta can change the database.
 
-**Found a bug or have feedback?** [Send beta feedback](https://github.com/${repo}/issues/new?template=beta_feedback.yml&termix-version=${encodeURIComponent(version)}). It is the fastest way to get it fixed before the stable release.
+## What to test in ${betaTitle(version)}
 
-### How to get it
+${test.join("\n\n")}
 
-- **Docker:** \`ghcr.io/termix-ssh/termix:beta\` follows every beta. \`ghcr.io/termix-ssh/termix:${version}\` stays on this one.
-- **Desktop:** download an installer from the assets below.
-- **Going back:** switch to the \`latest\` image or a stable installer. Keep a backup of your data folder, since a beta can change the database.
+## Report a problem
 
-## Changes in ${betaTitle(version)}
+[Send beta feedback](${feedback}). Say what happened and what you expected, and attach a diagnostics report (Ctrl+Alt+Shift+D in Termix). If it stops you from using Termix, say so. It then gets the blocker label, and the stable release waits until it is fixed.
 
-${changes}
-`;
+## How to get it
+
+Docker: \`ghcr.io/termix-ssh/termix:beta\` follows every beta. \`ghcr.io/termix-ssh/termix:${version}\` stays on this one.
+
+Desktop: download an installer from the files below. A beta desktop app moves on to newer betas by itself.
+
+Going back: switch to the \`latest\` image or a stable installer, and restore your backup if the beta changed the database.
+${other}${diff}`;
 }
 
 function readSubjects(prev, sha) {

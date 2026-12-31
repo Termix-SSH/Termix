@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
   findUnownedTableWrites,
   splitStatements,
-} from "@termix-ssh/plugin-sdk/ddl";
+} from "../../plugins/sdk/ddl.js";
 
 describe("GHSA-4954-4h32-f49f", () => {
   it("checks a long run of comments after setval quickly", () => {

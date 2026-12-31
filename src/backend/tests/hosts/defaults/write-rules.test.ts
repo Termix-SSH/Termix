@@ -4,7 +4,7 @@ const db = vi.hoisted(() => ({
   defaults: [] as Array<Record<string, unknown>>,
 }));
 
-vi.mock("../../../database/routes/host-plugin-settings.js", () => ({
+vi.mock("../../../hosts/host-settings-plugins.js", () => ({
   hostSettingsPlugins: () => [],
 }));
 vi.mock("../../../database/repositories/factory.js", () => ({
@@ -54,6 +54,121 @@ describe("applyHostDefaultsToWrite", () => {
     expect(columns.port).toBe(2022);
     expect(overrides.core).toEqual([]);
     expect(overrides.term).toEqual(["fontSize"]);
+  });
+
+  it.each([
+    ["a new host", null, { agentForwarding: true }, true],
+    [
+      "a new host that says no",
+      null,
+      { agentForwarding: true, agentAsk: false },
+      false,
+    ],
+    ["a new host without forwarding", null, {}, undefined],
+    [
+      "an old host",
+      { agentForwarding: true },
+      { agentForwarding: true },
+      undefined,
+    ],
+    ["an old host turned on now", {}, { agentForwarding: true }, true],
+    [
+      "a phone app that doesn't know the option",
+      { agentForwarding: true, agentAsk: true },
+      { agentForwarding: true },
+      true,
+    ],
+    [
+      "a phone app on a host that does not ask",
+      { agentForwarding: true, agentAsk: false },
+      { agentForwarding: true },
+      false,
+    ],
+  ])("asks before a key is used: %s", async (_name, before, sent, asks) => {
+    const columns: Record<string, unknown> = {
+      sshOptions: JSON.stringify(sent),
+    };
+    await applyHostDefaultsToWrite({
+      ownerId: "u1",
+      hostId: before ? 5 : null,
+      columns,
+      body: { sshOptions: sent },
+      stored: before
+        ? ({ id: 5, userId: "u1", sshOptions: JSON.stringify(before) } as never)
+        : null,
+    });
+    expect(JSON.parse(columns.sshOptions as string).agentAsk).toBe(asks);
+  });
+
+  it("asks on a host that gets forwarding from a default, not on an old one", async () => {
+    userDefault("agentForwarding", true);
+    const fresh: Record<string, unknown> = {};
+    await applyHostDefaultsToWrite({
+      ownerId: "u1",
+      hostId: null,
+      columns: fresh,
+      body: {},
+    });
+    expect(JSON.parse(fresh.sshOptions as string)).toMatchObject({
+      agentForwarding: true,
+      agentAsk: true,
+    });
+    const old: Record<string, unknown> = { sshOptions: "{}" };
+    await applyHostDefaultsToWrite({
+      ownerId: "u1",
+      hostId: 5,
+      columns: old,
+      body: { defaultOverrides: { core: [] } },
+      stored: {
+        id: 5,
+        userId: "u1",
+        sshOptions: JSON.stringify({ agentForwarding: true }),
+      } as never,
+    });
+    expect(JSON.parse(old.sshOptions as string).agentAsk).toBeUndefined();
+  });
+
+  it.each([
+    ["with overrides", { defaultOverrides: { core: ["username"] } }],
+    ["without overrides", { username: "root" }],
+  ])(
+    "keeps the careful mark on a save from an old client %s",
+    async (_, body) => {
+      const columns: Record<string, unknown> = { username: "root" };
+      const overrides = await applyHostDefaultsToWrite({
+        ownerId: "u1",
+        hostId: 5,
+        columns,
+        body,
+        stored: {
+          id: 5,
+          userId: "u1",
+          username: "root",
+          careful: true,
+          defaultOverrides: JSON.stringify({ core: ["careful"] }),
+        } as never,
+      });
+      expect(overrides.core).toContain("careful");
+      expect(columns.careful ?? true).toBe(true);
+    },
+  );
+
+  it("takes the careful mark off when a client that knows it says so", async () => {
+    const stored = {
+      id: 5,
+      userId: "u1",
+      careful: true,
+      defaultOverrides: JSON.stringify({ core: ["careful"] }),
+    } as never;
+    const off: Record<string, unknown> = { careful: false };
+    await applyHostDefaultsToWrite({
+      ownerId: "u1",
+      hostId: 5,
+      columns: off,
+      body: { careful: false, defaultOverrides: { core: ["careful"] } },
+      stored,
+    });
+    expect(off.careful).toBe(false);
   });
 
   it("inherits what a create leaves out, and keeps what it sets", async () => {

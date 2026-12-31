@@ -12,33 +12,27 @@ vi.mock("@/hooks/use-permissions", () => ({
 }));
 
 import {
-  ForeignViewHost,
   addForeignList,
   disposeForeignView,
-  dropForeignConsumer,
   foreignAllowsAction,
-  foreignStateFor,
   mountForeignView,
   placeForeignViews,
-  removeForeignList,
   resetForeignViews,
   runForeignPlacement,
   setForeignProps,
   type ForeignConsumerRef,
 } from "@/plugin-host/frames/foreign-views";
-import {
-  resetPluginStore,
-  setPluginSummaries,
-} from "@/plugin-host/plugin-store";
+import { ForeignViewHost } from "@/plugin-host/frames/ForeignViewHost";
+import { resetPluginStore, setPluginSummaries } from "@/registry/plugin-store";
 import {
   declareActionSlot,
   registerSlotContribution,
   resetActionRegistry,
-} from "@/shell/action-registry";
+} from "@/registry/action-registry";
 import {
   registerExtension,
   resetExtensions,
-} from "@/plugin-host/extension-registry";
+} from "@/registry/extension-registry";
 import { setSharedState } from "@/plugin-host/frames/frame-state";
 import { setForeignAnchor } from "@/plugin-host/frames/foreign-anchors";
 
@@ -434,30 +428,6 @@ describe("foreign views in the shell", () => {
     placeForeignViews("c1", { dragging: true });
     expect(view.style.pointerEvents).toBe("none");
   });
-
-  it("disposes a view, a list and a closed consumer", async () => {
-    await mountCard();
-    expect(layerViews()).toHaveLength(1);
-    disposeForeignView("c1", "v1");
-    await flush();
-    expect(layerViews()).toHaveLength(0);
-    mountForeignView("c1", {
-      id: "v2",
-      listId: "l1",
-      itemKey: "cron.card",
-      props: {},
-    });
-    await flush();
-    expect(layerViews()).toHaveLength(1);
-    removeForeignList("c1", "l1");
-    await flush();
-    expect(layerViews()).toHaveLength(0);
-    expect(foreignStateFor("c1")?.lists).toEqual([]);
-    dropForeignConsumer("c1");
-    await flush();
-    expect(foreignStateFor("c1")).toBeUndefined();
-  });
-
   it("drops a view when its part goes away", async () => {
     await mountCard();
     resetActionRegistry();

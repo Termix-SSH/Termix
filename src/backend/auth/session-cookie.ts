@@ -12,7 +12,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { isSecureRequest } from "../http/security-headers.js";
 
-export const SESSION_COOKIE = "jwt";
+const SESSION_COOKIE = "jwt";
 const HOST_PREFIX = "__Host-";
 
 /** Cookies that get the prefix. */

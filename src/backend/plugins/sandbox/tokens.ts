@@ -21,7 +21,7 @@ export interface ActorGrant {
   expiresAt: number;
 }
 
-export interface TokenStoreOptions {
+interface TokenStoreOptions {
   now?: () => number;
   /** Default lifetime; a request token is revoked as soon as it ends. */
   ttlMs?: number;

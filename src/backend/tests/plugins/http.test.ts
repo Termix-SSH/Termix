@@ -18,7 +18,7 @@ const state = vi.hoisted(() => ({
   granted: new Set<string>(["network:serve"]),
 }));
 
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   pluginLogger: {
     debug: vi.fn(),
     info: vi.fn(),
@@ -35,7 +35,7 @@ vi.mock("../../utils/logger.js", () => ({
   },
 }));
 
-vi.mock("../../utils/auth-manager.js", () => ({
+vi.mock("../../auth/auth-manager.js", () => ({
   AuthManager: {
     getInstance: () => ({
       createAuthMiddleware:
@@ -71,11 +71,12 @@ vi.mock("../../plugins/permissions.js", () => ({
   ) => declared.includes(capability) && state.granted.has(capability),
 }));
 
-vi.mock("../../utils/audit-logger.js", () => ({ logAudit: vi.fn() }));
+vi.mock("../../audit/audit-logger.js", () => ({ logAudit: vi.fn() }));
 
 const http = await import("../../plugins/http.js");
+const { resetRateLimits } = await import("../../http/rate-limit.js");
 const { mountPluginApi } =
-  await import("../../database/routes/plugin-api-routes.js");
+  await import("../../plugins/routes/plugin-api-routes.js");
 
 function manifest(overrides: Record<string, unknown> = {}) {
   return {
@@ -315,6 +316,36 @@ describe("ctx.http authentication", () => {
     expect((await fetch(`${root}/chooserx/a`)).status).toBe(401);
   });
 
+  it("leaves a built-in feature's proxied page its raw body, and parses the rest", async () => {
+    const router = http.createPluginRouter({
+      manifest: manifest(),
+      options: { public: ["/page/*", "/hook"] },
+      reportError: () => {},
+      builtIn: true,
+    });
+    router.post("/page/a", async (req, res) => {
+      const chunks: Buffer[] = [];
+      for await (const chunk of req) chunks.push(chunk as Buffer);
+      res.json({ raw: Buffer.concat(chunks).toString() });
+    });
+    router.post("/hook", (req, res) => res.json({ parsed: req.body }));
+    router.post("/mine", (req, res) => res.json({ parsed: req.body }));
+
+    const base = await startServer();
+    const send = async (path: string, headers = {}) =>
+      (
+        await fetch(`${base}/plugin-api/sample-plugin${path}`, {
+          method: "POST",
+          headers: { "content-type": "application/json", ...headers },
+          body: '{ "a": 1 }',
+        })
+      ).json();
+
+    expect(await send("/page/a")).toEqual({ raw: '{ "a": 1 }' });
+    expect(await send("/hook")).toEqual({ parsed: { a: 1 } });
+    expect(await send("/mine", authed)).toEqual({ parsed: { a: 1 } });
+  });
+
   it("gives the plugin the user core authenticated, not one the caller named", async () => {
     const router = http.createPluginRouter({
       manifest: manifest(),
@@ -369,6 +400,19 @@ describe("ctx.http capability", () => {
       headers: authed,
     });
     expect(response.status).toBe(403);
+  });
+});
+
+describe("a running plugin without routes", () => {
+  it("answers 404, so apps know this server has none", async () => {
+    http.setPluginInstalledCheck((id) => id === "no-routes");
+    const base = await startServer();
+    const ask = async () =>
+      (await fetch(`${base}/plugin-api/no-routes/thing`, { headers: authed }))
+        .status;
+    expect(await ask()).toBe(503);
+    http.setPluginWakeHook(async () => true);
+    expect(await ask()).toBe(404);
   });
 });
 
@@ -467,7 +511,7 @@ describe("ctx.http streaming", () => {
 
 describe("public route rate limit", () => {
   afterEach(() => {
-    http.resetPublicRateLimits();
+    resetRateLimits();
     delete process.env.TERMIX_PLUGIN_PUBLIC_RATE_LIMIT;
   });
 
@@ -488,9 +532,9 @@ describe("public route rate limit", () => {
         http.overPublicRateLimit("proxy", "ip", 0, limit),
       ).filter(Boolean).length;
     expect(hits(500, 500)).toBe(0);
-    http.resetPublicRateLimits();
+    resetRateLimits();
     expect(hits(50_000, 10_001)).toBe(1);
-    http.resetPublicRateLimits();
+    resetRateLimits();
     process.env.TERMIX_PLUGIN_PUBLIC_RATE_LIMIT = "2";
     expect(hits(500, 3)).toBe(1);
   });
@@ -507,7 +551,8 @@ describe("bodies sent on to a plugin process", () => {
   // The router gives every request req.body = {}, so the bridge must still
   // stream a body no parser read instead of sending that empty object.
   async function seen(init: RequestInit) {
-    const { streamsBody } = await import("../../plugins/sandbox/bridge.js");
+    const { streamsBody } =
+      await import("../../plugins/sandbox/http-headers.js");
     const router = http.createPluginRouter({
       manifest: manifest(),
       reportError: () => {},

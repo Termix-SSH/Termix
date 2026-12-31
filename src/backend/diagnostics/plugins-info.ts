@@ -2,10 +2,10 @@
  * Every installed plugin as the server sees it: saved state, loader state,
  * its process and recent errors. Errors are masked.
  */
-import { redactText } from "../utils/logger.js";
+import { redactText } from "../logging/logger.js";
 import { hasDiagnosticsSection } from "./sections.js";
 
-export interface PluginDiagnostics {
+interface PluginDiagnostics {
   id: string;
   version: string;
   source: string | null;
@@ -37,7 +37,7 @@ export async function describePlugins(): Promise<{
 }> {
   const { createCurrentPluginRepository } =
     await import("../database/repositories/factory.js");
-  const { getPluginRuntime } = await import("../plugins/index.js");
+  const { getPluginRuntime } = await import("../plugins/runtime.js");
   const { getSandboxSupervisor } =
     await import("../plugins/sandbox/supervisor.js");
 
@@ -52,7 +52,20 @@ export async function describePlugins(): Promise<{
     statuses = [];
   }
   const processes = new Map(statuses.map((s) => [s.pluginId, s]));
-  const ids = new Set([...records.map((r) => r.id), ...live.keys()]);
+  const { isRetiredLookRecord } = await import("../plugins/install-checks.js");
+  // Old layout and theme plugins are refused at load and never run, so a
+  // saved error from them is not a problem worth reporting.
+  const retired = (record: (typeof records)[number]): boolean => {
+    try {
+      return isRetiredLookRecord(record.id, JSON.parse(record.manifestJson));
+    } catch {
+      return false;
+    }
+  };
+  const ids = new Set([
+    ...records.filter((r) => live.has(r.id) || !retired(r)).map((r) => r.id),
+    ...live.keys(),
+  ]);
 
   const plugins = [...ids].sort().map((id): PluginDiagnostics => {
     const record = records.find((r) => r.id === id);
@@ -103,11 +116,14 @@ export async function describePlugins(): Promise<{
     };
   });
 
-  const skipped = loader.skipped().map((entry) => ({
-    id: entry.id,
-    version: entry.version,
-    error: clean(entry.error) ?? "",
-  }));
+  const skipped = loader
+    .skipped()
+    .filter((entry) => !entry.layouts?.length && !entry.themes?.length)
+    .map((entry) => ({
+      id: entry.id,
+      version: entry.version,
+      error: clean(entry.error) ?? "",
+    }));
 
   return { plugins, skipped };
 }

@@ -217,6 +217,18 @@ describe("connectRemoteDatabase", () => {
       uri: "mysql://db/termix",
       connectionLimit: 12,
       connectTimeout: DEFAULT_CONNECTION_TIMEOUT_MS,
+      allowPublicKeyRetrieval: true,
     });
+  });
+
+  it("never asks MySQL for its public key when TLS is on", async () => {
+    await connectRemoteDatabase("mysql", {
+      [DATABASE_URL_ENV]: "mysql://db/termix",
+      [DATABASE_SSL_ENV]: "require",
+    });
+
+    const config = mockState.mysqlCreatePoolSpy.mock.lastCall![0];
+    expect(config.ssl).toEqual({ rejectUnauthorized: true });
+    expect(config).not.toHaveProperty("allowPublicKeyRetrieval");
   });
 });

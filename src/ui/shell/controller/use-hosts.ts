@@ -1,9 +1,14 @@
+import { hostsChanged } from "@/lib/change-events";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Host, HostFolder } from "@/types/ui-types";
-import { getSSHFolders, getSSHHosts } from "@/main-axios";
+import { getSSHFolders } from "@/api/credentials-api";
+import { getSSHHosts } from "@/api/ssh-host-management-api";
+import { userEventsClient } from "@/api/user-events";
 import { sshHostToHost } from "@/sidebar/HostManagerData";
 import { buildHostTree } from "@/sidebar/build-host-tree";
-import { setShellHosts } from "@/plugin-host/shell-bridge";
+import { setShellHosts } from "@/registry/shell-bridge";
+import { setHostColors } from "@/sidebar/host-colors";
+import { setCarefulHosts } from "@/lib/careful-hosts";
 
 /** The saved hosts and their folder tree, kept fresh on change events. */
 export function useHostList() {
@@ -27,6 +32,8 @@ export function useHostList() {
       if (request !== requestRef.current) return;
       const converted = raw.map(sshHostToHost);
       setList(converted);
+      setHostColors(raw, folders);
+      setCarefulHosts(raw);
       const folderMeta = new Map<
         string,
         {
@@ -65,13 +72,20 @@ export function useHostList() {
     const onHostsChanged = () => {
       void reload();
     };
-    window.addEventListener("termix:hosts-changed", onHostsChanged);
-    window.addEventListener("ssh-hosts:changed", onHostsChanged);
-    window.addEventListener("hosts:refresh", onHostsChanged);
+    const leave = hostsChanged.subscribe(onHostsChanged);
+    // The server changed hosts by itself, like a source that synced.
+    const events = userEventsClient();
+    const off = events.on("hosts-changed", onHostsChanged);
+    // A change made while the stream was down was not heard.
+    let missed = false;
+    const offStatus = events.onStatus((up) => {
+      if (up && missed) onHostsChanged();
+      missed = !up;
+    });
     return () => {
-      window.removeEventListener("termix:hosts-changed", onHostsChanged);
-      window.removeEventListener("ssh-hosts:changed", onHostsChanged);
-      window.removeEventListener("hosts:refresh", onHostsChanged);
+      off();
+      offStatus();
+      leave();
     };
   }, [reload]);
 

@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore } from "react";
 
 /**
@@ -24,12 +25,12 @@ export function createRegistry<T extends { id: string }>(
   sort?: (a: T, b: T) => number,
 ): Registry<T> {
   const items = new Map<string, T>();
-  const listeners = new Set<() => void>();
+  const listeners = createListeners();
   let snapshot: T[] | null = null;
 
   const emit = () => {
     snapshot = null;
-    for (const listener of listeners) listener();
+    listeners.emit();
   };
 
   const list = () => {
@@ -38,13 +39,6 @@ export function createRegistry<T extends { id: string }>(
       if (sort) snapshot.sort(sort);
     }
     return snapshot;
-  };
-
-  const subscribe = (listener: () => void) => {
-    listeners.add(listener);
-    return () => {
-      listeners.delete(listener);
-    };
   };
 
   return {
@@ -63,8 +57,8 @@ export function createRegistry<T extends { id: string }>(
     },
     get: (id) => items.get(id),
     list,
-    subscribe,
-    useList: () => useSyncExternalStore(subscribe, list, list),
+    subscribe: listeners.subscribe,
+    useList: () => useSyncExternalStore(listeners.subscribe, list, list),
     reset() {
       items.clear();
       emit();

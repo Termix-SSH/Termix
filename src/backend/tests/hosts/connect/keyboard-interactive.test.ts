@@ -142,4 +142,46 @@ describe("prompt handler", () => {
     );
     expect(responses).toEqual([""]);
   });
+
+  it("asks for everything the saved password does not answer", async () => {
+    const ask = vi.fn(async ({ prompt }: { prompt?: string }) =>
+      prompt === "Office: " ? " Berlin" : "42",
+    );
+    const listener = createPromptKeyboardInteractiveHandler(host, {
+      ask,
+    } as never);
+    const prompts = [
+      { prompt: "Employee number: ", echo: true },
+      { prompt: "Password: ", echo: false },
+      { prompt: "Office: ", echo: true },
+    ];
+    const responses = await new Promise<string[]>((resolve) =>
+      listener("", "", "", prompts, resolve),
+    );
+    expect(responses).toEqual(["42", "pw", " Berlin"]);
+  });
+
+  it("asks for the new password when the saved one expired", async () => {
+    const ask = vi.fn(async () => "n3xt");
+    const listener = createPromptKeyboardInteractiveHandler(host, {
+      ask,
+    } as never);
+    const answer = (prompt: string) =>
+      new Promise<string[]>((resolve) =>
+        listener("", "", "", [{ prompt, echo: false }], resolve),
+      );
+    expect(await answer("Password: ")).toEqual(["pw"]);
+    expect(await answer("Current password: ")).toEqual(["pw"]);
+    expect(await answer("(current) UNIX password: ")).toEqual(["pw"]);
+    expect(await answer("ann@new-york's password: ")).toEqual(["pw"]);
+    expect(ask).not.toHaveBeenCalled();
+    for (const prompt of [
+      "New password: ",
+      "Enter new UNIX password: ",
+      "Retype new password: ",
+      "Re-enter password: ",
+    ])
+      expect(await answer(prompt)).toEqual(["n3xt"]);
+    expect(ask).toHaveBeenCalledTimes(4);
+  });
 });

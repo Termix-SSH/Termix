@@ -14,12 +14,12 @@ import {
 } from "../../../database/db/schema.js";
 import { FieldResealRepository } from "../../../database/repositories/field-reseal-repository.js";
 import { protocolAuthRecordId } from "../../../database/repositories/host-protocol-auth-repository.js";
-import { FieldCrypto } from "../../../utils/field-crypto.js";
+import { FieldCrypto } from "../../../crypto/field-crypto.js";
 import { resealFields } from "../../../upgrade/field-reseal-migration.js";
 import {
   sharedCredentialSecretRecordId,
   sharedHostSecretRecordId,
-} from "../../../utils/sealed-record-ids.js";
+} from "../../../crypto/sealed-record-ids.js";
 
 // Large enough to cross many batches; FIELD_RESEAL_ROWS raises it locally.
 const ROWS = Number(process.env.FIELD_RESEAL_ROWS || 1200);

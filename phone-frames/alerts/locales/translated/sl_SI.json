@@ -1,0 +1,240 @@
+{
+  "nav": {
+    "alerts": "Opozorila"
+  },
+  "permissions": {
+    "use": {
+      "title": "Uporaba opozoril",
+      "description": "Prejemajte opozorila v predalu za prejeta in jih pošiljajte na svoje kanale."
+    }
+  },
+  "settings": {
+    "group": {
+      "general": "Splošno",
+      "email": "E-pošta",
+      "mobile": "Mobilna aplikacija"
+    },
+    "mobileHint": "Telefon, povezan iz aplikacije Termix. V nastavitvah aplikacije ga lahko izklopite ali spremenite, katere obvestila bo prejemal.",
+    "admin": {
+      "announcements": {
+        "label": "Obvestila Termix",
+        "description": "Prikaži novice ekipe Termix, kot so varnostna obvestila in izdaje, v predalu za prejeta vseh uporabnikov."
+      },
+      "retentionDays": {
+        "label": "Shranjevanje opozoril (v dneh)",
+        "description": "Starejša opozorila se izbrišejo iz predalov za prejeta vseh uporabnikov."
+      },
+      "smtpHost": {
+        "label": "SMTP strežnik",
+        "description": "Potreben za e-poštne kanale. Pustite prazno, da onemogočite e-pošto.",
+        "placeholder": "smtp.example.com"
+      },
+      "smtpPort": {
+        "label": "SMTP vrat",
+        "description": "Običajno 587 s STARTTLS ali 465 s TLS."
+      },
+      "smtpSecure": {
+        "label": "Uporaba TLS od začetka",
+        "description": "Vklopite za vrat 465. Izključite za 587, ki samodejno nadgradi na TLS."
+      },
+      "smtpUser": {
+        "label": "SMTP uporabniško ime",
+        "description": "Pustite prazno, če strežnik ne zahteva prijave."
+      },
+      "smtpPassword": {
+        "label": "SMTP geslo",
+        "description": "Shranjeno šifrirano."
+      },
+      "smtpFrom": {
+        "label": "Naslov pošiljatelja",
+        "description": "Naslov, s katerega prihajajo opozorila.",
+        "placeholder": "Termix <alerts@example.com>"
+      }
+    },
+    "user": {
+      "popups": {
+        "label": "Skočna okna opozoril",
+        "description": "Katera nova opozorila se prikažejo kot skočna okna med uporabo Termix. Vsa se vedno shranijo v predal za prejeta.",
+        "all": "Vsa opozorila",
+        "warning": "Opozorila in kritična",
+        "critical": "Samo kritična",
+        "off": "Brez"
+      },
+      "alwaysShowActions": {
+        "label": "Vedno prikaži gumbe",
+        "description": "Gumbe pod vsakim opozorilom, kanalom in pravilom prikaži vedno. Izključite, da se prikažejo le ob drsenju miške."
+      }
+    }
+  },
+  "sections": {
+    "inbox": "Predal za prejeta",
+    "channels": "Kanali",
+    "rules": "Pravila dostave"
+  },
+  "severity": {
+    "info": "Informacija",
+    "success": "Uspešno",
+    "warning": "Opozorilo",
+    "critical": "Kritično"
+  },
+  "inbox": {
+    "sourceTermix": "Termix",
+    "openLink": "Odpri",
+    "view": "Prikaži",
+    "viewInInbox": "Prikaži v predalu za prejeta",
+    "close": "Zapri",
+    "unread": "Neprebrano",
+    "deliveryFailed_one": "{{count}} kanal ni uspel",
+    "deliveryFailed_two": "{{count}} kanala nista uspela",
+    "deliveryFailed_few": "{{count}} kanali niso uspeli",
+    "deliveryFailed_other": "{{count}} kanalov ni uspelo",
+    "markRead": "Označi kot prebrano",
+    "markUnread": "Označi kot neprebrano",
+    "markAllRead": "Označi vse kot prebrano",
+    "delete": "Izbriši",
+    "clearRead": "Izbriši prebrana opozorila",
+    "cleared_one": "Izbrisano {{count}} opozorilo",
+    "cleared_two": "Izbrisana {{count}} opozorila",
+    "cleared_few": "Izbrisanih {{count}} opozoril",
+    "cleared_other": "Izbrisanih {{count}} opozoril",
+    "filterAll": "Vse",
+    "filterUnread": "Neprebrano",
+    "anySeverity": "Kakršna koli resnost",
+    "anySource": "Kakršen koli vir",
+    "openAll": "Odpri v zavihku",
+    "empty": "Še ni opozoril.",
+    "emptyUnread": "Ste pregledali vse.",
+    "loadMore": "Naloži več",
+    "deleteConfirm": "Izbrišete opozorilo {{title}}?",
+    "clearReadConfirm": "Izbrišem vse prebrane opozorila?",
+    "search": "Išči opozorila",
+    "noMatches": "Nobeno opozorilo ne ustreza iskanju."
+  },
+  "channels": {
+    "intro": "Kanali so destinacije za opozorila zunaj Termixa. Pravila dostave določajo, katera opozorila jih uporabljajo.",
+    "add": "Dodaj kanal",
+    "edit": "Uredi kanal",
+    "test": "Pošlji preizkus",
+    "testSent": "Preizkusno opozorilo poslano",
+    "testFailed": "Preizkus ni uspel: {{error}}",
+    "deleteConfirm": "Izbrišem kanal \"{{name}}\"?",
+    "deleted": "Kanal izbrisan",
+    "empty": "Še ni kanalov.",
+    "enabled": "Omogočeno",
+    "needsSave": "Ta kanal je treba ponovno odpreti in shraniti, preden lahko pošilja.",
+    "name": "Ime",
+    "nameRequired": "Ime je obvezno",
+    "type": "Vrsta",
+    "types": {
+      "webhook": "Webhook",
+      "ntfy": "ntfy",
+      "discord": "Discord",
+      "telegram": "Telegram",
+      "slack": "Slack",
+      "teams": "Teams",
+      "gotify": "Gotify",
+      "pushover": "Pushover",
+      "matrix": "Matrix",
+      "email": "E-pošta"
+    },
+    "emailUnavailable": "E-pošta zahteva strežnik SMTP, ki ga skrbnik nastavi v nastavitvah opozoril.",
+    "webhookUrl": "URL",
+    "webhookHint": "Za vsako opozorilo prejme telo v formatu JSON.",
+    "method": "Metoda",
+    "headers": "Glave",
+    "headersHint": "Po ena na vrstico, v obliki Ime: vrednost. Shranjena vrednost je skrita; pustite prazno, da jo ohranite.",
+    "savedKeep": "Shranjeno. Pustite prazno, da ga ohranite",
+    "savedUrl": "Shranjeno za {{origin}}. Pustite prazno, da ga ohranite",
+    "bodyTemplate": "Predloga vsebine (izbirno)",
+    "bodyTemplateHint": "Vaša lastna JSON vsebina, za storitve, kot je Mattermost. Vrednosti postavite v narekovaje: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Prazno polje pošlje standardno vsebino.",
+    "telegramToken": "Žeton bot-a",
+    "telegramTokenHint": "Ustvarite bot pri BotFatherju v Telegramu in prilepite žeton, ki vam ga da.",
+    "telegramChat": "ID klepeta",
+    "telegramChatHint": "Klepet, skupina ali kanal, v katerega želite objaviti, npr. -1001234567890 ali @mojkanal. Najprej dodajte bot v ta klepet.",
+    "ntfyServer": "URL strežnika",
+    "ntfyTopic": "Tema",
+    "ntfyToken": "Žeton za dostop (neobvezno)",
+    "slackUrl": "URL Slack webhooka",
+    "slackHint": "V delovno okolje Slack dodajte aplikacijo Incoming Webhooks in izberite kanal.",
+    "teamsUrl": "URL Teams workflowa",
+    "teamsHint": "V kanalu Teams dodajte delovni tok »Post to a channel when a webhook request is received« in prilepite njegov URL.",
+    "gotifyServer": "URL strežnika",
+    "gotifyToken": "Žeton aplikacije",
+    "gotifyTokenHint": "V Gotify pod Aplikacije ustvarite aplikacijo in prilepite njen žeton.",
+    "pushoverToken": "Žeton aplikacije",
+    "pushoverTokenHint": "Na pushover.net ustvarite aplikacijo in prilepite njen API žeton.",
+    "pushoverUser": "Ključ uporabnika ali skupine",
+    "pushoverUserHint": "Prikazano na nadzorni plošči pushover.net.",
+    "matrixServer": "URL domačega strežnika",
+    "matrixRoom": "ID sobe",
+    "matrixRoomHint": "Nastavitve sobe, Napredno, kot !abcdef:matrix.org. Najprej povabite račun bot v sobo.",
+    "matrixToken": "Dostopni žeton",
+    "matrixTokenHint": "Dostopni žeton računa, ki objavlja. Uporabite ločen račun bot.",
+    "discordUrl": "URL webhoka za Discord",
+    "discordHint": "Iz nastavitev kanala v Discordu, pod Integracije.",
+    "discordUsername": "Prikazno ime (neobvezno)",
+    "discordAvatar": "URL avatarka (neobvezno)",
+    "emailTo": "Pošlji na",
+    "emailHint": "Več naslovov ločite z vejicami.",
+    "privateNetwork": "Dovoli naslov zasebnega omrežja",
+    "privateNetworkHint": "Deluje le za goste, ki jih skrbnik dovoli na seznamu zasebnih končnih točk."
+  },
+  "rules": {
+    "intro": "Pravilo dostave pošlje ujemajoča se opozorila na vaše kanale. Opozorila ostanejo tudi v predalu za prejeta.",
+    "add": "Dodaj pravilo",
+    "edit": "Uredi pravilo",
+    "empty": "Še ni pravil, zato se opozorila pojavijo le v predalu za prejeta.",
+    "needChannel": "Najprej dodajte kanal.",
+    "enabled": "Omogočeno",
+    "name": "Ime",
+    "nameRequired": "Ime je obvezno",
+    "match": "Opozorila za pošiljanje",
+    "matchHint": "* za vse, automations.* za vse iz avtomatizacij ali eno točno vrsto.",
+    "minSeverity": "Vsaj",
+    "channels": "Pošlji na",
+    "channelRequired": "Izberite vsaj en kanal",
+    "deleteConfirm": "Izbrišem pravilo \"{{name}}\"?",
+    "everything": "Vse",
+    "summary": "{{match}}, {{severity}} ali višje, na {{channels}}"
+  },
+  "actions": {
+    "cancel": "Prekliči",
+    "save": "Shrani",
+    "delete": "Izbriši"
+  },
+  "widget": {
+    "name": "Viri opozoril",
+    "description": "Vaša najnovejša opozorila z možnostjo hitrega označevanja kot prebranih",
+    "maxItems": "Največ elementov",
+    "showRead": "Prikaži prebrane opozorila",
+    "allClear": "Vse v redu",
+    "loading": "Nalaganje..."
+  },
+  "plugin": {
+    "name": "Opozorila",
+    "description": "En sam prejemnik za vsa opozorila v Termixu, s pošiljanjem na spletne kljuke, ntfy, Discord in e-pošto."
+  },
+  "alertSettings": {
+    "title": "Nastavitve opozoril",
+    "display": "Prikaz"
+  },
+  "card": {
+    "title": "Opozorila",
+    "denied": "Opozoril ne morete videti."
+  },
+  "operations": {
+    "unread": {
+      "title": "Neprebrana opozorila"
+    },
+    "send": {
+      "title": "Pošlji mi opozorilo",
+      "alertTitle": "Naslov",
+      "body": "Sporočilo",
+      "severity": "Resnost",
+      "info": "Informacija",
+      "success": "Uspešno",
+      "warning": "Opozorilo",
+      "critical": "Kritično"
+    }
+  }
+}

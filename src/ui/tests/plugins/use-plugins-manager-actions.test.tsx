@@ -1,3 +1,4 @@
+import type { UpdateAllResult } from "@/api/plugins-api";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -31,7 +32,9 @@ const api = vi.hoisted(() => ({
   deletePluginData: vi.fn(async () => ({})),
   retryPlugin: vi.fn(async () => ({})),
   updatePlugin: vi.fn(async () => ({})),
-  updateAllPlugins: vi.fn(async () => ({
+  switchPluginRegistry: vi.fn(async () => ({})),
+  setRegistryEnabled: vi.fn(async () => ({})),
+  updateAllPlugins: vi.fn(async (): Promise<UpdateAllResult> => ({
     updated: [],
     needsReview: [],
     failed: [],
@@ -42,7 +45,8 @@ vi.mock("@/api/plugins-api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/api/plugins-api")>()),
   ...api,
 }));
-vi.mock("@/components/surface/surface-scope", () => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => vi.fn(async () => confirmAnswer.value),
 }));
 vi.mock("react-i18next", () => ({
@@ -144,7 +148,6 @@ describe("turning plugins off and on", () => {
     const { result } = await ready();
     for (const [code, key] of [
       ["MANAGED_BY_SERVER", "plugins.manager.errors.managedByServer"],
-      ["DEFAULT_LOOK", "plugins.manager.errors.defaultLook"],
       ["HAS_DEPENDENTS", "plugins.manager.errors.hasDependents"],
       ["OTHER", "plugins.manager.errors.state"],
     ]) {
@@ -248,7 +251,10 @@ describe("install, uninstall and data", () => {
   it("updates everything and reports each failure", async () => {
     const { result } = await ready();
     api.updateAllPlugins.mockResolvedValueOnce({
-      updated: ["a", "b"],
+      updated: [
+        { id: "a", version: "2.0.0" },
+        { id: "b", version: "2.0.0" },
+      ],
       needsReview: [],
       failed: [{ id: "sample-plugin", error: "boom" }],
     });
@@ -334,5 +340,128 @@ describe("install, uninstall and data", () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(result.current.consent).toBeNull();
     expect(api.updatePlugin).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("switching to a new maintainer", () => {
+  const adoption = {
+    registryId: "community",
+    repository: "https://github.com/someone/Plugin-Sample",
+    developer: "someone",
+    version: "2.0.0",
+    capabilities: ["kv:own", "ssh:connect"],
+    active: false,
+  };
+
+  function listing(
+    overrides: Record<string, unknown> = {},
+    ids = ["official"],
+  ) {
+    api.getPluginRegistry.mockResolvedValue({
+      plugins: [
+        {
+          id: "sample-plugin",
+          name: "Sample",
+          description: "",
+          author: "Termix",
+          category: "",
+          versions: [],
+          latestVersion: "1.0.0",
+          installed: true,
+          installedVersion: "1.0.0",
+          updateAvailable: false,
+          addedCapabilities: [],
+          pinnedVersion: null,
+          autoUpdate: false,
+          bundled: false,
+          downloads: null,
+          maintained: false,
+          adoption,
+          ...overrides,
+        },
+      ],
+      managedByServer: false,
+      registry: { error: null, lastCheckedAt: "now" },
+      registries: ids.map((id) => ({ id })),
+    });
+  }
+
+  it("asks with the new capabilities, turns community on, then switches", async () => {
+    listing();
+    const { result } = await ready();
+    act(() => result.current.requestSwitch(result.current.plugins[0]));
+    expect(result.current.consent).toMatchObject({
+      mode: "switch",
+      version: "2.0.0",
+      capabilities: ["ssh:connect"],
+      switchTo: {
+        registryId: "community",
+        back: false,
+        turnsOnCommunity: true,
+      },
+    });
+    await act(() => result.current.confirmConsent());
+    expect(api.setRegistryEnabled).toHaveBeenCalledWith("community", true);
+    expect(api.switchPluginRegistry).toHaveBeenCalledWith("sample-plugin", {
+      registryId: "community",
+      acceptCapabilities: true,
+      capabilities: ["ssh:connect"],
+    });
+    expect(toasts.success).toHaveBeenCalled();
+  });
+
+  it("goes back to official and asks again when the server finds new capabilities", async () => {
+    listing({ adoption: { ...adoption, active: true } }, [
+      "official",
+      "community",
+    ]);
+    const { result } = await ready();
+    api.switchPluginRegistry.mockRejectedValueOnce(
+      fail("CAPABILITIES_ADDED", { capabilities: ["notify:send"] }),
+    );
+    act(() => result.current.requestSwitch(result.current.plugins[0]));
+    expect(result.current.consent?.switchTo).toMatchObject({
+      registryId: "official",
+      back: true,
+      turnsOnCommunity: false,
+    });
+    await act(() => result.current.confirmConsent());
+    expect(api.setRegistryEnabled).not.toHaveBeenCalled();
+    expect(api.switchPluginRegistry).toHaveBeenCalledWith("sample-plugin", {
+      registryId: "official",
+      acceptCapabilities: false,
+      capabilities: undefined,
+    });
+    await waitFor(() =>
+      expect(result.current.consent?.capabilities).toEqual(["notify:send"]),
+    );
+  });
+
+  it("explains a refused switch back", async () => {
+    listing({ adoption: { ...adoption, active: true } }, [
+      "official",
+      "community",
+    ]);
+    const { result } = await ready();
+    api.switchPluginRegistry.mockRejectedValueOnce(
+      fail("NEWER_DATA", { migrations: ["0002_more"] }),
+    );
+    act(() => result.current.requestSwitch(result.current.plugins[0]));
+    await act(() => result.current.confirmConsent());
+    expect(toasts.error).toHaveBeenCalledWith(
+      "plugins.manager.errors.newerData",
+    );
+  });
+
+  it("installs their copy when the plugin is not installed yet", async () => {
+    api.getPlugins.mockResolvedValue([]);
+    listing({ installed: false, installedVersion: null });
+    const { result } = await ready();
+    act(() => result.current.requestSwitch(result.current.plugins[0]));
+    await act(() => result.current.confirmConsent());
+    expect(api.installPlugin).toHaveBeenCalledWith("sample-plugin", {
+      registryId: "community",
+      capabilities: ["kv:own", "ssh:connect"],
+    });
   });
 });

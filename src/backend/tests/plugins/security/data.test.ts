@@ -13,18 +13,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   collectOwnedIndexes,
   findUnownedTableWrites,
-} from "@termix-ssh/plugin-sdk/ddl";
+} from "../../../plugins/sdk/ddl.js";
 
 const state = vi.hoisted(() => ({
   db: null as unknown,
   deleted: [] as string[],
 }));
 
-vi.mock("../../../utils/logger.js", () => {
+vi.mock("../../../logging/logger.js", () => {
   const log = { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() };
   return { pluginLogger: log };
 });
-vi.mock("../../../database/db/index.js", () => ({
+vi.mock("../../../database/db/connection.js", () => ({
   getDb: () => state.db,
 }));
 vi.mock("../../../database/db/dialect.js", () => ({

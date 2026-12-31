@@ -73,10 +73,135 @@
         "name": "authz-copy"
       }
     },
+    "POST /credentials/keys/generate": {
+      "access": "user",
+      "permission": "credentials.create",
+      "body": {
+        "type": "ssh-ed25519"
+      }
+    },
+    "POST /credentials/keys/public": {
+      "access": "user",
+      "permission": "credentials.view",
+      "note": "Reads a key the caller sends; touches no stored data"
+    },
+    "POST /credentials/generate-key-pair": {
+      "access": "user",
+      "permission": "credentials.create",
+      "body": {
+        "keyType": "ssh-ed25519"
+      }
+    },
+    "POST /credentials/generate-public-key": {
+      "access": "user",
+      "permission": "credentials.view",
+      "note": "Reads a key the caller sends; touches no stored data"
+    },
+    "POST /credentials/:id/deploy": {
+      "access": "user",
+      "permission": "credentials.view",
+      "resource": {
+        "kind": "credential",
+        "min": "use"
+      },
+      "note": "Also needs connect access to body.hostId",
+      "body": {
+        "hostId": "{{host}}"
+      },
+      "destructive": true
+    },
     "GET /credentials/:id/hosts": {
       "access": "user",
       "permission": "credentials.view",
       "note": "Lists only the caller's own hosts that use this credential id"
+    },
+    "GET /credentials/health": {
+      "access": "user",
+      "permission": "credentials.view",
+      "note": "Checks only the caller's own credentials and hosts"
+    },
+    "POST /credentials/:id/test/:hostId": {
+      "access": "user",
+      "permission": "credentials.view",
+      "resource": {
+        "kind": "credential",
+        "min": "use"
+      },
+      "note": "Also needs hosts.view, and hostId must be the caller's own host",
+      "destructive": true
+    },
+    "GET /credentials/changes": {
+      "access": "user",
+      "permission": ["credentials.edit", "hosts.edit"],
+      "note": "Only the caller's own changes, never a secret"
+    },
+    "GET /credentials/changes/:changeId": {
+      "access": "user",
+      "permission": ["credentials.edit", "hosts.edit"],
+      "resource": { "kind": "credential-change" },
+      "params": { "changeId": "=no-such-change" },
+      "allowed": "any",
+      "note": "Someone else's change is a 404"
+    },
+    "POST /credentials/changes/:changeId/continue": {
+      "access": "user",
+      "permission": ["credentials.edit", "hosts.edit"],
+      "resource": { "kind": "credential-change" },
+      "params": { "changeId": "=no-such-change" },
+      "allowed": "any",
+      "note": "Someone else's change is a 404. Needs a fresh check"
+    },
+    "POST /credentials/changes/:changeId/stop": {
+      "access": "user",
+      "permission": ["credentials.edit", "hosts.edit"],
+      "resource": { "kind": "credential-change" },
+      "params": { "changeId": "=no-such-change" },
+      "allowed": "any",
+      "note": "Someone else's change is a 404"
+    },
+    "POST /credentials/changes/:changeId/finish": {
+      "access": "user",
+      "permission": ["credentials.edit", "hosts.edit"],
+      "resource": { "kind": "credential-change" },
+      "params": { "changeId": "=no-such-change" },
+      "allowed": "any",
+      "note": "Someone else's change is a 404"
+    },
+    "GET /credentials/:id/change": {
+      "access": "user",
+      "permission": ["credentials.edit", "hosts.edit"],
+      "resource": {
+        "kind": "own-credential",
+        "fixture": "credential",
+        "min": "manage"
+      },
+      "note": "Only the owner, whatever the share level"
+    },
+    "POST /credentials/:id/change": {
+      "access": "user",
+      "permission": ["credentials.edit", "hosts.edit"],
+      "resource": {
+        "kind": "own-credential",
+        "fixture": "credential",
+        "min": "manage"
+      },
+      "note": "Only the owner, only on their own hosts, and with a fresh check",
+      "body": { "kind": "password", "password": "authz-New-1", "hostIds": [] },
+      "allowed": "any",
+      "destructive": true
+    },
+    "POST /credentials/:id/change/look/:hostId": {
+      "access": "user",
+      "permission": ["credentials.edit", "hosts.edit"],
+      "resource": {
+        "kind": "own-credential",
+        "fixture": "credential",
+        "min": "manage"
+      },
+      "note": "hostId must be the caller's own host that uses this credential",
+      "body": { "kind": "key" },
+      "allowed": "any",
+      "destructive": true
     },
     "GET /credentials/folders": {
       "access": "user",
@@ -85,6 +210,21 @@
     "PUT /credentials/folders/rename": {
       "access": "user",
       "permission": "credentials.edit"
+    },
+    "GET /credentials/trash": {
+      "access": "user",
+      "permission": "credentials.view",
+      "note": "Only the caller's own trash, never a secret"
+    },
+    "DELETE /credentials/trash": {
+      "access": "user",
+      "permission": "credentials.delete",
+      "note": "Only the caller's own trash"
+    },
+    "POST /credentials/trash/:id/restore": {
+      "access": "user",
+      "permission": "credentials.create",
+      "note": "Only the caller's own trash"
     },
     "PUT /credentials/reorder": {
       "access": "user"
@@ -111,15 +251,42 @@
     "POST /database/import": {
       "access": "user"
     },
-    "GET /database/migration/history": {
+    "GET /server-backup": {
       "access": "admin"
     },
-    "GET /database/migration/status": {
+    "POST /server-backup": {
       "access": "admin"
     },
-    "POST /database/restore": {
+    "PUT /server-backup/schedule": {
+      "access": "admin"
+    },
+    "POST /server-backup/run": {
+      "access": "admin"
+    },
+    "POST /server-backup/:name/download": {
+      "access": "admin"
+    },
+    "GET /server-backup/download": {
+      "access": "public"
+    },
+    "DELETE /server-backup/:name": {
       "access": "admin",
       "destructive": true
+    },
+    "GET /server-backup/restore": {
+      "access": "public"
+    },
+    "POST /server-backup/restore": {
+      "access": "public"
+    },
+    "POST /server-backup/restore/upload": {
+      "access": "public"
+    },
+    "PUT /server-backup/restore/upload/:id": {
+      "access": "public"
+    },
+    "GET /database/disk-space": {
+      "access": "admin"
     },
     "GET /diagnostics/logs": {
       "access": "admin"
@@ -148,6 +315,10 @@
     "GET /encryption/status": {
       "access": "admin"
     },
+    "GET /metrics": {
+      "access": "public",
+      "note": "Off unless METRICS_TOKEN or METRICS_ALLOWED_ADDRESSES is set. The run turns it on for loopback; the token is tested in metrics.test.ts."
+    },
     "GET /health": {
       "access": "public"
     },
@@ -165,6 +336,121 @@
     },
     "PATCH /host/bulk-update": {
       "access": "user"
+    },
+    "POST /host/bulk-edit": {
+      "access": "user",
+      "permission": "hosts.edit",
+      "note": "Each host needs edit access; sign in settings need ownership"
+    },
+    "GET /host/smart-folders": {
+      "access": "user",
+      "permission": "hosts.view",
+      "note": "Only the caller's own folders"
+    },
+    "POST /host/smart-folders": {
+      "access": "user",
+      "permission": "hosts.view",
+      "note": "A saved filter for the caller, grants nothing"
+    },
+    "PUT /host/smart-folders/:id": {
+      "access": "user",
+      "permission": "hosts.view",
+      "note": "Only the caller's own folders"
+    },
+    "DELETE /host/smart-folders/:id": {
+      "access": "user",
+      "permission": "hosts.view",
+      "note": "Only the caller's own folders, hosts are not touched"
+    },
+    "GET /host/templates": {
+      "access": "user",
+      "permission": "hosts.view",
+      "note": "Only the caller's own templates, never a secret"
+    },
+    "POST /host/templates": {
+      "access": "user",
+      "permission": "hosts.create",
+      "note": "Only from a host the caller owns"
+    },
+    "PUT /host/templates/:id": {
+      "access": "user",
+      "permission": "hosts.create",
+      "note": "Only the caller's own templates"
+    },
+    "DELETE /host/templates/:id": {
+      "access": "user",
+      "permission": "hosts.create",
+      "note": "Only the caller's own templates, hosts are not touched"
+    },
+    "GET /host/trash": {
+      "access": "user",
+      "permission": "hosts.view",
+      "note": "Only the caller's own trash, never a secret"
+    },
+    "DELETE /host/trash": {
+      "access": "user",
+      "permission": "hosts.delete",
+      "note": "Only the caller's own trash"
+    },
+    "POST /host/trash/:id/restore": {
+      "access": "user",
+      "permission": "hosts.create",
+      "note": "Only the caller's own trash"
+    },
+    "GET /host/trash/settings": {
+      "access": "admin"
+    },
+    "PUT /host/trash/settings": {
+      "access": "admin"
+    },
+    "GET /host/usage": {
+      "access": "user",
+      "permission": "hosts.view",
+      "note": "Only what the caller recorded"
+    },
+    "PUT /host/usage/:hostId": {
+      "access": "user",
+      "permission": "hosts.view",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "body": { "used": true }
+    },
+    "GET /host/known-hosts": {
+      "access": "user",
+      "permission": "hosts.view",
+      "note": "Lists only hosts the caller can see"
+    },
+    "POST /host/known-hosts/forget": {
+      "access": "user",
+      "permission": "hosts.edit",
+      "note": "Acts only on hosts the caller can see; edit access checked per host"
+    },
+    "POST /host/known-hosts/import/preview": {
+      "access": "user",
+      "permission": "hosts.view",
+      "note": "Matches only hosts the caller can see, stores nothing"
+    },
+    "POST /host/known-hosts/import/apply": {
+      "access": "user",
+      "permission": "hosts.edit",
+      "note": "Acts only on hosts the caller can see; edit access checked per host"
+    },
+    "GET /host/known-hosts/export": {
+      "access": "user",
+      "permission": "hosts.view",
+      "note": "Exports only hosts the caller can see"
+    },
+    "GET /host/db/host/:id/connection-details": {
+      "access": "user",
+      "permission": "hosts.view",
+      "resource": {
+        "kind": "host",
+        "fixture": "host"
+      },
+      "filtered": true,
+      "note": "Only the caller's own open connections"
     },
     "GET /host/db/host": {
       "access": "user",
@@ -188,6 +474,16 @@
         "min": "connect"
       },
       "note": "Connect shares see the host without secrets"
+    },
+    "PATCH /host/db/host/:id/notes": {
+      "access": "user",
+      "resource": {
+        "kind": "host",
+        "min": "edit"
+      },
+      "body": {
+        "notes": "host notes"
+      }
     },
     "PUT /host/db/host/:id": {
       "access": "user",
@@ -259,6 +555,37 @@
     },
     "POST /host/db/proxy/test": {
       "access": "user"
+    },
+    "POST /host/db/host/test": {
+      "access": "user"
+    },
+    "DELETE /host/db/host/:id/check": {
+      "access": "user",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      }
+    },
+    "GET /host/db/host/:id/check": {
+      "access": "user",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      }
+    },
+    "POST /host/db/host/:id/check": {
+      "access": "user",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      }
+    },
+    "POST /host/db/host/:id/test": {
+      "access": "user",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      }
     },
     "GET /host/defaults/admin": {
       "access": "admin"
@@ -340,6 +667,109 @@
     "GET /host/policy": {
       "access": "user"
     },
+    "GET /host/scan": {
+      "access": "admin",
+      "note": "network.scan and hosts.view. Only admins have network.scan until a role is given it"
+    },
+    "POST /host/scan": {
+      "access": "admin",
+      "note": "network.scan. Loopback is refused for everyone",
+      "body": {
+        "range": "127.0.0.1"
+      }
+    },
+    "POST /host/scan/add": {
+      "access": "admin",
+      "note": "network.scan and hosts.create. Only adds from the caller's own last scan",
+      "body": {
+        "addresses": []
+      }
+    },
+    "GET /host/scan/settings": {
+      "access": "admin"
+    },
+    "PUT /host/scan/settings": {
+      "access": "admin",
+      "body": {
+        "allowPublic": false
+      }
+    },
+    "POST /host/scan/stop": {
+      "access": "admin",
+      "note": "Only the caller's own scan"
+    },
+    "GET /host/sources": {
+      "access": "user",
+      "permission": "hosts.view"
+    },
+    "POST /host/sources": {
+      "access": "user",
+      "permission": "hosts.create"
+    },
+    "DELETE /host/sources/:id": {
+      "access": "user",
+      "permission": "hosts.create",
+      "resource": {
+        "kind": "own",
+        "fixture": "host.source"
+      },
+      "params": {
+        "id": "host.source"
+      },
+      "destructive": true
+    },
+    "PATCH /host/sources/:id": {
+      "access": "user",
+      "permission": "hosts.create",
+      "resource": {
+        "kind": "own",
+        "fixture": "host.source"
+      },
+      "params": {
+        "id": "host.source"
+      },
+      "body": {
+        "name": "authz",
+        "config": {
+          "hostId": "{{host}}"
+        }
+      }
+    },
+    "POST /host/sources/:id/sync": {
+      "access": "user",
+      "permission": "hosts.create",
+      "resource": {
+        "kind": "own",
+        "fixture": "host.source"
+      },
+      "params": {
+        "id": "host.source"
+      }
+    },
+    "GET /host/sources/of/:hostId": {
+      "access": "user",
+      "permission": "hosts.view",
+      "note": "Only looks through the caller's own sources, so any other host answers null"
+    },
+    "POST /host/sources/preview": {
+      "access": "user",
+      "permission": "hosts.create",
+      "resource": {
+        "kind": "own",
+        "fixture": "host.source",
+        "key": "id"
+      },
+      "body": {
+        "type": "proxmox",
+        "config": {
+          "hostId": "{{host}}"
+        }
+      }
+    },
+    "GET /host/sources/types": {
+      "access": "user",
+      "permission": "hosts.view"
+    },
     "POST /host/quick-connect": {
       "access": "user"
     },
@@ -418,6 +848,50 @@
     },
     "GET /open-tabs/session-timeout": {
       "access": "user"
+    },
+    "GET /jobs": {
+      "access": "user",
+      "note": "Lists only the caller's own jobs"
+    },
+    "POST /jobs/:id/stop": {
+      "access": "user",
+      "allowed": "any",
+      "note": "Jobs live in memory and only the owner's ids match; any other id answers 404"
+    },
+    "POST /jobs/:id/pause": {
+      "access": "user",
+      "allowed": "any",
+      "note": "Jobs live in memory and only the owner's ids match; any other id answers 404"
+    },
+    "POST /jobs/:id/speed": {
+      "access": "user",
+      "allowed": "any",
+      "note": "Jobs live in memory and only the owner's ids match; any other id answers 404"
+    },
+    "POST /jobs/:id/resume": {
+      "access": "user",
+      "allowed": "any",
+      "note": "Jobs live in memory and only the owner's ids match; any other id answers 404"
+    },
+    "POST /jobs/:id/retry": {
+      "access": "user",
+      "allowed": "any",
+      "note": "Jobs live in memory and only the owner's ids match; any other id answers 404"
+    },
+    "POST /jobs/:id/cleanup": {
+      "access": "user",
+      "allowed": "any",
+      "destructive": true,
+      "note": "Jobs live in memory and only the owner's ids match; any other id answers 404"
+    },
+    "POST /jobs/:id/seen": {
+      "access": "user",
+      "allowed": "any",
+      "note": "Jobs live in memory and only the owner's ids match; any other id answers 404"
+    },
+    "GET /events": {
+      "access": "user",
+      "note": "Event stream of the caller's own jobs, alerts only with alerts.use and tunnels only with tunnels.use"
     },
     "POST /operations/:id/run": {
       "access": "user"
@@ -502,6 +976,113 @@
     },
     "GET /plugin-api/core/plugins/public-manifest": {
       "access": "public"
+    },
+    "GET /plugin-api/host-status": {
+      "access": "user"
+    },
+    "GET /plugin-api/host-status/history": {
+      "access": "user",
+      "note": "Online percent; hosts the caller cannot connect to are left out"
+    },
+    "GET /plugin-api/host-status/history/:id": {
+      "access": "user",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "params": {
+        "id": "host"
+      }
+    },
+    "GET /plugin-api/host-status/history/:id/csv": {
+      "access": "user",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "params": {
+        "id": "host"
+      }
+    },
+    "POST /plugin-api/host-status/refresh": {
+      "access": "user"
+    },
+    "GET /plugin-api/host-status/settings": {
+      "access": "admin"
+    },
+    "PUT /plugin-api/host-status/settings": {
+      "access": "admin"
+    },
+    "POST /plugin-api/totp/backup-codes": {
+      "access": "user",
+      "allow": ["setup"]
+    },
+    "POST /plugin-api/totp/disable": {
+      "access": "user",
+      "allow": ["setup"]
+    },
+    "POST /plugin-api/totp/enable": {
+      "access": "user",
+      "allow": ["setup"]
+    },
+    "POST /plugin-api/totp/setup": {
+      "access": "user",
+      "allow": ["setup"]
+    },
+    "GET /plugin-api/totp/status": {
+      "access": "user",
+      "allow": ["setup"]
+    },
+    "POST /plugin-api/webauthn/authenticate/options": {
+      "access": "public",
+      "allow": ["setup"]
+    },
+    "GET /plugin-api/webauthn/credentials": {
+      "access": "user",
+      "allow": ["setup"]
+    },
+    "DELETE /plugin-api/webauthn/credentials/:credentialId": {
+      "access": "user",
+      "resource": {
+        "kind": "own",
+        "fixture": "webauthn.credentials"
+      },
+      "params": {
+        "credentialId": "=authz-none"
+      },
+      "destructive": true,
+      "allow": ["setup"],
+      "allowed": "any",
+      "note": "Deletes only the caller own keys",
+      "filtered": true
+    },
+    "GET /plugin-api/webauthn/login-options": {
+      "access": "public",
+      "allow": ["setup"]
+    },
+    "POST /plugin-api/webauthn/register/options": {
+      "access": "user",
+      "allow": ["setup"]
+    },
+    "POST /plugin-api/webauthn/register/verify": {
+      "access": "user",
+      "allow": ["setup"]
+    },
+    "GET /plugin-api/webauthn/second-factor": {
+      "access": "user",
+      "allow": ["setup"]
+    },
+    "POST /plugin-api/webauthn/second-factor/disable": {
+      "access": "user",
+      "allow": ["setup"]
+    },
+    "POST /plugin-api/webauthn/second-factor/enable": {
+      "access": "user",
+      "allow": ["setup"]
+    },
+    "POST /plugin-api/webauthn/second-factor/proof-options": {
+      "access": "user",
+      "allow": ["setup"]
     },
     "WS /plugin-ws/core/ssh-relay": {
       "access": "user",
@@ -766,6 +1347,12 @@
         "id": "=ssh-terminal"
       }
     },
+    "POST /plugins/:id/switch-registry": {
+      "access": "admin",
+      "params": {
+        "id": "=ssh-terminal"
+      }
+    },
     "POST /plugins/channel": {
       "access": "admin",
       "destructive": true
@@ -774,19 +1361,6 @@
       "access": "admin"
     },
     "PUT /plugins/developer-mode": {
-      "access": "admin"
-    },
-    "GET /plugins/community-looks": {
-      "access": "admin"
-    },
-    "PUT /plugins/community-looks": {
-      "access": "admin",
-      "destructive": true
-    },
-    "GET /plugins/onboarding": {
-      "access": "admin"
-    },
-    "POST /plugins/onboarding/apply": {
       "access": "admin"
     },
     "GET /plugins/processes": {
@@ -825,6 +1399,17 @@
       "destructive": true
     },
     "POST /plugins/upload": {
+      "access": "admin",
+      "destructive": true
+    },
+    "GET /plugins/after-update": {
+      "access": "admin"
+    },
+    "POST /plugins/after-update/:id/restore": {
+      "access": "admin",
+      "destructive": true
+    },
+    "POST /plugins/after-update/file": {
       "access": "admin",
       "destructive": true
     },
@@ -1045,17 +1630,42 @@
     "PUT /user-preferences": {
       "access": "user"
     },
+    "GET /user-preferences/look/community": {
+      "access": "user"
+    },
+    "GET /user-preferences/look/community/:id": {
+      "access": "user",
+      "params": {
+        "id": "=authz-theme"
+      }
+    },
+    "POST /user-preferences/look/import": {
+      "access": "user"
+    },
     "GET /user-preferences/look": {
       "access": "user",
       "allow": ["setup"]
     },
     "PUT /user-preferences/look/defaults": {
+      "access": "admin"
+    },
+    "PUT /user-preferences/look/own": {
       "access": "user"
     },
-    "GET /users/:method/authorize": {
-      "access": "public"
+    "PUT /user-preferences/look/themes/:id": {
+      "access": "admin",
+      "params": {
+        "id": "=server-authz"
+      }
     },
-    "POST /users/:method/login": {
+    "DELETE /user-preferences/look/themes/:id": {
+      "access": "admin",
+      "destructive": true,
+      "params": {
+        "id": "=server-authz"
+      }
+    },
+    "GET /users/:method/authorize": {
       "access": "public"
     },
     "POST /users/admin-create": {
@@ -1118,6 +1728,12 @@
         "username": "authz-other",
         "newPassword": "Authz-unused-123!"
       }
+    },
+    "GET /users/allowed-addresses": {
+      "access": "admin"
+    },
+    "PUT /users/allowed-addresses": {
+      "access": "admin"
     },
     "GET /users/api-keys": {
       "access": "admin"
@@ -1304,6 +1920,23 @@
       "access": "user",
       "note": "Share pickers need every username; hashes and admin details stay hidden"
     },
+    "PUT /users/me/picture": {
+      "access": "user",
+      "body": {
+        "shown": false
+      }
+    },
+    "GET /users/pictures": {
+      "access": "user"
+    },
+    "GET /users/:userId/picture": {
+      "access": "user",
+      "params": {
+        "userId": "user:other"
+      },
+      "allowed": "any",
+      "note": "Anyone who can pick a user to share with may see their picture. A user without one answers 404"
+    },
     "GET /users/log-level": {
       "access": "user"
     },
@@ -1334,6 +1967,12 @@
         "User-Agent": "Termix-Desktop/1.0"
       }
     },
+    "GET /users/backup-private-endpoints": {
+      "access": "admin"
+    },
+    "PATCH /users/backup-private-endpoints": {
+      "access": "admin"
+    },
     "GET /users/notification-private-endpoints": {
       "access": "admin"
     },
@@ -1344,6 +1983,23 @@
       "access": "public"
     },
     "PATCH /users/password-login-allowed": {
+      "access": "admin"
+    },
+    "GET /users/sign-in-message": {
+      "access": "public",
+      "note": "The sign in page shows it before anyone is signed in"
+    },
+    "PATCH /users/sign-in-message": {
+      "access": "admin",
+      "body": {
+        "message": "authz"
+      }
+    },
+    "GET /users/password-rules": {
+      "access": "public",
+      "note": "Sign-up and reset forms show the rule before anyone is signed in"
+    },
+    "PATCH /users/password-rules": {
       "access": "admin"
     },
     "GET /users/password-reset-allowed": {
@@ -1384,6 +2040,16 @@
     "GET /users/sessions": {
       "access": "user"
     },
+    "GET /users/me/login-history": {
+      "access": "user"
+    },
+    "GET /users/admin/:userId/login-history": {
+      "access": "user",
+      "permission": "admin.sessions.manage",
+      "params": {
+        "userId": "user:other"
+      }
+    },
     "DELETE /users/sessions/:sessionId": {
       "access": "user",
       "resource": {
@@ -1401,9 +2067,6 @@
       "destructive": true
     },
     "GET /users/setup-required": {
-      "access": "public"
-    },
-    "GET /users/sso-providers": {
       "access": "public"
     },
     "GET /users/tls-certificate": {
@@ -1477,9 +2140,4096 @@
     "GET /users/admin-holds": {
       "access": "admin"
     },
+    "POST /users/admin-holds/:holdId/approve": {
+      "access": "admin",
+      "destructive": true
+    },
     "POST /users/admin-holds/:holdId/cancel": {
       "access": "admin",
       "destructive": true
+    },
+    "GET /plugin-api/ssh-terminal/client-settings": {
+      "access": "user"
+    },
+    "GET /plugin-api/ssh-terminal/command-history": {
+      "access": "user",
+      "filtered": true,
+      "note": "History is per user, so this reaches only the caller own rows"
+    },
+    "POST /plugin-api/ssh-terminal/command-history": {
+      "access": "user"
+    },
+    "POST /plugin-api/ssh-terminal/command-history/delete-matching": {
+      "access": "user",
+      "destructive": true
+    },
+    "GET /plugin-api/ssh-terminal/command-history/secrets": {
+      "access": "user",
+      "filtered": true,
+      "note": "History is per user, so this reaches only the caller own rows"
+    },
+    "POST /plugin-api/ssh-terminal/command-history/secrets": {
+      "access": "user",
+      "destructive": true
+    },
+    "DELETE /plugin-api/ssh-terminal/command-history/:hostId": {
+      "access": "user",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "destructive": true,
+      "filtered": true,
+      "note": "History is per user, so this reaches only the caller own rows"
+    },
+    "GET /plugin-api/ssh-terminal/command-history/:hostId": {
+      "access": "user",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "filtered": true,
+      "note": "History is per user, so this reaches only the caller own rows"
+    },
+    "GET /plugin-api/ssh-terminal/command-history/:hostId/recent": {
+      "access": "user",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "filtered": true,
+      "note": "History is per user, so this reaches only the caller own rows"
+    },
+    "POST /plugin-api/ssh-terminal/command-history/delete": {
+      "access": "user",
+      "destructive": true
+    },
+    "GET /plugin-api/ssh-terminal/default-appearance": {
+      "access": "user"
+    },
+    "PUT /plugin-api/ssh-terminal/hosts/:hostId/auto-tmux": {
+      "access": "user",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "body": {
+        "enabled": true
+      }
+    },
+    "POST /plugin-api/ssh-terminal/file-upload": {
+      "access": "user"
+    },
+    "POST /plugin-api/ssh-terminal/image-storage/test": {
+      "access": "user"
+    },
+    "POST /plugin-api/ssh-terminal/image-upload": {
+      "access": "user"
+    },
+    "GET /plugin-api/ssh-terminal/sessions": {
+      "access": "user"
+    },
+    "PUT /plugin-api/ssh-terminal/user-settings": {
+      "access": "user"
+    },
+    "POST /plugin-api/ssh-terminal/program-message": {
+      "access": "user",
+      "resource": {
+        "kind": "host",
+        "min": "connect",
+        "key": "hostId"
+      },
+      "body": {
+        "hostId": "{{host}}",
+        "text": "authz message"
+      }
+    },
+    "POST /plugin-api/ssh-terminal/watch-alert": {
+      "access": "user",
+      "resource": {
+        "kind": "host",
+        "min": "connect",
+        "key": "hostId"
+      },
+      "body": {
+        "hostId": "{{host}}",
+        "rule": "authz-rule"
+      }
+    },
+    "WS /plugin-ws/serial/console": {
+      "access": "user",
+      "allowed": "any",
+      "note": "Desktop app only, a server never opens its own serial ports"
+    },
+    "WS /plugin-ws/ssh-terminal/local-terminal": {
+      "access": "user",
+      "allowed": "any",
+      "note": "Desktop app only"
+    },
+    "WS /plugin-ws/ssh-terminal/terminal": {
+      "access": "user",
+      "note": "Share link guests arrive with a one time ticket instead of a session; the guest check shows what they can do with it",
+      "allow": ["guest"]
+    },
+    "GET /plugin-api/file-manager/activeTransfers": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/uploads/start": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; only finds the caller's own uploads"
+    },
+    "PUT /plugin-api/file-manager/uploads/:id/chunk": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session, and only the caller's own upload on that host; any other id answers 404"
+    },
+    "POST /plugin-api/file-manager/uploads/:id/finish": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session, and only the caller's own upload on that host; any other id answers 404"
+    },
+    "GET /plugin-api/file-manager/uploads": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; lists only the caller's uploads"
+    },
+    "DELETE /plugin-api/file-manager/uploads/:id": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session, and only the caller's own upload on that host; any other id answers 404"
+    },
+    "POST /plugin-api/file-manager/speed": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Only changes the caller's own transfers"
+    },
+    "POST /plugin-api/file-manager/search": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; a shared host needs view"
+    },
+    "POST /plugin-api/file-manager/listTree": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; a shared host needs view"
+    },
+    "POST /plugin-api/file-manager/hashFiles": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; a shared host needs view"
+    },
+    "POST /plugin-api/file-manager/follow": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; a shared host needs view"
+    },
+    "POST /plugin-api/file-manager/tasks/poll": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own tasks only"
+    },
+    "POST /plugin-api/file-manager/tasks/stop": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own tasks only"
+    },
+    "POST /plugin-api/file-manager/treeCount": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; a shared host needs view"
+    },
+    "POST /plugin-api/file-manager/changeTree": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true,
+      "note": "Own session; a shared host needs edit"
+    },
+    "POST /plugin-api/file-manager/readLink": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
+    },
+    "POST /plugin-api/file-manager/createLink": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; a shared host needs edit"
+    },
+    "POST /plugin-api/file-manager/editLink": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true,
+      "note": "Own session; a shared host needs edit"
+    },
+    "POST /plugin-api/file-manager/checksum": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
+    },
+    "POST /plugin-api/file-manager/ftp/search": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; a shared host needs view"
+    },
+    "POST /plugin-api/file-manager/container/search": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; a shared host needs view"
+    },
+    "POST /plugin-api/file-manager/ftp/follow": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; a shared host needs view"
+    },
+    "POST /plugin-api/file-manager/container/follow": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; a shared host needs view"
+    },
+    "POST /plugin-api/file-manager/webdav/search": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; a shared host needs view"
+    },
+    "POST /plugin-api/file-manager/webdav/follow": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; a shared host needs view"
+    },
+    "POST /plugin-api/file-manager/smb/search": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; a shared host needs view"
+    },
+    "POST /plugin-api/file-manager/smb/follow": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; a shared host needs view"
+    },
+    "POST /plugin-api/file-manager/changePermissions": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/compressFiles": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/connect": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/connect-browser-sign-in": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/connect-totp": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/copyItem": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/transferItems": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/createFile": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/createFolder": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "DELETE /plugin-api/file-manager/deleteItem": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
+    "POST /plugin-api/file-manager/deleteItems": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
+    "POST /plugin-api/file-manager/deleteItems/cancel": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
+    "POST /plugin-api/file-manager/dirSizes": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/disconnect": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
+    "POST /plugin-api/file-manager/downloadFile": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/downloadCheck": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/downloadFolderCheck": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/downloadFolderStream": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/downloadFolderStream": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/downloadFileStream": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/downloadFileStream": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/executeFile": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
+    "POST /plugin-api/file-manager/extractArchive": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/extractArchive/start": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/extractArchive/status/:operationId": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Needs a running extraction",
+      "allowed": "any"
+    },
+    "POST /plugin-api/file-manager/ftp/connect": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/container/connect": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Also needs docker.use and the caller's own Docker session; writes need host edit"
+    },
+    "POST /plugin-api/file-manager/ftp/createFile": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/container/createFile": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/ftp/createFolder": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/container/createFolder": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "DELETE /plugin-api/file-manager/ftp/deleteItem": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
+    "DELETE /plugin-api/file-manager/container/deleteItem": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
+    "POST /plugin-api/file-manager/ftp/deleteItems": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
+    "POST /plugin-api/file-manager/container/deleteItems": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
+    "POST /plugin-api/file-manager/ftp/deleteItems/cancel": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
+    "POST /plugin-api/file-manager/container/deleteItems/cancel": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
+    "POST /plugin-api/file-manager/ftp/disconnect": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
+    "POST /plugin-api/file-manager/container/disconnect": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
+    "POST /plugin-api/file-manager/ftp/downloadFile": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/container/downloadFile": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/ftp/downloadFileStream": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/container/downloadFileStream": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/ftp/downloadFileStream": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/container/downloadFileStream": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/ftp/identifySymlink": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "allowed": "any",
+      "note": "Needs a live FTP or transfer session"
+    },
+    "GET /plugin-api/file-manager/container/identifySymlink": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "allowed": "any",
+      "note": "Needs a live FTP or transfer session"
+    },
+    "POST /plugin-api/file-manager/ftp/keepalive": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/container/keepalive": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/ftp/listFiles": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/container/listFiles": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "PUT /plugin-api/file-manager/ftp/moveItem": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "PUT /plugin-api/file-manager/container/moveItem": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/ftp/readRange": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
+    },
+    "GET /plugin-api/file-manager/container/readRange": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
+    },
+    "POST /plugin-api/file-manager/ftp/findBytes": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
+    },
+    "POST /plugin-api/file-manager/container/findBytes": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
+    },
+    "GET /plugin-api/file-manager/ftp/readFile": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/container/readFile": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "PUT /plugin-api/file-manager/ftp/renameItem": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "PUT /plugin-api/file-manager/container/renameItem": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/ftp/resolvePath": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/container/resolvePath": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/ftp/status": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/container/status": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/ftp/uploadFileStream": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/container/uploadFileStream": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/ftp/writeFile": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/container/writeFile": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/identifySymlink": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/keepalive": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/listFiles": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/local/cancel": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
+    "POST /plugin-api/file-manager/local/create-file": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/local/download": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/local/editor/close": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/local/editor/open": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/local/ensure-dir": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/local/exists": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/local/home": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "allowed": "any",
+      "note": "Desktop app only; a server refuses everyone"
+    },
+    "POST /plugin-api/file-manager/local/list": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/local/mkdir": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/local/open": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/local/rename": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/local/reveal": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/local/trash": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/local/tree": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/local/hashes": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/local/upload": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect",
+        "key": "hostId"
+      }
+    },
+    "POST /plugin-api/file-manager/local/walk": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "PUT /plugin-api/file-manager/moveItem": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "DELETE /plugin-api/file-manager/pinned": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
+    "GET /plugin-api/file-manager/pinned": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/pinned": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/readRange": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
+    },
+    "POST /plugin-api/file-manager/findBytes": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
+    },
+    "GET /plugin-api/file-manager/readFile": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "DELETE /plugin-api/file-manager/recent": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
+    "GET /plugin-api/file-manager/recent": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/recent": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/properties": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "PUT /plugin-api/file-manager/renameItem": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/resolvePath": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/shellPath": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "DELETE /plugin-api/file-manager/shortcuts": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
+    "GET /plugin-api/file-manager/shortcuts": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/shortcuts": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/status": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/sudo-password": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/transfer-recent": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/transfer-recent": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/transferCancel/:transferId": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Keyed by a live transferId looked up with the caller; none exists in the test data",
+      "destructive": true
+    },
+    "POST /plugin-api/file-manager/transferCleanup/:transferId": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Keyed by a live transferId looked up with the caller; none exists in the test data"
+    },
+    "POST /plugin-api/file-manager/transferMethodPreview": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/transferRetry/:transferId": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Keyed by a live transferId looked up with the caller; none exists in the test data"
+    },
+    "GET /plugin-api/file-manager/transferStatus/:transferId": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Needs a live FTP or transfer session",
+      "allowed": "any"
+    },
+    "POST /plugin-api/file-manager/transferToHost": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "DELETE /plugin-api/file-manager/trash": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
+    "GET /plugin-api/file-manager/trash": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "PUT /plugin-api/file-manager/trash-retention": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "DELETE /plugin-api/file-manager/trash/:id": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "file-manager.trash"
+      },
+      "params": {
+        "id": "=authz-none"
+      },
+      "destructive": true,
+      "allowed": "any",
+      "note": "No trash in the test data (needs a deleted remote file); only session, permission and unknown id refusals are checked"
+    },
+    "POST /plugin-api/file-manager/trash/:id/restore": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "file-manager.trash"
+      },
+      "params": {
+        "id": "=authz-none"
+      },
+      "destructive": true,
+      "allowed": "any",
+      "note": "No trash in the test data (needs a deleted remote file); only session, permission and unknown id refusals are checked"
+    },
+    "POST /plugin-api/file-manager/uploadFile": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/uploadFileChunk": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/uploadFileStream": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/writeFile": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "WS /plugin-ws/file-manager/local-events": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "allowed": "any",
+      "note": "Desktop app only"
+    },
+    "POST /plugin-api/file-manager/webdav/connect": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/webdav/createFile": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/webdav/createFolder": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "DELETE /plugin-api/file-manager/webdav/deleteItem": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
+    "POST /plugin-api/file-manager/webdav/deleteItems": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
+    "POST /plugin-api/file-manager/webdav/deleteItems/cancel": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
+    "POST /plugin-api/file-manager/webdav/disconnect": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
+    "POST /plugin-api/file-manager/webdav/downloadFile": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/webdav/downloadFileStream": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/webdav/downloadFileStream": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/webdav/identifySymlink": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "allowed": "any",
+      "note": "Needs a live WebDAV or transfer session"
+    },
+    "POST /plugin-api/file-manager/webdav/keepalive": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/webdav/listFiles": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "PUT /plugin-api/file-manager/webdav/moveItem": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/webdav/readRange": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
+    },
+    "POST /plugin-api/file-manager/webdav/findBytes": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
+    },
+    "GET /plugin-api/file-manager/webdav/readFile": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "PUT /plugin-api/file-manager/webdav/renameItem": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/webdav/resolvePath": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/webdav/status": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/webdav/uploadFileStream": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/webdav/writeFile": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/smb/connect": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/smb/createFile": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/smb/createFolder": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "DELETE /plugin-api/file-manager/smb/deleteItem": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
+    "POST /plugin-api/file-manager/smb/deleteItems": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
+    "POST /plugin-api/file-manager/smb/deleteItems/cancel": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
+    "POST /plugin-api/file-manager/smb/disconnect": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
+    "POST /plugin-api/file-manager/smb/downloadFile": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/smb/downloadFileStream": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/smb/downloadFileStream": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/smb/identifySymlink": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "allowed": "any",
+      "note": "Needs a live SMB or transfer session"
+    },
+    "POST /plugin-api/file-manager/smb/keepalive": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/smb/listFiles": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "PUT /plugin-api/file-manager/smb/moveItem": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/smb/readRange": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
+    },
+    "POST /plugin-api/file-manager/smb/findBytes": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
+    },
+    "GET /plugin-api/file-manager/smb/readFile": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "PUT /plugin-api/file-manager/smb/renameItem": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/smb/resolvePath": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/smb/status": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/smb/uploadFileStream": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/smb/writeFile": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/opkssh/callback": {
+      "access": "public",
+      "expect": {
+        "anon": "any"
+      },
+      "note": "Public callback; refuses a request with no login in progress"
+    },
+    "DELETE /plugin-api/opkssh/token/:hostId": {
+      "access": "user",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "destructive": true,
+      "filtered": true,
+      "note": "Certificates are per user, so this reaches only the caller own row"
+    },
+    "GET /plugin-api/opkssh/token/:hostId": {
+      "access": "user",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "filtered": true,
+      "note": "Certificates are per user, so this reaches only the caller own row"
+    },
+    "GET /plugin-api/secret-sources": {
+      "access": "user",
+      "permission": "credentials.view"
+    },
+    "POST /plugin-api/secret-sources": {
+      "access": "user"
+    },
+    "DELETE /plugin-api/secret-sources/:id": {
+      "access": "user",
+      "resource": {
+        "kind": "own",
+        "fixture": "secret-sources.item"
+      },
+      "params": {
+        "id": "secret-sources.item"
+      },
+      "destructive": true
+    },
+    "PUT /plugin-api/secret-sources/:id": {
+      "access": "user",
+      "resource": {
+        "kind": "own",
+        "fixture": "secret-sources.item"
+      },
+      "params": {
+        "id": "secret-sources.item"
+      }
+    },
+    "GET /plugin-api/secret-sources/:id/fields": {
+      "access": "user",
+      "resource": {
+        "kind": "own",
+        "fixture": "secret-sources.item"
+      },
+      "params": {
+        "id": "secret-sources.item"
+      },
+      "allowed": "any",
+      "note": "Needs an item of a reachable server",
+      "permission": "credentials.view"
+    },
+    "GET /plugin-api/secret-sources/:id/items": {
+      "access": "user",
+      "resource": {
+        "kind": "own",
+        "fixture": "secret-sources.item"
+      },
+      "params": {
+        "id": "secret-sources.item"
+      },
+      "allowed": "any",
+      "note": "Needs a reachable server",
+      "permission": "credentials.view"
+    },
+    "DELETE /plugin-api/secret-sources/:id/session": {
+      "access": "user",
+      "resource": {
+        "kind": "own",
+        "fixture": "secret-sources.vault"
+      },
+      "params": {
+        "id": "secret-sources.vault"
+      }
+    },
+    "GET /plugin-api/secret-sources/:id/session": {
+      "access": "user",
+      "resource": {
+        "kind": "own",
+        "fixture": "secret-sources.vault"
+      },
+      "params": {
+        "id": "secret-sources.vault"
+      }
+    },
+    "POST /plugin-api/secret-sources/:id/session": {
+      "access": "user",
+      "resource": {
+        "kind": "own",
+        "fixture": "secret-sources.vault"
+      },
+      "params": {
+        "id": "secret-sources.vault"
+      },
+      "allowed": "any",
+      "note": "An empty body is refused before any sign in"
+    },
+    "POST /plugin-api/secret-sources/:id/session/sso": {
+      "access": "user",
+      "resource": {
+        "kind": "own",
+        "fixture": "secret-sources.vault"
+      },
+      "params": {
+        "id": "secret-sources.vault"
+      }
+    },
+    "POST /plugin-api/secret-sources/:id/test": {
+      "access": "user",
+      "resource": {
+        "kind": "own",
+        "fixture": "secret-sources.item"
+      },
+      "params": {
+        "id": "secret-sources.item"
+      }
+    },
+    "POST /plugin-api/secret-sources/test-reference": {
+      "access": "user"
+    },
+    "GET /plugin-api/step-ca/callback": {
+      "access": "public",
+      "expect": {
+        "anon": "any"
+      },
+      "note": "Public callback; refuses a request with no sign-in in progress"
+    },
+    "GET /plugin-api/vault/oidc/callback": {
+      "access": "public",
+      "expect": {
+        "anon": "any"
+      },
+      "note": "Public callback; refuses a request with no sign-in in progress"
+    },
+    "GET /plugin-api/vault/profiles": {
+      "access": "user",
+      "permission": "vault.use"
+    },
+    "POST /plugin-api/vault/profiles": {
+      "access": "user",
+      "permission": "vault.use"
+    },
+    "DELETE /plugin-api/vault/profiles/:id": {
+      "access": "user",
+      "permission": "vault.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "vault.profiles"
+      },
+      "params": {
+        "id": "vault.profiles"
+      },
+      "destructive": true
+    },
+    "PUT /plugin-api/vault/profiles/:id": {
+      "access": "user",
+      "permission": "vault.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "vault.profiles"
+      },
+      "params": {
+        "id": "vault.profiles"
+      }
+    },
+    "POST /plugin-api/remote-desktop/connect-host/:hostId": {
+      "access": "user",
+      "permission": "remote-desktop.sessions",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      }
+    },
+    "GET /plugin-api/remote-desktop/connection/:connectId": {
+      "access": "user",
+      "note": "Keyed by a live connectId looked up with the caller; none exists in the test data"
+    },
+    "GET /plugin-api/remote-desktop/guacd-host/:hostId": {
+      "access": "user",
+      "permission": "remote-desktop.sessions",
+      "resource": {
+        "kind": "host",
+        "min": "view"
+      }
+    },
+    "GET /plugin-api/remote-desktop/live-sessions": {
+      "access": "user",
+      "filtered": true,
+      "note": "Lists only what the caller may see"
+    },
+    "POST /plugin-api/remote-desktop/moonlight/launch/:hostId": {
+      "access": "user",
+      "permission": "remote-desktop.sessions",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      }
+    },
+    "GET /plugin-api/remote-desktop/moonlight/status": {
+      "access": "user",
+      "permission": "remote-desktop.sessions"
+    },
+    "GET /plugin-api/remote-desktop/moonlight/hosts": {
+      "access": "user",
+      "permission": "remote-desktop.sessions",
+      "note": "The PCs of the one Moonlight Web server, the same for everyone"
+    },
+    "POST /plugin-api/remote-desktop/moonlight/hosts": {
+      "access": "user",
+      "permission": "remote-desktop.moonlight"
+    },
+    "GET /plugin-api/remote-desktop/moonlight/hosts/:id/apps": {
+      "access": "user",
+      "permission": "remote-desktop.sessions",
+      "note": "The id is a PC in Moonlight Web, not a host here"
+    },
+    "POST /plugin-api/remote-desktop/moonlight/hosts/:id/pair": {
+      "access": "user",
+      "permission": "remote-desktop.moonlight",
+      "note": "The id is a PC in Moonlight Web, not a host here"
+    },
+    "GET /plugin-api/remote-desktop/moonlight/pair/:job": {
+      "access": "user",
+      "permission": "remote-desktop.moonlight",
+      "allowed": "any",
+      "note": "Keyed by a live job looked up with the caller; none exists in the test data"
+    },
+    "GET /plugin-api/remote-desktop/native-rdp": {
+      "access": "user"
+    },
+    "POST /plugin-api/remote-desktop/native-rdp": {
+      "access": "user",
+      "permission": "remote-desktop.sessions"
+    },
+    "GET /plugin-api/remote-desktop/sessions/:sessionId/recording": {
+      "access": "user",
+      "note": "Keyed by a live sessionId looked up with the caller; none exists in the test data"
+    },
+    "POST /plugin-api/remote-desktop/sessions/:sessionId/recording": {
+      "access": "user",
+      "permission": "remote-desktop.sessions",
+      "note": "Keyed by a live sessionId looked up with the caller; none exists in the test data",
+      "body": {
+        "on": true
+      }
+    },
+    "GET /plugin-api/remote-desktop/status": {
+      "access": "user"
+    },
+    "POST /plugin-api/remote-desktop/token": {
+      "access": "user",
+      "permission": "remote-desktop.sessions"
+    },
+    "WS /plugin-ws/remote-desktop/display": {
+      "access": "public",
+      "note": "Public socket that checks its own one time token",
+      "expect": {
+        "anon": "any"
+      }
+    },
+    "WS /plugin-ws/remote-desktop/moonlight/web/api/host/stream/web_socket": {
+      "access": "public",
+      "note": "Public socket that checks its launch ticket",
+      "expect": {
+        "anon": "any"
+      }
+    },
+    "GET /plugin-api/web-endpoint/certificates/:hostId": {
+      "access": "user",
+      "permission": "web-endpoint.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "params": {
+        "hostId": "host"
+      }
+    },
+    "POST /plugin-api/web-endpoint/launch": {
+      "access": "user",
+      "permission": "web-endpoint.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect",
+        "key": "hostId"
+      },
+      "body": {
+        "hostId": "{{host}}",
+        "endpointId": "authz-page"
+      },
+      "note": "The page is one the browser opens itself, so nothing connects"
+    },
+    "POST /plugin-api/web-endpoint/open-window": {
+      "access": "user",
+      "permission": "web-endpoint.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect",
+        "key": "hostId"
+      },
+      "body": {
+        "hostId": "{{host}}",
+        "endpointId": "authz-page"
+      },
+      "allowed": "any",
+      "refuse400": "Only the desktop app has these windows",
+      "note": "Desktop app only"
+    },
+    "POST /plugin-api/web-endpoint/sign-in": {
+      "access": "user",
+      "permission": "web-endpoint.use",
+      "allowed": "any",
+      "body": {
+        "ticket": "authz",
+        "username": "authz",
+        "password": "authz"
+      },
+      "note": "Keyed by a live ticket looked up with the caller; none exists in the test data"
+    },
+    "WS /plugin-ws/web-endpoint/socket": {
+      "access": "public",
+      "note": "Public socket that checks its ticket",
+      "expect": {
+        "anon": "any"
+      }
+    },
+    "GET /plugin-api/docker/image-defaults/:sessionId": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
+    "POST /plugin-api/docker/create/:sessionId": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
+    "PUT /plugin-api/docker/containers/:sessionId/:containerId/restart-policy": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
+    "GET /plugin-api/docker/registries/:sessionId": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
+    "POST /plugin-api/docker/registries/:sessionId": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
+    "DELETE /plugin-api/docker/registries/:sessionId": {
+      "access": "user",
+      "permission": "docker.use",
+      "destructive": true,
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
+    "GET /plugin-api/docker/disk/:sessionId": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
+    "POST /plugin-api/docker/disk/:sessionId/prune": {
+      "access": "user",
+      "permission": "docker.use",
+      "destructive": true,
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
+    "GET /plugin-api/docker/rollbacks/:sessionId": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
+    "POST /plugin-api/docker/rollbacks/:sessionId/:containerName/restore": {
+      "access": "user",
+      "permission": "docker.use",
+      "destructive": true,
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
+    "DELETE /plugin-api/docker/rollbacks/:sessionId/:containerName": {
+      "access": "user",
+      "permission": "docker.use",
+      "destructive": true,
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
+    "GET /plugin-api/docker/containers/:sessionId": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live sessionId looked up with the caller; none exists in the test data"
+    },
+    "GET /plugin-api/docker/containers/:sessionId/:containerId": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
+    "POST /plugin-api/docker/containers/:sessionId/:containerId/:action": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
+    "GET /plugin-api/docker/containers/:sessionId/:containerId/logs": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
+    "DELETE /plugin-api/docker/containers/:sessionId/:containerId/remove": {
+      "access": "user",
+      "permission": "docker.use",
+      "destructive": true,
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
+    "GET /plugin-api/docker/containers/:sessionId/:containerId/stats": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
+    "GET /plugin-api/docker/stats/:sessionId": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
+    "POST /plugin-api/docker/ssh/connect": {
+      "access": "user",
+      "permission": "docker.use"
+    },
+    "POST /plugin-api/docker/ssh/connect-browser-sign-in": {
+      "access": "user",
+      "permission": "docker.use"
+    },
+    "POST /plugin-api/docker/ssh/connect-totp": {
+      "access": "user",
+      "permission": "docker.use"
+    },
+    "POST /plugin-api/docker/ssh/disconnect": {
+      "access": "user",
+      "permission": "docker.use",
+      "destructive": true
+    },
+    "POST /plugin-api/docker/ssh/keepalive": {
+      "access": "user",
+      "permission": "docker.use"
+    },
+    "GET /plugin-api/docker/ssh/status": {
+      "access": "user",
+      "permission": "docker.use"
+    },
+    "GET /plugin-api/docker/stacks-status": {
+      "access": "user",
+      "permission": "docker.use"
+    },
+    "GET /plugin-api/docker/stacks/:sessionId": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live sessionId looked up with the caller; none exists in the test data",
+      "allowed": "any"
+    },
+    "POST /plugin-api/docker/stacks/:sessionId": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live sessionId looked up with the caller; none exists in the test data",
+      "allowed": "any"
+    },
+    "GET /plugin-api/docker/stacks/:sessionId/:stackName": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data",
+      "allowed": "any"
+    },
+    "POST /plugin-api/docker/stacks/:sessionId/:stackName/action": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data",
+      "allowed": "any"
+    },
+    "PUT /plugin-api/docker/stacks/:sessionId/:stackName/compose": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data",
+      "allowed": "any"
+    },
+    "PUT /plugin-api/docker/stacks/:sessionId/:stackName/env": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data",
+      "allowed": "any"
+    },
+    "POST /plugin-api/docker/stacks/:sessionId/git": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; writes need host edit",
+      "allowed": "any"
+    },
+    "POST /plugin-api/docker/stacks/:sessionId/git-check": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data",
+      "allowed": "any"
+    },
+    "GET /plugin-api/docker/stacks/:sessionId/:stackName/git": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data",
+      "allowed": "any"
+    },
+    "PATCH /plugin-api/docker/stacks/:sessionId/:stackName/git": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; writes need host edit",
+      "allowed": "any"
+    },
+    "POST /plugin-api/docker/stacks/:sessionId/:stackName/git/check": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; writes need host edit",
+      "allowed": "any"
+    },
+    "POST /plugin-api/docker/stacks/:sessionId/:stackName/git/pull": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; writes need host edit",
+      "allowed": "any"
+    },
+    "GET /plugin-api/docker/stacks/:sessionId/:stackName/history": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data",
+      "allowed": "any"
+    },
+    "GET /plugin-api/docker/stacks/:sessionId/:stackName/history/:versionId": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data",
+      "allowed": "any"
+    },
+    "POST /plugin-api/docker/stacks/:sessionId/:stackName/history/:versionId/restore": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data",
+      "allowed": "any"
+    },
+    "GET /plugin-api/docker/stacks/:sessionId/:stackName/logs": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data",
+      "allowed": "any"
+    },
+    "POST /plugin-api/docker/stacks/:sessionId/validate": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live sessionId looked up with the caller; none exists in the test data",
+      "allowed": "any"
+    },
+    "GET /plugin-api/docker/summary": {
+      "access": "user",
+      "permission": "docker.use"
+    },
+    "GET /plugin-api/docker/tree": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Answers only for a host the caller can list with Docker on; the test data has none",
+      "allowed": "any"
+    },
+    "GET /plugin-api/docker/updates/:sessionId": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live sessionId looked up with the caller; none exists in the test data"
+    },
+    "POST /plugin-api/docker/updates/:sessionId/:containerId": {
+      "access": "user",
+      "permission": "docker.use",
+      "destructive": true,
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
+    "GET /plugin-api/docker/validate/:sessionId": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live sessionId looked up with the caller; none exists in the test data"
+    },
+    "WS /plugin-ws/docker/console": {
+      "access": "user",
+      "permission": "docker.use"
+    },
+    "GET /plugin-api/docker/images/:sessionId": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
+    "GET /plugin-api/docker/volumes/:sessionId": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
+    "GET /plugin-api/docker/networks/:sessionId": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
+    "GET /plugin-api/docker/inspect/:sessionId/:kind": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data",
+      "params": {
+        "kind": "=image"
+      },
+      "query": {
+        "name": "authz"
+      }
+    },
+    "POST /plugin-api/docker/resources/:sessionId/:action": {
+      "access": "user",
+      "permission": "docker.use",
+      "destructive": true,
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
+    "GET /plugin-api/saved-workspaces": {
+      "access": "user",
+      "permission": "saved-workspaces.use"
+    },
+    "POST /plugin-api/saved-workspaces": {
+      "access": "user",
+      "permission": "saved-workspaces.use"
+    },
+    "PUT /plugin-api/saved-workspaces/order": {
+      "access": "user",
+      "permission": "saved-workspaces.use",
+      "note": "Moves only the caller's own workspaces"
+    },
+    "DELETE /plugin-api/saved-workspaces/:id": {
+      "access": "user",
+      "permission": "saved-workspaces.use",
+      "resource": { "kind": "own", "fixture": "saved-workspaces.item" },
+      "params": { "id": "saved-workspaces.item" },
+      "destructive": true
+    },
+    "GET /plugin-api/saved-workspaces/:id": {
+      "access": "user",
+      "permission": "saved-workspaces.use",
+      "resource": { "kind": "own", "fixture": "saved-workspaces.item" },
+      "params": { "id": "saved-workspaces.item" }
+    },
+    "PUT /plugin-api/saved-workspaces/:id": {
+      "access": "user",
+      "permission": "saved-workspaces.use",
+      "resource": { "kind": "own", "fixture": "saved-workspaces.item" },
+      "params": { "id": "saved-workspaces.item" }
+    },
+    "GET /plugin-api/snippets": {
+      "access": "user",
+      "permission": "snippets.view"
+    },
+    "POST /plugin-api/snippets": {
+      "access": "user",
+      "permission": "snippets.create"
+    },
+    "DELETE /plugin-api/snippets/:id": {
+      "access": "user",
+      "permission": "snippets.delete",
+      "resource": {
+        "kind": "own",
+        "fixture": "snippets.item"
+      },
+      "params": {
+        "id": "snippets.item"
+      },
+      "destructive": true
+    },
+    "GET /plugin-api/snippets/:id": {
+      "access": "user",
+      "permission": "snippets.view",
+      "resource": {
+        "kind": "own",
+        "fixture": "snippets.item"
+      },
+      "params": {
+        "id": "snippets.item"
+      }
+    },
+    "PUT /plugin-api/snippets/:id": {
+      "access": "user",
+      "permission": "snippets.edit",
+      "resource": {
+        "kind": "own",
+        "fixture": "snippets.item"
+      },
+      "params": {
+        "id": "snippets.item"
+      }
+    },
+    "GET /plugin-api/snippets/:id/access": {
+      "access": "user",
+      "resource": {
+        "kind": "own",
+        "fixture": "snippets.item"
+      },
+      "params": {
+        "id": "snippets.item"
+      }
+    },
+    "DELETE /plugin-api/snippets/:id/access/:accessId": {
+      "access": "user",
+      "resource": {
+        "kind": "own",
+        "fixture": "snippets.item"
+      },
+      "params": {
+        "id": "snippets.item"
+      },
+      "destructive": true
+    },
+    "POST /plugin-api/snippets/:id/share": {
+      "access": "user",
+      "permission": "snippets.share",
+      "resource": {
+        "kind": "own",
+        "fixture": "snippets.item"
+      },
+      "params": {
+        "id": "snippets.item"
+      },
+      "body": {
+        "targetType": "user",
+        "targetUserId": "{{user:other}}"
+      }
+    },
+    "GET /plugin-api/snippets/schedules": {
+      "access": "user",
+      "permission": "snippets.view",
+      "note": "Lists only the caller's own schedules"
+    },
+    "POST /plugin-api/snippets/schedules": {
+      "access": "user",
+      "permission": "snippets.view",
+      "destructive": true,
+      "resource": {
+        "kind": "own",
+        "fixture": "snippets.item",
+        "key": "snippetId"
+      },
+      "body": {
+        "snippetId": "{{snippets.item}}",
+        "target": {
+          "type": "hosts",
+          "hostIds": ["{{host}}"]
+        },
+        "repeat": {
+          "kind": "daily",
+          "hour": 3,
+          "minute": 0
+        },
+        "zone": "America/Chicago",
+        "enabled": false
+      },
+      "note": "Checks edit access on every host named"
+    },
+    "PUT /plugin-api/snippets/schedules/:id": {
+      "access": "user",
+      "permission": "snippets.view",
+      "destructive": true,
+      "resource": {
+        "kind": "own",
+        "fixture": "snippets.schedule"
+      },
+      "params": {
+        "id": "snippets.schedule"
+      },
+      "body": {
+        "snippetId": "{{snippets.item}}",
+        "target": {
+          "type": "hosts",
+          "hostIds": ["{{host}}"]
+        },
+        "repeat": {
+          "kind": "daily",
+          "hour": 3,
+          "minute": 0
+        },
+        "zone": "America/Chicago",
+        "enabled": false
+      }
+    },
+    "POST /plugin-api/snippets/schedules/:id/use-latest": {
+      "access": "user",
+      "permission": "snippets.view",
+      "destructive": true,
+      "resource": {
+        "kind": "own",
+        "fixture": "snippets.schedule"
+      },
+      "params": {
+        "id": "snippets.schedule"
+      }
+    },
+    "DELETE /plugin-api/snippets/schedules/:id": {
+      "access": "user",
+      "permission": "snippets.view",
+      "destructive": true,
+      "resource": {
+        "kind": "own",
+        "fixture": "snippets.schedule"
+      },
+      "params": {
+        "id": "snippets.schedule"
+      }
+    },
+    "GET /plugin-api/snippets/:id/versions": {
+      "access": "user",
+      "permission": "snippets.view",
+      "resource": {
+        "kind": "own",
+        "fixture": "snippets.item"
+      },
+      "params": {
+        "id": "snippets.item"
+      }
+    },
+    "POST /plugin-api/snippets/:id/versions/:versionId/restore": {
+      "access": "user",
+      "permission": "snippets.edit",
+      "destructive": true,
+      "resource": {
+        "kind": "own",
+        "fixture": "snippets.item"
+      },
+      "params": {
+        "id": "snippets.item",
+        "versionId": "snippets.version"
+      }
+    },
+    "POST /plugin-api/snippets/bulk-import": {
+      "access": "user",
+      "permission": "snippets.create"
+    },
+    "POST /plugin-api/snippets/execute": {
+      "access": "user",
+      "destructive": true
+    },
+    "POST /plugin-api/snippets/runs": {
+      "access": "user",
+      "destructive": true,
+      "note": "Checks edit access on every host before it starts"
+    },
+    "GET /plugin-api/snippets/runs": {
+      "access": "user",
+      "note": "Lists only the caller's own runs"
+    },
+    "GET /plugin-api/snippets/runs/:id": {
+      "access": "user",
+      "allowed": "any",
+      "note": "Runs live in memory per user; any other id answers 404"
+    },
+    "GET /plugin-api/snippets/export": {
+      "access": "user",
+      "permission": "snippets.view"
+    },
+    "PUT /plugin-api/snippets/folder/share": {
+      "access": "user",
+      "permission": "snippets.share"
+    },
+    "GET /plugin-api/snippets/folders": {
+      "access": "user",
+      "permission": "snippets.view"
+    },
+    "POST /plugin-api/snippets/folders": {
+      "access": "user",
+      "permission": "snippets.create"
+    },
+    "DELETE /plugin-api/snippets/folders/:name": {
+      "access": "user",
+      "permission": "snippets.delete",
+      "resource": {
+        "kind": "own",
+        "fixture": "snippets.folders"
+      },
+      "params": {
+        "name": "snippets.folders"
+      },
+      "destructive": true,
+      "filtered": true,
+      "note": "Folder names are per user, so this reaches only the caller own folder"
+    },
+    "PUT /plugin-api/snippets/folders/:name/metadata": {
+      "access": "user",
+      "permission": "snippets.edit",
+      "resource": {
+        "kind": "own",
+        "fixture": "snippets.folders"
+      },
+      "params": {
+        "name": "snippets.folders"
+      }
+    },
+    "PUT /plugin-api/snippets/folders/rename": {
+      "access": "user",
+      "permission": "snippets.edit"
+    },
+    "PUT /plugin-api/snippets/reorder": {
+      "access": "user",
+      "permission": "snippets.edit"
+    },
+    "GET /plugin-api/snippets/secrets": {
+      "access": "user",
+      "permission": "snippets.view"
+    },
+    "POST /plugin-api/snippets/secrets": {
+      "access": "user",
+      "permission": "snippets.create"
+    },
+    "DELETE /plugin-api/snippets/secrets/:id": {
+      "access": "user",
+      "permission": "snippets.delete",
+      "resource": {
+        "kind": "own",
+        "fixture": "snippets.secrets"
+      },
+      "params": {
+        "id": "snippets.secrets"
+      },
+      "destructive": true
+    },
+    "PUT /plugin-api/snippets/secrets/:id": {
+      "access": "user",
+      "permission": "snippets.edit",
+      "resource": {
+        "kind": "own",
+        "fixture": "snippets.secrets"
+      },
+      "params": {
+        "id": "snippets.secrets"
+      }
+    },
+    "POST /plugin-api/snippets/secrets/resolve": {
+      "access": "user"
+    },
+    "GET /plugin-api/snippets/share-targets/roles": {
+      "access": "user",
+      "permission": "snippets.share"
+    },
+    "GET /plugin-api/snippets/share-targets/users": {
+      "access": "user",
+      "permission": "snippets.share"
+    },
+    "GET /plugin-api/snippets/shared": {
+      "access": "user"
+    },
+    "POST /plugin-api/tunnels/c2s-local/auth-answer": {
+      "access": "user",
+      "permission": "tunnels.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect",
+        "key": "hostId"
+      },
+      "unlisted": "Not served on a server (desktop app only)",
+      "skip": "desktop only"
+    },
+    "POST /plugin-api/tunnels/c2s-local/autostart": {
+      "access": "user",
+      "permission": "tunnels.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect",
+        "key": "hostId"
+      },
+      "destructive": true,
+      "unlisted": "Not served on a server (desktop app only)",
+      "skip": "desktop only"
+    },
+    "GET /plugin-api/tunnels/c2s-local/config": {
+      "access": "user",
+      "permission": "tunnels.use",
+      "unlisted": "Not served on a server (desktop app only)",
+      "skip": "desktop only"
+    },
+    "PUT /plugin-api/tunnels/c2s-local/config": {
+      "access": "user",
+      "permission": "tunnels.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect",
+        "key": "hostId"
+      },
+      "unlisted": "Not served on a server (desktop app only)",
+      "skip": "desktop only"
+    },
+    "GET /plugin-api/tunnels/c2s-local/port-available": {
+      "access": "user",
+      "permission": "tunnels.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect",
+        "key": "hostId"
+      },
+      "unlisted": "Not served on a server (desktop app only)",
+      "skip": "desktop only"
+    },
+    "GET /plugin-api/tunnels/c2s-local/preset-default-name": {
+      "access": "user",
+      "permission": "tunnels.use",
+      "unlisted": "Not served on a server (desktop app only)",
+      "skip": "desktop only"
+    },
+    "POST /plugin-api/tunnels/c2s-local/start": {
+      "access": "user",
+      "permission": "tunnels.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect",
+        "key": "hostId"
+      },
+      "destructive": true,
+      "unlisted": "Not served on a server (desktop app only)",
+      "skip": "desktop only"
+    },
+    "GET /plugin-api/tunnels/c2s-local/statuses": {
+      "access": "user",
+      "permission": "tunnels.use",
+      "unlisted": "Not served on a server (desktop app only)",
+      "skip": "desktop only"
+    },
+    "POST /plugin-api/tunnels/c2s-local/stop": {
+      "access": "user",
+      "permission": "tunnels.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect",
+        "key": "hostId"
+      },
+      "destructive": true,
+      "unlisted": "Not served on a server (desktop app only)",
+      "skip": "desktop only"
+    },
+    "POST /plugin-api/tunnels/c2s-local/test": {
+      "access": "user",
+      "permission": "tunnels.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect",
+        "key": "hostId"
+      },
+      "unlisted": "Not served on a server (desktop app only)",
+      "skip": "desktop only"
+    },
+    "POST /plugin-api/tunnels/c2s-local/web-target": {
+      "access": "user",
+      "permission": "tunnels.use",
+      "unlisted": "Not served on a server (desktop app only)",
+      "skip": "desktop only"
+    },
+    "POST /plugin-api/tunnels/cancel": {
+      "access": "user",
+      "permission": "tunnels.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "destructive": true,
+      "body": {
+        "tunnelName": "web:{{host}}:authz"
+      },
+      "note": "A reserved name carries its host id, which is checked"
+    },
+    "POST /plugin-api/tunnels/connect": {
+      "access": "user",
+      "permission": "tunnels.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect",
+        "key": "hostId"
+      },
+      "body": {
+        "sourceHostId": "{{host}}",
+        "tunnelIndex": 0
+      },
+      "refuse400": "The tunnel config is read from the host, which the caller cannot see"
+    },
+    "POST /plugin-api/tunnels/disconnect": {
+      "access": "user",
+      "permission": "tunnels.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "destructive": true,
+      "body": {
+        "tunnelName": "web:{{host}}:authz"
+      },
+      "note": "A reserved name carries its host id, which is checked"
+    },
+    "GET /plugin-api/tunnels/presets": {
+      "access": "user",
+      "permission": "tunnels.use"
+    },
+    "POST /plugin-api/tunnels/presets": {
+      "access": "user",
+      "permission": "tunnels.use",
+      "destructive": true
+    },
+    "DELETE /plugin-api/tunnels/presets/:id": {
+      "access": "user",
+      "permission": "tunnels.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "tunnels.presets"
+      },
+      "params": {
+        "id": "tunnels.presets"
+      },
+      "destructive": true
+    },
+    "PUT /plugin-api/tunnels/presets/:id": {
+      "access": "user",
+      "permission": "tunnels.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "tunnels.presets"
+      },
+      "params": {
+        "id": "tunnels.presets"
+      },
+      "destructive": true
+    },
+    "GET /plugin-api/tunnels/saved": {
+      "access": "user",
+      "permission": "tunnels.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect",
+        "key": "hostId"
+      },
+      "filtered": true,
+      "note": "Lists only what the caller may see"
+    },
+    "PUT /plugin-api/tunnels/saved/:hostId": {
+      "access": "user",
+      "permission": "tunnels.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "body": {
+        "connections": []
+      }
+    },
+    "GET /plugin-api/tunnels/status": {
+      "access": "user",
+      "permission": "tunnels.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect",
+        "key": "hostId"
+      },
+      "filtered": true,
+      "note": "Lists only what the caller may see"
+    },
+    "GET /plugin-api/tunnels/status/:tunnelName": {
+      "access": "user",
+      "permission": "tunnels.use",
+      "note": "No running tunnel in the test data",
+      "allowed": "any"
+    },
+    "GET /plugin-api/tunnels/status/stream": {
+      "access": "user",
+      "permission": "tunnels.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect",
+        "key": "hostId"
+      },
+      "filtered": true,
+      "note": "Lists only what the caller may see"
+    },
+    "WS /plugin-ws/tunnels/c2s/stream": {
+      "access": "user",
+      "permission": "tunnels.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "send": [
+        {
+          "type": "test",
+          "tunnelConfig": {
+            "sourceHostId": "{{host}}",
+            "sourcePort": 1,
+            "remoteAddress": "127.0.0.1"
+          }
+        }
+      ],
+      "refuseReply": "Access denied",
+      "note": "Permission and host access are checked on the first message"
+    },
+    "POST /plugin-api/tunnels/web-target": {
+      "access": "user",
+      "permission": "tunnels.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "body": {
+        "tunnelName": "web:{{host}}:authz"
+      },
+      "note": "A tunnel the caller cannot see answers not found"
+    },
+    "GET /plugin-api/tunnels/x11/apps": {
+      "access": "user",
+      "permission": "tunnels.use",
+      "note": "Keyed by the caller; no X server is set in the test data"
+    },
+    "POST /plugin-api/tunnels/x11/apps": {
+      "access": "user",
+      "permission": "tunnels.use",
+      "note": "Keyed by the caller; no X server is set in the test data"
+    },
+    "DELETE /plugin-api/tunnels/x11/apps/:id": {
+      "access": "user",
+      "permission": "tunnels.use",
+      "destructive": true,
+      "note": "Keyed by the caller; no X server is set in the test data"
+    },
+    "GET /plugin-api/tunnels/gateways": {
+      "access": "user",
+      "permission": "tunnels.use"
+    },
+    "GET /plugin-api/tunnels/gateway-notice": {
+      "access": "user",
+      "permission": "tunnels.use"
+    },
+    "POST /plugin-api/tunnels/gateway-notice": {
+      "access": "user",
+      "permission": "tunnels.use"
+    },
+    "GET /plugin-api/alerts/categories": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "GET /plugin-api/alerts/channels": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "POST /plugin-api/alerts/channels": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "DELETE /plugin-api/alerts/channels/:id": {
+      "access": "user",
+      "permission": "alerts.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "alerts.channels"
+      },
+      "params": {
+        "id": "alerts.channels"
+      },
+      "destructive": true
+    },
+    "GET /plugin-api/alerts/channels/:id": {
+      "access": "user",
+      "permission": "alerts.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "alerts.channels"
+      },
+      "params": {
+        "id": "alerts.channels"
+      }
+    },
+    "PUT /plugin-api/alerts/channels/:id": {
+      "access": "user",
+      "permission": "alerts.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "alerts.channels"
+      },
+      "params": {
+        "id": "alerts.channels"
+      }
+    },
+    "POST /plugin-api/alerts/mail/test": {
+      "access": "admin"
+    },
+    "POST /plugin-api/alerts/channels/:id/test": {
+      "access": "user",
+      "permission": "alerts.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "alerts.channels"
+      },
+      "params": {
+        "id": "alerts.channels"
+      }
+    },
+    "DELETE /plugin-api/alerts/items": {
+      "access": "user",
+      "permission": "alerts.use",
+      "destructive": true
+    },
+    "GET /plugin-api/alerts/browsers": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "GET /plugin-api/alerts/browsers/key": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "PUT /plugin-api/alerts/browsers/:installId": {
+      "access": "user",
+      "permission": "alerts.use",
+      "params": {
+        "installId": "=authz-browser-1"
+      },
+      "body": {
+        "endpoint": "https://push.example.com/send/authz",
+        "keys": {
+          "p256dh": "BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4",
+          "auth": "BTBZMqHH6r4Tts7J_aSIgg"
+        }
+      },
+      "note": "Browsers are kept under the caller's account. A push address someone else holds with other keys is refused"
+    },
+    "DELETE /plugin-api/alerts/browsers/:installId": {
+      "access": "user",
+      "permission": "alerts.use",
+      "params": {
+        "installId": "=authz-none-1"
+      },
+      "destructive": true,
+      "allowed": "any",
+      "note": "Turning off a browser that is not on answers 200, so only session and permission refusals are checked"
+    },
+    "GET /plugin-api/alerts/devices": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "PUT /plugin-api/alerts/devices/:installId": {
+      "access": "user",
+      "permission": "alerts.use",
+      "params": {
+        "installId": "=authz-phone-1"
+      },
+      "body": {
+        "token": "ExponentPushToken[authz]",
+        "platform": "android",
+        "name": "authz-phone"
+      },
+      "note": "Each user links phones under their own account, so a matching install id from another user makes a separate channel"
+    },
+    "DELETE /plugin-api/alerts/devices/:installId": {
+      "access": "user",
+      "permission": "alerts.use",
+      "params": {
+        "installId": "=authz-none-1"
+      },
+      "destructive": true,
+      "allowed": "any",
+      "note": "Unlinking a phone that is not linked answers 200, so only session and permission refusals are checked"
+    },
+    "GET /plugin-api/alerts/items": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "DELETE /plugin-api/alerts/items/:id": {
+      "access": "user",
+      "permission": "alerts.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "alerts.items"
+      },
+      "params": {
+        "id": "=authz-none"
+      },
+      "destructive": true,
+      "allowed": "any",
+      "note": "No items in the test data (alerts arrive from other plugins); only session, permission and unknown id refusals are checked"
+    },
+    "POST /plugin-api/alerts/items/read": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "GET /plugin-api/alerts/meta": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "GET /plugin-api/alerts/rules": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "POST /plugin-api/alerts/rules": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "DELETE /plugin-api/alerts/rules/:id": {
+      "access": "user",
+      "permission": "alerts.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "alerts.rules"
+      },
+      "params": {
+        "id": "alerts.rules"
+      },
+      "destructive": true
+    },
+    "GET /plugin-api/alerts/maintenance": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "GET /plugin-api/alerts/maintenance/hosts": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "POST /plugin-api/alerts/maintenance": {
+      "access": "user",
+      "permission": "alerts.use",
+      "resource": {
+        "kind": "host",
+        "min": "edit",
+        "key": "hostId"
+      },
+      "body": {
+        "hostId": "{{host}}",
+        "minutes": 5
+      },
+      "note": "Muting a host is for those who may edit it."
+    },
+    "DELETE /plugin-api/alerts/maintenance/:id": {
+      "access": "user",
+      "permission": "alerts.use",
+      "resource": {
+        "kind": "host",
+        "min": "edit"
+      },
+      "params": {
+        "id": "alerts.maintenance"
+      },
+      "destructive": true
+    },
+    "GET /plugin-api/alerts/read/:token": {
+      "access": "public",
+      "params": {
+        "token": "=authz-forged"
+      },
+      "note": "The signature in the link is the key. A forged one gets 404."
+    },
+    "POST /plugin-api/alerts/read/:token": {
+      "access": "public",
+      "params": {
+        "token": "=authz-forged"
+      },
+      "note": "The signature in the link is the key. A forged one gets 404."
+    },
+    "PUT /plugin-api/alerts/rules/:id": {
+      "access": "user",
+      "permission": "alerts.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "alerts.rules"
+      },
+      "params": {
+        "id": "alerts.rules"
+      },
+      "body": {
+        "name": "authz-x",
+        "match": "*",
+        "minSeverity": "info",
+        "channelIds": ["{{alerts.channels}}"]
+      },
+      "refuse400": "The rule names the owner channel, which other users cannot use"
+    },
+    "GET /plugin-api/alerts/stream": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "GET /plugin-api/alerts/unread": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "GET /plugin-api/host-metrics/export": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect",
+        "key": "hostId"
+      },
+      "filtered": true,
+      "note": "Lists only what the caller may see"
+    },
+    "GET /plugin-api/host-metrics/health/summary": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect",
+        "key": "hostId"
+      },
+      "filtered": true,
+      "note": "Lists only what the caller may see"
+    },
+    "GET /plugin-api/host-metrics/updates/summary": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect",
+        "key": "hostId"
+      },
+      "filtered": true,
+      "note": "Lists only what the caller may see"
+    },
+    "GET /plugin-api/host-metrics/host-metrics/layout-templates": {
+      "access": "user",
+      "permission": "host-metrics.use"
+    },
+    "POST /plugin-api/host-metrics/host-metrics/layout-templates": {
+      "access": "user",
+      "permission": "host-metrics.use"
+    },
+    "DELETE /plugin-api/host-metrics/host-metrics/layout-templates/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "host-metrics.layout-templates"
+      },
+      "params": {
+        "id": "host-metrics.layout-templates"
+      },
+      "destructive": true
+    },
+    "POST /plugin-api/host-metrics/host-metrics/layout-templates/:id/apply": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "host-metrics.layout-templates"
+      },
+      "params": {
+        "id": "host-metrics.layout-templates"
+      },
+      "destructive": true
+    },
+    "GET /plugin-api/host-metrics/host-metrics/layout-templates/hosts": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect",
+        "key": "hostId"
+      },
+      "filtered": true,
+      "note": "Lists only what the caller may see"
+    },
+    "GET /plugin-api/host-metrics/host-metrics/managers/disk-breakdown/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "host"
+      },
+      "params": {
+        "id": "host"
+      }
+    },
+    "GET /plugin-api/host-metrics/host-metrics/managers/health/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "host"
+      },
+      "params": {
+        "id": "host"
+      }
+    },
+    "POST /plugin-api/host-metrics/host-metrics/managers/health/:id/config": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "params": {
+        "id": "host"
+      }
+    },
+    "POST /plugin-api/host-metrics/host-metrics/managers/health/:id/run": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "params": {
+        "id": "host"
+      },
+      "destructive": true
+    },
+    "GET /plugin-api/host-metrics/host-metrics/managers/live/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "host"
+      },
+      "params": {
+        "id": "host"
+      }
+    },
+    "POST /plugin-api/host-metrics/host-metrics/managers/process-signal/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "edit"
+      },
+      "params": {
+        "id": "host"
+      },
+      "body": {
+        "pid": 999999,
+        "signal": "CONT",
+        "name": "authz-none"
+      },
+      "destructive": true
+    },
+    "POST /plugin-api/host-metrics/upkeep/check/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "edit"
+      },
+      "params": {
+        "id": "host"
+      },
+      "body": {
+        "updates": false
+      }
+    },
+    "POST /plugin-api/host-metrics/upkeep/runs": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "edit"
+      },
+      "body": {
+        "action": "restart",
+        "hostIds": ["{{host}}"]
+      },
+      "destructive": true,
+      "note": "Checks edit access on every host before it starts"
+    },
+    "GET /plugin-api/host-metrics/upkeep/runs/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "allowed": "any",
+      "note": "Runs live in memory per user; any other id answers 404"
+    },
+    "GET /plugin-api/host-metrics/host-metrics/managers/top-memory/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "host"
+      },
+      "params": {
+        "id": "host"
+      }
+    },
+    "GET /plugin-api/host-metrics/host-metrics/platform/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "host"
+      },
+      "params": {
+        "id": "host"
+      }
+    },
+    "GET /plugin-api/host-metrics/host-metrics/preferences/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "params": {
+        "id": "host"
+      }
+    },
+    "POST /plugin-api/host-metrics/host-metrics/preferences/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "params": {
+        "id": "host"
+      }
+    },
+    "POST /plugin-api/host-metrics/import": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect",
+        "key": "hostId"
+      },
+      "refuse400": "Needs a full export file"
+    },
+    "GET /plugin-api/host-metrics/metrics/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "params": {
+        "id": "host"
+      }
+    },
+    "GET /plugin-api/host-metrics/metrics/compare": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "note": "Hosts the caller cannot connect to are left out"
+    },
+    "POST /plugin-api/host-metrics/metrics/connect-totp": {
+      "access": "user",
+      "permission": "host-metrics.use"
+    },
+    "POST /plugin-api/host-metrics/metrics/heartbeat": {
+      "access": "user",
+      "permission": "host-metrics.use"
+    },
+    "GET /plugin-api/host-metrics/metrics/export/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "params": {
+        "id": "host"
+      }
+    },
+    "GET /plugin-api/host-metrics/metrics/history/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "params": {
+        "id": "host"
+      }
+    },
+    "POST /plugin-api/host-metrics/metrics/register-viewer": {
+      "access": "user",
+      "permission": "host-metrics.use"
+    },
+    "POST /plugin-api/host-metrics/metrics/start/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "params": {
+        "id": "host"
+      },
+      "destructive": true
+    },
+    "POST /plugin-api/host-metrics/metrics/stop/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "params": {
+        "id": "host"
+      },
+      "destructive": true,
+      "filtered": true,
+      "note": "Stops only the caller own viewer; pausing needs connect access"
+    },
+    "GET /plugin-api/host-metrics/metrics/summary": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect",
+        "key": "hostId"
+      },
+      "filtered": true,
+      "note": "Lists only what the caller may see"
+    },
+    "POST /plugin-api/host-metrics/metrics/unregister-viewer": {
+      "access": "user",
+      "permission": "host-metrics.use"
+    },
+    "DELETE /plugin-api/import-export/backup": {
+      "access": "user",
+      "permission": "import-export.use"
+    },
+    "GET /plugin-api/import-export/backup": {
+      "access": "user",
+      "permission": "import-export.use"
+    },
+    "GET /plugin-api/import-export/backup/files": {
+      "access": "user",
+      "permission": "import-export.use"
+    },
+    "GET /plugin-api/import-export/db/host/:id/export": {
+      "access": "user",
+      "permission": "import-export.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "host"
+      },
+      "params": {
+        "id": "host"
+      },
+      "note": "Exports carry secrets, so only the owner may export"
+    },
+    "GET /plugin-api/import-export/export": {
+      "access": "user",
+      "permission": "import-export.use"
+    },
+    "GET /plugin-api/import-export/export/:id": {
+      "access": "user",
+      "permission": "import-export.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "host"
+      },
+      "params": {
+        "id": "host"
+      },
+      "note": "Exports carry secrets, so only the owner may export"
+    },
+    "POST /plugin-api/import-export/backup/restore": {
+      "access": "user",
+      "permission": "import-export.use",
+      "allowed": "any",
+      "note": "Needs the Object Storage plugin and a bucket",
+      "destructive": true
+    },
+    "POST /plugin-api/import-export/backup/run": {
+      "access": "user",
+      "permission": "import-export.use",
+      "allowed": "any",
+      "note": "Needs the Object Storage plugin and a bucket"
+    },
+    "POST /plugin-api/import-export/bulk-import": {
+      "access": "user",
+      "permission": "import-export.use"
+    },
+    "POST /plugin-api/import-export/app-import": {
+      "access": "user",
+      "permission": "import-export.use"
+    },
+    "POST /plugin-api/import-export/ssh-config-import": {
+      "access": "user",
+      "permission": "import-export.use"
+    },
+    "POST /plugin-api/import-export/ssh-config-export": {
+      "access": "user",
+      "permission": "import-export.use"
+    },
+    "PUT /plugin-api/import-export/backup": {
+      "access": "user",
+      "permission": "import-export.use",
+      "allowed": "any",
+      "note": "Needs the Object Storage plugin and a bucket"
+    },
+    "POST /plugin-api/sso/backchannel-logout": {
+      "access": "public",
+      "destructive": true
+    },
+    "GET /plugin-api/sso/callback": {
+      "access": "public"
+    },
+    "POST /plugin-api/sso/callback": {
+      "access": "public"
+    },
+    "GET /plugin-api/sso/config": {
+      "access": "public"
+    },
+    "GET /plugin-api/sso/links": {
+      "access": "user"
+    },
+    "DELETE /plugin-api/sso/links/:provider": {
+      "access": "user",
+      "resource": {
+        "kind": "own",
+        "fixture": "sso.links"
+      },
+      "params": {
+        "provider": "=authz-none"
+      },
+      "destructive": true,
+      "allowed": "any",
+      "note": "Removes only the caller own link",
+      "filtered": true
+    },
+    "POST /plugin-api/sso/links/start": {
+      "access": "user",
+      "destructive": true
+    },
+    "GET /plugin-api/sso/links/go/:token": {
+      "access": "user",
+      "params": {
+        "token": "=authz-none"
+      },
+      "allowed": "any",
+      "note": "A one time address for the person who asked; with no such token every caller gets 404."
+    },
+    "POST /plugin-api/sso/providers/:id/test": {
+      "access": "user",
+      "permission": "sso.manage"
+    },
+    "GET /plugin-api/sso/providers": {
+      "access": "user",
+      "permission": "sso.manage"
+    },
+    "POST /plugin-api/sso/providers": {
+      "access": "user"
+    },
+    "DELETE /plugin-api/sso/providers/:id": {
+      "access": "user",
+      "destructive": true
+    },
+    "PUT /plugin-api/sso/providers/:id": {
+      "access": "user"
+    },
+    "GET /plugin-api/sso/start": {
+      "access": "public"
+    },
+    "POST /plugin-api/sso/saml/acs": {
+      "access": "public",
+      "note": "Only keeps an answer for a login that is waiting; anything else gets 400."
+    },
+    "GET /plugin-api/sso/saml/metadata": {
+      "access": "public"
+    },
+    "POST /plugin-api/sso/providers/oidc-discovery": {
+      "access": "user",
+      "permission": "sso.manage"
+    },
+    "POST /plugin-api/sso/providers/saml-metadata": {
+      "access": "user",
+      "permission": "sso.manage"
+    },
+    "GET /plugin-api/acme-ssl/status": {
+      "access": "user",
+      "permission": "acme-ssl.manage"
+    },
+    "POST /plugin-api/acme-ssl/request": {
+      "access": "user",
+      "permission": "acme-ssl.manage"
+    },
+    "GET /plugin-api/audit-tools/export": {
+      "access": "user",
+      "permission": "audit-tools.export"
+    },
+    "GET /plugin-api/audit-tools/chain": {
+      "access": "user",
+      "permission": "audit-tools.export"
+    },
+    "POST /plugin-api/audit-tools/chain/verify": {
+      "access": "user",
+      "permission": "audit-tools.export"
+    },
+    "POST /plugin-api/audit-tools/chain/check-head": {
+      "access": "user",
+      "permission": "audit-tools.export"
+    },
+    "GET /plugin-api/audit-tools/forwarding": {
+      "access": "admin"
+    },
+    "POST /plugin-api/audit-tools/forwarding/test": {
+      "access": "admin"
+    },
+    "GET /plugin-api/login-security/policy": {
+      "access": "user"
+    },
+    "POST /plugin-api/login-security/activity": {
+      "access": "user"
+    },
+    "GET /plugin-api/ldap/links": {
+      "access": "user"
+    },
+    "GET /plugin-api/ldap/providers": {
+      "access": "user",
+      "permission": "ldap.manage"
+    },
+    "POST /plugin-api/ldap/providers": {
+      "access": "user",
+      "permission": "ldap.manage"
+    },
+    "POST /plugin-api/ldap/providers/test": {
+      "access": "user",
+      "permission": "ldap.manage"
+    },
+    "DELETE /plugin-api/ldap/providers/:id": {
+      "access": "user",
+      "permission": "ldap.manage",
+      "destructive": true
+    },
+    "PUT /plugin-api/ldap/providers/:id": {
+      "access": "user",
+      "permission": "ldap.manage"
+    },
+    "GET /plugin-api/sync/accounts": {
+      "access": "user",
+      "allowed": "any",
+      "note": "Desktop app only; a server answers 404"
+    },
+    "POST /plugin-api/sync/accounts": {
+      "access": "user"
+    },
+    "DELETE /plugin-api/sync/accounts/:id": {
+      "access": "user",
+      "resource": {
+        "kind": "own",
+        "fixture": "sync.accounts"
+      },
+      "params": {
+        "id": "=authz-none"
+      },
+      "destructive": true,
+      "allowed": "any",
+      "note": "No accounts in the test data (needs a linked desktop or a second server); only session, permission and unknown id refusals are checked"
+    },
+    "POST /plugin-api/sync/accounts/switch": {
+      "access": "user"
+    },
+    "POST /plugin-api/sync/link/complete": {
+      "access": "user",
+      "unlisted": "Not served on a server (desktop app only)",
+      "skip": "desktop only"
+    },
+    "GET /plugin-api/sync/link/conflicts": {
+      "access": "user",
+      "unlisted": "Not served on a server (desktop app only)",
+      "skip": "desktop only"
+    },
+    "POST /plugin-api/sync/link/conflicts": {
+      "access": "user",
+      "unlisted": "Not served on a server (desktop app only)",
+      "skip": "desktop only"
+    },
+    "POST /plugin-api/sync/link/conflicts/:id": {
+      "access": "user",
+      "resource": {
+        "kind": "own",
+        "fixture": "sync.conflicts"
+      },
+      "params": {
+        "id": "=authz-none"
+      },
+      "unlisted": "Not served on a server (desktop app only)",
+      "skip": "desktop only",
+      "allowed": "any",
+      "note": "No conflicts in the test data (needs a linked desktop or a second server); only session, permission and unknown id refusals are checked"
+    },
+    "GET /plugin-api/sync/link/errors": {
+      "access": "user",
+      "unlisted": "Not served on a server (desktop app only)",
+      "skip": "desktop only"
+    },
+    "POST /plugin-api/sync/link/errors/retry": {
+      "access": "user",
+      "unlisted": "Not served on a server (desktop app only)",
+      "skip": "desktop only"
+    },
+    "GET /plugin-api/sync/link/preview": {
+      "access": "user",
+      "unlisted": "Not served on a server (desktop app only)",
+      "skip": "desktop only"
+    },
+    "POST /plugin-api/sync/link/probe": {
+      "access": "user",
+      "unlisted": "Not served on a server (desktop app only)",
+      "skip": "desktop only"
+    },
+    "POST /plugin-api/sync/link/relogin": {
+      "access": "user",
+      "unlisted": "Not served on a server (desktop app only)",
+      "skip": "desktop only"
+    },
+    "GET /plugin-api/sync/link/session": {
+      "access": "user",
+      "unlisted": "Not served on a server (desktop app only)",
+      "skip": "desktop only"
+    },
+    "PUT /plugin-api/sync/link/settings": {
+      "access": "user",
+      "unlisted": "Not served on a server (desktop app only)",
+      "skip": "desktop only"
+    },
+    "GET /plugin-api/sync/link/status": {
+      "access": "user",
+      "unlisted": "Not served on a server (desktop app only)",
+      "skip": "desktop only"
+    },
+    "POST /plugin-api/sync/link/sync": {
+      "access": "user",
+      "unlisted": "Not served on a server (desktop app only)",
+      "skip": "desktop only"
+    },
+    "POST /plugin-api/sync/link/unlink": {
+      "access": "user",
+      "destructive": true,
+      "unlisted": "Not served on a server (desktop app only)",
+      "skip": "desktop only"
+    },
+    "GET /plugin-api/sync/overview": {
+      "access": "user",
+      "permission": "sync.sites"
+    },
+    "GET /plugin-api/sync/roles": {
+      "access": "user",
+      "permission": "sync.sites"
+    },
+    "GET /plugin-api/sync/sites": {
+      "access": "user",
+      "permission": "sync.sites"
+    },
+    "POST /plugin-api/sync/sites": {
+      "access": "user"
+    },
+    "DELETE /plugin-api/sync/sites/:id": {
+      "access": "user",
+      "resource": {
+        "kind": "own",
+        "fixture": "sync.sites"
+      },
+      "params": {
+        "id": "=authz-none"
+      },
+      "destructive": true,
+      "allowed": "any",
+      "note": "No sites in the test data (needs a linked desktop or a second server); only session, permission and unknown id refusals are checked"
+    },
+    "PUT /plugin-api/sync/sites/:id": {
+      "access": "user",
+      "resource": {
+        "kind": "own",
+        "fixture": "sync.sites"
+      },
+      "params": {
+        "id": "=authz-none"
+      },
+      "allowed": "any",
+      "note": "No sites in the test data (needs a linked desktop or a second server); only session, permission and unknown id refusals are checked"
+    },
+    "POST /plugin-api/sync/sites/:id/refresh": {
+      "access": "user",
+      "resource": {
+        "kind": "own",
+        "fixture": "sync.sites"
+      },
+      "params": {
+        "id": "=authz-none"
+      },
+      "allowed": "any",
+      "note": "No sites in the test data (needs a linked desktop or a second server); only session, permission and unknown id refusals are checked"
+    },
+    "GET /plugin-api/sync/web/accounts": {
+      "access": "user"
+    },
+    "DELETE /plugin-api/sync/web/accounts/:userId": {
+      "access": "user",
+      "resource": {
+        "kind": "own",
+        "fixture": "sync.accounts"
+      },
+      "params": {
+        "userId": "=authz-none"
+      },
+      "destructive": true,
+      "allowed": "any",
+      "note": "Works only inside the caller own browser account ring",
+      "filtered": true
+    },
+    "POST /plugin-api/sync/web/accounts/attach": {
+      "access": "user"
+    },
+    "POST /plugin-api/sync/web/accounts/begin": {
+      "access": "user"
+    },
+    "POST /plugin-api/sync/web/accounts/switch": {
+      "access": "user"
+    },
+    "GET /sync/v2/changes": {
+      "access": "user",
+      "unlisted": "Served at /sync through core's forwarder"
+    },
+    "GET /sync/v2/devices": {
+      "access": "user",
+      "unlisted": "Served at /sync through core's forwarder"
+    },
+    "GET /sync/v2/events": {
+      "access": "user",
+      "unlisted": "Served at /sync through core's forwarder"
+    },
+    "GET /sync/v2/host-status": {
+      "access": "user",
+      "unlisted": "Served at /sync through core's forwarder"
+    },
+    "GET /sync/v2/hosts/:syncId": {
+      "access": "user",
+      "resource": {
+        "kind": "own",
+        "fixture": "sync.hosts"
+      },
+      "params": {
+        "syncId": "=authz-none"
+      },
+      "unlisted": "Served at /sync through core's forwarder",
+      "allowed": "any",
+      "note": "No hosts in the test data (needs a linked desktop or a second server); only session, permission and unknown id refusals are checked"
+    },
+    "POST /sync/v2/ids": {
+      "access": "user",
+      "unlisted": "Served at /sync through core's forwarder"
+    },
+    "GET /sync/v2/info": {
+      "access": "public",
+      "unlisted": "Served at /sync through core's forwarder"
+    },
+    "POST /sync/v2/link": {
+      "access": "user",
+      "unlisted": "Served at /sync through core's forwarder"
+    },
+    "GET /sync/v2/plugins": {
+      "access": "user",
+      "unlisted": "Served at /sync through core's forwarder"
+    },
+    "GET /sync/v2/plugins/:id/package": {
+      "access": "user",
+      "resource": {
+        "kind": "own",
+        "fixture": "sync.plugins"
+      },
+      "params": {
+        "id": "=authz-none"
+      },
+      "unlisted": "Served at /sync through core's forwarder",
+      "allowed": "any",
+      "note": "No plugins in the test data (needs a linked desktop or a second server); only session, permission and unknown id refusals are checked"
+    },
+    "POST /sync/v2/push": {
+      "access": "user",
+      "unlisted": "Served at /sync through core's forwarder"
+    },
+    "POST /sync/v2/trash": {
+      "access": "user",
+      "unlisted": "Served at /sync through core's forwarder"
+    },
+    "POST /sync/v2/session/refresh": {
+      "access": "user",
+      "unlisted": "Served at /sync through core's forwarder"
+    },
+    "POST /sync/v2/unlink": {
+      "access": "user",
+      "destructive": true,
+      "unlisted": "Served at /sync through core's forwarder"
+    },
+    "GET /plugin-api/telemetry/preview": {
+      "access": "user",
+      "permission": "telemetry.manage"
+    },
+    "POST /plugin-api/telemetry/reset-id": {
+      "access": "user",
+      "permission": "telemetry.manage",
+      "destructive": true
+    },
+    "POST /plugin-api/telemetry/send": {
+      "access": "user",
+      "permission": "telemetry.manage",
+      "destructive": true
+    },
+    "GET /plugin-api/telemetry/status": {
+      "access": "user",
+      "permission": "telemetry.manage"
+    },
+    "POST /plugin-api/telemetry/usage": {
+      "access": "user"
+    },
+    "GET /plugin-api/telemetry/usage/config": {
+      "access": "user"
+    },
+    "GET /plugin-api/homepage/favicon": {
+      "access": "user",
+      "permission": "homepage.use"
+    },
+    "GET /plugin-api/homepage/items": {
+      "access": "user",
+      "permission": "homepage.use"
+    },
+    "POST /plugin-api/homepage/items": {
+      "access": "user",
+      "permission": "homepage.use"
+    },
+    "DELETE /plugin-api/homepage/items/:id": {
+      "access": "user",
+      "permission": "homepage.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "homepage.items"
+      },
+      "params": {
+        "id": "homepage.items"
+      },
+      "destructive": true
+    },
+    "PUT /plugin-api/homepage/items/:id": {
+      "access": "user",
+      "permission": "homepage.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "homepage.items"
+      },
+      "params": {
+        "id": "homepage.items"
+      }
+    },
+    "POST /plugin-api/homepage/items/:id/view": {
+      "access": "user",
+      "permission": "homepage.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "homepage.items"
+      },
+      "params": {
+        "id": "homepage.items"
+      },
+      "note": "Grants only the page saved in the caller own embed widget; the seeded widget is a plain one, so the owner gets 400."
+    },
+    "GET /plugin-api/homepage/layout": {
+      "access": "user",
+      "permission": "homepage.use"
+    },
+    "PUT /plugin-api/homepage/layout": {
+      "access": "user",
+      "permission": "homepage.use"
+    },
+    "GET /plugin-api/homepage/ping": {
+      "access": "user",
+      "permission": "homepage.use"
+    },
+    "GET /plugin-api/homepage/proxy": {
+      "access": "user",
+      "permission": "homepage.use"
+    },
+    "GET /plugin-api/homepage/rss": {
+      "access": "user",
+      "permission": "homepage.use"
+    },
+    "GET /plugin-api/homepage/service-links": {
+      "access": "user",
+      "permission": "homepage.use"
+    },
+    "POST /plugin-api/homepage/service-links": {
+      "access": "user",
+      "permission": "homepage.use"
+    },
+    "DELETE /plugin-api/homepage/service-links/:id": {
+      "access": "user",
+      "permission": "homepage.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "homepage.service-links"
+      },
+      "params": {
+        "id": "homepage.service-links"
+      },
+      "destructive": true
+    },
+    "PUT /plugin-api/homepage/service-links/:id": {
+      "access": "user",
+      "permission": "homepage.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "homepage.service-links"
+      },
+      "params": {
+        "id": "homepage.service-links"
+      },
+      "body": {
+        "label": "authz-x"
+      }
+    },
+    "GET /plugin-api/classic-layout/branding": {
+      "access": "user",
+      "permission": "classic-layout.branding"
+    },
+    "PATCH /plugin-api/classic-layout/branding": {
+      "access": "user",
+      "permission": "classic-layout.branding",
+      "body": {
+        "tagline": "authz"
+      }
+    },
+    "GET /plugin-api/classic-layout/interface-defaults": {
+      "access": "user",
+      "note": "Every signed in user reads the defaults the admin picked"
+    },
+    "PUT /plugin-api/classic-layout/interface-defaults": {
+      "access": "user",
+      "permission": "classic-layout.interface-defaults",
+      "destructive": true
+    },
+    "POST /plugin-api/wake-on-lan/host/:hostId/wake": {
+      "access": "user",
+      "permission": "wake-on-lan.send",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "params": {
+        "hostId": "host"
+      },
+      "note": "The test host has no MAC address, so an allowed caller gets a 400"
+    },
+    "GET /plugin-api/proxmox/guests/:hostId/tree": {
+      "access": "user",
+      "permission": "proxmox.guests",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "params": {
+        "hostId": "host"
+      },
+      "note": "The test host has no Proxmox, so an allowed caller gets a 502"
+    },
+    "POST /plugin-api/proxmox/guests/:hostId/:vmid/power/:action": {
+      "access": "user",
+      "permission": "proxmox.guests",
+      "resource": {
+        "kind": "host",
+        "min": "edit"
+      },
+      "params": {
+        "hostId": "host",
+        "vmid": 100,
+        "action": "=start"
+      }
+    },
+    "POST /plugin-api/proxmox/guests/:hostId/:vmid/screen": {
+      "access": "user",
+      "permission": "proxmox.guests",
+      "resource": {
+        "kind": "host",
+        "min": "edit"
+      },
+      "params": {
+        "hostId": "host",
+        "vmid": 100
+      }
+    },
+    "WS /plugin-ws/proxmox/console": {
+      "access": "user",
+      "permission": "proxmox.guests",
+      "resource": {
+        "kind": "host",
+        "min": "edit"
+      },
+      "send": [
+        {
+          "type": "connect",
+          "data": {
+            "hostId": "{{host}}",
+            "vmid": 100,
+            "kind": "shell"
+          }
+        }
+      ],
+      "refuseReply": "errors.noAccess",
+      "note": "Host access is checked on the first message"
+    },
+    "GET /plugin-api/session-recording/policy": {
+      "access": "user",
+      "note": "Says whether a session with no host is recorded, nothing else"
+    },
+    "GET /plugin-api/session-recording": {
+      "access": "user",
+      "permission": "session-recording.view"
+    },
+    "GET /plugin-api/session-recording/:id": {
+      "access": "user",
+      "permission": "session-recording.view",
+      "resource": {
+        "kind": "own",
+        "fixture": "session-recording.item"
+      },
+      "params": {
+        "id": "=authz-none"
+      },
+      "allowed": "any",
+      "note": "No recording in the test data; the feature's route tests check that someone else's answers 404"
+    },
+    "DELETE /plugin-api/session-recording/:id": {
+      "access": "user",
+      "permission": "session-recording.view",
+      "resource": {
+        "kind": "own",
+        "fixture": "session-recording.item"
+      },
+      "params": {
+        "id": "=authz-none"
+      },
+      "destructive": true,
+      "allowed": "any",
+      "note": "No recording in the test data; the feature's route tests check that someone else's answers 404"
+    },
+    "GET /plugin-api/session-recording/:id/content": {
+      "access": "user",
+      "permission": "session-recording.view",
+      "resource": {
+        "kind": "own",
+        "fixture": "session-recording.item"
+      },
+      "params": {
+        "id": "=authz-none"
+      },
+      "allowed": "any",
+      "note": "No recording in the test data; the feature's route tests check that someone else's answers 404"
+    },
+    "GET /plugin-api/session-recording/:id/index": {
+      "access": "user",
+      "permission": "session-recording.view",
+      "resource": {
+        "kind": "own",
+        "fixture": "session-recording.item"
+      },
+      "params": {
+        "id": "=authz-none"
+      },
+      "allowed": "any",
+      "note": "No recording in the test data; the feature's route tests check that someone else's answers 404"
+    },
+    "GET /plugin-api/session-recording/:id/search": {
+      "access": "user",
+      "permission": "session-recording.view",
+      "resource": {
+        "kind": "own",
+        "fixture": "session-recording.item"
+      },
+      "params": {
+        "id": "=authz-none"
+      },
+      "allowed": "any",
+      "note": "No recording in the test data; the feature's route tests check that someone else's answers 404"
+    },
+    "GET /plugin-api/session-recording/:id/access": {
+      "access": "user",
+      "permission": "session-recording.view",
+      "resource": {
+        "kind": "own",
+        "fixture": "session-recording.item"
+      },
+      "params": {
+        "id": "=authz-none"
+      },
+      "allowed": "any",
+      "note": "No recording in the test data; the feature's route tests check that someone else's answers 404"
+    },
+    "POST /plugin-api/session-recording/:id/verify": {
+      "access": "user",
+      "permission": "session-recording.view",
+      "resource": {
+        "kind": "own",
+        "fixture": "session-recording.item"
+      },
+      "params": {
+        "id": "=authz-none"
+      },
+      "allowed": "any",
+      "note": "No recording in the test data; the feature's route tests check that someone else's answers 404"
+    },
+    "PUT /plugin-api/session-recording/:id/hold": {
+      "access": "user",
+      "permission": "session-recording.view",
+      "resource": {
+        "kind": "own",
+        "fixture": "session-recording.item"
+      },
+      "params": {
+        "id": "=authz-none"
+      },
+      "allowed": "any",
+      "note": "No recording in the test data; the feature's route tests check that someone else's answers 404"
+    },
+    "GET /plugin-api/session-recording/:id/notes": {
+      "access": "user",
+      "permission": "session-recording.view",
+      "resource": {
+        "kind": "own",
+        "fixture": "session-recording.item"
+      },
+      "params": {
+        "id": "=authz-none"
+      },
+      "allowed": "any",
+      "note": "No recording in the test data; the feature's route tests check that someone else's answers 404"
+    },
+    "POST /plugin-api/session-recording/:id/notes": {
+      "access": "user",
+      "permission": "session-recording.view",
+      "resource": {
+        "kind": "own",
+        "fixture": "session-recording.item"
+      },
+      "params": {
+        "id": "=authz-none"
+      },
+      "allowed": "any",
+      "note": "No recording in the test data; the feature's route tests check that someone else's answers 404"
+    },
+    "PUT /plugin-api/session-recording/:id/notes/:noteId": {
+      "access": "user",
+      "permission": "session-recording.view",
+      "resource": {
+        "kind": "own",
+        "fixture": "session-recording.item"
+      },
+      "params": {
+        "id": "=authz-none",
+        "noteId": "=authz-none"
+      },
+      "allowed": "any",
+      "note": "No recording in the test data; the feature's route tests check that someone else's answers 404"
+    },
+    "DELETE /plugin-api/session-recording/:id/notes/:noteId": {
+      "access": "user",
+      "permission": "session-recording.view",
+      "resource": {
+        "kind": "own",
+        "fixture": "session-recording.item"
+      },
+      "params": {
+        "id": "=authz-none",
+        "noteId": "=authz-none"
+      },
+      "destructive": true,
+      "allowed": "any",
+      "note": "No recording in the test data; the feature's route tests check that someone else's answers 404"
+    },
+    "WS /plugin-ws/session-recording/upload": {
+      "access": "user",
+      "note": "Records the caller's own session only"
+    },
+    "GET /plugin-api/session-sharing/resolve/:linkToken": {
+      "access": "public",
+      "params": {
+        "linkToken": "shareLink"
+      },
+      "note": "The link is the login. Says nothing about the host or its owner"
+    },
+    "POST /plugin-api/session-sharing/resolve/:linkToken": {
+      "access": "public",
+      "params": {
+        "linkToken": "shareLink"
+      },
+      "note": "Same as GET, with the link's password"
+    },
+    "POST /plugin-api/session-sharing/create": {
+      "access": "user",
+      "permission": "session-sharing.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "host"
+      },
+      "body": {
+        "hostId": "{{host}}",
+        "sessionId": "{{terminalSession}}",
+        "protocol": "ssh",
+        "shareType": "link"
+      },
+      "note": "Only whoever opened the session, access to its host is not enough"
+    },
+    "GET /plugin-api/session-sharing/active": {
+      "access": "user",
+      "permission": "session-sharing.use"
+    },
+    "GET /plugin-api/session-sharing/host/:hostId/active": {
+      "access": "user",
+      "permission": "session-sharing.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "host"
+      },
+      "params": {
+        "hostId": "host"
+      },
+      "filtered": true,
+      "note": "Lists only shares the caller made"
+    },
+    "GET /plugin-api/session-sharing/shared-with-me": {
+      "access": "user",
+      "permission": "session-sharing.use"
+    },
+    "GET /plugin-api/session-sharing/public-url": {
+      "access": "user",
+      "permission": "session-sharing.use"
+    },
+    "GET /plugin-api/session-sharing/directory": {
+      "access": "user",
+      "permission": "session-sharing.use"
+    },
+    "POST /plugin-api/session-sharing/:shareId/join": {
+      "access": "user",
+      "permission": "session-sharing.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "session-sharing.given"
+      },
+      "params": {
+        "shareId": "session-sharing.given"
+      },
+      "expect": {
+        "owner": "refuse",
+        "admin": "refuse",
+        "other": "allow",
+        "key-ops-read": "refuse",
+        "key-ops-run": "refuse"
+      },
+      "note": "Shared with the other user, so nobody else gets in, not even its owner"
+    },
+    "DELETE /plugin-api/session-sharing/:shareId": {
+      "access": "user",
+      "permission": "session-sharing.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "session-sharing.item"
+      },
+      "params": {
+        "shareId": "session-sharing.item"
+      },
+      "destructive": true,
+      "allowed": "any",
+      "note": "The guest needs this share, so ending it is part of the guest check"
+    },
+    "POST /plugin-api/session-sharing/:shareId/end": {
+      "access": "user",
+      "permission": "session-sharing.use",
+      "resource": {
+        "kind": "own",
+        "fixture": "session-sharing.item"
+      },
+      "params": {
+        "shareId": "session-sharing.item"
+      },
+      "destructive": true,
+      "allowed": "any",
+      "note": "Would close the session every guest check uses"
     }
-  }
+  },
+  "seed": [
+    {
+      "as": "owner",
+      "method": "POST",
+      "path": "/plugin-api/saved-workspaces",
+      "body": {
+        "name": "authz-own-workspace",
+        "payload": {
+          "version": 2,
+          "tabs": [{ "slotId": "a", "type": "hosts" }],
+          "activeSlotId": "a"
+        }
+      },
+      "capture": { "saved-workspaces.item": "id" }
+    },
+    {
+      "as": "owner",
+      "method": "POST",
+      "path": "/plugin-api/snippets",
+      "body": {
+        "name": "authz-own-snippet",
+        "content": "echo authz"
+      },
+      "capture": {
+        "snippets.item": "id"
+      }
+    },
+    {
+      "as": "owner",
+      "method": "PUT",
+      "path": "/plugin-api/snippets/{{snippets.item}}",
+      "body": {
+        "content": "echo authz again"
+      }
+    },
+    {
+      "as": "owner",
+      "method": "GET",
+      "path": "/plugin-api/snippets/{{snippets.item}}/versions",
+      "capture": {
+        "snippets.version": "versions.0.id"
+      }
+    },
+    {
+      "as": "owner",
+      "method": "POST",
+      "path": "/plugin-api/snippets/schedules",
+      "body": {
+        "snippetId": "{{snippets.item}}",
+        "target": {
+          "type": "hosts",
+          "hostIds": ["{{host}}"]
+        },
+        "repeat": {
+          "kind": "daily",
+          "hour": 3,
+          "minute": 0
+        },
+        "zone": "America/Chicago",
+        "enabled": false
+      },
+      "capture": {
+        "snippets.schedule": "id"
+      }
+    },
+    {
+      "as": "owner",
+      "method": "POST",
+      "path": "/plugin-api/snippets/folders",
+      "body": {
+        "name": "authz-own-name"
+      },
+      "capture": {
+        "snippets.folders": "id"
+      }
+    },
+    {
+      "as": "owner",
+      "method": "POST",
+      "path": "/plugin-api/snippets/secrets",
+      "body": {
+        "name": "AUTHZ_OWN",
+        "value": "authz-secret"
+      },
+      "capture": {
+        "snippets.secrets": "id"
+      }
+    },
+    {
+      "as": "owner",
+      "method": "POST",
+      "path": "/plugin-api/tunnels/presets",
+      "body": {
+        "name": "authz-own-preset",
+        "config": [
+          {
+            "scope": "c2s",
+            "mode": "local",
+            "sourcePort": 8080,
+            "endpointPort": 5432,
+            "maxRetries": 3,
+            "retryInterval": 10,
+            "autoStart": false
+          }
+        ],
+        "platform": "linux",
+        "computerName": "authz"
+      },
+      "capture": {
+        "tunnels.presets": "id"
+      }
+    },
+    {
+      "as": "owner",
+      "method": "POST",
+      "path": "/plugin-api/alerts/channels",
+      "body": {
+        "name": "authz-own-channel",
+        "type": "webhook",
+        "config": {
+          "url": "http://127.0.0.1:9/authz"
+        }
+      },
+      "capture": {
+        "alerts.channels": "id"
+      }
+    },
+    {
+      "as": "owner",
+      "method": "POST",
+      "path": "/plugin-api/alerts/rules",
+      "body": {
+        "name": "authz-own-rule",
+        "match": "*",
+        "minSeverity": "info",
+        "channelIds": ["{{alerts.channels}}"]
+      },
+      "capture": {
+        "alerts.rules": "id"
+      }
+    },
+    {
+      "as": "owner",
+      "method": "POST",
+      "path": "/plugin-api/alerts/maintenance",
+      "body": {
+        "hostId": "{{host}}",
+        "reason": "authz-own-window",
+        "minutes": 60
+      },
+      "capture": {
+        "alerts.maintenance": "id"
+      }
+    },
+    {
+      "as": "owner",
+      "method": "POST",
+      "path": "/plugin-api/host-metrics/host-metrics/layout-templates",
+      "body": {
+        "name": "authz-own-layout",
+        "layout": {
+          "columns": 2,
+          "slots": [
+            {
+              "id": "cpu",
+              "order": 0,
+              "colSpan": 1,
+              "height": null,
+              "settings": {}
+            }
+          ]
+        }
+      },
+      "capture": {
+        "host-metrics.layout-templates": "id"
+      }
+    },
+    {
+      "as": "owner",
+      "method": "POST",
+      "path": "/plugin-api/homepage/items",
+      "body": {
+        "typeId": "authz-own-typeId"
+      },
+      "capture": {
+        "homepage.items": "id"
+      }
+    },
+    {
+      "as": "owner",
+      "method": "POST",
+      "path": "/plugin-api/homepage/service-links",
+      "body": {
+        "label": "authz-own-label",
+        "url": "http://127.0.0.1:9/authz"
+      },
+      "capture": {
+        "homepage.service-links": "id"
+      }
+    },
+    {
+      "as": "owner",
+      "method": "POST",
+      "path": "/plugin-api/vault/profiles",
+      "body": {
+        "name": "authz-own-vault",
+        "vaultAddr": "https://127.0.0.1:9",
+        "sshRole": "ops",
+        "oidcRole": "dev"
+      },
+      "capture": {
+        "vault.profiles": "id"
+      }
+    },
+    {
+      "as": "owner",
+      "method": "POST",
+      "path": "/plugin-api/secret-sources",
+      "body": {
+        "name": "authz-own-source",
+        "kind": "onepassword-connect",
+        "baseUrl": "https://127.0.0.1:9",
+        "token": "authz-token"
+      },
+      "capture": {
+        "secret-sources.item": "source.id"
+      }
+    },
+    {
+      "as": "owner",
+      "method": "POST",
+      "path": "/plugin-api/secret-sources",
+      "body": {
+        "name": "authz-vault-source",
+        "kind": "bitwarden-vault",
+        "baseUrl": "https://127.0.0.1:9"
+      },
+      "capture": {
+        "secret-sources.vault": "source.id"
+      }
+    },
+    {
+      "as": "owner",
+      "method": "PUT",
+      "path": "/plugins/web-endpoint/settings/host/{{host}}",
+      "body": {
+        "enableWebUi": true,
+        "webUiConfig": {
+          "endpoints": [
+            {
+              "id": "authz-page",
+              "label": "authz",
+              "scheme": "http",
+              "port": 9,
+              "path": "/",
+              "access": "direct",
+              "render": "embedded"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "as": "owner",
+      "method": "POST",
+      "path": "/host/sources",
+      "body": {
+        "type": "proxmox",
+        "name": "authz-own-lab",
+        "config": {
+          "hostId": "{{host}}"
+        }
+      },
+      "capture": {
+        "host.source": "source.id"
+      }
+    }
+  ]
 }

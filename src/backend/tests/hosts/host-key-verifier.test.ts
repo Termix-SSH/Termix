@@ -3,8 +3,10 @@ import type { WebSocket } from "ws";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   forgetQuickConnectKeys,
+  hasHostKeyMismatch,
   SSHHostKeyVerifier,
 } from "../../hosts/host-key-verifier.js";
+import { pluginEvents, TOPICS } from "../../plugins/events.js";
 
 const repo = vi.hoisted(() => ({
   updateHostKey: vi.fn(async () => {}),
@@ -15,8 +17,8 @@ const repo = vi.hoisted(() => ({
 vi.mock("../../database/repositories/factory.js", () => ({
   createCurrentHostResolutionRepository: () => repo,
 }));
-vi.mock("../../utils/logger.js", () => ({
-  sshLogger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+vi.mock("../../logging/logger.js", () => ({
+  sshLogger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }));
 
 function socketAnswering(action: "accept" | "reject") {
@@ -66,6 +68,26 @@ describe("quick connect host keys", () => {
     expect(yes.sent[0]).toContain("host_key_verification_required");
   });
 
+  it("ignores an answer for a connection that is gone", async () => {
+    const lost = vi.fn();
+    process.on("unhandledRejection", lost);
+    const verifier = await SSHHostKeyVerifier.createHostVerifier(
+      null,
+      "10.0.0.5",
+      22,
+      socketAnswering("reject").socket,
+      "user",
+    );
+    const verify = vi.fn(() => {
+      throw new TypeError("protocol._destruct is not a function");
+    });
+    verifier(Buffer.from("quick-key"), verify);
+    await vi.waitFor(() => expect(verify).toHaveBeenCalledOnce());
+    await new Promise((done) => setImmediate(done));
+    process.off("unhandledRejection", lost);
+    expect(lost).not.toHaveBeenCalled();
+  });
+
   it("does not ask again for a key the user accepted", async () => {
     await verifyUnsaved(socketAnswering("accept").socket);
 
@@ -97,6 +119,14 @@ describe("quick connect host keys", () => {
   it("refuses when there is no socket to ask on", async () => {
     expect(await verifyUnsaved(null)).toBe(false);
   });
+
+  it("lets Files use a key the user accepted in a terminal", async () => {
+    await verifyUnsaved(socketAnswering("accept").socket);
+
+    expect(await verifyUnsaved(null)).toBe(true);
+    expect(await verifyUnsaved(null, "new-key")).toBe(false);
+    expect(await verifyUnsaved(null, "quick-key", "other")).toBe(false);
+  });
 });
 
 const pinned = {
@@ -126,8 +156,22 @@ describe("jump host key changes", () => {
   });
 
   it("refuses a changed key and keeps the pin when nobody can be asked", async () => {
+    const heard: unknown[] = [];
+    const off = pluginEvents.on(TOPICS.hostKeyChanged, (payload) => {
+      heard.push(payload);
+    });
     expect(await verifyJumpHop(null, "new-key")).toBe(false);
+    expect(hasHostKeyMismatch(7)).toBe(true);
     expect(repo.updateHostKey).not.toHaveBeenCalled();
+    off();
+    // Alerts hear about it, with both fingerprints.
+    expect(heard).toEqual([
+      expect.objectContaining({
+        hostId: 7,
+        oldFingerprint: expect.any(String),
+        newFingerprint: expect.any(String),
+      }),
+    ]);
   });
 
   it("asks the user and only replaces the pin when they accept", async () => {
@@ -138,6 +182,7 @@ describe("jump host key changes", () => {
 
     const yes = socketAnswering("accept");
     expect(await verifyJumpHop(yes.socket, "new-key")).toBe(true);
+    expect(hasHostKeyMismatch(7)).toBe(false);
     expect(repo.updateHostKey).toHaveBeenCalledTimes(1);
   });
 

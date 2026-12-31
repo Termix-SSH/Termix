@@ -17,6 +17,7 @@ const h = vi.hoisted(() => ({
     typeof import("../auth/auth-test-helpers.js").fakeAuthManager
   >,
   deleted: [] as Array<{ userId: string; successorUserId?: string }>,
+  rolesTaken: [] as Array<{ roleId: number; userId: string }>,
 }));
 
 vi.mock("../../database/repositories/factory.js", async () => {
@@ -35,26 +36,32 @@ vi.mock("../../database/repositories/factory.js", async () => {
     ]),
   );
 });
-vi.mock("../../utils/auth-manager.js", () => ({
+vi.mock("../../auth/auth-manager.js", () => ({
   AuthManager: { getInstance: () => h.manager },
 }));
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: async (entry: Record<string, unknown>) => {
     h.state.audits.push(entry);
   },
 }));
-vi.mock("../../utils/database-save-trigger.js", () => ({
-  DatabaseSaveTrigger: { forceSave: vi.fn(async () => {}) },
-}));
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({ invalidateUserPermissionCache: vi.fn() }),
+  },
+}));
+// Also takes back what the role shared, see tests/rbac.
+vi.mock("../../rbac/role-grants.js", () => ({
+  takeRoleFromUser: async (roleId: number, userId: string) => {
+    h.rolesTaken.push({ roleId, userId });
+    const { createCurrentRoleRepository } =
+      await import("../../database/repositories/factory.js");
+    await createCurrentRoleRepository().removeRoleFromUser(userId, roleId);
   },
 }));
 vi.mock("../../auth/admin-status.js", () => ({
   afterAdminStatusChange: vi.fn(async () => {}),
 }));
-vi.mock("../../database/routes/delete-user-data.js", () => ({
+vi.mock("../../users/delete-user-data.js", () => ({
   deleteUserAndRelatedData: vi.fn(
     async (userId: string, options: { successorUserId?: string }) => {
       h.deleted.push({ userId, successorUserId: options.successorUserId });
@@ -101,6 +108,7 @@ beforeEach(() => {
   h.state = createAuthState();
   h.manager = fakeAuthManager(h.state);
   h.deleted = [];
+  h.rolesTaken = [];
   addUser("root", { isAdmin: true });
 });
 
@@ -140,7 +148,7 @@ describe("ctx.users.create", () => {
     });
     expect(h.state.users.get(made.id)!.passwordHash).toBe("");
     expect(h.state.roles).toContainEqual({ userId: made.id, roleName: "user" });
-    expect(h.manager.registerExternalUser).toHaveBeenCalledWith(made.id);
+    expect(h.manager.registerUser).toHaveBeenCalledWith(made.id);
     expect(h.state.audits).toContainEqual(
       expect.objectContaining({
         action: "plugin_user_create",
@@ -224,6 +232,7 @@ describe("ctx.users changes", () => {
       .map((role) => role.roleName)
       .sort();
     expect(names).toEqual(["by-hand", "user", "viewer"]);
+    expect(h.rolesTaken).toHaveLength(1);
     expect(h.state.users.get("bob")!.isAdmin).toBe(false);
   });
 

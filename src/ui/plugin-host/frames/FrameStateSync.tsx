@@ -1,30 +1,29 @@
 /**
  * Mirrors the shell's state into frame-state, from which every plugin frame
- * gets its copy. Renders nothing. Mounted once inside the shell.
+ * gets its copy. Renders nothing. FrameState mounts it.
  */
 
 import { useEffect, useMemo, useState } from "react";
 import i18n from "@/i18n/i18n";
-import { useTheme } from "@/components/theme-provider";
-import { getTheme, themeMode, useThemes } from "@/look/theme-registry";
+import { useTheme } from "@/look/use-theme";
 import { usePermissions } from "@/hooks/use-permissions";
-import { useServerStatus } from "@/lib/ServerStatusContext";
+import { useServerStatus } from "@/lib/server-status";
 import { readStatusColorScheme } from "@/hooks/use-status-color-scheme";
-import { useUiPreferencesContext } from "@/contexts/UiPreferencesContext";
+import { useUiPreferencesContext } from "@/contexts/ui-preferences";
 import type { UiPluginPresets } from "@/types/ui-preferences";
 import { useSshAuthProviders } from "@/hooks/useSshAuthProviders";
-import { useTabTypes } from "@/shell/tab-registry";
-import { useCompanionDefs } from "@/shell/companions";
-import { useHostActions } from "@/sidebar/host-contributions";
-import { enabledHostProtocols } from "@/sidebar/host-protocols";
-import { useOptionalShellController } from "@/shell/controller/ShellControllerProvider";
+import { useTabTypes } from "@/registry/tab-registry";
+import { useCompanionDefs } from "@/registry/companion-registry";
+import { useHostActions } from "@/registry/host-contributions";
+import { enabledHostProtocols } from "@/registry/host-protocols";
+import { useOptionalShellController } from "@/shell/controller/shell-context";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isElectron } from "@/lib/electron";
-import { getUserInfo } from "@/main-axios";
+import { getUserInfo } from "@/api/auth-api";
 import { PLUGIN_SETTINGS_CHANGED_EVENT } from "@/api/plugins-api";
 import { iconToWire } from "@/plugin-frame/wire";
-import { usePluginStore } from "../plugin-store";
-import { useShellHosts, tabsApi } from "../shell-bridge";
+import { usePluginStore } from "@/registry/plugin-store";
+import { useShellHosts, tabsApi } from "@/registry/shell-bridge";
 import { onRemoteServerChange, remoteServerUrl } from "../desktop";
 import { setSharedState, setTabActivator } from "./frame-state";
 import { watchFrameFocus } from "./frame-focus";
@@ -38,25 +37,10 @@ function titleText(key: string): string | undefined {
     : undefined;
 }
 import { setUiPreferenceSetter } from "./frame-ui-preferences";
-import { DataWatchHost } from "./data-watches";
-import { ForeignViewHost } from "./foreign-views";
+import { DataWatchHost } from "@/plugin-host/frames/DataWatchHost";
+import { ForeignViewHost } from "@/plugin-host/frames/ForeignViewHost";
 import { webSerialAvailable } from "./serial-bridge";
-
-const themeCssCache = new Map<string, string>();
-
-async function themeCss(href: string | undefined): Promise<string[]> {
-  if (!href) return [];
-  const cached = themeCssCache.get(href);
-  if (cached !== undefined) return [cached];
-  try {
-    const response = await fetch(href);
-    const text = response.ok ? await response.text() : "";
-    themeCssCache.set(href, text);
-    return [text];
-  } catch {
-    return [];
-  }
-}
+import { frameThemeStyle } from "./frame-theme-tokens";
 
 function useDocumentLook(): { className: string; style: string } {
   const read = () => ({
@@ -76,8 +60,7 @@ function useDocumentLook(): { className: string; style: string } {
 }
 
 export function FrameStateSync() {
-  const { theme } = useTheme();
-  const themes = useThemes();
+  const { mode } = useTheme();
   const look = useDocumentLook();
   const { hosts, loaded } = useShellHosts();
   const permissions = usePermissions();
@@ -102,24 +85,18 @@ export function FrameStateSync() {
   );
 
   useEffect(() => {
-    let cancelled = false;
-    const applied = theme === "system" ? themeMode(theme) : theme;
-    void themeCss(getTheme(applied)?.cssHref).then((css) => {
-      if (cancelled) return;
-      setSharedState({
-        theme: {
-          className: look.className,
-          style: look.style,
-          mode: themeMode(applied),
-          themeId: applied,
-          css,
-        },
-      });
+    // The theme is all in the root's variables, read once they are set.
+    setSharedState({
+      theme: {
+        className: look.className,
+        style: frameThemeStyle(look.style),
+        mode,
+        // Frames only know the two built in themes; the tokens carry the rest.
+        themeId: mode,
+        css: [],
+      },
     });
-    return () => {
-      cancelled = true;
-    };
-  }, [theme, themes, look]);
+  }, [mode, look]);
 
   useEffect(() => {
     setSharedState({

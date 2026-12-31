@@ -2,7 +2,7 @@
  * On a desktop linked to a server, the account it is signed in to there.
  * That account is who the user is; the local profile only mirrors it.
  */
-export async function describeDesktopLink(userId: string) {
+async function describeDesktopLink(userId: string) {
   if (process.env.ELECTRON_EMBEDDED !== "true") return null;
   try {
     const { getLink } = await import("./client/link-store.js");

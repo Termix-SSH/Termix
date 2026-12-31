@@ -1,10 +1,5 @@
 #!/usr/bin/env node
-// Prepares a fresh server for the budget run: makes the first user (an
-// admin), turns every installed plugin on through the setup picker and waits
-// until they run. Telemetry stays off so CI never reports anything.
-//
-//   node scripts/budgets/seed.mjs --url http://localhost:8080
-//     [--user budget] [--pass ...] [--timeout 600000]
+// Create an admin and 100 hosts on an empty benchmark server.
 
 import { parseArgs } from "./lib.mjs";
 
@@ -13,7 +8,7 @@ const base = String(args.url ?? "http://localhost:8080").replace(/\/+$/, "");
 const user = String(args.user ?? "budget");
 const pass = String(args.pass ?? "budget-pass-123");
 const timeoutMs = Number(args.timeout ?? 600_000);
-const KEEP_OFF = new Set(["telemetry"]);
+const target = String(args.target ?? "127.0.0.1");
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -71,43 +66,32 @@ async function main() {
     .join("; ");
   if (!cookie) throw new Error("no session cookie after login");
 
-  const { data: picker } = await call("GET", "/plugins/onboarding", { cookie });
-  const ids = (picker?.plugins ?? []).map((plugin) => plugin.id);
-  const choices = Object.fromEntries(
-    ids.map((id) => [id, KEEP_OFF.has(id) ? "disabled" : "enabled"]),
-  );
-  const applied = await call("POST", "/plugins/onboarding/apply", {
-    cookie,
-    body: { choices },
-  });
-  if (!applied.response.ok) {
-    throw new Error(`could not turn plugins on: ${applied.response.status}`);
+  for (let i = 1; i <= 100; i++) {
+    const name = "bench-" + String(i).padStart(3, "0");
+    const host = await call("POST", "/host/db/host", {
+      cookie,
+      body: {
+        name,
+        ip: target,
+        port: 22,
+        username: "bench",
+        authType: "password",
+        password: "fixture-pass",
+        enableTerminal: true,
+        enableFileManager: true,
+      },
+    });
+    if (!host.response.ok)
+      throw new Error(`could not add ${name}: ${host.response.status}`);
   }
-
-  const end = Date.now() + timeoutMs;
-  for (;;) {
-    const { data } = await call("GET", "/plugins", { cookie });
-    const list = Array.isArray(data) ? data : (data?.plugins ?? []);
-    const wanted = list.filter((p) => !KEEP_OFF.has(p.id) && p.enabled);
-    const active = wanted.filter((p) => p.state === "active").length;
-    const failed = wanted.filter((p) => p.state === "failed").map((p) => p.id);
-    console.log(`${active} of ${wanted.length} plugins active`);
-    if (active + failed.length >= wanted.length && wanted.length > 0) {
-      if (failed.length > 0) console.log(`failed: ${failed.join(", ")}`);
-      break;
-    }
-    if (Date.now() > end) throw new Error("plugins did not all start");
-    await sleep(5000);
-  }
-  // A server built without bundled plugins has no default look marked.
   const look = await call("PUT", "/user-preferences/look/defaults", {
     cookie,
-    body: { layout: "classic", theme: "dark" },
+    body: { theme: "dark" },
   });
   if (!look.response.ok) {
     throw new Error(`could not set the default look: ${look.response.status}`);
   }
-  console.log(JSON.stringify({ user, plugins: ids.length }));
+  console.log(JSON.stringify({ user, hosts: 100 }));
 }
 
 main().catch((error) => {

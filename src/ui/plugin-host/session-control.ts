@@ -6,7 +6,7 @@
  * capability only, and reloads at most once every ten seconds.
  */
 
-import { logoutUser } from "@/main-axios";
+import { logoutUser } from "@/api/auth-api";
 
 const RELOAD_GAP_MS = 10_000;
 let lastReload = 0;

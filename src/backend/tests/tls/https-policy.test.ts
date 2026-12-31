@@ -65,6 +65,21 @@ describe("https policy", () => {
     expect(res.headers).toEqual({});
   });
 
+  it("keeps health probes and certificate checks on plain HTTP", async () => {
+    await setForceHttps(true);
+    for (const path of [
+      "/health",
+      "/health/live",
+      "/health/ready",
+      "/.well-known/acme-challenge/abc",
+    ]) {
+      const { res, next } = await run(path);
+      expect(next, path).toHaveBeenCalled();
+      expect(res.redirected).toBeNull();
+    }
+    expect((await run("/healthy")).res.redirected).not.toBeNull();
+  });
+
   it("does nothing while HTTPS is off, even when turned on", async () => {
     await setForceHttps(true);
     h.tlsEnabled = false;

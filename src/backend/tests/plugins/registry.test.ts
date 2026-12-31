@@ -7,7 +7,7 @@ import {
   revoke,
 } from "../../plugins/registry.js";
 
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   pluginLogger: {
     debug: vi.fn(),
     info: vi.fn(),

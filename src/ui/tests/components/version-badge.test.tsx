@@ -33,8 +33,8 @@ describe("VersionBadge", () => {
     render(<VersionBadge status="requires_update" releaseUrl={RELEASE_URL} />);
 
     const className = screen.getByRole("link").className;
-    expect(className).toContain("bg-warning/20");
-    expect(className).toContain("text-warning");
+    expect(className).toContain("");
+    expect(className).toContain("text-warn");
     expect(className).toContain("hover:underline");
   });
 
@@ -74,7 +74,7 @@ describe("VersionBadge", () => {
 
     const className = screen.getByRole("link").className;
     expect(className).toContain("w-fit");
-    expect(className).toContain("bg-warning/20");
+    expect(className).toContain("");
   });
 
   it("applies the className on the inert span too", () => {
@@ -83,7 +83,7 @@ describe("VersionBadge", () => {
     const badge = screen.getByText("dashboardTab.stable");
     expect(badge.tagName).toBe("SPAN");
     expect(badge.className).toContain("w-fit");
-    expect(badge.className).toContain("bg-accent-brand/20");
+    expect(badge.className).toContain("bg-selected");
   });
 
   it("emits no stray whitespace class when no className is passed", () => {

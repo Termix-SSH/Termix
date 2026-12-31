@@ -10,13 +10,13 @@ import path from "path";
 import * as tar from "tar";
 import { and, eq, isNotNull } from "drizzle-orm";
 import type { NextFunction, Request, Response } from "express";
-import type { PluginSyncHost, SyncRow } from "@termix-ssh/plugin-sdk/backend";
-import { resolvePluginDesktopMode } from "@termix-ssh/plugin-sdk/manifest";
-import { AuthManager } from "../utils/auth-manager.js";
+import type { PluginSyncHost, SyncRow } from "../plugins/sdk/backend.js";
+import { resolvePluginDesktopMode } from "../plugins/sdk/manifest.js";
+import { AuthManager } from "../auth/auth-manager.js";
 import { getLocalVersion } from "../utils/app-version.js";
-import { syncLogger } from "../utils/logger.js";
+import { syncLogger } from "../logging/logger.js";
 import { sendCoreAlert } from "../notify/core-notify.js";
-import { getPluginRuntime } from "../plugins/index.js";
+import { loadedPlugins } from "../plugins/loaded.js";
 import {
   getEntity,
   listEntities,
@@ -34,7 +34,7 @@ import {
   createCurrentSettingsRepository,
   createCurrentUserRepository,
 } from "../database/repositories/factory.js";
-import { resolveBrandingSettings } from "../database/routes/branding-settings.js";
+import { resolveBrandingSettings } from "../preferences/branding-settings.js";
 import { hosts, sshCredentials } from "../database/db/schema.js";
 import {
   createResolvers,
@@ -64,6 +64,12 @@ import {
 import { orderSelfReferences } from "./wire.js";
 import { onLocalWrite } from "./server/write-listeners.js";
 import {
+  answerTrash,
+  parseTrashRefs,
+  prepareTrash,
+  type SyncTrash,
+} from "../trash/sync.js";
+import {
   createLink,
   deleteLink,
   getLink,
@@ -84,9 +90,23 @@ import {
   remoteJson,
 } from "./client/http.js";
 import { applyElectronProxyConfig } from "./client/electron-proxy.js";
-import { lastRemotePlugins, mirrorPlugins } from "./client/plugins.js";
 import { defaultDeviceName, desktopConnectionOrigin } from "./client/device.js";
 import { setAuthCookie, clearAuthCookie } from "../auth/session-cookie.js";
+import { getErrorMessage } from "../utils/error-message.js";
+
+type PluginMirror = Pick<PluginSyncHost["plugins"], "mirror" | "lastRemote">;
+
+let mirror: PluginMirror | null = null;
+
+/** Copying plugins needs the plugin runtime, so the sync feature hands it in. */
+export function setPluginMirror(next: PluginMirror): void {
+  mirror = next;
+}
+
+function pluginMirror(): PluginMirror {
+  if (!mirror) throw new Error("Device sync has not started");
+  return mirror;
+}
 
 function entityOf(type: string): RegisteredSyncEntity {
   const entity = getEntity(type);
@@ -120,13 +140,13 @@ async function wipeSyncedData(userId: string): Promise<void> {
       for (const row of await listStoredRows(entity, userId)) {
         if (!(await rowSyncs(entity, row))) continue;
         if (typeof row.syncId !== "string") continue;
-        await deleteStoredRow(entity, userId, row.syncId);
+        await deleteStoredRow(entity, userId, row.syncId, "drop");
       }
     } catch (error) {
       syncLogger.warn("Could not clear synced data", {
         operation: "sync_wipe",
         entityType: entity.type,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
     }
   }
@@ -140,7 +160,9 @@ async function removeSharedCopies(userId: string): Promise<void> {
     .from(hosts)
     .where(and(eq(hosts.userId, userId), isNotNull(hosts.sharedSource)));
   const { deleteOwnedHost } = await import("../hosts/delete-host.js");
-  for (const host of sharedHosts) await deleteOwnedHost(userId, host.id);
+  for (const host of sharedHosts) {
+    await deleteOwnedHost(userId, host.id, { mode: "drop" });
+  }
 
   const sharedCredentials = await db
     .select({ id: sshCredentials.id })
@@ -154,7 +176,14 @@ async function removeSharedCopies(userId: string): Promise<void> {
   const { deleteOwnedCredential } =
     await import("../hosts/delete-credential.js");
   for (const credential of sharedCredentials) {
-    await deleteOwnedCredential(userId, credential.id);
+    await deleteOwnedCredential(userId, credential.id, { mode: "drop" });
+  }
+
+  // Features keep their own copies and know them by sync id.
+  for (const record of (await listRecords(userId)).values()) {
+    const entity = getEntity(record.entityType);
+    if (!entity?.readOnly || entity.owner === "core") continue;
+    await entity.erase?.(userId, record.syncId);
   }
 }
 
@@ -186,6 +215,21 @@ async function counts(userId: string): Promise<Record<string, number>> {
   return result;
 }
 
+/** The ids of the hosts the user can connect to, their own or not. */
+async function reachableHostIds(
+  userId: string,
+  syncIds: string[],
+): Promise<Record<string, number>> {
+  const found =
+    await createCurrentHostResolutionRepository().listHostIdsBySyncIds(syncIds);
+  const { PermissionManager } = await import("../rbac/permission-manager.js");
+  const access =
+    await PermissionManager.getInstance().hostAccessChecker(userId);
+  return Object.fromEntries(
+    [...found].filter(([, id]) => access(id).hasAccess),
+  );
+}
+
 async function listPluginsForDesktop() {
   const records = new Map(
     (await createCurrentPluginRepository().listAll()).map((record) => [
@@ -193,9 +237,14 @@ async function listPluginsForDesktop() {
       record,
     ]),
   );
-  const grants = createCurrentPluginPermissionGrantRepository();
+  const granted = new Map<string, string[]>();
+  for (const grant of await createCurrentPluginPermissionGrantRepository().listAll()) {
+    const own = granted.get(grant.pluginId) ?? [];
+    own.push(grant.capability);
+    granted.set(grant.pluginId, own);
+  }
   const plugins = [];
-  for (const plugin of getPluginRuntime().loader.list()) {
+  for (const plugin of loadedPlugins().list()) {
     plugins.push({
       id: plugin.id,
       name: plugin.manifest.name,
@@ -207,9 +256,7 @@ async function listPluginsForDesktop() {
       active: plugin.state === "active",
       desktop: resolvePluginDesktopMode(plugin.manifest),
       syncEntities: plugin.manifest.contributes?.syncEntities ?? [],
-      granted: (await grants.listByPlugin(plugin.id)).map(
-        (grant) => grant.capability,
-      ),
+      granted: granted.get(plugin.id) ?? [],
     });
   }
   const { customRegistryKeys } = await import("../plugins/registries.js");
@@ -221,8 +268,8 @@ async function sendPackage(
   target: unknown,
 ): Promise<boolean> {
   const res = target as Response;
-  const plugin = getPluginRuntime()
-    .loader.list()
+  const plugin = loadedPlugins()
+    .list()
     .find((candidate) => candidate.id === pluginId);
   if (!plugin || (plugin.source !== "user" && !plugin.artifact)) return false;
   const artifact = plugin.artifact ?? "";
@@ -249,7 +296,7 @@ async function sendPackage(
   return true;
 }
 
-export function createSyncHost(): PluginSyncHost {
+export function createSyncHost(): PluginSyncHost & { trash: SyncTrash } {
   const authManager = AuthManager.getInstance();
 
   return {
@@ -277,10 +324,17 @@ export function createSyncHost(): PluginSyncHost {
       onChanged: (listener) => onEntitiesChanged(listener),
       onLocalWrite: (listener) => onLocalWrite(listener),
       idsOf: async (type, userId, syncIds) => {
+        if (type === "hosts") return reachableHostIds(userId, syncIds);
         const entity = getEntity(type);
         if (!entity || entity.load) return {};
         return findStoredIds(entity, userId, syncIds);
       },
+    },
+
+    trash: {
+      parse: parseTrashRefs,
+      answer: answerTrash,
+      prepare: prepareTrash,
     },
 
     replica: {
@@ -304,7 +358,8 @@ export function createSyncHost(): PluginSyncHost {
         );
       },
       deleteRow: async (type, userId, syncId) => {
-        await deleteStoredRow(entityOf(type), userId, syncId);
+        // The server already has it in its trash.
+        await deleteStoredRow(entityOf(type), userId, syncId, "drop");
       },
       orderSelfReferences: (type, rows) =>
         orderSelfReferences(entityOf(type), rows as SyncRow[]),
@@ -345,9 +400,9 @@ export function createSyncHost(): PluginSyncHost {
         const { withUserLock, reconcileUser } =
           await import("./server/feed.js");
         const page = await withUserLock(userId, async () => {
-          const { wire } = await reconcileUser(userId);
+          const { wire, unread } = await reconcileUser(userId);
           const records = await listChanges(userId, cursor, limit + 1, types);
-          return { wire, records };
+          return { wire, unread, records };
         });
         const hasMore = page.records.length > limit;
         const records = [];
@@ -380,6 +435,7 @@ export function createSyncHost(): PluginSyncHost {
             order: entity.order,
             readOnly: !!entity.readOnly,
           })),
+          unread: page.unread,
         } as never;
       },
       parsePushOps: async (body) => {
@@ -418,8 +474,8 @@ export function createSyncHost(): PluginSyncHost {
     http: {
       json: (target, pathname, request) =>
         remoteJson(target, pathname, request),
-      fetch: ((target, pathname, request) =>
-        remoteFetch(target, pathname, request)) as never,
+      fetch: ((...args: Parameters<typeof remoteFetch>) =>
+        remoteFetch(...args)) as never,
       normalizeServerUrl,
       isRemoteError: ((error: unknown) =>
         error instanceof RemoteError) as never,
@@ -490,7 +546,7 @@ export function createSyncHost(): PluginSyncHost {
           );
         if (hostId === null) return null;
         const { PermissionManager } =
-          await import("../utils/permission-manager.js");
+          await import("../rbac/permission-manager.js");
         const access = await PermissionManager.getInstance().canAccessHost(
           userId,
           hostId,
@@ -504,7 +560,7 @@ export function createSyncHost(): PluginSyncHost {
         const { hostStatus } =
           await import("../plugins/host-status-provider.js");
         const { PermissionManager } =
-          await import("../utils/permission-manager.js");
+          await import("../rbac/permission-manager.js");
         const statuses = await hostStatus.statusesFor(userId, null);
         const entries = [...statuses.entries()];
         const allowed =
@@ -512,12 +568,14 @@ export function createSyncHost(): PluginSyncHost {
             userId,
             entries.map(([id]) => id),
           );
-        const hostRepository = createCurrentHostRepository();
+        const syncIds =
+          await createCurrentHostResolutionRepository().listHostSyncIds([
+            ...allowed,
+          ]);
         const result: Record<string, unknown> = {};
         for (const [id, entry] of entries) {
-          if (!allowed.has(id)) continue;
-          const row = await hostRepository.findById(id);
-          if (row?.syncId) result[row.syncId] = entry;
+          const syncId = syncIds.get(id);
+          if (syncId) result[syncId] = entry;
         }
         return result;
       },
@@ -526,11 +584,11 @@ export function createSyncHost(): PluginSyncHost {
     plugins: {
       listForDesktop: listPluginsForDesktop as never,
       sendPackage,
-      mirror: (link) => mirrorPlugins(link as never),
-      lastRemote: () => lastRemotePlugins() as never,
+      mirror: (link) => pluginMirror().mirror(link),
+      lastRemote: () => pluginMirror().lastRemote(),
       localNames: () => {
         const names = new Map<string, string>();
-        for (const plugin of getPluginRuntime().loader.list()) {
+        for (const plugin of loadedPlugins().list()) {
           names.set(plugin.id, plugin.manifest.name);
         }
         return names;
@@ -544,8 +602,8 @@ export function createSyncHost(): PluginSyncHost {
     },
 
     alerts: {
-      send: (alert) =>
-        sendCoreAlert({
+      send: async (alert) => {
+        await sendCoreAlert({
           title: alert.title,
           body: alert.body,
           severity: alert.severity,
@@ -553,7 +611,8 @@ export function createSyncHost(): PluginSyncHost {
           dedupeKey: alert.dedupeKey,
           audience: "admins",
           link: alert.link,
-        } as never),
+        } as never);
+      },
     },
   };
 }

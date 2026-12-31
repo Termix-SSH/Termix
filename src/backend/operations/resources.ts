@@ -3,88 +3,37 @@
  *
  * Asking every host over SSH on each page load cannot hold up, so a request
  * answers right away from memory and refreshes stale hosts behind it. The page
- * polls and the table fills in as hosts answer. Results stay in memory, never
- * SQLite, since a save rewrites the whole database.
+ * polls and the table fills in as hosts answer. Results stay in memory only.
  *
  * Keys include the user: someone a host is shared with can have their own
  * login there and see different rows.
  */
 
-import type {
-  ResourceListResult,
-  SignalResult,
-  SignalStatus,
-} from "@termix-ssh/plugin-sdk/operations";
+import { ConcurrentLimiter } from "../utils/limiter.js";
+import {
+  type ResourceListResult,
+  matchesWhen,
+} from "../plugins/sdk/operations.js";
 import { RESOURCE_FRESH_MS } from "./constants.js";
-import { coalesce } from "./limits.js";
+import { coalesce, MAX_RUNNING } from "./limits.js";
 import { getAction } from "./registry.js";
-import { matchesWhen } from "@termix-ssh/plugin-sdk/operations";
-import { loadOperationHost } from "./hosts.js";
+import { whenSettings } from "./hosts.js";
 import type { ActorOrigin } from "../plugins/actor.js";
 import { hostStatus } from "../plugins/host-status-provider.js";
-import { PermissionManager } from "../utils/permission-manager.js";
+import { PermissionManager } from "../rbac/permission-manager.js";
 import { loadProbeTargets } from "../plugins/ctx-probe.js";
+import { loadedPlugins } from "../plugins/loaded.js";
+import { cache, cacheKey, remember, SERVER } from "./resource-cache.js";
 
-export type HostReadState =
+type HostReadState =
   "ok" | "loading" | "offline" | "error" | "no-access" | "not-applicable";
 
-interface CacheEntry {
-  value: unknown;
-  error?: string;
-  fetchedAt: number;
-}
-
-export interface HostRead<T> {
+interface HostRead<T> {
   hostId: number;
   state: HostReadState;
   value?: T;
   error?: string;
   fetchedAt?: string;
-}
-
-const cache = new Map<string, CacheEntry>();
-const MAX_ENTRIES = 20_000;
-
-function stableSerialize(value: unknown): string {
-  if (value === undefined || value === null) return "";
-  if (typeof value !== "object") return JSON.stringify(value);
-  if (Array.isArray(value)) {
-    return `[${value.map((item) => stableSerialize(item)).join(",")}]`;
-  }
-  const entries = Object.entries(value as Record<string, unknown>)
-    .filter(([, v]) => v !== undefined)
-    .sort(([a], [b]) => a.localeCompare(b));
-  if (entries.length === 0) return "";
-  return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${stableSerialize(v)}`).join(",")}}`;
-}
-
-function cacheKey(
-  userId: string,
-  actionId: string,
-  hostId: number,
-  input?: Record<string, unknown>,
-): string {
-  const inputKey = stableSerialize(input);
-  return inputKey
-    ? `${userId}|${actionId}|${inputKey}|${hostId}`
-    : `${userId}|${actionId}|${hostId}`;
-}
-
-/** After a change, the next read of this host goes back to the host. */
-export function dropResourceCache(hostId: number): void {
-  const suffix = `|${hostId}`;
-  for (const key of cache.keys()) {
-    if (key.endsWith(suffix)) cache.delete(key);
-  }
-}
-
-function remember(key: string, entry: CacheEntry): void {
-  if (cache.size >= MAX_ENTRIES) {
-    const oldest = cache.keys().next().value;
-    if (oldest) cache.delete(oldest);
-  }
-  cache.delete(key);
-  cache.set(key, entry);
 }
 
 function isOffline(hostId: number): boolean {
@@ -107,44 +56,28 @@ interface ReadOptions {
   scope?: ReadScope;
 }
 
-type HostAccess = Awaited<ReturnType<PermissionManager["canAccessHost"]>>;
-
 /**
  * Host lookups for one request. A page reading many signals asks the same
  * questions about the same hosts for each one, so they are made once.
  */
-export interface ReadScope {
+interface ReadScope {
   targets: Map<string, ReturnType<typeof loadProbeTargets>>;
-  access: Map<string, Promise<HostAccess>>;
-  hosts: Map<string, ReturnType<typeof loadOperationHost>>;
+  access: Map<string, ReturnType<PermissionManager["hostAccessChecker"]>>;
+  settings: Map<string, ReturnType<typeof whenSettings>>;
 }
 
 export function createReadScope(): ReadScope {
-  return { targets: new Map(), access: new Map(), hosts: new Map() };
+  return { targets: new Map(), access: new Map(), settings: new Map() };
 }
 
-/** Host lookups in flight at once, so a big fleet doesn't drain the pool. */
-const HOST_LOOKUPS_AT_ONCE = 16;
-
-/** Like Promise.all over items, with at most limit running at a time. */
-export async function mapLimited<I, O>(
-  items: readonly I[],
-  limit: number,
-  run: (item: I) => Promise<O>,
-): Promise<O[]> {
-  const out = new Array<O>(items.length);
-  let next = 0;
-  const worker = async () => {
-    while (next < items.length) {
-      const index = next++;
-      out[index] = await run(items[index]);
-    }
-  };
-  await Promise.all(
-    Array.from({ length: Math.min(limit, items.length) }, worker),
-  );
-  return out;
-}
+/**
+ * How many hosts are read at once, and how many may wait in line. Whoever does
+ * not fit in is read on a later poll, so a big fleet does not pile up work for
+ * a page that may be closed by then. Half of all runs, so hosts that don't
+ * answer never keep an action someone started waiting.
+ */
+const refreshes = new ConcurrentLimiter(MAX_RUNNING / 2);
+const MAX_WAITING_REFRESHES = 256;
 
 function memo<T>(map: Map<string, T>, key: string, load: () => T): T {
   let value = map.get(key);
@@ -160,7 +93,7 @@ function refreshHost(
   hostId: number,
   key: string,
 ): Promise<unknown> {
-  return coalesce(key, async () => {
+  const refresh = async () => {
     const { runOperation, OperationError } = await import("./gate.js");
     try {
       const outcome = await runOperation({
@@ -190,7 +123,8 @@ function refreshHost(
         fetchedAt: Date.now(),
       });
     }
-  });
+  };
+  return coalesce(key, () => refreshes.run(refresh));
 }
 
 /** One entry per host the user can reach. Never waits on a host. */
@@ -200,33 +134,37 @@ export async function readAcrossHosts<T>(
   const registration = getAction(options.actionId);
   if (!registration) return [];
   const { action } = registration;
-  const { getPluginRuntime } = await import("../plugins/index.js");
-  const manifest = getPluginRuntime().loader.get(
-    registration.pluginId,
-  )?.manifest;
+  const manifest = loadedPlugins().get(registration.pluginId)?.manifest;
   if (!manifest) return [];
 
-  const permissions = PermissionManager.getInstance();
   const scope = options.scope ?? createReadScope();
-  const targets = await memo(
-    scope.targets,
-    options.hostIds?.join(",") ?? "*",
-    () => loadProbeTargets(options.userId, options.hostIds),
-  );
+  const [targets, access] = await Promise.all([
+    memo(scope.targets, options.hostIds?.join(",") ?? "*", () =>
+      loadProbeTargets(options.userId, options.hostIds),
+    ),
+    memo(scope.access, options.userId, () =>
+      PermissionManager.getInstance().hostAccessChecker(options.userId),
+    ),
+  ]);
   const level = action.hostAccess ?? "edit";
+  const settings = action.when
+    ? await memo(
+        scope.settings,
+        `${registration.pluginId}|${options.hostIds?.join(",") ?? "*"}`,
+        () =>
+          whenSettings(
+            manifest,
+            targets.map((target) => target.id),
+          ),
+      )
+    : null;
+  const never: Array<() => void> = [];
+  const stale: Array<() => void> = [];
 
-  const readOne = async (hostId: number): Promise<HostRead<T> | null> => {
-    const access = await memo(scope.access, `${hostId}|${level}`, () =>
-      permissions.canAccessHost(options.userId, hostId, level),
-    );
-    if (!access.hasAccess) return { hostId, state: "no-access" };
-    if (action.when) {
-      const host = await memo(
-        scope.hosts,
-        `${hostId}|${registration.pluginId}`,
-        () => loadOperationHost(hostId, manifest),
-      );
-      if (!host || !matchesWhen(action.when, host)) return null;
+  const readOne = (hostId: number): HostRead<T> | null => {
+    if (!access(hostId, level).hasAccess) return { hostId, state: "no-access" };
+    if (!matchesWhen(action.when, { settings: settings?.get(hostId) })) {
+      return null;
     }
 
     const key = cacheKey(
@@ -250,7 +188,11 @@ export async function readAcrossHosts<T>(
           : undefined,
       };
     }
-    if (!fresh || options.refresh) void refreshHost(options, hostId, key);
+    if (!fresh || options.refresh) {
+      (cached ? stale : never).push(
+        () => void refreshHost(options, hostId, key),
+      );
+    }
     if (!cached) return { hostId, state: "loading" };
     if (cached.error) {
       return {
@@ -268,19 +210,14 @@ export async function readAcrossHosts<T>(
     };
   };
 
-  const reads = await mapLimited(targets, HOST_LOOKUPS_AT_ONCE, (target) =>
-    readOne(target.id),
-  );
-  return reads.filter((read): read is HostRead<T> => read !== null);
-}
-
-const SERVER = "server";
-
-/** After a change to a server wide resource, its signals read again. */
-export function dropServerSignals(): void {
-  for (const key of cache.keys()) {
-    if (key.endsWith(`|${SERVER}`)) cache.delete(key);
+  const reads = targets.map((target) => readOne(target.id));
+  // Hosts nobody read yet go first, or the first ones in the list would take
+  // every turn on a big fleet.
+  for (const start of [...never, ...stale]) {
+    if (refreshes.pendingCount >= MAX_WAITING_REFRESHES) break;
+    start();
   }
+  return reads.filter((read): read is HostRead<T> => read !== null);
 }
 
 /**
@@ -316,7 +253,7 @@ export async function readServerSignal(options: {
   return cached.value;
 }
 
-export interface ResourceRow {
+interface ResourceRow {
   hostId: number;
   key: string;
   row: Record<string, unknown>;
@@ -337,18 +274,6 @@ export function flattenResourceRows(
     }
   }
   return { rows, hosts };
-}
-
-const WORST: SignalStatus[] = ["fail", "warn", "unknown", "ok"];
-
-/** The worst status across hosts, for a server level tile. */
-export function worstStatus(
-  results: (SignalResult | undefined)[],
-): SignalStatus {
-  for (const status of WORST) {
-    if (results.some((result) => result?.status === status)) return status;
-  }
-  return "unknown";
 }
 
 /** Test seam. */

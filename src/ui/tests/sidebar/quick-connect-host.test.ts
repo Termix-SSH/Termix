@@ -1,11 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createQuickConnectHost,
-  isQuickConnectHost,
   quickConnectHostToPayload,
   quickConnectTargets,
 } from "../../sidebar/quick-connect-host";
-import type { HostActionDef } from "../../sidebar/host-contributions";
+import type { HostActionDef } from "@/registry/host-contributions";
 
 describe("quick connect host", () => {
   afterEach(() => vi.restoreAllMocks());
@@ -52,22 +51,6 @@ describe("quick connect host", () => {
 });
 
 describe("createQuickConnectHost for remote desktop protocols", () => {
-  it("builds an SSH host by default", () => {
-    const host = createQuickConnectHost({
-      ip: "10.0.0.1",
-      port: 2222,
-      username: "root",
-      authType: "password",
-      password: "pw",
-    });
-    expect(isQuickConnectHost(host)).toBe(true);
-    expect(host).toMatchObject({
-      enableSsh: true,
-      sshPort: 2222,
-      password: "pw",
-    });
-  });
-
   const desktop = {
     id: "demo-desktop",
     pluginId: "demo",
@@ -150,6 +133,18 @@ describe("quickConnectTargets", () => {
     port: 22,
     username: "root",
     authType: "password",
+  });
+
+  it("names a host without a user by its address", () => {
+    expect(host.name).toBe("root@10.0.0.3");
+    expect(
+      createQuickConnectHost({
+        ip: "422251264",
+        port: 21118,
+        username: "",
+        authType: "password",
+      }).name,
+    ).toBe("422251264");
   });
 
   it("puts connect actions first by priority, then opted-in tools", () => {

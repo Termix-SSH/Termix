@@ -54,9 +54,10 @@ describe("bootstrap creates the tables the removed probes covered", () => {
 
   it("creates them all on a fresh database", async () => {
     const db = await import("../../../database/db/index.js");
+    const { getSqlite } = await import("../../../database/db/connection.js");
     await db.initializeDatabase();
 
-    const present = tablesIn(db.getSqlite());
+    const present = tablesIn(getSqlite());
     expect([...TABLES].filter((t) => !present.has(t))).toEqual([]);
   });
 
@@ -64,21 +65,23 @@ describe("bootstrap creates the tables the removed probes covered", () => {
     // A database with users and hosts but none of the tables above, the
     // upgrade path the deleted probes appeared to be protecting.
     const seed = new Database(":memory:");
-    seed.exec(`
-      CREATE TABLE users (
-        id TEXT PRIMARY KEY,
-        username TEXT NOT NULL,
-        password_hash TEXT NOT NULL
-      );
-      INSERT INTO users (id, username, password_hash)
-        VALUES ('user-1', 'alice', 'hash');
-    `);
+    const { CREATE_TABLES } =
+      await import("../../../database/db/sqlite-tables.js");
+    seed.exec(CREATE_TABLES);
+    // Without its sessions table a file counts as from before 26.10.
+    for (const table of TABLES) {
+      if (table !== "sessions") seed.exec(`DROP TABLE IF EXISTS ${table}`);
+    }
+    seed.exec(
+      "INSERT INTO users (id, username, password_hash) VALUES ('user-1', 'alice', 'hash')",
+    );
     fs.writeFileSync(path.join(dataDir, "db.sqlite"), seed.serialize());
     seed.close();
 
     const db = await import("../../../database/db/index.js");
+    const { getSqlite } = await import("../../../database/db/connection.js");
     await db.initializeDatabase();
-    const sqlite = db.getSqlite();
+    const sqlite = getSqlite();
 
     const present = tablesIn(sqlite);
     expect([...TABLES].filter((t) => !present.has(t))).toEqual([]);
@@ -94,8 +97,9 @@ describe("bootstrap creates the tables the removed probes covered", () => {
 
   it("keeps the definitions the stale copies disagreed with", async () => {
     const db = await import("../../../database/db/index.js");
+    const { getSqlite } = await import("../../../database/db/connection.js");
     await db.initializeDatabase();
-    const sqlite = db.getSqlite();
+    const sqlite = getSqlite();
 
     // sessions: the dead copy had dropped ON DELETE CASCADE.
     const sql = sqlite

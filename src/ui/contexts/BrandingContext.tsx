@@ -1,55 +1,40 @@
-/* eslint-disable react-refresh/only-export-components */
+import { setAppTitle } from "@/lib/page-title";
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from "react";
 import { getBranding, type BrandingSettings } from "@/api/settings-api";
+import { useTheme } from "@/look/use-theme";
 import {
   BRANDING_ICON_SELECTORS,
   captureDefaultIconHrefs,
   nextIconHref,
 } from "./branding-document.ts";
+import { brandIconHref } from "@/contexts/branding.ts";
+import { BrandingContext, DEFAULT_APP_NAME } from "@/contexts/branding";
 
-const DEFAULT_APP_NAME = "Termix";
 const DEFAULT_ICON_HREFS: Record<string, string> = {};
 
-interface BrandingContextValue {
-  ready: boolean;
-  appName: string;
-  tagline: string;
-  logo: string | null;
-  /** Re-applies a freshly saved BrandingSettings without a page reload. */
-  applyBranding: (settings: BrandingSettings) => void;
-}
-
-const BrandingContext = createContext<BrandingContextValue>({
-  ready: false,
-  appName: DEFAULT_APP_NAME,
-  tagline: "",
-  logo: null,
-  applyBranding: () => {},
-});
-
-function applyDocumentBranding(settings: BrandingSettings): void {
-  document.title = settings.appName;
-  if (settings.logo) {
-    captureDefaultIconHrefs(DEFAULT_ICON_HREFS, (selector) =>
-      document.querySelector<HTMLLinkElement>(selector),
-    );
-  }
+function applyDocumentIcons(logo: string | null, accent: string | null): void {
+  captureDefaultIconHrefs(DEFAULT_ICON_HREFS, (selector) =>
+    document.querySelector<HTMLLinkElement>(selector),
+  );
   for (const selector of BRANDING_ICON_SELECTORS) {
     const link = document.querySelector<HTMLLinkElement>(selector);
     if (!link) continue;
-    link.href = nextIconHref(
-      settings.logo,
+    // Phones don't take an SVG home screen icon, so only the tab icon.
+    const accentHref =
+      selector === 'link[rel="icon"]' ? brandIconHref(accent) : null;
+    const next = nextIconHref(
+      logo,
       DEFAULT_ICON_HREFS[selector],
       link.href,
+      accentHref,
     );
+    if (link.href !== next) link.href = next;
   }
 }
 
@@ -67,7 +52,7 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
       .then((settings) => {
         if (cancelled) return;
         setBranding(settings);
-        applyDocumentBranding(settings);
+        setAppTitle(settings.appName);
       })
       .catch(() => {})
       .finally(() => {
@@ -80,8 +65,13 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
 
   const applyBranding = useCallback((settings: BrandingSettings) => {
     setBranding(settings);
-    applyDocumentBranding(settings);
+    setAppTitle(settings.appName);
   }, []);
+
+  const { accent } = useTheme();
+  useEffect(() => {
+    applyDocumentIcons(branding.logo, accent);
+  }, [branding.logo, accent]);
 
   const value = useMemo(
     () => ({
@@ -99,8 +89,4 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
       {children}
     </BrandingContext.Provider>
   );
-}
-
-export function useBranding(): BrandingContextValue {
-  return useContext(BrandingContext);
 }

@@ -1,0 +1,60 @@
+/*
+ * Right to left. The layout mirrors with the page's dir. What is written left
+ * to right stays that way, and icons that point turn around.
+ */
+@layer base {
+  /*
+   * A name, path, address or number takes its own direction from what it
+   * says. The box stays where the layout puts it.
+   */
+  [dir="rtl"] :where(input, textarea, .font-mono, .truncate) {
+    unicode-bidi: plaintext;
+  }
+  [dir="rtl"] :where(.font-mono, .truncate) {
+    text-align: -webkit-match-parent;
+    text-align: match-parent;
+  }
+  /* A block marked left to right also starts on the left. */
+  [dir="rtl"] :where([dir="ltr"]) {
+    text-align: left;
+  }
+  /* Code and terminals read left to right, boxes and all. */
+  [dir="rtl"] :where(pre, code, kbd, samp, .xterm, .cm-editor) {
+    direction: ltr;
+    text-align: left;
+    unicode-bidi: isolate;
+  }
+
+  [dir="rtl"] :where(input, textarea):placeholder-shown {
+    unicode-bidi: normal;
+  }
+}
+
+/*
+ * Unlayered, so these also win over the rotate utilities. Not :dir(), which
+ * the build rewrites into a match on the language.
+ */
+[dir="rtl"]
+  :is(
+    .octicon-arrow-left,
+    .octicon-arrow-right,
+    .octicon-arrow-up-left,
+    .octicon-arrow-down-right,
+    .octicon-chevron-left,
+    .octicon-chevron-right,
+    .octicon-move-to-start,
+    .octicon-move-to-end,
+    .octicon-sidebar-collapse,
+    .octicon-sidebar-expand,
+    .octicon-sign-out,
+    .octicon-paper-airplane,
+    .octicon-undo,
+    .octicon-list-ordered,
+    .octicon-list-unordered
+  ):not([dir="ltr"] *) {
+  scale: -1 1;
+}
+/* A mirrored chevron opens downwards by turning the other way. */
+[dir="rtl"] .octicon-chevron-right.rotate-90:not([dir="ltr"] *) {
+  rotate: -90deg;
+}

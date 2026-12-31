@@ -16,18 +16,33 @@
   },
   "asar": true,
   "asarUnpack": [
-    "dist/backend/**/*",
-    "dist/plugins/**/*",
-    "dist/frame/**/*",
-    "dist/fonts/**/*",
-    "node_modules/**/*",
+    "dist/backend/package.json",
+    "dist/backend/backend/plugins/sandbox/**/*",
+    "!dist/backend/backend/plugins/sandbox/launcher/**/*",
+    "dist/backend/backend/database/db/schema.js",
+    "dist/backend/backend/database/db/schema-users.js",
+    "dist/backend/backend/database/db/schema-plugins.js",
+    "packages/plugin-sdk/**/*",
+    "node_modules/better-sqlite3/**/*",
+    "node_modules/node-pty/**/*",
+    "node_modules/@serialport/bindings-cpp/**/*",
+    "node_modules/sharp/**/*",
+    "node_modules/@img/**/*",
     "public/icons/**/*",
     "public/icon.*"
   ],
   "files": [
     "dist/**/*",
+    "!dist/plugins/**/*",
+    "!dist/backend/backend/tests/**/*",
     "electron/**/*",
-    "public/**/*",
+    "public/icon.*",
+    "public/icons/**/*",
+    {
+      "from": "packages/plugin-sdk",
+      "to": "node_modules/@termix-ssh/plugin-sdk",
+      "filter": ["package.json", "dist/**/*", "!dist/host/**/*", "!**/*.d.ts"]
+    },
     "!src/**/*",
     "!*.md",
     "!tsconfig*.json",
@@ -37,8 +52,25 @@
     "!node_modules/@rollup/rollup-darwin-*/**/*",
     "!node_modules/@rollup/rollup-linux-*/**/*",
     "!node_modules/@rollup/rollup-win32-*/**/*",
-    "!dist/icon-mac.png",
-    "!public/icon-mac.png",
+    "!node_modules/**/*.{map,ts,cts,mts,c,h}",
+    "!node_modules/undici/docs/**/*",
+    "!node_modules/**/{README,readme,CHANGELOG,changelog}.md",
+    "!node_modules/{nan,node-addon-api}/**/*",
+    "!node_modules/xml2js/lib/xml2js.bc.js",
+    "!node_modules/better-sqlite3/{deps,src}/**/*",
+    "!node_modules/@serialport/bindings-cpp/{build,src}/**/*",
+    "!node_modules/{node-pty,better-sqlite3}/build/{deps,Release/obj,Release/obj.target,Release/.deps}/**/*",
+    "!node_modules/{node-pty,better-sqlite3}/build/**/*.{vcxproj,filters,sln,iobj,ipdb,exp,lib,mk}",
+    "!node_modules/node-pty/{deps,src,scripts,third_party}/**/*",
+    "!node_modules/node-pty/lib/**/*.test.js",
+    "!node_modules/**/node_modules/{nan,node-addon-api}/**/*",
+    "!node_modules/sharp/{src,install}/**/*",
+    "!node_modules/drizzle-orm/**/*.cjs",
+    "!node_modules/axios/dist/{browser,esm}/**/*",
+    "!node_modules/axios/dist/*.js",
+    "!node_modules/{busboy,streamsearch}/{bench,test}/**/*",
+    "!node_modules/**/{HISTORY,History,CONTRIBUTING,AUTHORS,PULL_REQUEST_TEMPLATE,MIGRATION_GUIDE,Porting-Buffer}.md",
+    "!node_modules/**/{.nycrc,.editorconfig,.eslintrc,.eslintrc.js,.eslintignore}",
     "!dist/icon.ico",
     "!dist/icon.icns",
     "!public/icon.icns"
@@ -89,6 +121,20 @@
     "additionalLightArgs": ["-sice:ICE57"]
   },
   "linux": {
+    "protocols": [
+      {
+        "name": "Remote connection link",
+        "schemes": ["ssh", "rdp", "vnc"]
+      }
+    ],
+    "fileAssociations": [
+      {
+        "ext": "rdp",
+        "name": "Remote Desktop file",
+        "description": "Remote Desktop file",
+        "mimeType": "application/x-rdp"
+      }
+    ],
     "artifactName": "termix_linux_${arch}_portable.${ext}",
     "target": [
       {
@@ -100,18 +146,22 @@
         "arch": ["x64", "arm64"]
       },
       {
+        "target": "rpm",
+        "arch": ["x64", "arm64"]
+      },
+      {
         "target": "tar.gz",
         "arch": ["x64", "arm64"]
       }
     ],
-    "icon": "public/icons",
+    "icon": "public/icon.png",
     "category": "Development;Network;System;TerminalEmulator",
     "executableName": "termix",
     "maintainer": "Termix <mail@termix.site>",
     "desktop": {
       "entry": {
         "Name": "Termix",
-        "Comment": "Self-hosted, plugin-based server management.",
+        "Comment": "Connect to and manage your servers from web, desktop and phone.",
         "Keywords": "docker;ssh;terminal;telnet;self-hosted;rdp;file-management;vnc;ssh-tunnel;server-stats;termix",
         "StartupWMClass": "termix"
       }
@@ -123,7 +173,37 @@
   "deb": {
     "artifactName": "termix_linux_${arch}_deb.${ext}"
   },
+  "rpm": {
+    "artifactName": "termix_linux_${arch}_rpm.${ext}",
+    "depends": [
+      "gtk3",
+      "libnotify",
+      "nss",
+      "(libXtst or libXtst6)",
+      "xdg-utils",
+      "at-spi2-core",
+      "(libuuid or libuuid1)",
+      "mesa-libgbm",
+      "alsa-lib",
+      "libsecret"
+    ]
+  },
   "mac": {
+    "protocols": [
+      {
+        "name": "Remote connection link",
+        "schemes": ["ssh", "rdp", "vnc"],
+        "role": "Viewer"
+      }
+    ],
+    "fileAssociations": [
+      {
+        "ext": "rdp",
+        "name": "Remote Desktop file",
+        "role": "Viewer",
+        "rank": "Alternate"
+      }
+    ],
     "target": [
       {
         "target": "mas",
@@ -145,6 +225,7 @@
     "gatekeeperAssess": false,
     "extendInfo": {
       "NSLocalNetworkUsageDescription": "Termix connects to servers and hosts on your local network.",
+      "NSMicrophoneUsageDescription": "Termix sends your microphone to a Remote Desktop session when you turned it on for that host.",
       "NSBonjourServices": ["_http._tcp", "_https._tcp", "_ssh._tcp"]
     },
     "entitlements": "packaging/build/entitlements.mac.plist",
@@ -159,6 +240,7 @@
     "artifactName": "termix_macos_${arch}_dmg.${ext}",
     "sign": true
   },
+  "beforePack": "packaging/build/before-pack.cjs",
   "afterPack": "packaging/build/after-pack.cjs",
   "electronFuses": {
     "runAsNode": false,
@@ -184,6 +266,7 @@
     "extendInfo": {
       "ITSAppUsesNonExemptEncryption": false,
       "NSLocalNetworkUsageDescription": "Termix connects to servers and hosts on your local network.",
+      "NSMicrophoneUsageDescription": "Termix sends your microphone to a Remote Desktop session when you turned it on for that host.",
       "NSBonjourServices": ["_http._tcp", "_https._tcp", "_ssh._tcp"],
       "NSAppleEventsUsageDescription": "Termix needs access to control other applications for terminal operations."
     }

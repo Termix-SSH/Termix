@@ -33,6 +33,8 @@ export const PRIVATE_IPV6_RANGES: ReadonlyArray<readonly [string, number]> = [
   ["fe80::", 10],
   ["ff00::", 8],
   ["64:ff9b:1::", 48],
+  ["2002::", 16],
+  ["fec0::", 10],
 ];
 
 for (const [network, prefix] of PRIVATE_IPV4_RANGES) {

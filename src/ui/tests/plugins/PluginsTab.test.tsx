@@ -4,6 +4,10 @@ import i18next from "i18next";
 import { I18nextProvider, initReactI18next } from "react-i18next";
 import en from "@/locales/en.json";
 import { PluginsTab } from "@/plugins/PluginsTab";
+import { waitFor } from "@testing-library/react";
+import { setPermissionsForTesting } from "@/hooks/use-permissions";
+import { getRegistries, setRegistryEnabled } from "@/api/plugins-api";
+import { getAfterUpdate } from "@/api/plugins-after-update-api";
 import { docsUrl } from "@/lib/docs";
 
 const plugin = {
@@ -20,17 +24,19 @@ const plugin = {
   pinnedVersion: null,
   addedCapabilities: [],
   capabilities: [],
+  features: [] as string[],
+  env: [],
   contributes: {},
   versions: [],
   downloads: null,
   managedByServer: false,
-  kinds: [] as string[],
   category: "",
   unsupported: false,
   needsTermix: null as string | null,
 };
 let linked = false;
 let extra: Array<typeof plugin> = [];
+let registries: Array<{ id: string }> = [];
 
 function listed(
   id: string,
@@ -46,22 +52,40 @@ function listed(
   };
 }
 
+vi.mock("@/api/plugins-after-update-api", async (original) => ({
+  ...(await original<Record<string, unknown>>()),
+  getAfterUpdate: vi.fn(),
+}));
 const updateCheck = vi.hoisted(() => ({
   current: { version: null as string | null, blocked: [] as unknown[] },
 }));
 vi.mock("@/api/plugins-api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
+  getRegistries: vi.fn(),
+  setRegistryEnabled: vi.fn(),
   getPluginProcesses: () => Promise.reject(new Error("no access")),
   getPluginUpdateCheck: () => Promise.resolve(updateCheck.current),
 }));
 
-const manager = vi.hoisted(() => ({ updateMany: vi.fn() }));
+const compact = vi.hoisted(() => ({ current: false }));
+vi.mock("@/hooks/use-media-query", async (original) => ({
+  ...(await original<Record<string, unknown>>()),
+  useIsCompact: () => compact.current,
+}));
+
+const manager = vi.hoisted(() => ({
+  updateMany: vi.fn(),
+  updateAll: vi.fn(),
+  requestUpdate: vi.fn(),
+  requestSwitch: vi.fn(),
+}));
 vi.mock("@/plugins/use-plugins-manager", () => ({
   usePluginsManager: () => ({
     plugins: [plugin, ...extra],
     loading: false,
     refreshing: false,
     refresh: vi.fn(),
+    toggle: vi.fn(),
     registryError: null,
     managedByServer: linked,
     busy: new Set(),
@@ -70,12 +94,15 @@ vi.mock("@/plugins/use-plugins-manager", () => ({
     confirmConsent: vi.fn(),
     developerMode: false,
     signedOnly: false,
-    registries: [],
+    registries,
     updateMany: manager.updateMany,
+    updateAll: manager.updateAll,
+    requestUpdate: manager.requestUpdate,
+    requestSwitch: manager.requestSwitch,
   }),
 }));
 
-async function renderTab() {
+async function renderTab(props: { showAdvanced?: number } = {}) {
   const i18n = i18next.createInstance();
   await i18n.use(initReactI18next).init({
     lng: "en",
@@ -84,26 +111,77 @@ async function renderTab() {
   });
   return render(
     <I18nextProvider i18n={i18n}>
-      <PluginsTab />
+      <PluginsTab advanced={<div>developer row</div>} {...props} />
     </I18nextProvider>,
   );
 }
 
 beforeEach(() => {
   updateCheck.current = { version: null, blocked: [] };
+  vi.mocked(getRegistries).mockReset();
+  vi.mocked(setRegistryEnabled).mockReset();
+  vi.mocked(getAfterUpdate).mockReset().mockResolvedValue(null);
+  setPermissionsForTesting([], false);
   localStorage.clear();
+  compact.current = false;
   linked = false;
   extra = [];
+  registries = [];
   plugin.managedByServer = false;
 });
 afterEach(cleanup);
 
 describe("PluginsTab", () => {
-  it("names the sort dropdown with its current order", async () => {
+  it.each([true, false])(
+    "remembers the first Community answer (%s)",
+    async (answer) => {
+      setPermissionsForTesting([], true);
+      const state = {
+        managedByServer: false,
+        official: { id: "official", url: "" },
+        community: {
+          id: "community",
+          url: "",
+          enabled: false,
+          answered: false,
+        },
+        custom: [],
+      };
+      vi.mocked(getRegistries).mockResolvedValue(state);
+      vi.mocked(setRegistryEnabled).mockImplementation(async (_, enabled) => {
+        state.community = { ...state.community, enabled, answered: true };
+      });
+      await renderTab();
+      fireEvent.click(
+        await screen.findByRole("button", {
+          name: answer ? "Turn on" : "Keep off",
+        }),
+      );
+      await waitFor(() =>
+        expect(setRegistryEnabled).toHaveBeenCalledWith("community", answer),
+      );
+      cleanup();
+      await renderTab();
+      await waitFor(() => expect(getRegistries).toHaveBeenCalledTimes(2));
+      expect(
+        screen.queryByText(en.plugins.manager.registries.communityConfirmTitle),
+      ).toBeNull();
+    },
+  );
+
+  it("does not save an answer when the page closes with the question open", async () => {
+    setPermissionsForTesting([], true);
+    vi.mocked(getRegistries).mockResolvedValue({
+      managedByServer: false,
+      official: { id: "official", url: "" },
+      community: { id: "community", url: "", enabled: false },
+      custom: [],
+    });
     await renderTab();
-    expect(
-      screen.getAllByRole("combobox", { name: "Sort by Name" }).length,
-    ).toBeGreaterThan(0);
+    await screen.findByRole("button", { name: "Keep off" });
+    cleanup();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(setRegistryEnabled).not.toHaveBeenCalled();
   });
 
   it("offers the update on a blocked plugin", async () => {
@@ -191,59 +269,130 @@ describe("PluginsTab", () => {
     ).toBeTruthy();
   });
 
-  it("points to the Registries tab and links the submit guide", async () => {
+  it("puts plugins nobody maintains in their own group with one sentence", async () => {
+    extra = [
+      listed("kept", { name: "Kept Plugin" }),
+      listed("old", { name: "Old Plugin", maintained: false } as never),
+    ];
     await renderTab();
     fireEvent.click(screen.getByText(en.plugins.manager.tabs.browse));
 
     expect(
-      screen.getByText(en.plugins.manager.registries.browseHint, {
-        exact: false,
-      }),
+      screen.getAllByText(en.plugins.manager.groups.unmaintained)[0],
     ).toBeTruthy();
+    expect(
+      screen.getByText(en.plugins.manager.unmaintained.explain),
+    ).toBeTruthy();
+    const kept = screen.getByText("Kept Plugin");
+    const old = screen.getByText("Old Plugin");
+    expect(
+      kept.compareDocumentPosition(old) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("shows the new maintainer with one Switch button", async () => {
+    extra = [
+      listed("old", {
+        name: "Old Plugin",
+        maintained: false,
+        adoption: {
+          registryId: "community",
+          repository: "https://github.com/someone/Plugin-Old",
+          developer: "someone",
+          version: "2.0.0",
+          capabilities: [],
+          active: false,
+        },
+      } as never),
+    ];
+    await renderTab();
+    fireEvent.click(screen.getByText(en.plugins.manager.tabs.browse));
+
+    expect(screen.getByText("New maintainer: someone")).toBeTruthy();
+    const buttons = screen.getAllByRole("button", {
+      name: en.plugins.manager.unmaintained.switch,
+    });
+    expect(buttons).toHaveLength(1);
+    fireEvent.click(buttons[0]);
+    expect(manager.requestSwitch).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "old" }),
+    );
+  });
+
+  it("offers to turn on community plugins right in Browse", async () => {
+    registries = [{ id: "official" }];
+    await renderTab();
+    fireEvent.click(screen.getByText(en.plugins.manager.tabs.browse));
+    expect(screen.getByText(en.plugins.manager.communityOff)).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: en.plugins.manager.communityTurnOn }),
+    ).toBeTruthy();
+
+    cleanup();
+    registries = [{ id: "official" }, { id: "community" }];
+    await renderTab();
+    fireEvent.click(screen.getByText(en.plugins.manager.tabs.browse));
+    expect(screen.queryByText(en.plugins.manager.communityOff)).toBeNull();
+  });
+
+  it("marks a plugin that could not come back and lists the rest", async () => {
+    extra = [{ ...plugin, id: "git", name: "Git" }];
+    const old = { used: true, group: 0, attempts: 0 };
+    vi.mocked(getAfterUpdate).mockResolvedValue({
+      fromVersion: "26.12",
+      decidedAt: "",
+      builtIn: [],
+      offlineFile: null,
+      plugins: [
+        { ...old, id: "demo", name: "Demo Plugin", status: "back" },
+        { ...old, id: "git", name: "Git", status: "failed" },
+      ],
+    });
+    await renderTab();
+    expect(await screen.findByText("Restore failed")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: /^After the update/ }));
+    expect(await screen.findByText("Came back")).toBeTruthy();
+    expect(getRegistries).not.toHaveBeenCalled();
+  });
+
+  it("links the submit guide from Browse", async () => {
+    await renderTab();
+    fireEvent.click(screen.getByText(en.plugins.manager.tabs.browse));
     const link = screen.getByText(en.plugins.manager.communitySubmit);
     expect(link.getAttribute("href")).toBe(docsUrl("communityRegistry"));
   });
 
-  it("hides installed plugins in Browse until shown", async () => {
-    await renderTab();
-    fireEvent.click(screen.getByText(en.plugins.manager.tabs.browse));
-
-    expect(screen.queryByText("Demo Plugin")).toBeNull();
-    expect(screen.getByText(en.plugins.manager.allInstalled)).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("switch"));
-
-    expect(screen.getByText("Demo Plugin")).toBeTruthy();
-    expect(localStorage.getItem("pluginsTab.browseInstalled")).toBe("show");
-  });
-
-  it("filters Browse by what a plugin adds", async () => {
+  it("filters Browse to the plugins nobody maintains", async () => {
     extra = [
-      listed("layout", { kinds: ["layouts", "tabs"] }),
-      listed("tabs", { kinds: ["tabs"] }),
+      listed("active"),
+      listed("frozen", { maintained: false, registryId: "official" } as never),
     ];
     await renderTab();
     fireEvent.click(screen.getByText(en.plugins.manager.tabs.browse));
-    expect(screen.getByText("Listed layout")).toBeTruthy();
-    expect(screen.getByText("Listed tabs")).toBeTruthy();
-
-    const [layoutsFilter] = screen.getAllByRole("button", {
-      name: new RegExp(`^${en.plugins.manager.kinds.layouts}`),
+    expect(screen.getByText("Listed active")).toBeTruthy();
+    fireEvent.change(document.querySelector("select")!, {
+      target: { value: "old" },
     });
-    fireEvent.click(layoutsFilter);
-
-    expect(screen.getByText("Listed layout")).toBeTruthy();
-    expect(screen.queryByText("Listed tabs")).toBeNull();
-
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: `Remove filter ${en.plugins.manager.kinds.layouts}`,
-      }),
-    );
-    expect(screen.getByText("Listed tabs")).toBeTruthy();
+    expect(screen.queryByText("Listed active")).toBeNull();
+    expect(screen.getByText("Listed frozen")).toBeTruthy();
   });
 
-  it("hides plugins this build can't run until shown", async () => {
+  it("lists the most downloaded plugin first", async () => {
+    extra = [
+      listed("few", { downloads: 3 as never }),
+      listed("many", { downloads: 900 as never }),
+    ];
+    await renderTab();
+    fireEvent.click(screen.getByText(en.plugins.manager.tabs.browse));
+    expect(
+      screen
+        .getByText("Listed many")
+        .compareDocumentPosition(screen.getByText("Listed few")) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("says why a plugin can't be installed in place of the button", async () => {
     extra = [
       listed("later", {
         unsupported: true,
@@ -253,82 +402,87 @@ describe("PluginsTab", () => {
     ];
     await renderTab();
     fireEvent.click(screen.getByText(en.plugins.manager.tabs.browse));
-    expect(screen.queryByText("Listed later")).toBeNull();
-
-    fireEvent.click(
-      screen.getByRole("switch", { name: /Show unsupported \(1\)/ }),
-    );
-
     expect(screen.getByText("Listed later")).toBeTruthy();
     expect(screen.getByText("Needs Termix >=26.11.0")).toBeTruthy();
+    expect(screen.getAllByText(en.plugins.manager.installedBadge)).toHaveLength(
+      2,
+    );
     expect(
       screen.queryByRole("button", { name: en.plugins.manager.install }),
     ).toBeNull();
   });
 
-  it("pages a long Browse list", async () => {
-    extra = Array.from({ length: 30 }, (_, i) =>
-      listed(`p${String(i).padStart(2, "0")}`),
-    );
-    localStorage.setItem("pluginsTab.view", "list");
+  it("filters Installed to the updates and updates from the row", async () => {
+    extra = [
+      {
+        ...plugin,
+        id: "stale",
+        name: "Stale Plugin",
+        updateAvailable: true,
+        latestVersion: "1.1.0",
+      },
+      {
+        ...plugin,
+        id: "held",
+        name: "Pinned Plugin",
+        updateAvailable: true,
+        pinnedVersion: "1.0.0" as never,
+      },
+    ];
     await renderTab();
-    fireEvent.click(screen.getByText(en.plugins.manager.tabs.browse));
+    fireEvent.click(screen.getByRole("button", { name: "Updates (1)" }));
+    expect(screen.getByText("Stale Plugin")).toBeTruthy();
+    expect(screen.queryByText("Demo Plugin")).toBeNull();
+    expect(screen.queryByText("Pinned Plugin")).toBeNull();
 
-    expect(screen.getAllByText(/^Listed p/)).toHaveLength(24);
-    expect(screen.getByText("1-24 of 30")).toBeTruthy();
-
+    fireEvent.click(screen.getByRole("button", { name: "Update to 1.1.0" }));
+    expect(manager.requestUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "stale" }),
+    );
     fireEvent.click(
-      screen.getByRole("button", { name: en.plugins.manager.pager.next }),
+      screen.getByRole("button", { name: en.plugins.manager.updateAll }),
     );
-    expect(screen.getAllByText(/^Listed p/)).toHaveLength(6);
-    expect(screen.getByText("Page 2 of 2")).toBeTruthy();
+    expect(manager.updateAll).toHaveBeenCalled();
   });
 
-  it("switches to a table and remembers it", async () => {
+  it("opens a plugin from its row but not from its switch", async () => {
     await renderTab();
-    expect(screen.queryByRole("table")).toBeNull();
-    expect(screen.getByLabelText(en.panel.columns.title)).toBeTruthy();
-
-    fireEvent.click(screen.getByLabelText(en.panel.listView));
-
-    expect(screen.getByRole("table")).toBeTruthy();
-    expect(screen.getByText(en.plugins.manager.table.version)).toBeTruthy();
-    expect(screen.queryByLabelText(en.panel.columns.title)).toBeNull();
-    expect(localStorage.getItem("pluginsTab.view")).toBe("list");
-
-    cleanup();
-    await renderTab();
-    expect(screen.getByRole("table")).toBeTruthy();
+    fireEvent.click(screen.getByRole("switch", { name: "Demo Plugin" }));
+    expect(screen.queryByText(en.plugins.manager.whatItCanDo)).toBeNull();
+    fireEvent.click(screen.getByText("Demo Plugin"));
+    expect(
+      await screen.findByText(en.plugins.manager.whatItCanDo),
+    ).toBeTruthy();
   });
 
-  it("uses the saved column count for the grid", async () => {
-    localStorage.setItem("pluginsTab.columns", "5");
-    const { container } = await renderTab();
-    const grid = container.querySelector<HTMLElement>(
-      "[style*='grid-template-columns']",
-    );
-    // jsdom 31 folds the calc, so "/ 5" reads as "20%"
-    expect(grid?.style.gridTemplateColumns).toMatch(/\/ 5|20%/);
-  });
-
-  it("fits auto columns to the tab width, not the window", async () => {
-    const { container } = await renderTab();
-    const grid = container.querySelector<HTMLElement>(
-      "[style*='grid-template-columns']",
-    );
-    expect(grid?.style.gridTemplateColumns).toContain("auto-fill");
+  it("goes to the advanced settings when a search asks for them", async () => {
+    await renderTab({ showAdvanced: 1 });
+    expect(screen.getByText("developer row")).toBeTruthy();
   });
 
   it("lets a linked desktop switch a plugin its server does not decide", async () => {
     linked = true;
     await renderTab();
-    const toggle = () =>
-      screen.getByRole("button", { name: en.plugins.manager.disable });
+    const toggle = () => screen.getByRole("switch", { name: "Demo Plugin" });
     expect(toggle().hasAttribute("disabled")).toBe(false);
 
     cleanup();
     plugin.managedByServer = true;
     await renderTab();
     expect(toggle().hasAttribute("disabled")).toBe(true);
+  });
+
+  it("drops columns and picks the view from a list in a narrow window", async () => {
+    compact.current = true;
+    await renderTab();
+    expect(screen.queryByRole("tab")).toBeNull();
+    expect(screen.queryByText(en.plugins.manager.table.version)).toBeNull();
+    expect(screen.getByText(en.plugins.manager.table.status)).toBeTruthy();
+    fireEvent.change(document.querySelector("select")!, {
+      target: { value: "browse" },
+    });
+    expect(
+      await screen.findByText(en.plugins.manager.table.description),
+    ).toBeTruthy();
   });
 });

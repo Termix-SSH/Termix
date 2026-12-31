@@ -30,11 +30,36 @@ import {
   readCoreDefault,
   writeCoreDefault,
 } from "./core-columns.js";
-import { loadDefaultsIndex, levelsForHost } from "./levels.js";
+import { agentAskForWrite, parseSshOptions } from "../ssh-options.js";
+import {
+  loadDefaultsIndex,
+  levelsForHost,
+  type DefaultsIndex,
+} from "./levels.js";
 import { loadPlacement, resolveForHost } from "./materialize.js";
-import { effectiveFolderPath, isOwnValue } from "./resolve.js";
+import {
+  effectiveFolderPath,
+  isOwnValue,
+  type HostPlacement,
+} from "./resolve.js";
 
-export interface HostDefaultsWrite {
+/** What every write of one owner's hosts reads. A batch loads it once. */
+export interface DefaultsContext {
+  index: DefaultsIndex;
+  /** Kept up to date by whoever writes hosts in the batch. */
+  placement: Map<number, HostPlacement>;
+}
+
+export async function loadDefaultsContext(
+  ownerId: string,
+): Promise<DefaultsContext> {
+  return {
+    placement: await loadPlacement([ownerId]),
+    index: await loadDefaultsIndex([ownerId]),
+  };
+}
+
+interface HostDefaultsWrite {
   /** The host's owner, whose defaults apply. */
   ownerId: string;
   /** Null on create. */
@@ -47,6 +72,8 @@ export interface HostDefaultsWrite {
   stored?: HostRow | null;
   /** Core keys this caller may not change, which keep their state. */
   lockedKeys?: string[];
+  /** From a batch of writes for this owner. Loaded when left out. */
+  context?: DefaultsContext;
 }
 
 /** Body fields each core key is read from, to tell a left-out key on create. */
@@ -67,7 +94,10 @@ const BODY_FIELDS: Record<string, string[]> = {
   statusCheckInterval: ["statusCheckInterval"],
 };
 
-function leftOut(body: Record<string, unknown>, key: string): boolean {
+export function leftOutOfBody(
+  body: Record<string, unknown>,
+  key: string,
+): boolean {
   const fields = BODY_FIELDS[key] ?? [key];
   return fields.every((field) => body[field] === undefined);
 }
@@ -109,6 +139,69 @@ function alignSshPorts(
   if (mismatched) columns.sshPort = before.port;
 }
 
+type CoreEntry = ReturnType<typeof coreCatalogEntries>[number];
+
+type Columns = Record<string, unknown>;
+
+/** Where the host sits once this is written, in the owner's tree. */
+function placeHost(
+  placement: Map<number, HostPlacement>,
+  id: number,
+  columns: Columns,
+  stored: HostRow | null | undefined,
+): void {
+  const { folder = stored?.folder ?? null } = columns;
+  const { parentHostId = stored?.parentHostId ?? null } = columns;
+  placement.set(id, { folder, parentHostId } as HostPlacement);
+}
+
+/** What decides whether the host sets a key itself. */
+interface KeyState {
+  write: HostDefaultsWrite;
+  /** Core keys the request says are the host's own. */
+  sent: string[] | undefined;
+  /** Core keys that were its own before. */
+  before: string[] | undefined;
+  /** An SSH host that keeps its own port, see the top of this file. */
+  keepSshPort: boolean;
+}
+
+function isOwnKey(
+  { write, sent, before, keepSshPort }: KeyState,
+  info: CoreEntry,
+  resolved: ReturnType<typeof resolveForHost>,
+): boolean {
+  const { key } = info;
+  const { body, columns, stored } = write;
+  if (key === "sshPort" && keepSshPort) return true;
+  const storedColumns = (stored ?? {}) as Columns;
+  const previous = () => readCoreDefault(key, storedColumns);
+  // Desktop and phone apps from before 27.1 send overrides without it.
+  if (key === "careful" && stored && leftOutOfBody(body, key)) {
+    return before?.includes(key) ?? isOwnValue(info, previous(), resolved);
+  }
+  if (sent) return sent.includes(key);
+  // A partial write (a plugin's ctx.hosts.update) leaves the rest as stored.
+  const incoming = readCoreDefault(key, { ...storedColumns, ...columns });
+  if (stored && before) {
+    return (
+      before.includes(key) ||
+      !defaultValuesEqual(info.normalize(incoming), info.normalize(previous()))
+    );
+  }
+  if (!stored && leftOutOfBody(body, key)) return false;
+  return isOwnValue(info, incoming, resolved);
+}
+
+/** What the host sets itself, with what the request says about plugins. */
+function mergeOverrides(
+  before: DefaultOverrides | null,
+  sent: DefaultOverrides | null,
+  coreKeys: string[],
+): DefaultOverrides {
+  return { ...before, ...sent, [CORE_NAMESPACE]: coreKeys.sort() };
+}
+
 /**
  * Fills inherited core keys into `columns` and returns the host's overrides.
  * The caller stores them as `defaultOverrides`.
@@ -121,82 +214,52 @@ export async function applyHostDefaultsToWrite(
   const before = parseDefaultOverrides(stored?.defaultOverrides);
   const locked = new Set(write.lockedKeys ?? []);
 
-  const placement = await loadPlacement([ownerId]);
+  const { index, placement } =
+    write.context ?? (await loadDefaultsContext(ownerId));
   const self = hostId ?? -1;
-  placement.set(self, {
-    folder: (columns.folder !== undefined
-      ? columns.folder
-      : (stored?.folder ?? null)) as string | null,
-    parentHostId: (columns.parentHostId !== undefined
-      ? columns.parentHostId
-      : (stored?.parentHostId ?? null)) as number | null,
-  });
-  const index = await loadDefaultsIndex([ownerId]);
+  placeHost(placement, self, columns, stored);
   const levels = levelsForHost(
     index,
     ownerId,
     effectiveFolderPath(self, placement),
   );
 
-  const storedColumns = (stored ?? {}) as Record<string, unknown>;
-  // Read before the columns are aligned, which hides the mismatch.
-  const keepSshPort =
-    !!stored &&
-    hasSshPortMismatch(storedColumns) &&
-    (columns.connectionType ?? storedColumns.connectionType ?? "ssh") === "ssh";
+  const storedColumns = (stored ?? {}) as Columns;
+  const type = columns.connectionType ?? storedColumns.connectionType ?? "ssh";
+  const state: KeyState = {
+    write,
+    sent: sent?.[CORE_NAMESPACE],
+    before: before?.[CORE_NAMESPACE],
+    // Read before the columns are aligned, which hides the mismatch.
+    keepSshPort:
+      !!stored && hasSshPortMismatch(storedColumns) && type === "ssh",
+  };
   alignSshPorts(columns, stored);
-  // A partial write (a plugin's ctx.hosts.update) leaves the rest as stored.
-  const incoming = (key: string) =>
-    readCoreDefault(key, { ...storedColumns, ...columns });
-  const previous = (key: string) => readCoreDefault(key, storedColumns);
+  const agentAsk = agentAskForWrite(
+    columns.sshOptions,
+    storedColumns.sshOptions,
+  );
 
   const overridden: string[] = [];
   for (const info of coreCatalogEntries()) {
+    const { key } = info;
+    if (locked.has(key)) {
+      if (state.before?.includes(key) ?? true) overridden.push(key);
+      continue;
+    }
     const resolved = resolveForHost(info, levels, hostId);
-    let own: boolean;
-    if (locked.has(info.key)) {
-      own = before?.[CORE_NAMESPACE]?.includes(info.key) ?? true;
-      if (own) overridden.push(info.key);
-      continue;
-    }
-    if (info.key === "sshPort" && keepSshPort) {
-      own = true;
-    } else if (sent?.[CORE_NAMESPACE]) {
-      own = sent[CORE_NAMESPACE].includes(info.key);
-    } else if (stored && before?.[CORE_NAMESPACE]) {
-      own =
-        before[CORE_NAMESPACE].includes(info.key) ||
-        !defaultValuesEqual(
-          info.normalize(incoming(info.key)),
-          info.normalize(previous(info.key)),
-        );
-    } else if (!stored && leftOut(body, info.key)) {
-      own = false;
-    } else {
-      own = isOwnValue(info, incoming(info.key), resolved);
-    }
-
-    if (own || !resolved) {
-      if (own) overridden.push(info.key);
-      continue;
-    }
-    Object.assign(
-      columns,
-      writeCoreDefault(
-        info.key,
-        resolved.value,
-        { ...storedColumns, ...columns },
-        storedColumns.sshOptions,
-      ),
-    );
-  }
-
-  const overrides: DefaultOverrides = { ...(before ?? {}) };
-  if (sent) {
-    for (const [namespace, keys] of Object.entries(sent)) {
-      if (namespace !== CORE_NAMESPACE) overrides[namespace] = keys;
+    if (isOwnKey(state, info, resolved)) overridden.push(key);
+    else if (resolved) {
+      const row = { ...storedColumns, ...columns };
+      Object.assign(
+        columns,
+        writeCoreDefault(key, resolved.value, row, storedColumns.sshOptions),
+      );
     }
   }
-  overrides[CORE_NAMESPACE] = overridden.sort();
-  return overrides;
+
+  const options = parseSshOptions(columns.sshOptions);
+  if (options.agentForwarding && options.agentAsk !== agentAsk)
+    columns.sshOptions = JSON.stringify({ ...options, agentAsk });
+  return mergeOverrides(before, sent, overridden);
 }

@@ -9,12 +9,7 @@
  */
 
 import { Client } from "ssh2";
-import {
-  connectionGeneration,
-  cutSince,
-  trackConnection,
-} from "../open-connections.js";
-import { withConnection } from "../ssh-connection-pool.js";
+import { connectionGeneration, cutSince } from "../open-connections.js";
 import { resolveHostById } from "../host-resolver.js";
 import { ConnectPolicyError } from "../connect-policy.js";
 import { buildConnectConfig } from "./build-connect-config.js";
@@ -33,6 +28,10 @@ import type {
   SshConnectPurpose,
   SshPromptChannel,
 } from "./types.js";
+import { closeClient } from "../close-client.js";
+import { untilAborted } from "./until-aborted.js";
+import type { Duplex } from "node:stream";
+import { explainHostKeyError } from "../unsupported-key.js";
 
 export class SshConnectError extends Error {
   readonly code: string;
@@ -48,14 +47,17 @@ export class SshConnectError extends Error {
   }
 }
 
-class SshHostNotFoundError extends Error {
+export const CHECK_IN_TERMINAL =
+  "This host needs a browser check before it connects. Open a terminal to it, finish the check, then try again.";
+
+export class SshHostNotFoundError extends Error {
   constructor(readonly hostId: number) {
     super("Host not found or access denied");
     this.name = "SshHostNotFoundError";
   }
 }
 
-export interface ConnectHostOptions {
+interface ConnectHostOptions {
   /** Acting user. Access and credentials are resolved for them. */
   userId: string;
   purpose: SshConnectPurpose;
@@ -67,8 +69,10 @@ export interface ConnectHostOptions {
   keyboardInteractive?: KeyboardInteractiveListener;
   /** Config fields to force, e.g. a longer readyTimeout. */
   overrides?: Partial<MutableConnectConfig>;
-  /** Overall timeout for reaching "ready". Defaults to 30s. */
+  /** Time for the login once the host is reached. Defaults to 30s. */
   timeoutMs?: number;
+  /** Ends the whole attempt when it fires, with what was opened so far. */
+  signal?: AbortSignal;
   /** Use this client instead of a new one. */
   client?: Client;
   transport?: OpenTransportOptions;
@@ -82,7 +86,7 @@ export interface ConnectHostOptions {
   origin?: string;
 }
 
-export interface SshConnection {
+interface SshConnection {
   client: Client;
   jumpClient: Client | null;
   host: SshConnectHost;
@@ -101,24 +105,14 @@ export async function resolveConnectHost(
     host = await resolveHostById(target, userId);
   } catch (error) {
     if (error instanceof ConnectPolicyError) {
-      throw new SshConnectError({
-        status: "error",
-        code: error.code,
-        message: error.message,
-        ...(error.result.requestTab
-          ? { requestTab: error.result.requestTab }
-          : {}),
-        ...(error.result.requestKind
-          ? { requestKind: error.result.requestKind }
-          : {}),
-      });
+      throw new SshConnectError(error.toOutcome());
     }
     throw error;
   }
   if (!host) {
     // A shared host with no login for this user also resolves to null.
     const { PermissionManager } =
-      await import("../../utils/permission-manager.js");
+      await import("../../rbac/permission-manager.js");
     const access = await PermissionManager.getInstance().canAccessHost(
       userId,
       target,
@@ -161,14 +155,28 @@ export async function connectHost(
   }
 
   let jumpClient: Client | null = null;
+  // ssh2 may refuse the config before it takes the stream over.
+  const dropTransport = () => {
+    const sock = config.sock as Duplex | undefined;
+    sock?.on?.("error", () => undefined);
+    sock?.destroy?.();
+    closeClient(jumpClient);
+  };
+  const { signal } = options;
   if (options.sock) {
     config.sock = options.sock;
   } else {
-    ({ jumpClient } = await openSshTransport(host, config, {
+    const opening = openSshTransport(host, config, {
       log: options.log,
       prompt: options.prompt,
+      signal,
       ...options.transport,
-    }));
+    }).then((opened) => {
+      jumpClient = opened.jumpClient;
+      // Too late, nobody waits for it anymore.
+      if (signal?.aborted) dropTransport();
+    });
+    await untilAborted(opening, signal);
   }
 
   const keyboardInteractive =
@@ -181,15 +189,11 @@ export async function connectHost(
   const dispose = () => {
     if (disposed) return;
     disposed = true;
-    try {
-      client.end();
-    } catch {
-      // already closed
-    }
-    jumpClient?.end();
+    closeClient(client);
+    closeClient(jumpClient);
   };
 
-  await new Promise<void>((resolve, reject) => {
+  const login = new Promise<void>((resolve, reject) => {
     let settled = false;
     const timeout = setTimeout(() => {
       if (settled) return;
@@ -212,8 +216,6 @@ export async function connectHost(
         );
         return;
       }
-      const untrack = trackConnection(host.id, dispose);
-      client.once("close", untrack);
       resolve();
     });
 
@@ -221,30 +223,65 @@ export async function connectHost(
       if (settled) return;
       settled = true;
       clearTimeout(timeout);
-      jumpClient?.end();
+      dispose();
       const authFailed = /All configured authentication methods failed/i.test(
         error.message,
       );
       if (authFailed && provider?.onAuthFailed) {
         try {
-          void Promise.resolve(
-            provider.onAuthFailed(host, env, {
-              error,
-              retries: 0,
-              canRetry: false,
-              methodNotAvailable: false,
-            }),
-          ).catch(() => undefined);
+          const answer = provider.onAuthFailed(host, env, {
+            error,
+            retries: 0,
+            canRetry: false,
+            methodNotAvailable: false,
+          });
+          if (answer instanceof Promise) {
+            void answer.catch(() => undefined);
+          } else if (answer?.status === "error") {
+            // The provider knows why, so its message beats ssh2's.
+            reject(new SshConnectError(answer));
+            return;
+          }
         } catch {
           // cleanup hooks never mask the connect error
         }
       }
-      reject(error);
+      reject(explainHostKeyError(error));
     });
 
     client.on("close", () => {
-      jumpClient?.end();
+      closeClient(jumpClient);
+      // A server that hangs up during the login gives no error of its own.
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      reject(new Error("The server closed the connection"));
     });
+
+    // A server holding the handshake for a browser check (Tailscale SSH
+    // check mode) needs a person at a terminal, so fail now instead of
+    // waiting for the timeout.
+    if (provider?.onBanner) {
+      const onBanner = provider.onBanner;
+      client.on("banner", (banner: string) => {
+        void Promise.resolve()
+          .then(() => onBanner(banner, host, env))
+          .catch(() => undefined)
+          .then((decision) => {
+            if (decision?.action !== "hold" || settled) return;
+            settled = true;
+            clearTimeout(timeout);
+            dispose();
+            reject(
+              new SshConnectError({
+                status: "error",
+                code: "failed",
+                message: CHECK_IN_TERMINAL,
+              }),
+            );
+          });
+      });
+    }
 
     client.on("keyboard-interactive", keyboardInteractive);
     try {
@@ -253,40 +290,17 @@ export async function connectHost(
       if (!settled) {
         settled = true;
         clearTimeout(timeout);
-        jumpClient?.end();
+        dropTransport();
         reject(error);
       }
     }
   });
+  try {
+    await untilAborted(login, signal);
+  } catch (error) {
+    if (signal?.aborted) dispose();
+    throw error;
+  }
 
   return { client, jumpClient, host, config, dispose };
-}
-
-/** Pool key for a host and purpose, matching the keys the transports used. */
-export function getConnectionPoolKey(
-  prefix: string,
-  host: SshConnectHost,
-): string {
-  const socks5Key = host.useSocks5
-    ? `:socks5:${host.socks5Host}:${host.socks5Port}`
-    : "";
-  return `${prefix}:${host.userId}:${host.ip}:${host.port}:${host.username}${socks5Key}`;
-}
-
-/**
- * Runs fn on a pooled connection. The pool calls the factory only when it
- * has no idle connection for the key.
- */
-export async function withHostConnection<T>(
-  poolKey: string,
-  target: number | SshConnectHost,
-  options: ConnectHostOptions,
-  fn: (client: Client) => Promise<T>,
-): Promise<T> {
-  const host = await resolveConnectHost(target, options.userId);
-  return withConnection(
-    poolKey,
-    async () => (await connectHost(host, options)).client,
-    fn,
-  );
 }

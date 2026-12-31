@@ -1,19 +1,25 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, waitFor } from "@testing-library/react";
-import type { ShellController as PluginShell } from "@termix-ssh/plugin-sdk/frontend";
+import type { ShellController as PluginShell } from "@/app-api";
 
-vi.mock("@/main-axios", () => ({
+vi.mock("@/api/auth-api", () => ({
   getUserInfo: vi.fn(async () => ({ is_admin: false })),
+}));
+vi.mock("@/api/open-tabs-api", () => ({
   getUserPreferences: vi.fn(async () => ({ reopenTabsOnLogin: false })),
   saveUserPreferences: vi.fn(async () => {}),
-  getSSHHosts: vi.fn(async () => []),
-  getSSHFolders: vi.fn(async () => []),
   getOpenTabs: vi.fn(async () => []),
   getActiveSessions: vi.fn(async () => []),
   addOpenTab: vi.fn(async () => {}),
   deleteOpenTab: vi.fn(async () => {}),
   patchOpenTab: vi.fn(async () => {}),
+}));
+vi.mock("@/api/ssh-host-management-api", () => ({
+  getSSHHosts: vi.fn(async () => []),
   createSSHHost: vi.fn(async () => ({})),
+}));
+vi.mock("@/api/credentials-api", () => ({
+  getSSHFolders: vi.fn(async () => []),
 }));
 vi.mock("@/hooks/use-permissions", () => ({
   usePermissions: () => ({
@@ -26,7 +32,7 @@ vi.mock("@/hooks/use-permissions", () => ({
 
 import { ShellControllerProvider } from "@/shell/controller/ShellControllerProvider";
 import { usePluginShell } from "@/shell/controller/plugin-shell";
-import { registerTabType, resetTabTypes } from "@/shell/tab-registry";
+import { registerTabType, resetTabTypes } from "@/registry/tab-registry";
 
 afterEach(() => {
   cleanup();

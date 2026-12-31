@@ -23,7 +23,7 @@ const state = vi.hoisted(() => ({
   auditEntries: [] as Record<string, unknown>[],
 }));
 
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   pluginLogger: {
     debug: vi.fn(),
     info: vi.fn(),
@@ -33,14 +33,14 @@ vi.mock("../../utils/logger.js", () => ({
   },
 }));
 
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: vi.fn(async (params: Record<string, unknown>) => {
     state.auditEntries.push(params);
   }),
   getAuditUsername: vi.fn(async (userId: string) => `user:${userId}`),
 }));
 
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       hasPermission: async (_userId: string, permission: string) =>
@@ -60,11 +60,11 @@ const {
 const { pluginEvents } = await import("../../plugins/events.js");
 const { createFixturePlugin } = await import("./fixture-plugin.js");
 
-const PROVIDER_ID = "ssh-terminal";
-const CONSUMER_ID = "docker";
+const PROVIDER_ID = "sample-bundle";
+const CONSUMER_ID = "container-tool";
 const KEY = "api-key";
 // Registered as <pluginId>.<name>, so it carries the provider fixture id.
-const PERMISSION = "ssh-terminal.secrets.share";
+const PERMISSION = "sample-bundle.secrets.share";
 const SECRET = "sk-fixture-value";
 
 /**

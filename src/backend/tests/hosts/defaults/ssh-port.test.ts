@@ -13,15 +13,14 @@ const db = vi.hoisted(() => ({
   defaults: [] as Array<Record<string, unknown>>,
 }));
 
-vi.mock("../../../database/routes/host-plugin-settings.js", () => ({
+vi.mock("../../../hosts/host-settings-plugins.js", () => ({
   hostSettingsPlugins: () => [],
 }));
 vi.mock("../../../plugins/events.js", () => ({
   TOPICS: { hostUpdated: "host.updated" },
   pluginEvents: { emit: () => {} },
 }));
-vi.mock("../../../sync/server/feed.js", () => ({ markChanged: () => {} }));
-vi.mock("../../../utils/shared-host-secrets-manager.js", () => ({
+vi.mock("../../../rbac/shared-host-secrets-manager.js", () => ({
   SharedHostSecretsManager: {
     getInstance: () => ({ resyncHost: async () => {} }),
   },
@@ -76,7 +75,7 @@ const { changeHostOverrides } =
 const { readCoreDefault } =
   await import("../../../hosts/defaults/core-columns.js");
 const { transformHostResponse } =
-  await import("../../../database/routes/host-normalizers.js");
+  await import("../../../hosts/host-normalizers.js");
 
 const core = (...keys: string[]) => JSON.stringify({ core: keys });
 

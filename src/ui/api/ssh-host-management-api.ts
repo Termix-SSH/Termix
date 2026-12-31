@@ -1,14 +1,12 @@
-import { AxiosError } from "axios";
-import { handleApiError, sshHostApi } from "@/main-axios";
-import type { SSHHost, SSHHostData, ProxyNode } from "@/types/index";
-import type { SSHHostWithStatus } from "@/main-axios";
+import { handleApiError, sshHostApi } from "@/api/client";
+import type { SSHHostWithStatus } from "@/api/types";
+import type { BulkEditChanges, BulkEditResponse } from "@/types/bulk-edit";
+import type { SSHHost, SSHHostData } from "@/types/index";
+
 import {
   getCachedSSHHosts,
   invalidateHostsAndStatusCaches,
-} from "@/lib/hosts-request-cache";
-
-// SSH HOST MANAGEMENT
-// ============================================================================
+} from "@/api/hosts-request-cache";
 
 async function loadSSHHostsFromApi(): Promise<SSHHost[]> {
   const hostsResponse = await sshHostApi.get("/db/host");
@@ -67,6 +65,19 @@ export async function updateSSHHost(
     return response.data;
   } catch (error) {
     throw handleApiError(error, "update SSH host");
+  }
+}
+
+export async function bulkEditSSHHosts(
+  hostIds: number[],
+  changes: BulkEditChanges,
+): Promise<BulkEditResponse> {
+  try {
+    const response = await sshHostApi.post("/bulk-edit", { hostIds, changes });
+    invalidateHostsAndStatusCaches();
+    return response.data;
+  } catch (error) {
+    handleApiError(error, "bulk edit SSH hosts");
   }
 }
 
@@ -181,11 +192,15 @@ export async function reorderSSHHosts(
   }
 }
 
+/** Into the trash, unless forGood. trashId says where it went. */
 export async function deleteSSHHost(
   hostId: number,
-): Promise<Record<string, unknown>> {
+  options: { forGood?: boolean } = {},
+): Promise<{ trashId?: number | null }> {
   try {
-    const response = await sshHostApi.delete(`/db/host/${hostId}`);
+    const response = await sshHostApi.delete(`/db/host/${hostId}`, {
+      params: options.forGood ? { forGood: true } : undefined,
+    });
     invalidateHostsAndStatusCaches();
     return response.data;
   } catch (error) {
@@ -193,39 +208,34 @@ export async function deleteSSHHost(
   }
 }
 
-export async function getSSHHostById(hostId: number): Promise<SSHHost> {
-  try {
-    const response = await sshHostApi.get(`/db/host/${hostId}`);
-    return response.data;
-  } catch (error) {
-    handleApiError(error, "fetch SSH host");
-  }
+export type HostTestResult =
+  | { ok: true }
+  | {
+      ok: false;
+      reason:
+        | "auth"
+        | "refused"
+        | "timeout"
+        | "dns"
+        | "unreachable"
+        | "host-key"
+        | "host-key-type"
+        | "new-key"
+        | "jump-host"
+        | "proxy"
+        | "no-secret"
+        | "other";
+    };
+
+/**
+ * Logs in once with these values and hangs up. A saved host's stored
+ * secrets are used for any value left out.
+ */
+export async function testHostConnection(
+  hostId: number | null,
+  values: Record<string, unknown>,
+): Promise<HostTestResult> {
+  const path = hostId === null ? "/db/host/test" : `/db/host/${hostId}/test`;
+  const response = await sshHostApi.post(path, values);
+  return response.data as HostTestResult;
 }
-
-// ============================================================================
-// PROXY CONNECTIVITY TEST
-// ============================================================================
-
-export async function testProxyConnection(options: {
-  singleProxy?: {
-    host: string;
-    port: number;
-    type?: 4 | 5 | "http";
-    username?: string;
-    password?: string;
-  };
-  proxyChain?: ProxyNode[];
-  testTarget?: { host: string; port: number };
-}): Promise<{ success: boolean; latencyMs?: number; error?: string }> {
-  try {
-    const response = await sshHostApi.post("/db/proxy/test", options);
-    return response.data;
-  } catch (error) {
-    if (error instanceof AxiosError && error.response?.data?.error) {
-      return { success: false, error: error.response.data.error };
-    }
-    handleApiError(error, "test proxy connection");
-  }
-}
-
-// ============================================================================

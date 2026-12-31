@@ -1,4 +1,4 @@
-import { authApi, handleApiError } from "@/main-axios";
+import { authApi, handleApiError } from "@/api/client";
 
 /**
  * Admin allowlists of private addresses that outbound requests may reach, one
@@ -23,5 +23,25 @@ export async function setNotificationPrivateEndpoints(
     ).data.hosts;
   } catch (error) {
     throw handleApiError(error, "update notification endpoint allowlist");
+  }
+}
+
+/** Private hosts the backup bucket may be on. */
+export async function getBackupPrivateEndpoints(): Promise<string[]> {
+  try {
+    return (await authApi.get("/users/backup-private-endpoints")).data.hosts;
+  } catch (error) {
+    throw handleApiError(error, "get backup endpoint allowlist");
+  }
+}
+
+export async function setBackupPrivateEndpoints(
+  hosts: string[],
+): Promise<string[]> {
+  try {
+    return (await authApi.patch("/users/backup-private-endpoints", { hosts }))
+      .data.hosts;
+  } catch (error) {
+    throw handleApiError(error, "update backup endpoint allowlist");
   }
 }

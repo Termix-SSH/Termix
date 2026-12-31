@@ -1,7 +1,8 @@
 import { isElectron } from "@/lib/electron";
+import { desktopBridge } from "@/lib/desktop-bridge";
 
-export type EmbeddedServerFailureReason =
-  "port-in-use" | "old-database" | "native-module" | "crashed";
+type EmbeddedServerFailureReason =
+  "port-in-use" | "old-database" | "native-module" | "data-folder" | "crashed";
 
 export interface EmbeddedServerFailure {
   reason: EmbeddedServerFailureReason;
@@ -9,22 +10,6 @@ export interface EmbeddedServerFailure {
   /** The last lines the local server wrote, secrets taken out. */
   lines: string[];
 }
-
-type EmbeddedServerStatusWindow = Window &
-  typeof globalThis & {
-    electronAPI?: {
-      getEmbeddedServerStatus?: () => Promise<{
-        running?: boolean;
-        pluginsListed?: boolean | null;
-        failure?: {
-          reason?: string;
-          port?: number | null;
-          lines?: unknown;
-        } | null;
-      }>;
-      openLogFolder?: () => Promise<unknown>;
-    };
-  };
 
 /**
  * Asks the Electron main process whether the embedded backend has failed for
@@ -38,8 +23,7 @@ type EmbeddedServerStatusWindow = Window &
 export async function getEmbeddedServerFailure(): Promise<EmbeddedServerFailure | null> {
   if (!isElectron()) return null;
 
-  const getStatus = (window as EmbeddedServerStatusWindow).electronAPI
-    ?.getEmbeddedServerStatus;
+  const getStatus = desktopBridge()?.getEmbeddedServerStatus;
   if (typeof getStatus !== "function") return null;
 
   try {
@@ -62,6 +46,9 @@ export async function getEmbeddedServerFailure(): Promise<EmbeddedServerFailure 
     if (failure.reason === "native-module") {
       return { reason: "native-module", port: null, lines };
     }
+    if (failure.reason === "data-folder") {
+      return { reason: "data-folder", port: null, lines };
+    }
     return { reason: "crashed", port: null, lines };
   } catch {
     // No status channel, or the main process is tearing down. Neither is
@@ -79,7 +66,7 @@ const PLUGINS_LISTED_POLL_MS = 250;
  * them (or nothing is known to wait for), "pending" while it is still
  * looking, "failed" when the server is gone for good.
  */
-export type EmbeddedPluginsState = "listed" | "pending" | "failed";
+type EmbeddedPluginsState = "listed" | "pending" | "failed";
 
 /**
  * In the desktop app, resolves once the local server has found the plugins
@@ -99,8 +86,7 @@ export async function waitForEmbeddedPlugins(
   seenPending = false,
 ): Promise<EmbeddedPluginsState> {
   if (!isElectron()) return "listed";
-  const getStatus = (window as EmbeddedServerStatusWindow).electronAPI
-    ?.getEmbeddedServerStatus;
+  const getStatus = desktopBridge()?.getEmbeddedServerStatus;
   if (typeof getStatus !== "function") return "listed";
 
   // One timer for the whole wait, so a status call that never answers
@@ -142,12 +128,18 @@ export async function waitForEmbeddedPlugins(
 
 /** Opens the folder with the desktop app's log. False when it can't. */
 export function canOpenLogFolder(): boolean {
-  return (
-    typeof (window as EmbeddedServerStatusWindow).electronAPI?.openLogFolder ===
-    "function"
-  );
+  return typeof desktopBridge()?.openLogFolder === "function";
 }
 
 export async function openLogFolder(): Promise<void> {
-  await (window as EmbeddedServerStatusWindow).electronAPI?.openLogFolder?.();
+  await desktopBridge()?.openLogFolder?.();
+}
+
+/** Missing in a desktop build from before it could. */
+export function canRestartApp(): boolean {
+  return typeof desktopBridge()?.restartApp === "function";
+}
+
+export async function restartApp(): Promise<void> {
+  await desktopBridge()?.restartApp?.();
 }

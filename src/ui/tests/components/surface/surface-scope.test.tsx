@@ -16,9 +16,12 @@ import {
   InlineView,
   PanePrompt,
   SurfaceScope,
-  useConfirm,
-  type ConfirmOptions,
 } from "@/components/surface/surface-scope";
+import {
+  type ConfirmOptions,
+  questionAsked,
+  useConfirm,
+} from "@/components/surface/surface-hooks";
 
 afterEach(cleanup);
 
@@ -36,6 +39,19 @@ function Asker({
 }
 
 describe("useConfirm", () => {
+  it("says a question is coming, so menus can get out of the way", () => {
+    const heard = vi.fn();
+    const stop = questionAsked.subscribe(heard);
+    render(
+      <SurfaceScope>
+        <Asker options={{ title: "Close web-01?" }} onResult={vi.fn()} />
+      </SurfaceScope>,
+    );
+    fireEvent.click(screen.getByText("ask"));
+    expect(heard).toHaveBeenCalledOnce();
+    stop();
+  });
+
   it("resolves true when confirmed with Enter", async () => {
     const onResult = vi.fn();
     render(
@@ -153,12 +169,7 @@ function Editor({ onBeforeClose }: { onBeforeClose?: () => boolean }) {
       >
         <span>folder form</span>
         <button onClick={() => setNested(true)}>nested</button>
-        <InlineView
-          open={nested}
-          onOpenChange={setNested}
-          title="Pick icon"
-          width="wide"
-        >
+        <InlineView open={nested} onOpenChange={setNested} title="Pick icon">
           <span>icon grid</span>
         </InlineView>
       </InlineView>
@@ -167,21 +178,17 @@ function Editor({ onBeforeClose }: { onBeforeClose?: () => boolean }) {
 }
 
 describe("InlineView", () => {
-  it("takes over the surface and reports the widening", () => {
-    const onEditingChange = vi.fn();
+  it("takes over the surface, one view over the other", () => {
     render(
-      <SurfaceScope onEditingChange={onEditingChange}>
+      <SurfaceScope>
         <Editor />
       </SurfaceScope>,
     );
-    expect(onEditingChange).toHaveBeenLastCalledWith(false);
     fireEvent.click(screen.getByText("open"));
     expect(screen.getByText("folder form")).toBeTruthy();
-    expect(onEditingChange).toHaveBeenLastCalledWith(true);
 
     fireEvent.click(screen.getByText("nested"));
     expect(screen.getByText("icon grid")).toBeTruthy();
-    expect(onEditingChange).toHaveBeenLastCalledWith("wide");
   });
 
   it("goes back one view at a time", async () => {
@@ -192,7 +199,7 @@ describe("InlineView", () => {
     );
     fireEvent.click(screen.getByText("open"));
     fireEvent.click(screen.getByText("nested"));
-    const backs = screen.getAllByLabelText("common.back");
+    const backs = screen.getAllByRole("button", { name: "common.back" });
     await act(async () => {
       fireEvent.click(backs[backs.length - 1]);
     });
@@ -213,6 +220,28 @@ describe("InlineView", () => {
     ).not.toBeNull();
   });
 
+  it("pulls focus back when the covered page takes it, so Escape still works", async () => {
+    render(
+      <SurfaceScope>
+        <Editor />
+      </SurfaceScope>,
+    );
+    fireEvent.click(screen.getByText("open"));
+    const opener = screen.getByText("open");
+    await act(async () => {
+      opener.focus();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    const root = screen
+      .getByText("folder form")
+      .closest("[data-slot='sub-page']");
+    expect(document.activeElement).toBe(root);
+    await act(async () => {
+      fireEvent.keyDown(document.activeElement as Element, { key: "Escape" });
+    });
+    expect(screen.queryByText("folder form")).toBeNull();
+  });
+
   it("stays open when the close guard says no", async () => {
     render(
       <SurfaceScope>
@@ -221,7 +250,7 @@ describe("InlineView", () => {
     );
     fireEvent.click(screen.getByText("open"));
     await act(async () => {
-      fireEvent.click(screen.getByLabelText("common.back"));
+      fireEvent.click(screen.getByRole("button", { name: "common.back" }));
     });
     expect(screen.getByText("folder form")).toBeTruthy();
   });
@@ -261,5 +290,31 @@ describe("PanePrompt", () => {
   it("renders nothing when closed", () => {
     render(<PanePrompt open={false} title="Hidden" />);
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});
+
+describe("the page under a view", () => {
+  it("is out of reach for screen readers until the view closes", () => {
+    vi.useFakeTimers();
+    try {
+      const page = (open: boolean) => (
+        <SurfaceScope>
+          <button>under</button>
+          <InlineView open={open} onOpenChange={() => {}} title="On top">
+            <button>inside</button>
+          </InlineView>
+        </SurfaceScope>
+      );
+      const view = render(page(false));
+      expect(screen.getByText("under").closest("[inert]")).toBeNull();
+      view.rerender(page(true));
+      act(() => void vi.advanceTimersByTime(400));
+      expect(screen.getByText("under").closest("[inert]")).toBeTruthy();
+      expect(screen.getByText("inside").closest("[inert]")).toBeNull();
+      view.rerender(page(false));
+      expect(screen.getByText("under").closest("[inert]")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

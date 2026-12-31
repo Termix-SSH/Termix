@@ -12,6 +12,16 @@ const { randomBytes } = require("node:crypto");
 
 const STATE_FILE = "web-logins.json";
 
+/**
+ * @param {{
+ *   fs: Pick<typeof import("fs"), "readFileSync" | "writeFileSync" | "mkdirSync" | "renameSync" | "rmSync">,
+ *   path: Pick<typeof import("path"), "join">,
+ *   dir: string,
+ *   safeStorage: Pick<import("electron").SafeStorage, "isEncryptionAvailable" | "encryptString" | "decryptString">,
+ *   session: Pick<typeof import("electron").session, "fromPartition">,
+ *   log?: import("./types").Log,
+ * }} deps
+ */
 function createKeptWebLogins({
   fs,
   path,
@@ -21,6 +31,7 @@ function createKeptWebLogins({
   log = () => {},
 }) {
   const file = path.join(dir, STATE_FILE);
+  /** @type {string | null} */
   let cachedSecret = null;
 
   function available() {
@@ -31,13 +42,16 @@ function createKeptWebLogins({
     }
   }
 
+  /** @returns {{ key: string | null, partitions: string[] }} */
   function read() {
     try {
       const state = JSON.parse(fs.readFileSync(file, "utf8"));
       return {
         key: typeof state.key === "string" ? state.key : null,
         partitions: Array.isArray(state.partitions)
-          ? state.partitions.filter((name) => typeof name === "string")
+          ? state.partitions.filter(
+              /** @param {unknown} name */ (name) => typeof name === "string",
+            )
           : [],
       };
     } catch {
@@ -45,6 +59,7 @@ function createKeptWebLogins({
     }
   }
 
+  /** @param {{ key: string | null, partitions: string[] }} state */
   function write(state) {
     fs.mkdirSync(dir, { recursive: true });
     const temporary = `${file}.${process.pid}-${Date.now()}.tmp`;
@@ -57,6 +72,7 @@ function createKeptWebLogins({
     }
   }
 
+  /** @param {string} secret */
   function seal(secret) {
     return safeStorage.encryptString(secret).toString("base64");
   }
@@ -89,7 +105,10 @@ function createKeptWebLogins({
     return cachedSecret;
   }
 
-  /** Notes a session made from the secret, so clearing finds it. */
+  /**
+   * Notes a session made from the secret, so clearing finds it.
+   * @param {string} partition
+   */
   function remember(partition) {
     const state = read();
     if (state.partitions.includes(partition)) return;
@@ -104,6 +123,7 @@ function createKeptWebLogins({
    * Wipes every kept login and starts a new secret. Resolves with what went
    * wrong: cleared false when a session could not be wiped, saved false when
    * the new state could not be written.
+   * @returns {Promise<import("./types").ClearResult>}
    */
   async function clear() {
     const state = read();
@@ -127,7 +147,7 @@ function createKeptWebLogins({
         }
       }),
     );
-    const left = results.filter(Boolean);
+    const left = results.filter((name) => name !== null);
     cachedSecret = null;
     let saved = true;
     try {

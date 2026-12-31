@@ -1,5 +1,5 @@
-import { PermissionManager } from "../utils/permission-manager.js";
-import { AuthManager } from "../utils/auth-manager.js";
+import { PermissionManager } from "../rbac/permission-manager.js";
+import { AuthManager } from "./auth-manager.js";
 
 /**
  * Run after a user's admin flag changes. Drops cached permissions so the

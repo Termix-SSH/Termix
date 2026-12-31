@@ -5,7 +5,7 @@ function Screen() {
   return null;
 }
 
-function frameApp(call = vi.fn(async () => null)) {
+function frameApp(call = vi.fn(async (): Promise<unknown> => null)) {
   const register = vi.fn();
   const { app, dispose } = createFrameApp({
     pluginId: "webauthn",

@@ -22,7 +22,7 @@ vi.mock("../../../upgrade/boot-migrations.js", () => ({
   runPluginDataMigrations: async () => {},
 }));
 
-vi.mock("../../../utils/logger.js", () => ({
+vi.mock("../../../logging/logger.js", () => ({
   pluginLogger: {
     debug: vi.fn(),
     info: vi.fn(),
@@ -43,12 +43,12 @@ vi.mock("../../../utils/logger.js", () => ({
   },
 }));
 
-vi.mock("../../../utils/audit-logger.js", () => ({
+vi.mock("../../../audit/audit-logger.js", () => ({
   logAudit: vi.fn(async () => {}),
   getAuditUsername: vi.fn(async (userId: string) => `user:${userId}`),
 }));
 
-vi.mock("../../../utils/permission-manager.js", () => ({
+vi.mock("../../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       hasPermission: async () => true,
@@ -113,7 +113,7 @@ vi.mock("../../../database/repositories/factory.js", () => ({
 const { PluginLoader } = await import("../../../plugins/loader.js");
 const { createFixturePlugin } = await import("../fixture-plugin.js");
 const { registerPluginPermissions, resetPermissionCatalog, isValidPermission } =
-  await import("../../../utils/permission-catalog.js");
+  await import("../../../rbac/permission-catalog.js");
 const { resolvePermission } = await import("../../../plugins/rbac.js");
 const { parseManifest } = await import("../../../plugins/manifest.js");
 
@@ -189,22 +189,25 @@ describe("role defaults", () => {
     state.roles.set("user", { id: 2, permissions: ["hosts.*"] });
     state.failUpdate = true;
     const fixture = createFixturePlugin({
-      id: "docker",
+      id: "container-tool",
       capabilities: ["kv:own"],
       manifestOverrides: {
         category: "Infrastructure",
         contributes: { permissions: [permission("run", ["user"])] },
       },
     });
-    const { resetPluginRuntime, getPluginRuntime, activatePlugin } =
-      await import("../../../plugins/index.js");
+    const { resetPluginRuntime, getPluginRuntime } =
+      await import("../../../plugins/runtime.js");
+    const { activatePlugin } = await import("../../../plugins/activation.js");
     resetPluginRuntime();
     const loader = getPluginRuntime().loader;
     try {
       const plugin = await loader.load(fixture.dir);
       await activatePlugin(plugin.id);
-      expect(state.roles.get("user")?.permissions).not.toContain("docker.run");
-      expect(state.appliedDefaults.has("user:docker.run")).toBe(false);
+      expect(state.roles.get("user")?.permissions).not.toContain(
+        "container-tool.run",
+      );
+      expect(state.appliedDefaults.has("user:container-tool.run")).toBe(false);
 
       // Next boot, the database is fine again.
       await loader.shutdown();
@@ -212,8 +215,10 @@ describe("role defaults", () => {
       resetPluginRuntime();
       const again = getPluginRuntime().loader;
       await activatePlugin((await again.load(fixture.dir)).id);
-      expect(state.roles.get("user")?.permissions).toContain("docker.run");
-      expect(state.appliedDefaults.has("user:docker.run")).toBe(true);
+      expect(state.roles.get("user")?.permissions).toContain(
+        "container-tool.run",
+      );
+      expect(state.appliedDefaults.has("user:container-tool.run")).toBe(true);
       await again.shutdown();
     } finally {
       fixture.cleanup();
@@ -223,20 +228,23 @@ describe("role defaults", () => {
   it("only ever land in the plugin's own namespace", async () => {
     state.roles.set("user", { id: 2, permissions: [] });
     const fixture = createFixturePlugin({
-      id: "docker",
+      id: "container-tool",
       capabilities: ["kv:own"],
       manifestOverrides: {
         category: "Infrastructure",
         contributes: { permissions: [permission("run", ["user"])] },
       },
     });
-    const { resetPluginRuntime, getPluginRuntime, activatePlugin } =
-      await import("../../../plugins/index.js");
+    const { resetPluginRuntime, getPluginRuntime } =
+      await import("../../../plugins/runtime.js");
+    const { activatePlugin } = await import("../../../plugins/activation.js");
     resetPluginRuntime();
     const loader = getPluginRuntime().loader;
     try {
       await activatePlugin((await loader.load(fixture.dir)).id);
-      expect(state.roles.get("user")?.permissions).toEqual(["docker.run"]);
+      expect(state.roles.get("user")?.permissions).toEqual([
+        "container-tool.run",
+      ]);
     } finally {
       await loader.shutdown();
       fixture.cleanup();

@@ -1,0 +1,328 @@
+{
+  "nav": {
+    "homepage": "ホームページ"
+  },
+  "dashboard": {
+    "serviceLinks": "サービスリンク",
+    "homepagePreview": "ホームページプレビュー"
+  },
+  "dashboardTab": {
+    "serviceLinksTitle": "サービスリンク",
+    "serviceLinksEmpty": "サービスリンクはまだありません",
+    "serviceLinksAdd": "追加",
+    "serviceLinksLabelPlaceholder": "マイサービス",
+    "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
+    "serviceLinksInvalidUrl": "有効なWebアドレスを入力してください",
+    "serviceLinksAddFailed": "サービスリンクの追加に失敗しました",
+    "serviceLinksDeleteConfirm": "リンク {{name}} を削除しますか？"
+  },
+  "homepage": {
+    "addWidget": "ウィジェットを追加",
+    "noWidgetsInCategory": "このカテゴリにはウィジェットがありません",
+    "editWidget": "ウィジェットを編集",
+    "zoomIn": "拡大",
+    "zoomOut": "縮小",
+    "resetView": "表示をリセット",
+    "lockLayout": "レイアウトをロック",
+    "unlockLayout": "レイアウトのロックを解除",
+    "noWidgets": "カスタマイズを開いて、最初のウィジェットを追加してください",
+    "openFullView": "フルビューを開く",
+    "previewTitle": "ホームページのプレビュー",
+    "cancel": "キャンセル",
+    "save": "保存",
+    "title_label": "タイトル",
+    "widgetTitlePlaceholder": "ウィジェットのタイトル（オプション）",
+    "url": "URL",
+    "imageUrl": "カスタム画像のURL",
+    "imageUrlHint": "空欄のままにすると、サイトのファビコンが自動的に使用されます",
+    "showImage": "画像を表示",
+    "description": "説明",
+    "color": "色",
+    "timezone": "タイムゾーン",
+    "invalidTimezone": "無効なタイムゾーンです。America/New_York のような IANA 名を使用してください",
+    "showSeconds": "秒を表示",
+    "format12h": "12時間制",
+    "content": "コンテンツ",
+    "backgroundColor": "背景色",
+    "addLink": "リンクを追加",
+    "linkLabel": "ラベル",
+    "categoryLinks": "リンク",
+    "categoryInfo": "情報",
+    "categorySystem": "システム",
+    "copyLink": "リンクをコピー",
+    "linkCopied": "リンクをコピーしました！",
+    "location": "場所",
+    "temperatureUnit": "温度単位",
+    "showForecast": "3日間の予報を表示",
+    "scrolling": "スクロールを許可",
+    "feedUrl": "フィード URL",
+    "maxItems": "最大アイテム数",
+    "showDescription": "説明を表示",
+    "widgetRssName": "RSS フィード",
+    "rssNoFeedUrl": "ウィジェット設定でフィード URL を設定してください",
+    "rssLoadError": "フィードを読み込めませんでした",
+    "rssNoItems": "アイテムがありません",
+    "noHostSelected": "ホストが選択されていません",
+    "displayedMetrics": "表示するメトリクス",
+    "metricCpu": "CPU",
+    "metricMemory": "メモリ",
+    "metricDisk": "ディスク",
+    "metricUptime": "稼働時間",
+    "metricSystem": "システム",
+    "metricNetwork": "ネットワーク",
+    "metricProcesses": "プロセス",
+    "categoryMonitoring": "モニタリング",
+    "noPingUrls": "URL が設定されていません",
+    "pingLabel": "ラベル",
+    "addPingUrl": "URL を追加",
+    "showLatency": "レイテンシを表示",
+    "refreshInterval": "更新間隔",
+    "seconds": "秒",
+    "filterActivityTypes": "タイプでフィルタ",
+    "filterTypesHint": "すべて表示するには空のままにしてください",
+    "showTimestamp": "タイムスタンプを表示",
+    "uptimeUnavailable": "稼働時間は利用できません",
+    "uptimeLabel": "稼働時間",
+    "overviewVersion": "バージョン",
+    "overviewUpdateLabel": "更新",
+    "overviewUpdateAvailable": "更新があります",
+    "overviewDatabase": "データベース",
+    "overviewUptime": "稼働時間",
+    "noHosts": "ホストが設定されていません",
+    "hostGridHosts": "ホスト",
+    "hostGridAllHint": "すべてのホストを表示するには空のままにしてください",
+    "columns": "列",
+    "showIp": "IP アドレスを表示",
+    "layout": "レイアウト",
+    "showStatus": "ステータスを表示",
+    "noActivity": "アクティビティなし",
+    "widgetPingStatusName": "Ping ステータス",
+    "widgetRecentActivityName": "最近のアクティビティ",
+    "sshTerminalNoHost": "ホストが設定されていません",
+    "sshTerminalConnect": "接続",
+    "sshTerminalAutoConnect": "読み込み時に自動接続",
+    "connectionTypes": "接続タイプ",
+    "calMon": "月",
+    "calTue": "火",
+    "calWed": "水",
+    "calThu": "木",
+    "calFri": "木",
+    "calSat": "土",
+    "calSun": "日",
+    "startOnMonday": "週を月曜日から始める",
+    "countdownNoDate": "目標日付が設定されていません",
+    "countdownPast": "イベントは終了しました",
+    "countdownDays": "日",
+    "countdownHours": "時間",
+    "countdownMinutes": "分",
+    "countdownSeconds": "秒",
+    "countdownLabel": "ラベル",
+    "countdownLabelPlaceholder": "例: 発売日",
+    "countdownShowDays": "日数を表示",
+    "countdownShowHours": "時間数を表示",
+    "targetDate": "目標日付",
+    "searchEngine": "検索エンジン",
+    "customSearchUrl": "カスタム検索URL",
+    "searchPlaceholder": "検索...",
+    "searchGo": "検索",
+    "searchPlaceholderLabel": "プレースホルダーテキスト",
+    "searchPlaceholderHint": "検索入力欄内に表示されるテキスト",
+    "openInNewTab": "新しいタブで開く",
+    "searchQueryPlaceholder": "クエリを入力...",
+    "noSearchShortcuts": "ショートカットが設定されていません",
+    "addSearchShortcut": "ショートカットを追加",
+    "fontSize": "フォントサイズ",
+    "textAlign": "テキストの配置",
+    "fontWeight": "フォントの太さ",
+    "clearColor": "色をクリア",
+    "imageFit": "画像のフィット",
+    "imageLinkUrl": "リンク URL",
+    "noImage": "画像 URL が設定されていません",
+    "altText": "代替テキスト",
+    "altTextPlaceholder": "画像を説明してください",
+    "renderMarkdown": "Markdown をレンダリング",
+    "displayMode": "表示モード",
+    "displayField": "表示フィールド",
+    "jsonPath": "JSON パス",
+    "customApiLabel": "ラベル",
+    "customApiLabelPlaceholder": "例: 温度",
+    "customApiUnit": "単位",
+    "customApiNoUrl": "API URL が設定されていません",
+    "customApiError": "取得に失敗しました",
+    "customApiNotArray": "レスポンスが配列ではありません",
+    "addService": "サービスを追加",
+    "showLabels": "ラベルを表示",
+    "iconSize": "アイコンサイズ",
+    "noDashboardLinks": "ダッシュボードのリンクが設定されていません",
+    "noLimit": "制限なし",
+    "sectionHeading": "セクション見出し",
+    "addSection": "セクションを追加",
+    "compactMode": "コンパクトモード",
+    "selectHosts": "ホストを選択",
+    "listLayout": "リスト",
+    "gridLayout": "グリッド",
+    "configureUrl": "ウィジェット設定でURLを設定してください",
+    "embedFailed": "このページを開くことができませんでした",
+    "embeddedContent": "埋め込みコンテンツ",
+    "noBookmarks": "ブックマークがありません",
+    "noSections": "セクションが設定されていません",
+    "noServices": "サービスが設定されていません",
+    "configureLocation": "ウィジェット設定で場所を設定してください",
+    "bannerTextPlaceholder": "バナーテキスト",
+    "serviceNamePlaceholder": "マイサービス",
+    "emptyNote": "空のメモ...",
+    "weatherLoadFailed": "「{{location}}」の天気を読み込めませんでした",
+    "feelsLike": "体感温度 {{temperature}}",
+    "timezonePlaceholder": "America/New_York（ローカルにする場合は空白のまま）",
+    "notesPlaceholder": "ここにメモを入力...",
+    "locationPlaceholder": "ニューヨーク、ロンドン、東京...",
+    "widgets": {
+      "bookmark_list": {
+        "name": "ブックマーク",
+        "description": "クイックリンクのリスト"
+      },
+      "calendar": {
+        "name": "カレンダー",
+        "description": "今日が強調表示された月間カレンダー"
+      },
+      "clock": {
+        "name": "時計",
+        "description": "タイムゾーンを設定できるリアルタイム時計"
+      },
+      "countdown": {
+        "name": "カウントダウン",
+        "description": "目標の日時までカウントダウン"
+      },
+      "custom_api": {
+        "name": "カスタム API",
+        "description": "任意の JSON API からデータを取得して表示"
+      },
+      "dashboard_links": {
+        "name": "ダッシュボードリンク",
+        "description": "保存したダッシュボードのサービスリンクを表示します"
+      },
+      "folder": {
+        "name": "フォルダ",
+        "description": "ウィジェットグループの見出し"
+      },
+      "host_grid": {
+        "name": "ホストグリッド",
+        "description": "すべてのSSHホストのライブステータス概要グリッド"
+      },
+      "host_status": {
+        "name": "ホストステータス",
+        "description": "SSHホストのライブステータスとメトリクスを表示します"
+      },
+      "iframe_embed": {
+        "name": "iFrame埋め込み",
+        "description": "iFrameに任意のURLを埋め込みます"
+      },
+      "image_widget": {
+        "name": "画像",
+        "description": "URL から任意の画像を表示します"
+      },
+      "link_tree": {
+        "name": "リンク集",
+        "description": "ラベル付きセクションに整理されたリンクのグループ"
+      },
+      "markdown_notes": {
+        "name": "Markdown メモ",
+        "description": "Markdown のレンダリングとインライン編集をオプションで備えたメモ"
+      },
+      "notes": {
+        "name": "メモ",
+        "description": "テキストメモウィジェット"
+      },
+      "ping_status": {
+        "name": "Ping ステータス",
+        "description": "URL またはサービスに到達可能か確認します"
+      },
+      "quick_connect": {
+        "name": "クイック接続",
+        "description": "ホストのターミナル、ファイル、Docker、トンネルなどを起動します"
+      },
+      "recent_activity": {
+        "name": "最近のアクティビティ",
+        "description": "ターミナル、Docker、ファイル、トンネルの最近のアクティビティを表示します"
+      },
+      "rss_feed": {
+        "name": "RSS フィード",
+        "description": "RSS または Atom フィードのアイテムを表示します"
+      },
+      "search_bar": {
+        "name": "検索バー",
+        "description": "Google、DuckDuckGo、Bing、またはカスタムエンジンで素早く検索"
+      },
+      "search_links": {
+        "name": "検索ショートカット",
+        "description": "異なるエンジンで検索するためのクイックボタン"
+      },
+      "service_grid": {
+        "name": "サービスグリッド",
+        "description": "アイコンとリンク付きのサービスタイルのグリッド"
+      },
+      "service_link": {
+        "name": "サービスリンク",
+        "description": "サービスのURLにリンクするクリック可能なタイル"
+      },
+      "ssh_terminal": {
+        "name": "SSHターミナル",
+        "description": "設定済みホストに接続されたインラインSSHターミナル"
+      },
+      "system_overview": {
+        "name": "システム概要",
+        "description": "Termixのバージョン、データベースの状態、稼働時間を一目で確認"
+      },
+      "termix_uptime": {
+        "name": "Termixの稼働時間",
+        "description": "Termixサーバーの稼働時間を表示"
+      },
+      "text_banner": {
+        "name": "テキストバナー",
+        "description": "セクションや見出し用のスタイル付きテキストラベル"
+      },
+      "weather": {
+        "name": "天気",
+        "description": "任意の場所のリアルタイム天気情報"
+      },
+      "docker_widget": {
+        "name": "Docker マネージャー",
+        "description": "設定済みホスト用の埋め込み Docker コンテナマネージャー"
+      },
+      "file_manager_widget": {
+        "name": "ファイルマネージャー",
+        "description": "設定済みホスト用の埋め込み SFTP ファイルマネージャー"
+      },
+      "tunnel_widget": {
+        "name": "トンネルマネージャー",
+        "description": "設定済みホスト用の埋め込み SSH トンネルマネージャー"
+      },
+      "metrics_chart": {
+        "name": "メトリクスチャート",
+        "description": "ホストの CPU、メモリ、ディスク、またはネットワークの履歴チャート"
+      }
+    },
+    "deleteWidgetConfirm": "このウィジェットを削除しますか？",
+    "customize": "カスタマイズ"
+  },
+  "permissions": {
+    "use": {
+      "title": "ホームページの使用",
+      "description": "ホームページとダッシュボードのサービスリンクを表示および編集します。"
+    }
+  },
+  "settings": {
+    "privateEndpoints": {
+      "label": "許可されたプライベートホスト",
+      "description": "Ping ステータスとカスタム API ウィジェット用の正確なプライベートまたはループバックホスト名/IP。エントリはカンマまたは改行で区切ります。スキーム、ポート、パスは省略します。空にするとプライベート宛先がブロックされます。"
+    },
+    "privateCertificateAuthority": {
+      "label": "プライベート証明書発行機関 (PEM)",
+      "description": "許可リストにあるホスト用のオプションの信頼済み CA バンドル。証明書の検証は有効のままです。システム信頼ストアを使用する場合は空のままにします。"
+    }
+  },
+  "plugin": {
+    "name": "ホームページ",
+    "description": "サーバーやサービス用のドラッグ＆ドロップウィジェットページ、およびダッシュボード用のサービスリンクを提供します。"
+  }
+}

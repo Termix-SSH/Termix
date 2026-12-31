@@ -9,9 +9,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { PluginLoader, prefixesOverlap } from "../../../plugins/loader.js";
+import { PluginLoader } from "../../../plugins/loader.js";
+import { prefixesOverlap } from "../../../plugins/install-checks.js";
 import { parseManifest } from "../../../plugins/manifest.js";
-import { RESERVED_PLUGIN_IDS } from "@termix-ssh/plugin-sdk/manifest";
+import { RESERVED_PLUGIN_IDS } from "../../../plugins/sdk/manifest.js";
 import { createFixturePlugin } from "../fixture-plugin.js";
 
 vi.mock("../../../database/repositories/factory.js", () => ({
@@ -60,7 +61,7 @@ describe("shadowing a bundled plugin", () => {
     process.env.DATA_DIR = user;
     const loaded = await new PluginLoader().loadAll();
 
-    expect(loaded).toEqual([]);
+    expect(loaded.filter((plugin) => plugin.source !== "builtin")).toEqual([]);
   });
 
   it("needs the folder name to be the manifest id", async () => {

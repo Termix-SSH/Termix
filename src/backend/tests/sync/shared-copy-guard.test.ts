@@ -25,8 +25,15 @@ vi.mock("../../database/repositories/factory.js", () => ({
 const { rejectSharedCopyWrites } =
   await import("../../sync/shared-copy-guard.js");
 
-function run(body: Record<string, unknown>) {
-  const guard = rejectSharedCopyWrites("host", /^\/db\/host\/(\d+)$/);
+function run(
+  body: Record<string, unknown>,
+  method = "PUT",
+  path = "/db/host/5",
+) {
+  const guard = rejectSharedCopyWrites(
+    "host",
+    /^\/db\/host\/(\d+)(?:\/notes)?$/,
+  );
   const res = {
     code: 0,
     payload: undefined as unknown,
@@ -40,11 +47,9 @@ function run(body: Record<string, unknown>) {
     },
   };
   const next = vi.fn();
-  return guard(
-    { method: "PUT", path: "/db/host/5", body } as never,
-    res as never,
-    next,
-  ).then(() => ({ res, next }));
+  return guard({ method, path, body } as never, res as never, next).then(
+    () => ({ res, next }),
+  );
 }
 
 beforeEach(() => {
@@ -59,6 +64,16 @@ describe("shared copy guard", () => {
     expect(res.code).toBe(403);
     expect(next).not.toHaveBeenCalled();
     expect(h.updates).toEqual([]);
+  });
+
+  it("refuses notes on a shared copy", async () => {
+    const { res, next } = await run(
+      { notes: "new" },
+      "PATCH",
+      "/db/host/5/notes",
+    );
+    expect(res.code).toBe(403);
+    expect(next).not.toHaveBeenCalled();
   });
 
   it("still lets the connection origin change on this device", async () => {

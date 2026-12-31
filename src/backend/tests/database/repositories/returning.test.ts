@@ -148,6 +148,20 @@ describe("updateReturning, when the read-back cannot find the rows", () => {
   });
 });
 
+describe("a write without a condition", () => {
+  it("is refused before anything is touched", async () => {
+    const { context, calls } = recordingContext("sqlite");
+
+    await expect(
+      deleteReturning(context, {} as never, undefined),
+    ).rejects.toThrow("without a condition");
+    await expect(
+      updateReturning(context, {} as never, {}, undefined),
+    ).rejects.toThrow("without a condition");
+    expect(calls).toEqual([]);
+  });
+});
+
 describe("deleteReturning", () => {
   it("uses a single statement where RETURNING exists", async () => {
     const { context, calls } = recordingContext("postgres");

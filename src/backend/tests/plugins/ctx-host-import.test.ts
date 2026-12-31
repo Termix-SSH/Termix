@@ -25,12 +25,12 @@ vi.mock("../../database/repositories/factory.js", () => ({
       })),
   }),
 }));
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: async (entry: Record<string, unknown>) => {
     auditEntries.push(entry);
   },
 }));
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       hasPermission: async (_user: string, name: string) =>
@@ -45,15 +45,12 @@ vi.mock("../../hosts/import/host-import.js", () => ({
 vi.mock("../../hosts/import/host-export.js", () => ({
   exportAllHosts: importer.exportAllHosts,
 }));
-vi.mock("../../utils/database-save-trigger.js", () => ({
-  DatabaseSaveTrigger: { batched: (fn: () => unknown) => fn },
-}));
 
 import { createPluginContext, createPluginHandle } from "../../plugins/ctx.js";
 import { invalidatePluginPermissionCache } from "../../plugins/permissions.js";
 import { runAsActor } from "../../plugins/actor.js";
 import * as registry from "../../plugins/registry.js";
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+import type { PluginManifest } from "../../plugins/sdk/manifest.js";
 
 function contextFor(pluginId: string, capabilities: string[]) {
   const manifest = {

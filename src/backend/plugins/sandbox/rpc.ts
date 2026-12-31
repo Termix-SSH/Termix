@@ -42,9 +42,9 @@ export interface Transport {
   onMessage: (handler: (message: Wire) => void) => void;
 }
 
-export type Handler = (args: unknown[], token: string | undefined) => unknown;
+type Handler = (args: unknown[], token: string | undefined) => unknown;
 
-export interface EndpointOptions {
+interface EndpointOptions {
   /** "h" for core, "c" for the child; keeps ids apart. */
   side: "h" | "c";
   /** The token to attach to an outgoing call or function call. */
@@ -111,14 +111,14 @@ function watchSignal(signal: AbortSignal) {
   };
 }
 
-export class SandboxValueError extends Error {
+class SandboxValueError extends Error {
   code = "SANDBOX_VALUE";
 }
 
 const MAX_DEPTH = 32;
 
 /** A frame chunk: bytes, or a small object (stream heads, ws message flags). */
-export type StreamChunk = Uint8Array | { [key: string]: unknown };
+type StreamChunk = Uint8Array | { [key: string]: unknown };
 
 function chunkSize(chunk: StreamChunk): number {
   if (chunk instanceof Uint8Array) return chunk.byteLength;
@@ -170,7 +170,7 @@ export class StreamPort extends Duplex {
     return this.on(event, listener);
   }
 
-  _write(
+  override _write(
     chunk: StreamChunk,
     _encoding: BufferEncoding,
     callback: (error?: Error | null) => void,
@@ -190,13 +190,13 @@ export class StreamPort extends Duplex {
     this.waiting = go;
   }
 
-  _final(callback: (error?: Error | null) => void): void {
+  override _final(callback: (error?: Error | null) => void): void {
     this.sendFrame({ t: "s", s: this.sid, op: "x", d: this.endMeta });
     callback();
     this.maybeClose();
   }
 
-  _read(): void {
+  override _read(): void {
     if (this.owed > 0) {
       const amount = this.owed;
       this.owed = 0;
@@ -204,7 +204,10 @@ export class StreamPort extends Duplex {
     }
   }
 
-  _destroy(error: Error | null, callback: (error?: Error | null) => void) {
+  override _destroy(
+    error: Error | null,
+    callback: (error?: Error | null) => void,
+  ) {
     this.waiting = null;
     if (!this.remoteAborted && error) {
       this.sendFrame({
@@ -357,6 +360,15 @@ export class Endpoint {
     args: unknown[],
     token: string | undefined,
   ): Promise<T> {
+    return this.request<T>({ t: "call", m: method }, args, token);
+  }
+
+  /** Sends a call or a function call and waits for its answer. */
+  private request<T>(
+    target: { t: "call"; m: string } | { t: "fn"; f: string },
+    args: unknown[],
+    token: string | undefined,
+  ): Promise<T> {
     const id = this.nextId++;
     let marshalled: unknown[];
     try {
@@ -374,9 +386,8 @@ export class Endpoint {
         reject,
       });
       this.post({
-        t: "call",
+        ...target,
         id,
-        m: method,
         a: marshalled,
         k: token,
         u: this.options.outboundActor?.(),
@@ -634,32 +645,8 @@ export class Endpoint {
     const cached = this.remoteFns.get(f)?.deref();
     if (cached) return cached;
     const fn = (...args: unknown[]) => {
-      const id = this.nextId++;
       const token = this.options.outboundToken();
-      let marshalled: unknown[];
-      try {
-        marshalled = this.marshal(args) as unknown[];
-      } catch (error) {
-        return Promise.reject(error);
-      }
-      return this.track(
-        new Promise((resolve, reject) => {
-          if (this.closed) {
-            reject(new Error("The plugin process is not running"));
-            return;
-          }
-          this.pending.set(id, { resolve, reject });
-          this.post({
-            t: "fn",
-            id,
-            f,
-            a: marshalled,
-            k: token,
-            u: this.options.outboundActor?.(),
-          });
-        }),
-        token,
-      );
+      return this.track(this.request({ t: "fn", f }, args, token), token);
     };
     this.released?.register(fn, f);
     this.remoteFns.set(f, new WeakRef(fn));
@@ -847,10 +834,7 @@ export function fromWireError(wire: WireError): Error {
 
 /** A Transport over a forked child's (or the child's own) IPC channel. */
 export function processTransport(proc: {
-  send?: (
-    message: unknown,
-    callback?: (error: Error | null) => void,
-  ) => boolean;
+  send?: (message: Wire, callback: (error: Error | null) => void) => boolean;
   connected?: boolean;
   on: (event: "message", listener: (message: unknown) => void) => unknown;
 }): Transport {

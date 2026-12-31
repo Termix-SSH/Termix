@@ -1,3 +1,8 @@
+import type { FrameConnection } from "@/plugin-host/frames/frame-connection-types";
+import { frameUrl } from "@/plugin-host/frames/frame-url";
+import type { FrameControl } from "@/plugin-host/frames/foreign-views";
+import type { FrameFit } from "@/plugin-host/frames/slot-fit";
+import { kit } from "@/components/kit-looks";
 /**
  * One plugin view in a sandboxed frame. The frame gets an opaque origin
  * (sandbox="allow-scripts" only), loads from the plugin's own asset folder
@@ -15,48 +20,30 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { usePluginStore } from "../plugin-store";
+import { usePluginStore } from "@/registry/plugin-store";
 import { setForeignAnchor } from "./foreign-anchors";
 import { FRAME_ALLOW, FRAME_ALLOW_FOCUS } from "./frame-allow";
 import { lastSize, rememberSize, sizeKey } from "./frame-sizes";
-import { useInSeamlessTile } from "@/components/tile-grid/context";
-import {
-  useSurfaceClose,
-  useSurfaceCover,
-  useSurfaceKind,
-  type EditingWidth,
-} from "@/components/surface/surface-scope";
-import {
-  connectFrame,
-  frameUrl,
-  type FrameConnection,
-} from "./frame-connection";
+import { useInCard } from "@/components/card-context";
+import { type EditingWidth } from "@/components/surface/surface-scope";
+import { useSurfaceClose } from "@/components/surface/surface-hooks";
+import { useSurfaceCover } from "@/components/surface/surface-hooks";
+import { useSurfaceKind } from "@/components/surface/surface-hooks";
+import { connectFrame } from "./frame-connection";
 import { useStableProps } from "@/plugin-frame/stable-props";
 import { LoadingState } from "@/components/loading-state";
+import { FrameNotResponding } from "./FrameNotResponding";
 
 /** A full size view still loading after this long shows a spinner. */
-export const LOADING_DELAY_MS = 300;
+const LOADING_DELAY_MS = 300;
 /** Longest the spinner stays up after the frame started. */
 const SHOWN_GRACE_MS = 2_000;
+/** A full size view that has not started by now is called stuck. */
+const STUCK_MS = 20_000;
 
 type Size = { width: number; height: number };
 
-/**
- * fill: takes the box it is given. content: full width, as tall as the
- * view. inline: as wide and tall as the view, for a toolbar button.
- * bar: as wide as the view and as tall as the bar it sits in, for a button
- * that fills a tab bar. overlay: fills the box, see-through, and only takes clicks while the view
- * draws something.
- */
-export type FrameFit = "fill" | "content" | "inline" | "bar" | "overlay";
-
-/** What the shell can do with a view it placed. */
-export interface FrameControl {
-  /** Focuses the view's first or last control. */
-  focusEdge: (edge: "first" | "last") => void;
-}
-
-export interface PluginFrameViewProps {
+interface PluginFrameViewProps {
   pluginId: string;
   frameKey: string;
   fit: FrameFit;
@@ -180,7 +167,8 @@ export function PluginFrameView({
   // First paint, which comes a little after ready.
   const [shown, setShown] = useState(false);
   // Layout context a plugin component reads, which can't cross by itself.
-  const seamless = useInSeamlessTile();
+  // A view inside a card draws no second box.
+  const seamless = useInCard();
   const surfaceKind = useSurfaceKind();
   const surfaceClose = useSurfaceClose();
   const placed = useMemo(
@@ -313,8 +301,7 @@ ${src}`;
     });
     connection.current = next;
     return keepAlive(element, sig, next, controlRef, connection);
-    // controlRef is read once per frame.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- controlRef is read once per frame
   }, [pluginId, frameKey, src]);
 
   // The layer for other plugins' parts sits next to the frame from the
@@ -329,7 +316,7 @@ ${src}`;
 
   useLayoutEffect(() => {
     if (!cover || !surfaceCover) return;
-    surfaceCover.openView(coverId, cover);
+    surfaceCover.openView(coverId);
     return () => surfaceCover.closeView(coverId);
   }, [cover, surfaceCover, coverId]);
 
@@ -382,8 +369,7 @@ ${src}`;
     if (known && fit !== "fill" && fit !== "overlay") {
       eventRef.current?.("size", known);
     }
-    // Once per view.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per view
   }, [pluginId, frameKey]);
 
   // No background frame here: a call into the plugin's code starts it.
@@ -409,6 +395,26 @@ ${src}`;
     const timer = setTimeout(() => setSlow(true), LOADING_DELAY_MS);
     return () => clearTimeout(timer);
   }, [loads, waiting]);
+
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    if (!loads || ready) {
+      setStuck(false);
+      return;
+    }
+    const timer = setTimeout(() => setStuck(true), STUCK_MS);
+    return () => clearTimeout(timer);
+  }, [loads, ready, stuck]);
+  const reloadFrame = () => {
+    const frame = iframe.current;
+    setStuck(false);
+    if (!frame) return;
+    // The same URL with a hash would only scroll, so load a blank page first.
+    frame.src = "about:blank";
+    setTimeout(() => {
+      if (iframe.current === frame) frame.src = src;
+    }, 0);
+  };
 
   useEffect(() => {
     if (!import.meta.env.DEV || ready) return;
@@ -479,7 +485,6 @@ ${src}`;
       style={{
         display: "block",
         background: "transparent",
-        colorScheme: "normal",
         ...sizing,
         ...hidden,
         ...style,
@@ -524,14 +529,19 @@ ${src}`;
             pointerEvents: "none",
           }}
         />
-        {slow && waiting && (
-          <LoadingState
-            className={
-              transparent
-                ? "absolute inset-0"
-                : "absolute inset-0 bg-background"
-            }
-          />
+        {stuck ? (
+          <FrameNotResponding pluginId={pluginId} onReload={reloadFrame} />
+        ) : (
+          slow &&
+          waiting && (
+            <LoadingState
+              className={
+                transparent
+                  ? "absolute inset-0"
+                  : `absolute inset-0 ${kit.content}`
+              }
+            />
+          )
         )}
       </div>
     );

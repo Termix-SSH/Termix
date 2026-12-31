@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Box } from "lucide-react";
 import { checkFramePlugin } from "@/plugin-host/testing-host";
-import { listExtensions } from "@/plugin-host/extension-registry";
+import { listExtensions } from "@/registry/extension-registry";
 
 const manifest = {
   id: "gizmo",

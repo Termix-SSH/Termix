@@ -1,0 +1,348 @@
+{
+  "id": "sample-plugin",
+  "name": "ACME Certificates",
+  "version": "1.2.1",
+  "description": "Gets the Termix HTTPS certificate from Let's Encrypt or any ACME provider and renews it for you.",
+  "author": {
+    "name": "Termix"
+  },
+  "license": "Apache-2.0",
+  "repository": "https://github.com/Termix-SSH/Plugin-ACME-SSL",
+  "docs": "https://docs.termix.site/plugins/acme-ssl",
+  "video": "https://www.youtube.com/watch?v=30O4gMNtDsU",
+  "category": "Access & Security",
+  "icon": "Lock",
+  "features": [
+    "Certificates from Let's Encrypt or any ACME directory",
+    "HTTP challenge on port 80, or a Cloudflare DNS challenge when port 80 is closed",
+    "Renews before the certificate expires",
+    "Swaps in the new certificate without a restart",
+    "A dashboard card that shows when the certificate expires"
+  ],
+  "engine": {
+    "termix": ">=26.11.2-0",
+    "api": "^2.0.0"
+  },
+  "requires": [
+    {
+      "service": "dns.records",
+      "versionRange": "^1.0.0",
+      "optional": true
+    }
+  ],
+  "capabilities": [
+    "system:tls",
+    "kv:own",
+    "secrets:own",
+    "network:outbound",
+    "network:serve",
+    "notify:send",
+    "ui:surface",
+    "operations:provide",
+    "users:impersonate"
+  ],
+  "sandbox": {
+    "schedules": [
+      {
+        "id": "check",
+        "every": 43200000
+      }
+    ]
+  },
+  "locales": "locales",
+  "platforms": ["linux", "win32", "darwin"],
+  "desktop": "server",
+  "optionalDependencies": {
+    "workspaces": "^1.0.0",
+    "network-topology": "^1.0.0",
+    "snippets": "^1.0.0",
+    "fleets": "^1.0.0",
+    "ssh-terminal": "^1.0.0",
+    "automations": "^1.0.0",
+    "homepage": "^1.0.0"
+  },
+  "provides": [
+    {
+      "service": "sample-plugin.tasks",
+      "version": "1.0.0",
+      "permission": "sample-plugin.ops.use"
+    }
+  ],
+  "providesSecret": [
+    {
+      "key": "api-key",
+      "permission": "sample-plugin.secrets.share",
+      "descriptionKey": "sample-plugin.secrets.shareApiKey"
+    }
+  ],
+  "env": [],
+  "dependencies": {
+    "snippets": "^1.0.0"
+  },
+  "nativeDependencies": ["serialport"],
+  "contributes": {
+    "permissions": [
+      {
+        "name": "manage",
+        "titleKey": "permissions.manage.title",
+        "descriptionKey": "permissions.manage.description",
+        "defaultRoles": ["admin"]
+      }
+    ],
+    "settings": {
+      "admin": [
+        {
+          "key": "status",
+          "type": "custom",
+          "component": "status"
+        },
+        {
+          "key": "autoRenew",
+          "type": "boolean",
+          "labelKey": "settings.autoRenew.label",
+          "descriptionKey": "settings.autoRenew.description",
+          "default": false
+        },
+        {
+          "key": "domain",
+          "type": "string",
+          "labelKey": "settings.domain.label",
+          "descriptionKey": "settings.domain.description",
+          "placeholderKey": "settings.domain.placeholder",
+          "default": ""
+        },
+        {
+          "key": "email",
+          "type": "string",
+          "labelKey": "settings.email.label",
+          "descriptionKey": "settings.email.description",
+          "placeholderKey": "settings.email.placeholder",
+          "default": ""
+        },
+        {
+          "key": "provider",
+          "type": "select",
+          "labelKey": "settings.provider.label",
+          "descriptionKey": "settings.provider.description",
+          "default": "letsencrypt",
+          "options": [
+            {
+              "value": "letsencrypt",
+              "labelKey": "settings.provider.letsencrypt"
+            },
+            {
+              "value": "letsencrypt-staging",
+              "labelKey": "settings.provider.letsencryptStaging"
+            },
+            {
+              "value": "custom",
+              "labelKey": "settings.provider.custom"
+            }
+          ]
+        },
+        {
+          "key": "directoryUrl",
+          "type": "string",
+          "labelKey": "settings.directoryUrl.label",
+          "descriptionKey": "settings.directoryUrl.description",
+          "default": ""
+        },
+        {
+          "key": "challengeType",
+          "type": "select",
+          "labelKey": "settings.challengeType.label",
+          "descriptionKey": "settings.challengeType.description",
+          "default": "http-01",
+          "options": [
+            {
+              "value": "http-01",
+              "labelKey": "settings.challengeType.http"
+            },
+            {
+              "value": "dns-cloudflare",
+              "labelKey": "settings.challengeType.cloudflare"
+            },
+            {
+              "value": "dns-plugin",
+              "labelKey": "settings.challengeType.dns"
+            }
+          ]
+        },
+        {
+          "key": "cloudflareToken",
+          "type": "secret",
+          "labelKey": "settings.cloudflareToken.label",
+          "descriptionKey": "settings.cloudflareToken.description"
+        }
+      ]
+    },
+    "uses": ["sample-plugin.widgets"],
+    "dashboardCards": [
+      {
+        "id": "acme-certificate",
+        "titleKey": "card.title",
+        "icon": "ShieldCheck"
+      }
+    ],
+    "operations": {
+      "actions": [
+        {
+          "id": "sample-plugin.certificate",
+          "titleKey": "operations.certificate.title",
+          "scope": "server",
+          "risk": "read",
+          "permission": "manage",
+          "surfaces": {
+            "assistant": true,
+            "mcp": true,
+            "palette": false
+          }
+        },
+        {
+          "id": "sample-plugin.request",
+          "titleKey": "operations.request.title",
+          "icon": "BadgeCheck",
+          "scope": "server",
+          "risk": "change",
+          "permission": "manage",
+          "dryRun": "describe",
+          "timeoutMs": 600000
+        }
+      ],
+      "signals": [
+        {
+          "id": "sample-plugin.expiry",
+          "titleKey": "operations.certificate.title",
+          "read": "sample-plugin.certificate",
+          "scope": "server",
+          "kind": "gauge",
+          "refreshSec": 3600,
+          "fix": "sample-plugin.request"
+        }
+      ]
+    },
+    "tabs": [
+      {
+        "id": "ai",
+        "titleKey": "nav.ai",
+        "icon": "Sparkles",
+        "openFrom": ["rail", "palette"]
+      },
+      {
+        "id": "ai-agents",
+        "titleKey": "agents.title",
+        "icon": "Bot",
+        "openFrom": ["host-context-menu", "palette"]
+      }
+    ],
+    "actions": [
+      {
+        "id": "sample-plugin.openWithContext",
+        "titleKey": "sample-plugin.assistant",
+        "handler": "openWithContext",
+        "icon": "Bot",
+        "permission": "sample-plugin.services.use",
+        "slot": "terminal.toolbar",
+        "kind": "button"
+      }
+    ],
+    "keybindingActions": [
+      {
+        "id": "sample-plugin.toggleAssistant"
+      }
+    ],
+    "uiPresets": {
+      "simple": {
+        "railAppsMenu": true,
+        "railPins": [],
+        "railPinsSet": false
+      },
+      "balanced": {
+        "railAppsMenu": true,
+        "railPins": [],
+        "railPinsSet": false
+      },
+      "advanced": {
+        "railAppsMenu": false,
+        "railPins": [],
+        "railPinsSet": false
+      }
+    },
+    "layouts": [
+      {
+        "id": "classic",
+        "label": "layout.name",
+        "description": "layout.description",
+        "default": true
+      }
+    ],
+    "themes": [
+      {
+        "id": "dark",
+        "label": "theme.dark",
+        "mode": "dark",
+        "css": "themes/dark.css",
+        "swatch": {
+          "background": "#1a1c22",
+          "panel": "#25272e",
+          "text": "#e5e7eb"
+        }
+      },
+      {
+        "id": "light",
+        "label": "theme.light",
+        "mode": "light",
+        "css": "themes/light.css",
+        "swatch": {
+          "background": "#ffffff",
+          "panel": "#eef0f3",
+          "text": "#1f2937"
+        }
+      }
+    ],
+    "http": {
+      "legacyRedirects": [
+        {
+          "from": "/credentials",
+          "to": "/credentials"
+        }
+      ]
+    },
+    "hostCapability": {
+      "key": "enableFileManager",
+      "labelKey": "hostCapability.label",
+      "editorTab": "plugins"
+    },
+    "protocols": [
+      {
+        "id": "ftp",
+        "defaultPort": 21,
+        "hostLoginFallback": ["username", "password"]
+      },
+      {
+        "id": "webdav",
+        "defaultPort": 443,
+        "hostLoginFallback": ["username", "password"]
+      }
+    ],
+    "syncEntities": ["fleets"],
+    "panels": [
+      {
+        "id": "fleets",
+        "titleKey": "nav.fleets",
+        "icon": "Boxes"
+      }
+    ],
+    "actionSlots": [
+      {
+        "id": "dashboard.secondaryView",
+        "accepts": ["component"]
+      }
+    ],
+    "auth": {
+      "loginMethods": ["ldap"]
+    },
+    "guest": true,
+    "guestViews": ["shared", "collab-guest"]
+  }
+}

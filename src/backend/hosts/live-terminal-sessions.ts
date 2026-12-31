@@ -13,7 +13,7 @@ import { getServiceImplementation } from "../plugins/service-registry.js";
 const LIVE_SESSIONS_SERVICE = "sessions.live";
 const SSH_PROVIDER = "ssh";
 
-export interface LiveSessionInfo {
+interface LiveSessionInfo {
   id: string;
   userId: string;
   hostId: number;

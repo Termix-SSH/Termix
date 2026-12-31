@@ -1,0 +1,328 @@
+{
+  "nav": {
+    "homepage": "דף הבית"
+  },
+  "dashboard": {
+    "serviceLinks": "קישורי שירותים",
+    "homepagePreview": "תצוגה מקדימה של דף הבית"
+  },
+  "dashboardTab": {
+    "serviceLinksTitle": "קישורי שירותים",
+    "serviceLinksEmpty": "אין עדיין קישורי שירותים",
+    "serviceLinksAdd": "הוסף",
+    "serviceLinksLabelPlaceholder": "השירות שלי",
+    "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
+    "serviceLinksInvalidUrl": "הזן כתובת אינטרנט תקינה",
+    "serviceLinksAddFailed": "הוספת קישור השירות נכשלה",
+    "serviceLinksDeleteConfirm": "למחוק את הקישור {{name}}?"
+  },
+  "homepage": {
+    "addWidget": "הוסף ווידג'ט",
+    "noWidgetsInCategory": "אין ווידג'טים בקטגוריה זו",
+    "editWidget": "ערוך ווידג'ט",
+    "zoomIn": "התקרב",
+    "zoomOut": "התרחק",
+    "resetView": "אפס תצוגה",
+    "lockLayout": "נעל פריסה",
+    "unlockLayout": "בטל נעילת פריסה",
+    "noWidgets": "פתח התאמה אישית כדי להוסיף את הווידג'ט הראשון שלך",
+    "openFullView": "פתח תצוגה מלאה",
+    "previewTitle": "תצוגה מקדימה של דף הבית",
+    "cancel": "ביטול",
+    "save": "שמור",
+    "title_label": "כותרת",
+    "widgetTitlePlaceholder": "כותרת ווידג'ט (אופציונלי)",
+    "url": "כתובת URL",
+    "imageUrl": "כתובת URL מותאמת אישית לתמונה",
+    "imageUrlHint": "השאר ריק כדי להשתמש באייקון של האתר באופן אוטומטי",
+    "showImage": "הצג תמונה",
+    "description": "תיאור",
+    "color": "צבע",
+    "timezone": "אזור זמן",
+    "invalidTimezone": "אזור זמן לא תקין. השתמש בשם IANA כמו America/New_York",
+    "showSeconds": "הצג שניות",
+    "format12h": "12 שעות",
+    "content": "תוכן",
+    "backgroundColor": "צבע רקע",
+    "addLink": "הוסף קישור",
+    "linkLabel": "תווית",
+    "categoryLinks": "קישורים",
+    "categoryInfo": "מידע",
+    "categorySystem": "מערכת",
+    "copyLink": "העתק קישור",
+    "linkCopied": "הקישור הועתק!",
+    "location": "מיקום",
+    "temperatureUnit": "יחידת טמפרטורה",
+    "showForecast": "הצג תחזית ל-3 ימים",
+    "scrolling": "אפשר גלילה",
+    "feedUrl": "כתובת URL של פיד",
+    "maxItems": "מקסימום פריטים",
+    "showDescription": "הצג תיאור",
+    "widgetRssName": "פיד RSS",
+    "rssNoFeedUrl": "הגדר כתובת URL של פיד בהגדרות הווידג'ט",
+    "rssLoadError": "טעינת הפיד נכשלה",
+    "rssNoItems": "אין פריטים",
+    "noHostSelected": "לא נבחר מארח",
+    "displayedMetrics": "מדדים מוצגים",
+    "metricCpu": "מעבד",
+    "metricMemory": "זיכרון",
+    "metricDisk": "דיסק",
+    "metricUptime": "זמן פעולה",
+    "metricSystem": "מערכת",
+    "metricNetwork": "רשת",
+    "metricProcesses": "תהליכים",
+    "categoryMonitoring": "ניטור",
+    "noPingUrls": "לא הוגדרו כתובות URL",
+    "pingLabel": "תווית",
+    "addPingUrl": "הוסף כתובת URL",
+    "showLatency": "הצג זמן תגובה",
+    "refreshInterval": "מרווח רענון",
+    "seconds": "שניות",
+    "filterActivityTypes": "סנן סוגים",
+    "filterTypesHint": "השאר ריק כדי להציג הכל",
+    "showTimestamp": "הצג חותמת זמן",
+    "uptimeUnavailable": "זמן פעולה לא זמין",
+    "uptimeLabel": "זמן פעולה",
+    "overviewVersion": "גרסה",
+    "overviewUpdateLabel": "עדכון",
+    "overviewUpdateAvailable": "עדכון זמין",
+    "overviewDatabase": "מסד נתונים",
+    "overviewUptime": "זמן פעולה",
+    "noHosts": "לא הוגדרו מארחים",
+    "hostGridHosts": "מארחים",
+    "hostGridAllHint": "השאר ריק כדי להציג את כל המארחים",
+    "columns": "עמודות",
+    "showIp": "הצג כתובת IP",
+    "layout": "פריסה",
+    "showStatus": "הצג סטטוס",
+    "noActivity": "אין פעילות",
+    "widgetPingStatusName": "סטטוס Ping",
+    "widgetRecentActivityName": "פעילות אחרונה",
+    "sshTerminalNoHost": "לא הוגדר מארח",
+    "sshTerminalConnect": "חבר",
+    "sshTerminalAutoConnect": "חיבור אוטומטי בטעינה",
+    "connectionTypes": "סוגי חיבור",
+    "calMon": "א׳",
+    "calTue": "ב׳",
+    "calWed": "ג׳",
+    "calThu": "ד׳",
+    "calFri": "ה׳",
+    "calSat": "ו׳",
+    "calSun": "ש׳",
+    "startOnMonday": "התחל שבוע ביום שני",
+    "countdownNoDate": "לא הוגדרה תאריך יעד",
+    "countdownPast": "האירוע עבר",
+    "countdownDays": "ימים",
+    "countdownHours": "שעות",
+    "countdownMinutes": "דקות",
+    "countdownSeconds": "שניות",
+    "countdownLabel": "תווית",
+    "countdownLabelPlaceholder": "למשל: יום השקת המוצר",
+    "countdownShowDays": "הצג ימים",
+    "countdownShowHours": "הצג שעות",
+    "targetDate": "תאריך יעד",
+    "searchEngine": "מנוע חיפוש",
+    "customSearchUrl": "כתובת URL מותאמת אישית לחיפוש",
+    "searchPlaceholder": "חיפוש...",
+    "searchGo": "לך",
+    "searchPlaceholderLabel": "טקסט מציג",
+    "searchPlaceholderHint": "הטקסט המוצג בתוך שדה החיפוש",
+    "openInNewTab": "פתח בלשונית חדשה",
+    "searchQueryPlaceholder": "הזן שאילתה...",
+    "noSearchShortcuts": "לא הוגדרו קיצורי דרך",
+    "addSearchShortcut": "הוסף קיצור דרך",
+    "fontSize": "גודל גופן",
+    "textAlign": "יישור טקסט",
+    "fontWeight": "עובי גופן",
+    "clearColor": "נקה צבע",
+    "imageFit": "התאמת תמונה",
+    "imageLinkUrl": "כתובת קישור",
+    "noImage": "לא הוגדרה כתובת תמונה",
+    "altText": "טקסט חלופי",
+    "altTextPlaceholder": "תאר את התמונה",
+    "renderMarkdown": "עבד Markdown",
+    "displayMode": "מצב תצוגה",
+    "displayField": "שדה תצוגה",
+    "jsonPath": "נתיב JSON",
+    "customApiLabel": "תווית",
+    "customApiLabelPlaceholder": "למשל: טמפרטורה",
+    "customApiUnit": "יחידה",
+    "customApiNoUrl": "לא הוגדרה כתובת API",
+    "customApiError": "האחזור נכשל",
+    "customApiNotArray": "התגובה אינה מערך",
+    "addService": "הוסף שירות",
+    "showLabels": "הצג תוויות",
+    "iconSize": "גודל סמל",
+    "noDashboardLinks": "לא הוגדרו קישורי לוח בקרה",
+    "noLimit": "ללא הגבלה",
+    "sectionHeading": "כותרת קטע",
+    "addSection": "הוסף קטע",
+    "compactMode": "מצב קומפקטי",
+    "selectHosts": "בחר מארחים",
+    "listLayout": "רשימה",
+    "gridLayout": "רשת",
+    "configureUrl": "הגדר כתובת בהגדרות הווידג'ט",
+    "embedFailed": "לא ניתן לפתוח את הדף הזה",
+    "embeddedContent": "תוכן מוטמע",
+    "noBookmarks": "אין סימניות",
+    "noSections": "לא הוגדרו קטעים",
+    "noServices": "לא הוגדרו שירותים",
+    "configureLocation": "הגדר מיקום בהגדרות הווידג'ט",
+    "bannerTextPlaceholder": "טקסט באנר",
+    "serviceNamePlaceholder": "השירות שלי",
+    "emptyNote": "הערה ריקה...",
+    "weatherLoadFailed": "לא ניתן לטעון את מזג האוויר עבור \"{{location}}\"",
+    "feelsLike": "מרגיש כמו {{temperature}}",
+    "timezonePlaceholder": "America/New_York (השאר ריק עבור מקומי)",
+    "notesPlaceholder": "כתוב את ההערות שלך כאן...",
+    "locationPlaceholder": "ניו יורק, לונדון, טוקיו...",
+    "widgets": {
+      "bookmark_list": {
+        "name": "סימניות",
+        "description": "רשימה של קישורים מהירים"
+      },
+      "calendar": {
+        "name": "לוח שנה",
+        "description": "לוח שנה חודשי עם הדגשת היום"
+      },
+      "clock": {
+        "name": "שעון",
+        "description": "שעון חיי עם אזור זמן ניתן להגדרה"
+      },
+      "countdown": {
+        "name": "ספירה לאחור",
+        "description": "סופר לאחור לתאריך ושעת יעד"
+      },
+      "custom_api": {
+        "name": "API מותאם אישית",
+        "description": "אחזור ותצוגת נתונים מכל API של JSON"
+      },
+      "dashboard_links": {
+        "name": "קישורי לוח בקרה",
+        "description": "מציג את קישורי השירותים השמורים שלך ללוח הבקרה"
+      },
+      "folder": {
+        "name": "תיקייה",
+        "description": "כותרת לקבוצת וידג'טים"
+      },
+      "host_grid": {
+        "name": "רשת מארחים",
+        "description": "רשת סקירה חיה של הסטטוס לכל מארחי ה-SSH שלך"
+      },
+      "host_status": {
+        "name": "סטטוס מארח",
+        "description": "מציג סטטוס חיי ומדדים למארח SSH"
+      },
+      "iframe_embed": {
+        "name": "הטמעת iFrame",
+        "description": "הטמע כל כתובת URL בתוך iFrame"
+      },
+      "image_widget": {
+        "name": "תמונה",
+        "description": "הצגת כל תמונה מ-URL"
+      },
+      "link_tree": {
+        "name": "עץ קישורים",
+        "description": "קישורים מקובצים המאורגנים בחלקים עם תוויות"
+      },
+      "markdown_notes": {
+        "name": "פנקס הערות ב-Markdown",
+        "description": "הערות עם אפשרות לעיבוד Markdown ועריכה במקום"
+      },
+      "notes": {
+        "name": "הערות",
+        "description": "ווידג'ט להערות טקסט"
+      },
+      "ping_status": {
+        "name": "סטטוס Ping",
+        "description": "בדיקת נגישות של כתובות URL או שירותים"
+      },
+      "quick_connect": {
+        "name": "חיבור מהיר",
+        "description": "הפעל מסוף, קבצים, Docker, מנהרות ועוד עבור המארחים שלך"
+      },
+      "recent_activity": {
+        "name": "פעילות אחרונה",
+        "description": "מציג פעילות אחרונה של מסוף, Docker, קבצים ומנהרות"
+      },
+      "rss_feed": {
+        "name": "פיד RSS",
+        "description": "הצג פריטים מפיד RSS או Atom"
+      },
+      "search_bar": {
+        "name": "שורת חיפוש",
+        "description": "חיפוש מהיר עם Google, DuckDuckGo, Bing או מנוע מותאם אישית"
+      },
+      "search_links": {
+        "name": "קיצורי חיפוש",
+        "description": "כפתורים מהירים לחיפוש במנועים שונים"
+      },
+      "service_grid": {
+        "name": "רשת שירותים",
+        "description": "רשת של אריחי שירותים עם אייקונים וקישורים"
+      },
+      "service_link": {
+        "name": "קישור לשירות",
+        "description": "אריח ללחיצה המקשר לכתובת URL של שירות"
+      },
+      "ssh_terminal": {
+        "name": "טרמינל SSH",
+        "description": "טרמינל SSH מוטמע המחובר למארח מוגדר"
+      },
+      "system_overview": {
+        "name": "סקירה כללית של המערכת",
+        "description": "גרסת Termix, בריאות המסד נתונים וזמן פעולה במבט מהיר"
+      },
+      "termix_uptime": {
+        "name": "זמן פעולה של Termix",
+        "description": "מציג כמה זמן שרת Termix פעיל"
+      },
+      "text_banner": {
+        "name": "באנר טקסט",
+        "description": "תווית טקסט מעוצבת לקטעים ולכותרות"
+      },
+      "weather": {
+        "name": "מזג אוויר",
+        "description": "מזג אוויר בזמן אמת לכל מיקום"
+      },
+      "docker_widget": {
+        "name": "מנהל Docker",
+        "description": "מנהל מכלי Docker מוטבע עבור מארח מוגדר"
+      },
+      "file_manager_widget": {
+        "name": "מנהל קבצים",
+        "description": "מנהל קבצים SFTP מוטבע עבור מארח מוגדר"
+      },
+      "tunnel_widget": {
+        "name": "מנהל מנהרות",
+        "description": "מנהל מנהרות SSH מוטבע עבור מארח מוגדר"
+      },
+      "metrics_chart": {
+        "name": "תרשים מדדים",
+        "description": "תרשים היסטורי של מעבד, זיכרון, דיסק או רשת עבור מארח"
+      }
+    },
+    "deleteWidgetConfirm": "למחוק את הווידג'ט הזה?",
+    "customize": "התאמה אישית"
+  },
+  "permissions": {
+    "use": {
+      "title": "שימוש בדף הבית",
+      "description": "צפייה ועריכה של קישורי השירותים בדף הבית ובלוח הבקרה."
+    }
+  },
+  "settings": {
+    "privateEndpoints": {
+      "label": "מארחים פרטיים מורשים",
+      "description": "שמות מארחים או כתובות IP פרטיות/לולאה מדויקות לווידג'טים Ping Status ו-Custom API. הפרד בין ערכים באמצעות פסיקים או שורות חדשות; השמט פרוטוקולים, יציאות ונתיבים. השאר ריק כדי לחסום יעדים פרטיים."
+    },
+    "privateCertificateAuthority": {
+      "label": "רשות תעודה פרטית (PEM)",
+      "description": "אגודת CA אמורה אופציונלית למארחים ברשימה המותרת. אימות תעודה נשאר פעיל. השאר ריק כדי להשתמש במאגר האמון של המערכת."
+    }
+  },
+  "plugin": {
+    "name": "דף הבית",
+    "description": "דף וידג'טים עם גרירה ושחרירה לשרתים והשירותים שלך, לצד קישורי שירותים ללוח הבקרה."
+  }
+}

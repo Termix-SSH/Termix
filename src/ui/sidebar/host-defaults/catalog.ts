@@ -16,7 +16,7 @@ import {
 } from "@/api/plugins-api";
 import { useInstalledPlugins } from "@/hooks/use-installed-plugins";
 
-export interface EditorDefaultKey {
+interface EditorDefaultKey {
   fullKey: string;
   namespace: string;
   key: string;
@@ -29,9 +29,7 @@ export function isDefaultableField(field: PluginSettingsField): boolean {
   return field.defaultable !== false;
 }
 
-export function pluginDefaultKeys(
-  plugins: PluginSummary[],
-): EditorDefaultKey[] {
+function pluginDefaultKeys(plugins: PluginSummary[]): EditorDefaultKey[] {
   const keys: EditorDefaultKey[] = [];
   for (const plugin of plugins) {
     if (!plugin.enabled) continue;
@@ -60,7 +58,7 @@ export function pluginDefaultKeys(
   return keys;
 }
 
-export const CORE_EDITOR_KEYS: EditorDefaultKey[] = CORE_HOST_DEFAULTS.map(
+const CORE_EDITOR_KEYS: EditorDefaultKey[] = CORE_HOST_DEFAULTS.map(
   (entry) => ({
     fullKey: `${CORE_NAMESPACE}.${entry.key}`,
     namespace: CORE_NAMESPACE,

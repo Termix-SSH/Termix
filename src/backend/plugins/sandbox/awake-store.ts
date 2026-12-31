@@ -7,7 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-export interface AwakeState {
+interface AwakeState {
   /** The plugin manages this itself, so its short jobs don't keep it on. */
   managed: boolean;
   awake: boolean;

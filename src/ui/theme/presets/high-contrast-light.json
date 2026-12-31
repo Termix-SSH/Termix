@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "name": "High contrast light",
+  "author": "Termix",
+  "base": "light",
+  "tokens": {
+    "content": "#ffffff",
+    "frame": "#f5f5f5",
+    "field": "#ebebeb",
+    "group": "#eeeeee",
+    "hover": "#dedede",
+    "line": "#595959",
+    "fg": "#000000",
+    "fg-dim": "#3d3d3d",
+    "selected": "#cce0ff",
+    "selected-fg": "#000000",
+    "primary": "#000000",
+    "primary-fg": "#ffffff",
+    "accent": "#0047ab",
+    "accent-fg": "#ffffff",
+    "link": "#0047ab",
+    "ok": "#006b2e",
+    "warn": "#7a4200",
+    "error": "#b00020",
+    "focus": "#0047ab",
+    "scrollbar": "#595959"
+  }
+}

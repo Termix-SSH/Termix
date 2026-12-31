@@ -18,8 +18,8 @@ import {
   resolveFrameAsset,
 } from "../../plugins/assets.js";
 import { pluginFrameCsp } from "../../http/security-headers.js";
-import { getRequestBaseUrl } from "../../utils/request-origin.js";
-import { isEmbeddedBackend } from "../../utils/embedded-host.js";
+import { getRequestBaseUrl } from "../../http/request-origin.js";
+import { isEmbeddedBackend } from "../../http/embedded-host.js";
 
 let root = "";
 let frameDir = "";
@@ -31,19 +31,19 @@ function write(file: string, content: string) {
   fs.writeFileSync(file, content);
 }
 
-function plugin(id: string, api: string, capabilities: string[] = []) {
+function plugin(id: string, api: string, source = "bundled") {
   const dir = path.join(root, id);
   write(path.join(dir, "dist/frontend.js"), "export function activate() {}");
   return {
     id,
     dir,
-    source: "bundled",
+    source,
     state: "active" as const,
     manifest: {
       id,
       version: "1.0.0",
       engine: { termix: ">=26.11.2-0", api },
-      capabilities,
+      capabilities: [],
     } as never,
   };
 }
@@ -55,14 +55,13 @@ beforeAll(async () => {
   write(path.join(frameDir, "frame.html"), "<!doctype html>frame");
   write(path.join(frameDir, "assets/frame-abc.js"), "export {}");
   write(path.join(frameDir, "shared/react.js"), "export {}");
-  write(path.join(ui, "fonts/Mono-Regular.ttf"), "font");
+  write(path.join(ui, "fonts/Mono-Regular.woff2"), "font");
   write(path.join(ui, "index.html"), "<!doctype html>shell");
   write(path.join(root, "secret.js"), "nope");
 
   const plugins = {
     framed: plugin("framed", "^2.0.0"),
-    legacy: plugin("legacy", "^1.15.0"),
-    look: plugin("look", "^2.0.0", ["ui:layout"]),
+    feature: plugin("feature", "^2.0.0", "builtin"),
   };
   const app = express();
   app.use(
@@ -172,8 +171,8 @@ describe("frame pages under /plugin-assets/<id>/_frame/", () => {
     expect(await res.text()).toBe("font");
   });
 
-  it("has no frame page for plugins that run in the page", async () => {
-    for (const id of ["legacy", "look", "nobody"]) {
+  it("has no frame page for built-in features or unknown plugins", async () => {
+    for (const id of ["feature", "nobody"]) {
       const res = await fetch(
         `${baseUrl}/plugin-assets/${id}/_frame/frame.html`,
       );
@@ -271,11 +270,11 @@ describe("frame fonts", () => {
       fs.mkdirSync(dir, { recursive: true });
       expect(resolveFrameAsset(dir, "_frame/fonts/a.ttf")).toBeNull();
 
-      const source = path.join(base, "public", "fonts", "a.ttf");
+      const source = path.join(base, "public", "fonts", "a.woff2");
       write(source, "source");
       expect(resolveFrameAsset(dir, "_frame/fonts/a.ttf")).toBe(source);
 
-      const built = path.join(base, "dist", "fonts", "a.ttf");
+      const built = path.join(base, "dist", "fonts", "a.woff2");
       write(built, "built");
       expect(resolveFrameAsset(dir, "_frame/fonts/a.ttf")).toBe(built);
 

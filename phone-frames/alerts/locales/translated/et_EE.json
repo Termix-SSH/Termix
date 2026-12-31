@@ -1,0 +1,236 @@
+{
+  "nav": {
+    "alerts": "Hoiatused"
+  },
+  "permissions": {
+    "use": {
+      "title": "Hoiatuste kasutamine",
+      "description": "Saada hoiatusi postkasti ja edasta need oma kanalitele."
+    }
+  },
+  "settings": {
+    "group": {
+      "general": "Üldine",
+      "email": "E-post",
+      "mobile": "Mobiilirakendus"
+    },
+    "mobileHint": "Telefon, mis on seotud Termixi rakendusega. Lülita see välja või muuda selle teavituste seadeid rakenduse seadetes.",
+    "admin": {
+      "announcements": {
+        "label": "Termixi teated",
+        "description": "Kuva kõigi kasutajate postkastis Termixi meeskonna uudiseid, nagu turvahoiatused ja uued versioonid."
+      },
+      "retentionDays": {
+        "label": "Hoiatuste säilitamine (päevi)",
+        "description": "Vananenud hoiatused eemaldatakse kõigi kasutajate postkastist."
+      },
+      "smtpHost": {
+        "label": "SMTP-server",
+        "description": "Nõutav e-posti kanalite jaoks. Jäta tühjaks, et e-post välja lülitada.",
+        "placeholder": "smtp.example.com"
+      },
+      "smtpPort": {
+        "label": "SMTP-port",
+        "description": "Tavaliselt 587 koos STARTTLS-iga või 465 koos TLS-iga."
+      },
+      "smtpSecure": {
+        "label": "Kasuta TLS-i algselt",
+        "description": "Lülita sisse portaali 465 jaoks. Jäta välja portaali 587 jaoks, mis uuendab TLS-i automaatselt."
+      },
+      "smtpUser": {
+        "label": "SMTP-kasutajanimi",
+        "description": "Jäta tühjaks, kui server ei vaja sisselogimist."
+      },
+      "smtpPassword": {
+        "label": "SMTP-parool",
+        "description": "Salvestatud krüpteerituna."
+      },
+      "smtpFrom": {
+        "label": "Saaja aadress",
+        "description": "Aadress, kust hoiatused tulevad.",
+        "placeholder": "Termix <alerts@example.com>"
+      }
+    },
+    "user": {
+      "popups": {
+        "label": "Hoiatuste hüpikud",
+        "description": "Millised uued hoiatused kuvatakse hüpikena Termixi kasutamise ajal. Need satuvad alati postkasti.",
+        "all": "Kõik hoiatused",
+        "warning": "Hoiatused ja kriitilised",
+        "critical": "Ainult kriitilised",
+        "off": "Ükski"
+      },
+      "alwaysShowActions": {
+        "label": "Kuva alati nupud",
+        "description": "Hoia nupud iga hoiatuse, kanali ja reegli all nähtaval. Lülita välja, et kuvada need ainult hiirega hõljutamisel."
+      }
+    }
+  },
+  "sections": {
+    "inbox": "Postkasti",
+    "channels": "Kanalid",
+    "rules": "Kohaletoimetamise reeglid"
+  },
+  "severity": {
+    "info": "Info",
+    "success": "Edukas",
+    "warning": "Hoiatus",
+    "critical": "Kriitiline"
+  },
+  "inbox": {
+    "sourceTermix": "Termix",
+    "openLink": "Ava",
+    "view": "Vaata",
+    "viewInInbox": "Vaata postkastis",
+    "close": "Sulge",
+    "unread": "Lugemata",
+    "deliveryFailed_one": "{{count}} kanal ebaõnnestus",
+    "deliveryFailed_other": "{{count}} kanalit ebaõnnestus",
+    "markRead": "Märgi loetuks",
+    "markUnread": "Märgi lugematuks",
+    "markAllRead": "Märgi kõik loetuks",
+    "delete": "Kustuta",
+    "clearRead": "Kustuta loetud hoiatused",
+    "cleared_one": "Kustutatud {{count}} hoiatus",
+    "cleared_other": "Kustutatud {{count}} hoiatust",
+    "filterAll": "Kõik",
+    "filterUnread": "Lugemata",
+    "anySeverity": "Iga raskusaste",
+    "anySource": "Iga allikas",
+    "openAll": "Ava uuel vahelehel",
+    "empty": "Hoiatusi veel pole.",
+    "emptyUnread": "Oled kõige peal.",
+    "loadMore": "Laadi rohkem",
+    "deleteConfirm": "Kas kustutada hoiatus {{title}}?",
+    "clearReadConfirm": "Kustutada kõik loetud hoiatused?",
+    "search": "Otsi hoiatusi",
+    "noMatches": "Ükski hoiatus ei vasta teie otsingule."
+  },
+  "channels": {
+    "intro": "Kanaleid kasutatakse hoiatuste edastamiseks väljaspool Termixi. Edastusreeglid määravad, millised hoiatused neid kanaleid kasutavad.",
+    "add": "Lisa kanal",
+    "edit": "Muuda kanalit",
+    "test": "Saada test",
+    "testSent": "Testhoiatus saadetud",
+    "testFailed": "Test ebaõnnestus: {{error}}",
+    "deleteConfirm": "Kustutada kanal \"{{name}}\"?",
+    "deleted": "Kanal kustutatud",
+    "empty": "Kanaleid pole veel.",
+    "enabled": "Lubatud",
+    "needsSave": "Enne saatmist tuleb see kanal uuesti avada ja salvestada.",
+    "name": "Nimi",
+    "nameRequired": "Nimi on kohustuslik",
+    "type": "Tüüp",
+    "types": {
+      "webhook": "Webhook",
+      "ntfy": "ntfy",
+      "discord": "Discord",
+      "telegram": "Telegram",
+      "slack": "Slack",
+      "teams": "Teams",
+      "gotify": "Gotify",
+      "pushover": "Pushover",
+      "matrix": "Matrix",
+      "email": "E-post"
+    },
+    "emailUnavailable": "E-posti saatmiseks on vaja SMTP-serverit, mille haldaja seadistab hoiatuste seadetes.",
+    "webhookUrl": "URL",
+    "webhookHint": "Saab iga hoiatuse kohta JSON-keha.",
+    "method": "Meetod",
+    "headers": "Päised",
+    "headersHint": "Üks rida, näiteks Nimi: väärtus. Salvestatud väärtus on peidetud, jäta see tühjaks, et seda säilitada.",
+    "savedKeep": "Salvestatud. Jäta tühjaks, et seda säilitada",
+    "savedUrl": "Salvestatud allikale {{origin}}. Jäta tühjaks, et seda säilitada",
+    "bodyTemplate": "Sisemall (valikuline)",
+    "bodyTemplateHint": "Oma JSON-sisemall, näiteks Mattermosti jaoks. Pane väärtused jutumärkidesse: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Tühi saadab standardse sisu.",
+    "telegramToken": "Boti token",
+    "telegramTokenHint": "Loo Telegramis BotFatheriga bot ja kleepi sinna antud token.",
+    "telegramChat": "Vestluse ID",
+    "telegramChatHint": "Vestlus, rühm või kanal, kuhu postitada, näiteks -1001234567890 või @mychannel. Lisa bot sinna enne.",
+    "ntfyServer": "Serveri URL",
+    "ntfyTopic": "Teema",
+    "ntfyToken": "Juurdepääsutoken (valikuline)",
+    "slackUrl": "Slacki webhooki URL",
+    "slackHint": "Lisa oma Slacki tööruumile Incoming Webhooks rakendus ja vali kanal.",
+    "teamsUrl": "Teamsi töövoogu URL",
+    "teamsHint": "Lisa Teamsi kanalis töövoog „Post to a channel when a webhook request is received” ja kopeeri selle URL.",
+    "gotifyServer": "Serveri URL",
+    "gotifyToken": "Rakenduse token",
+    "gotifyTokenHint": "Loo Gotify rakenduses Apps uus rakendus ja kopeeri selle token.",
+    "pushoverToken": "Rakenduse token",
+    "pushoverTokenHint": "Loo pushover.net aadressil rakendus ja kopeeri selle API token.",
+    "pushoverUser": "Kasutaja või grupi võti",
+    "pushoverUserHint": "Näidatakse sinu pushover.net juhtpaneelil.",
+    "matrixServer": "Koduserveri URL",
+    "matrixRoom": "Toa ID",
+    "matrixRoomHint": "Toa seaded, Täpsemad, näiteks !abcdef:matrix.org. Kutsu bota konto toa sisse enne.",
+    "matrixToken": "Juurdepääsutoken",
+    "matrixTokenHint": "Selle konto juurdepääsutoken, mis postitab. Kasuta eraldi bota kontot.",
+    "discordUrl": "Discordi webhooki URL",
+    "discordHint": "Leiate Discordi kanali seadetest, jaotistest Integratsioonid.",
+    "discordUsername": "Kuvamine nimi (valikuline)",
+    "discordAvatar": "Avaatari URL (valikuline)",
+    "emailTo": "Saada aadressile",
+    "emailHint": "Eraldage mitu aadressit koma abil.",
+    "privateNetwork": "Luba privaatse võrgu aadress",
+    "privateNetworkHint": "Töötab ainult hostidega, mille haldaja on lubanud privaatse lõpp-punkti nimekirjas."
+  },
+  "rules": {
+    "intro": "Edastusreegel saadab sobivad hoiatused teie kanalitele. Hoiatused jäävad alati ka postkasti.",
+    "add": "Lisa reegel",
+    "edit": "Muuda reeglit",
+    "empty": "Reegleid pole veel, seega kuvatakse hoiatused ainult postkasti.",
+    "needChannel": "Lisage esmalt kanal.",
+    "enabled": "Lubatud",
+    "name": "Nimi",
+    "nameRequired": "Nimi on kohustuslik",
+    "match": "Saadetavad hoiatused",
+    "matchHint": "* kõikidele, automations.* kõikidele automatiseerimistest pärit hoiatustele või üks täpne liik.",
+    "minSeverity": "Vähemalt",
+    "channels": "Saada aadressile",
+    "channelRequired": "Valige vähemalt üks kanal",
+    "deleteConfirm": "Kustutada reegel \"{{name}}\"?",
+    "everything": "Kõik",
+    "summary": "{{match}}, {{severity}} või kõrgem, aadressile {{channels}}"
+  },
+  "actions": {
+    "cancel": "Tühista",
+    "save": "Salvesta",
+    "delete": "Kustuta"
+  },
+  "widget": {
+    "name": "Hoiatuste voog",
+    "description": "Teie viimased hoiatused koos kiire viisiga märkida need loetuks",
+    "maxItems": "Maksimaalne arv",
+    "showRead": "Kuva loetud hoiatused",
+    "allClear": "Kõik korras",
+    "loading": "Laadimine..."
+  },
+  "plugin": {
+    "name": "Hoiatused",
+    "description": "Üks kirjavahetus igale Termixi hoiatusele, koos edastamisega webhookidele, ntfy-le, Discordile ja e-postile."
+  },
+  "alertSettings": {
+    "title": "Hoiatuste seaded",
+    "display": "Kuvamine"
+  },
+  "card": {
+    "title": "Hoiatused",
+    "denied": "Hoiatusi ei saa kuvada."
+  },
+  "operations": {
+    "unread": {
+      "title": "Lugemata hoiatused"
+    },
+    "send": {
+      "title": "Saada mulle hoiatus",
+      "alertTitle": "Pealkiri",
+      "body": "Sõnum",
+      "severity": "Tõsidusaste",
+      "info": "Teave",
+      "success": "Õnnestus",
+      "warning": "Hoiatus",
+      "critical": "Kriitiline"
+    }
+  }
+}

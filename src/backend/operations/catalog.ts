@@ -9,6 +9,8 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { featureLocale } from "../features/strings.js";
+import { isOfficialPlugin } from "../plugins/isolation.js";
 import {
   matchesWhen,
   onSurface,
@@ -19,11 +21,12 @@ import {
   type OperationResource,
   type OperationSignal,
   type OperationSurfaces,
-} from "@termix-ssh/plugin-sdk/operations";
-import { settingsFor } from "./hosts.js";
+} from "../plugins/sdk/operations.js";
+import { whenSettings } from "./hosts.js";
 import { getAction } from "./registry.js";
 import { qualifyPermission, type PluginManifest } from "../plugins/manifest.js";
-import { PermissionManager } from "../utils/permission-manager.js";
+import { PermissionManager } from "../rbac/permission-manager.js";
+import { loadedPlugins } from "../plugins/loaded.js";
 
 interface CatalogPlugin {
   id: string;
@@ -31,19 +34,17 @@ interface CatalogPlugin {
   manifest: PluginManifest;
   state: string;
   official: boolean;
+  builtIn?: boolean;
 }
 
-export interface CatalogField extends OperationField {
+interface CatalogField extends OperationField {
   label: string;
   description?: string;
   placeholder?: string;
   optionLabels?: Record<string, string>;
 }
 
-export interface CatalogAction extends Omit<
-  OperationAction,
-  "inputs" | "outputs"
-> {
+interface CatalogAction extends Omit<OperationAction, "inputs" | "outputs"> {
   pluginId: string;
   pluginName: string;
   official: boolean;
@@ -60,12 +61,12 @@ export interface CatalogAction extends Omit<
   hostIds?: number[];
 }
 
-export interface CatalogEvent extends OperationEvent {
+interface CatalogEvent extends OperationEvent {
   pluginId: string;
   title: string;
 }
 
-export interface CatalogResource extends OperationResource {
+interface CatalogResource extends OperationResource {
   pluginId: string;
   title: string;
   columns: (NonNullable<OperationResource["columns"]>[number] & {
@@ -73,12 +74,12 @@ export interface CatalogResource extends OperationResource {
   })[];
 }
 
-export interface CatalogSignal extends OperationSignal {
+interface CatalogSignal extends OperationSignal {
   pluginId: string;
   title: string;
 }
 
-export interface OperationCatalog {
+interface OperationCatalog {
   actions: CatalogAction[];
   events: CatalogEvent[];
   resources: CatalogResource[];
@@ -120,6 +121,14 @@ function stringsFor(plugin: CatalogPlugin, lang: string): Strings {
   const cached = localeCache.get(cacheKey);
   if (cached) return cached;
 
+  if (plugin.builtIn) {
+    const strings: Strings = {};
+    flatten(featureLocale(plugin.id, "en"), "", strings);
+    if (lang !== "en") flatten(featureLocale(plugin.id, lang), "", strings);
+    localeCache.set(cacheKey, strings);
+    return strings;
+  }
+
   const dir = path.resolve(plugin.dir, plugin.manifest.locales ?? "locales");
   const strings = readLocale(path.join(dir, "en.json"));
   if (lang !== "en") {
@@ -149,17 +158,26 @@ function localizedField(field: OperationField, strings: Strings): CatalogField {
 }
 
 async function runningPlugins(): Promise<CatalogPlugin[]> {
-  const { getPluginRuntime } = await import("../plugins/index.js");
-  return getPluginRuntime()
-    .loader.list()
+  return loadedPlugins()
+    .list()
     .filter((plugin) => plugin.state === "active")
     .map((plugin) => ({
       id: plugin.id,
       dir: plugin.dir,
       manifest: plugin.manifest,
       state: plugin.state,
-      official: plugin.source === "bundled" || plugin.signedTier === "official",
+      official: isOfficialPlugin(plugin),
+      builtIn: plugin.source === "builtin",
     }));
+}
+
+/** An action's English title, for the job its run becomes. */
+export async function actionTitleText(
+  pluginId: string,
+  titleKey: string,
+): Promise<string> {
+  const plugin = (await runningPlugins()).find((item) => item.id === pluginId);
+  return (plugin && stringsFor(plugin, "en")[titleKey]) || titleKey;
 }
 
 export async function buildCatalog(options: {
@@ -193,10 +211,7 @@ export async function buildCatalog(options: {
     let hostSettings: Map<number, Record<string, unknown>> | null = null;
     const fittingHosts = async (when: OperationAction["when"]) => {
       if (!hostSettings) {
-        hostSettings = new Map();
-        for (const id of await userHosts()) {
-          hostSettings.set(id, await settingsFor(plugin.manifest, id));
-        }
+        hostSettings = await whenSettings(plugin.manifest, await userHosts());
       }
       return [...hostSettings]
         .filter(([, settings]) => matchesWhen(when, { settings }))
@@ -277,9 +292,4 @@ export async function buildCatalog(options: {
     }
   }
   return catalog;
-}
-
-/** Test seam. */
-export function clearCatalogCache(): void {
-  localeCache.clear();
 }

@@ -39,9 +39,9 @@ describe("onboarding seen map", () => {
 
   it("legacy seen covers every core step at launch", () => {
     // Steps added later stay out so upgraded users still see them.
-    // preset and appearance moved to a plugin but stay in LEGACY_SEEN.
-    const addedLater = ["layout", "desktop-updates"];
-    const movedOut = ["preset", "appearance"];
+    // Steps removed since then stay in LEGACY_SEEN.
+    const addedLater = ["layout", "desktop-updates", "usage-stats"];
+    const movedOut = ["preset", "appearance", "plugins"];
     expect(
       Object.keys(LEGACY_SEEN)
         .filter((key) => !movedOut.includes(key))

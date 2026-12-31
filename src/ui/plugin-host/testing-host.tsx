@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components */
 /**
  * The Termix side of @termix-ssh/plugin-sdk/testing's renderWithApp.
  *
@@ -10,29 +9,26 @@
 
 import type { ReactElement } from "react";
 import { render } from "@testing-library/react";
-import type {
-  HostActionContribution,
-  PluginManifest,
-} from "@termix-ssh/plugin-sdk/frontend";
+import type { ExtensionContribution, PluginManifest } from "@/app-api";
 import type {
   FrontendPluginModule,
   RenderWithAppOptions,
   RenderedPluginApp,
   ShellCall,
-} from "@termix-ssh/plugin-sdk/testing";
+} from "../../backend/plugins/sdk/testing";
 import i18n from "@/i18n/i18n";
 import { createFrameApp } from "@/plugin-frame/frame-app";
 import { encode } from "@/plugin-frame/wire";
 import type { PluginSummary } from "@/api/plugins-api";
-import { ThemeProvider } from "@/components/theme-provider";
+import { ThemeProvider } from "@/look/theme-provider";
 import { SurfaceScope } from "@/components/surface/surface-scope";
 import { setPermissionsForTesting } from "@/hooks/use-permissions";
 import {
   getTabType,
   listTabTypes,
   type TabShellCallbacks,
-} from "@/shell/tab-registry";
-import { getPanel, listPanels } from "@/shell/panel-registry";
+} from "@/registry/tab-registry";
+import { getPanel, listPanels } from "@/registry/panel-registry";
 import { listRegisteredRailItems } from "@/sidebar/rail-items";
 import {
   hostActionsFor,
@@ -40,62 +36,65 @@ import {
   listHostBadges,
   listHostEditorToolbarItems,
   listHostStatusIndicators,
-} from "@/sidebar/host-contributions";
+} from "@/registry/host-contributions";
 import { DataSlot, HostDataItems } from "@/components/data-view/DataSlot";
 import { HostLeadingIcon } from "@/sidebar/HostLeadingIcon";
-import type { DataValue } from "@/components/data-view/data-value";
-import { listHostProtocols } from "@/sidebar/host-protocols";
+import type { DataValue } from "@/registry/data-value";
+import { listHostProtocols } from "@/registry/host-protocols";
 import {
   getHostEditorSection,
   hostEditorSectionList,
-} from "@/sidebar/HostManagerTabs";
+} from "@/registry/host-editor-sections";
 import {
   getRegisteredDashboardCard,
   registeredDashboardCardList,
-} from "@/dashboard/dashboard-cards-registry";
+} from "@/registry/dashboard-cards-registry";
 import {
   getSettingsComponent,
   listSettingsComponents,
-} from "@/settings/settings-components";
+} from "@/registry/settings-components";
 import {
   getActionSlot,
   getSlotContributions,
   listActions,
   registerSlotContribution as addSlotContribution,
-} from "@/shell/action-registry";
-import { listPaletteGroups, loadPaletteGroup } from "@/shell/palette-registry";
+} from "@/registry/action-registry";
+import {
+  listPaletteGroups,
+  loadPaletteGroup,
+} from "@/registry/palette-registry";
 import {
   listKeybindingActions,
   listKeybindingDefaults,
-} from "@/shell/keybinding-registry";
+} from "@/registry/keybinding-registry";
 import {
   getLoginMethodUI,
   getSecondFactorUI,
   listLoginMethodUIs,
   listSecondFactorUIs,
-} from "./auth-registry";
+} from "@/registry/auth-registry";
 import { ActionSlot, ComponentSlot } from "@/shell/ActionSlot";
 import type { Host, Tab } from "@/types/ui-types";
 import { createPluginApp } from "./app";
 import { installPluginHostBridge, setPluginApiForTesting } from "./bridge";
 import { setRemoteServerUrlForTesting } from "./desktop";
-import { setPluginSummaries, setFrontendState } from "./plugin-store";
+import { setPluginSummaries, setFrontendState } from "@/registry/plugin-store";
 import {
   notifyShellReady,
   resetShellBridge,
   setShellCallbacks,
   setShellHosts,
   setShellLayoutProvider,
-} from "./shell-bridge";
+} from "@/registry/shell-bridge";
 import { PluginViewPlaceholder } from "./PluginViewPlaceholder";
 import { resolveLayoutTabTarget } from "@/shell/shell-layout";
 import {
   getExtension,
   listExtensions,
   registerExtension as addExtension,
-} from "./extension-registry";
+} from "@/registry/extension-registry";
 import { registerPluginComponent } from "./component-registry";
-import { onboardingSteps } from "@/onboarding/onboarding-registry";
+import { onboardingSteps } from "@/plugin-host/onboarding-registry";
 import {
   renderFrameViews,
   type FrameViewsOptions,
@@ -236,7 +235,7 @@ export async function renderPlugin(
     author: { name: "test" },
     license: "MIT",
     category: "Productivity",
-    engine: { termix: ">=2.9.0", api: "1" },
+    engine: { termix: ">=27.1.0", api: "2" },
     capabilities: [],
     ...options.manifest,
   } as PluginManifest;
@@ -374,7 +373,9 @@ export async function renderPlugin(
       hostActionsFor: (host) =>
         mine(
           hostActionsFor(listHostActions(), host as Host),
-        ) as unknown as HostActionContribution[],
+        ) as unknown as ReturnType<
+          RenderedPluginApp["registered"]["hostActionsFor"]
+        >,
       hostProtocols: () =>
         mine(listHostProtocols()).map((protocol) => protocol.id),
       hostEditorSections: () =>
@@ -467,7 +468,8 @@ export async function renderPlugin(
     },
 
     renderExtension(pointId, id, component = "view", props = {}) {
-      const extension = getExtension(pointId, id);
+      const extension: Partial<ExtensionContribution> | undefined =
+        getExtension(pointId, id);
       const Component =
         extension?.pluginId === pluginId
           ? extension.components?.[component]
@@ -543,7 +545,8 @@ export async function renderPlugin(
 
     renderLoginMethod(id, props = {}) {
       const method = getLoginMethodUI(id) ?? missing("a login method", id);
-      const Component = method.component;
+      const Component =
+        method.component ?? missing("a login method component", id);
       return wrap(
         <Component
           methodId={id}
@@ -560,7 +563,8 @@ export async function renderPlugin(
 
     renderSecondFactor(id, props = {}) {
       const factor = getSecondFactorUI(id) ?? missing("a second factor", id);
-      const Component = factor.component;
+      const Component =
+        factor.component ?? missing("a second factor component", id);
       return wrap(
         <Component
           factorId={id}
@@ -662,42 +666,25 @@ export async function renderPlugin(
 export {
   registerHostAction,
   resetHostContributions,
-} from "@/sidebar/host-contributions";
-export { registerHostProtocol } from "@/sidebar/host-protocols";
-export { registerHostSection, resetHostSections } from "@/shell/host-sections";
-export {
-  registerHostTreeChildren,
-  resetHostTreeChildren,
-} from "@/shell/host-tree-children";
-export {
-  RAIL_ITEMS,
-  registerRailItem,
-  resetRegisteredRailItems,
-} from "@/sidebar/rail-items";
+} from "@/registry/host-contributions";
+export { registerHostProtocol } from "@/registry/host-protocols";
 export {
   declareActionSlot,
   registerAction,
   registerSlotContribution,
   resetActionRegistry,
-} from "@/shell/action-registry";
+} from "@/registry/action-registry";
 export { trackTabHandle } from "@/shell/tab-handles";
 export {
   registerKeybindingAction,
   registerKeybindingDefault,
   resetKeybindingRegistry,
-} from "@/shell/keybinding-registry";
+} from "@/registry/keybinding-registry";
 export { LOCAL_ADAPTIVE_PREFERENCES_KEY } from "@/lib/local-adaptive-preferences";
 export { HostPluginSections } from "@/settings/HostPluginSections";
 export {
   registerDashboardCard,
   resetDashboardCards,
-} from "@/dashboard/dashboard-cards-registry";
-export {
-  resetPluginStore,
-  setPluginSummaries,
-} from "@/plugin-host/plugin-store";
+} from "@/registry/dashboard-cards-registry";
+export { resetPluginStore, setPluginSummaries } from "@/registry/plugin-store";
 export { setPermissionsForTesting } from "@/hooks/use-permissions";
-export { getRegisteredLayout } from "@/look/layout-registry";
-export { ShellControllerProvider } from "@/shell/controller/ShellControllerProvider";
-export { ServerStatusProvider } from "@/lib/ServerStatusContext";
-export { TabPortals } from "@/shell/stage/TabPortals";

@@ -5,25 +5,32 @@
  * three in step with this file.
  */
 
-import fs from "fs";
-import path from "path";
 import crypto from "crypto";
 import type { NextFunction, Request, Response } from "express";
 
 export const HSTS_VALUE = "max-age=31536000";
+/** @public read by scripts/check-nginx-headers.cjs */
+export const COOP_VALUE = "same-origin";
 
 export const COMMON_HEADERS: Readonly<Record<string, string>> = {
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "Permissions-Policy":
     "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
-  "Cross-Origin-Opener-Policy": "same-origin",
 };
 
-/** Hash token for the inline import map, like 'sha256-...'. */
+/**
+ * An RDP session can send this computer's microphone, so the app's own page
+ * may ask for it. Every other response keeps it off, and a frame only gets it
+ * from the page around it, which never hands it on.
+ */
+export const APP_PERMISSIONS_POLICY =
+  "camera=(), microphone=(self), geolocation=(), payment=(), usb=()";
+
+/** Hash token for a frame page's inline import map, like 'sha256-...'. */
 export type ScriptHash = string;
 
-/** Extra script origins the desktop shell loads plugin code from. */
+/** The desktop app's local backend, which the shell also loads from. */
 const DESKTOP_LOCAL = ["http://localhost:*", "http://127.0.0.1:*"];
 
 function joinPolicy(directives: [string, string[]][]): string {
@@ -32,17 +39,11 @@ function joinPolicy(directives: [string, string[]][]): string {
     .join("; ");
 }
 
-function appDirectives(
-  hash: ScriptHash | null,
-  extra: string[] = [],
-): [string, string[]][] {
+function appDirectives(extra: string[] = []): [string, string[]][] {
   return [
     ["default-src", ["'self'", ...extra]],
-    [
-      "script-src",
-      ["'self'", "'wasm-unsafe-eval'", ...(hash ? [hash] : []), ...extra],
-    ],
-    ["style-src", ["'self'", "'unsafe-inline'", ...extra]],
+    ["script-src", ["'self'", "'wasm-unsafe-eval'", ...extra]],
+    ["style-src", ["'self'", ...extra]],
     ["img-src", ["'self'", "data:", "blob:", "http:", "https:"]],
     ["font-src", ["'self'", "data:", ...extra]],
     ["connect-src", ["'self'", "http:", "https:", "ws:", "wss:"]],
@@ -55,18 +56,28 @@ function appDirectives(
   ];
 }
 
+/**
+ * Reported, not enforced: script sinks that got a plain string. The one policy
+ * is in src/ui/lib/strict-csp.ts. Reports land in the page's own diagnostics
+ * through the securitypolicyviolation event, so no route takes them. A meta
+ * tag can't carry this, so the desktop sends it in electron/app-protocol.cjs.
+ */
+export const APP_REPORT_ONLY_CSP =
+  "require-trusted-types-for 'script'; trusted-types default";
+
 /** CSP for the app shell (index.html). */
-export function appCsp(hash: ScriptHash | null): string {
-  return joinPolicy([...appDirectives(hash), ["frame-ancestors", ["'none'"]]]);
+export function appCsp(): string {
+  return joinPolicy([...appDirectives(), ["frame-ancestors", ["'none'"]]]);
 }
 
 /**
  * The desktop loads index.html from file://, where only a meta tag works, and
  * pulls plugin bundles from its local backend. frame-ancestors is ignored in
  * a meta tag, so it is left out. On the web the stricter header also applies.
+ * vite.config.ts writes the tag.
  */
-export function desktopMetaCsp(hash: ScriptHash | null): string {
-  return joinPolicy(appDirectives(hash, DESKTOP_LOCAL));
+export function desktopMetaCsp(): string {
+  return joinPolicy(appDirectives(DESKTOP_LOCAL));
 }
 
 /**
@@ -83,7 +94,7 @@ function desktopSocketAlias(ws: string, desktop?: boolean): string[] {
 }
 
 /** Where a plugin frame may load from and talk to. */
-export interface PluginFrameCspInput {
+interface PluginFrameCspInput {
   /** Server root as the browser sees it, like https://host/base. */
   baseUrl: string;
   pluginId: string;
@@ -101,7 +112,7 @@ export interface PluginFrameCspInput {
  * runtime, and requests go only to its own routes and sockets.
  */
 export function pluginFrameCsp(input: PluginFrameCspInput): string {
-  const base = input.baseUrl.replace(/\/+$/, "");
+  const base = input.baseUrl.replace(/(?<!\/)\/+$/, "");
   const id = encodeURIComponent(input.pluginId);
   const assets = `${base}/plugin-assets/${id}/`;
   // Core's shared frame runtime, the same build for every plugin.
@@ -170,8 +181,19 @@ export const PLUGIN_FRAME_CSP = "object-src 'none'; base-uri 'none'";
 
 const PLUGIN_PREFIXES = ["/plugin-api/", "/plugin-assets/", "/plugin-ws/"];
 
-export function isPluginPath(urlPath: string): boolean {
+function isPluginPath(urlPath: string): boolean {
   return PLUGIN_PREFIXES.some((prefix) => urlPath.startsWith(prefix));
+}
+
+/** The plugin id a /plugin-api path routes to, decoded like the router does. */
+function pluginApiId(urlPath: string): string | null {
+  if (!urlPath.startsWith("/plugin-api/")) return null;
+  const segment = urlPath.slice("/plugin-api/".length).split("/")[0];
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return null;
+  }
 }
 
 /** A request that arrived over TLS, directly or through the local proxy. */
@@ -182,9 +204,15 @@ export function isSecureRequest(req: Request): boolean {
   return forwarded?.split(",")[0].trim().toLowerCase() === "https";
 }
 
+// Browsers treat loopback as a secure context, so COOP still applies there.
+function isLoopbackHost(hostname: string | undefined): boolean {
+  const host = (hostname ?? "").toLowerCase().replace(/^\[|\]$/g, "");
+  return host === "localhost" || host === "::1" || host.startsWith("127.");
+}
+
 const IMPORT_MAP = /<script type="importmap">([\s\S]*?)<\/script>/;
 
-/** Hash of the inline import map in a built index.html, or null if none. */
+/** Hash of the inline import map in a frame page, or null if none. */
 export function importMapHashFromHtml(html: string): ScriptHash | null {
   const match = IMPORT_MAP.exec(html);
   if (!match) return null;
@@ -195,24 +223,14 @@ export function importMapHashFromHtml(html: string): ScriptHash | null {
   return `'sha256-${digest}'`;
 }
 
-/** Reads the import map hash of the frontend build in dir, if there is one. */
-export function readImportMapHash(
-  dir: string | undefined,
-  file = "index.html",
-): ScriptHash | null {
-  if (!dir) return null;
-  try {
-    return importMapHashFromHtml(fs.readFileSync(path.join(dir, file), "utf8"));
-  } catch {
-    return null;
-  }
-}
-
 /**
  * Sets the common headers and a CSP chosen by path. Responses that send the
- * app shell call setAppShellHeaders to swap in the app policy.
+ * app shell call setAppShellHeaders to swap in the app policy. Built-in
+ * features never serve pages, so their routes get the core API policy.
  */
-export function securityHeadersMiddleware() {
+export function securityHeadersMiddleware(
+  isBuiltIn: (id: string) => boolean = () => false,
+) {
   return (req: Request, res: Response, next: NextFunction): void => {
     res.removeHeader("X-Powered-By");
     for (const [name, value] of Object.entries(COMMON_HEADERS)) {
@@ -221,7 +239,11 @@ export function securityHeadersMiddleware() {
     if (isSecureRequest(req)) {
       res.setHeader("Strict-Transport-Security", HSTS_VALUE);
     }
-    if (isPluginPath(req.path)) {
+    if (isSecureRequest(req) || isLoopbackHost(req.hostname)) {
+      res.setHeader("Cross-Origin-Opener-Policy", COOP_VALUE);
+    }
+    const apiId = pluginApiId(req.path);
+    if (isPluginPath(req.path) && !(apiId !== null && isBuiltIn(apiId))) {
       res.setHeader("Content-Security-Policy", PLUGIN_CSP);
     } else {
       res.setHeader("Content-Security-Policy", API_CSP);
@@ -231,10 +253,9 @@ export function securityHeadersMiddleware() {
   };
 }
 
-export function setAppShellHeaders(
-  res: Response,
-  hash: ScriptHash | null,
-): void {
-  res.setHeader("Content-Security-Policy", appCsp(hash));
+export function setAppShellHeaders(res: Response): void {
+  res.setHeader("Content-Security-Policy", appCsp());
+  res.setHeader("Content-Security-Policy-Report-Only", APP_REPORT_ONLY_CSP);
+  res.setHeader("Permissions-Policy", APP_PERMISSIONS_POLICY);
   res.setHeader("X-Frame-Options", "DENY");
 }

@@ -1,21 +1,9 @@
-type ElectronWindow = Window &
-  typeof globalThis & {
-    IS_ELECTRON?: boolean;
-    electronAPI?: {
-      isElectron?: boolean;
-      backendPort?: number;
-    };
-  };
+import { desktopBridge } from "./desktop-bridge";
 
 export function isElectron(): boolean {
   if (typeof window === "undefined") return false;
 
-  const win = window as ElectronWindow;
-  const hasISElectron = win.IS_ELECTRON === true;
-  const hasElectronAPI = !!win.electronAPI;
-  const isElectronProp = win.electronAPI?.isElectron === true;
-
-  return hasISElectron || hasElectronAPI || isElectronProp;
+  return window.IS_ELECTRON === true || !!desktopBridge();
 }
 
 const DEFAULT_LOCAL_BACKEND_PORT = 30001;
@@ -25,8 +13,7 @@ const DEFAULT_LOCAL_BACKEND_PORT = 30001;
  * another program holds that port.
  */
 export function localBackendPort(): number {
-  if (typeof window === "undefined") return DEFAULT_LOCAL_BACKEND_PORT;
-  const port = (window as ElectronWindow).electronAPI?.backendPort;
+  const port = desktopBridge()?.backendPort;
   return typeof port === "number" &&
     Number.isInteger(port) &&
     port > 0 &&

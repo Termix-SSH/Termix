@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "name": "Original dark",
+  "author": "Termix",
+  "base": "dark",
+  "tokens": {
+    "content": "#0e0e10",
+    "frame": "#18181b",
+    "field": "#222225",
+    "group": "#1e1e21",
+    "hover": "#2d2d30",
+    "line": "#303032",
+    "fg": "#fafafa",
+    "fg-dim": "#a1a1aa",
+    "selected": "#1f2f4d",
+    "selected-fg": "#fafafa",
+    "primary": "#e4e4e7",
+    "primary-fg": "#27272a",
+    "accent": "#e4e4e7",
+    "accent-fg": "#18181b",
+    "link": "#93c5fd",
+    "ok": "#34d399",
+    "warn": "#facc15",
+    "error": "#f87171",
+    "focus": "#a1a1aa",
+    "scrollbar": "#3f3f46",
+    "radius-control": 8,
+    "radius-card": 10,
+    "font-ui": "system-ui, -apple-system, \"Segoe UI\", Avenir, Helvetica, Arial, sans-serif"
+  }
+}

@@ -13,19 +13,19 @@
  * registered in core is undone, and it is started again after a backoff. Too
  * many crashes in a row and the plugin is marked failed.
  */
-import { existsSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
-import { pluginLogger } from "../../utils/logger.js";
+import { pluginLogger } from "../../logging/logger.js";
 import { resolveDatabaseDialect } from "../../database/db/dialect.js";
-import type { PluginHandle } from "../ctx.js";
+import type { PluginHandle } from "../loaded.js";
 import { getPluginDataDir } from "../paths.js";
 import { hasCapability } from "../permissions.js";
 import { buildChildFlags, DEFAULT_HEAP_MB } from "./capability-flags.js";
 import { NO_NETWORK_ENV } from "./child/guards.js";
 import { PluginBridge } from "./bridge.js";
-import { containerHeadroomMb } from "./memory.js";
+import { containerHeadroomMb } from "./memory-limit.js";
 import { getSpawner, type SpawnedChild } from "./spawn.js";
 import { SandboxTokenStore } from "./tokens.js";
 import { isPassableEnv } from "./launcher/policy.js";
@@ -34,10 +34,14 @@ import { readAwakeState, writeAwakeState } from "./awake-store.js";
 import { unregisterPluginHttp } from "../http.js";
 import type { SqlDialect } from "./sql-guard.js";
 import { explainStartError } from "./unreadable.js";
+import { runWithoutActor } from "../actor.js";
+import { onDisk } from "../../utils/on-disk.js";
+import { withTimeout } from "../../utils/with-timeout.js";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
+// Plugin processes run on plain Node and read these files themselves.
+const here = onDisk(path.dirname(fileURLToPath(import.meta.url)));
 
-export const ACTIVATE_TIMEOUT_MS = 30_000;
+const ACTIVATE_TIMEOUT_MS = 30_000;
 const STOP_TIMEOUT_MS = 1500;
 const HEALTH_INTERVAL_MS = 10_000;
 const HEALTH_TIMEOUT_MS = 30_000;
@@ -92,18 +96,18 @@ const CRASH_WINDOW_MS = 10 * 60_000;
 const CRASH_LIMIT = 5;
 const LOG_LINES_PER_MINUTE = 200;
 
-/**
- * Capabilities that put a provider into core's own request paths (logins,
- * connects, sync, host status and locks, the alert hub, approvals, TLS) or
- * the page's look. Waking a process there would slow every login or connect,
- * so these plugins stay up.
- */
 /** Room a starting plugin needs under the container's memory limit. */
 const START_HEADROOM_MB = 120;
 /** A plugin used more recently than this is never stopped to make room. */
 const MAKE_ROOM_QUIET_MS = 5_000;
 const MAKE_ROOM_PING_MS = 1_000;
 
+/**
+ * Capabilities that put a provider into core's own request paths (logins,
+ * connects, sync, host status and locks, the alert hub, approvals, TLS).
+ * Waking a process there would slow every login or connect, so these plugins
+ * stay up.
+ */
 const KEEP_ON_CAPABILITIES = new Set([
   "auth:provide",
   "auth:policy",
@@ -115,11 +119,9 @@ const KEEP_ON_CAPABILITIES = new Set([
   "notify:hub",
   "operations:approve",
   "system:tls",
-  "ui:layout",
-  "ui:theme",
 ]);
 
-export type ProcessState =
+type ProcessState =
   "stopped" | "starting" | "ready" | "stopping" | "waiting" | "failed";
 
 export interface SandboxConfig {
@@ -136,7 +138,7 @@ export interface SandboxConfig {
   paths?: { runtime: string; harden: string; reads: string[] };
 }
 
-export function readSandboxConfig(
+function readSandboxConfig(
   env: NodeJS.ProcessEnv = process.env,
 ): SandboxConfig {
   const minutes = Number(env.TERMIX_PLUGIN_IDLE_MINUTES);
@@ -157,20 +159,14 @@ export function readSandboxConfig(
 }
 
 /** Why the plugin can never stop when idle, or null. */
-export function staticKeepOnReason(manifest: PluginManifest): string | null {
+function staticKeepOnReason(manifest: PluginManifest): string | null {
   if (manifest.sandbox?.alwaysOn) return "sandbox.alwaysOn";
   if (manifest.providesSecret?.length) return "providesSecret";
-  if (
-    manifest.contributes?.layouts?.length ||
-    manifest.contributes?.themes?.length
-  ) {
-    return "look";
-  }
   return manifest.capabilities.find((c) => KEEP_ON_CAPABILITIES.has(c)) ?? null;
 }
 
 /** A job that runs more often than the idle time, which would wake it anyway. */
-export function shortScheduleReason(
+function shortScheduleReason(
   manifest: PluginManifest,
   idleMs: number,
 ): string | null {
@@ -180,16 +176,8 @@ export function shortScheduleReason(
   return short ? `schedule ${short.id}` : null;
 }
 
-/** Why the plugin stays up, or null when it may stop when idle. */
-export function keepOnReason(
-  manifest: PluginManifest,
-  idleMs: number,
-): string | null {
-  return staticKeepOnReason(manifest) ?? shortScheduleReason(manifest, idleMs);
-}
-
 /** It registers something core calls without a request to the plugin. */
-export function hasCoreCalls(manifest: PluginManifest): boolean {
+function hasCoreCalls(manifest: PluginManifest): boolean {
   const sandbox = manifest.sandbox ?? {};
   return Boolean(
     sandbox.schedules?.length ||
@@ -200,14 +188,6 @@ export function hasCoreCalls(manifest: PluginManifest): boolean {
       ["operations:provide", "hosts:activity-provide"].includes(c),
     ),
   );
-}
-
-/** Whether the plugin has to be up for core to work right. */
-export function needsAlwaysOn(
-  manifest: PluginManifest,
-  idleMs: number,
-): boolean {
-  return keepOnReason(manifest, idleMs) !== null;
 }
 
 export interface SandboxedPluginSpec {
@@ -229,6 +209,8 @@ function runtimeReadPaths(pluginDir: string): string[] {
     here,
     // Core's table definitions, for db.refs(). Plain Drizzle objects, no data.
     path.resolve(here, "../../database/db/schema.js"),
+    path.resolve(here, "../../database/db/schema-users.js"),
+    path.resolve(here, "../../database/db/schema-plugins.js"),
     path.join(appRoot, "node_modules"),
     // Workspace packages (the SDK in a source checkout) are links to folders
     // outside node_modules, so name them too.
@@ -243,9 +225,7 @@ function runtimeReadPaths(pluginDir: string): string[] {
  * is the pinned Node the app ships, not Electron's, and Electron main says
  * which in TERMIX_PLUGIN_NODE_MAJOR.
  */
-export function childNodeMajor(
-  source: NodeJS.ProcessEnv = process.env,
-): number {
+function childNodeMajor(source: NodeJS.ProcessEnv = process.env): number {
   const pinned = Number(source.TERMIX_PLUGIN_NODE_MAJOR);
   if (source.ELECTRON_EMBEDDED === "true" && Number.isInteger(pinned)) {
     return pinned;
@@ -256,7 +236,7 @@ export function childNodeMajor(
 type Deployment = "desktop" | "docker" | "server"; // plugin-id-ok: not the plugin
 
 /** Where core runs. A plugin process can't look for itself. */
-export function deploymentKind(
+function deploymentKind(
   source: NodeJS.ProcessEnv = process.env,
   exists: (file: string) => boolean = existsSync,
 ): Deployment {
@@ -292,11 +272,11 @@ export function pluginEnv(
   return env;
 }
 
-export function childRuntimePath(): string {
+function childRuntimePath(): string {
   return path.join(here, "child", "runtime.js");
 }
 
-export function childHardenPath(): string {
+function childHardenPath(): string {
   return path.join(here, "child", "harden.js");
 }
 
@@ -456,7 +436,7 @@ class PluginProcess {
     if (this.state === "ready") return Promise.resolve(true);
     if (this.state === "failed") return Promise.resolve(false);
     if (this.starting) return this.starting;
-    this.starting = (async () => {
+    const start = async () => {
       // A request that came in while it stopped starts it once it is down.
       if (this.stopDone) await this.stopDone;
       if (this.exitDone) await this.exitDone;
@@ -481,7 +461,8 @@ class PluginProcess {
       } finally {
         this.starting = null;
       }
-    })();
+    };
+    this.starting = runWithoutActor(start);
     return this.starting;
   }
 
@@ -555,7 +536,8 @@ class PluginProcess {
     });
     this.bridge = bridge;
 
-    const entryUrl = pathToFileURL(this.spec.entryPath).href;
+    // Node may not read a link on the way, only the folder it leads to.
+    const entryUrl = pathToFileURL(realpathSync(this.spec.entryPath)).href;
     await withTimeout(
       (async () => {
         await bridge.endpoint.call("init", [bridge.initConfig(entryUrl)]);
@@ -819,12 +801,7 @@ class PluginProcess {
     ];
     // A brief successful activation between exits is still a restart loop.
     if (this.crashes.length === 1) this.backoffMs = 0;
-    // A layout can be active for any signed-in user. Keep its normal restart
-    // backoff without persisting a failure that takes its UI away.
-    const layout =
-      this.spec.manifest.contributes?.layouts?.length ||
-      this.spec.manifest.capabilities.includes("ui:layout");
-    if (this.crashes.length >= CRASH_LIMIT && !layout) {
+    if (this.crashes.length >= CRASH_LIMIT) {
       this.state = "failed";
       this.spec.onFailed(
         `The plugin process stopped ${this.crashes.length} times in 10 minutes: ${why}`,
@@ -1021,20 +998,6 @@ export class SandboxSupervisor {
   }
 }
 
-function withTimeout<T>(
-  promise: Promise<T>,
-  ms: number,
-  message: string,
-): Promise<T> {
-  let timer: NodeJS.Timeout;
-  return Promise.race([
-    promise.finally(() => clearTimeout(timer)),
-    new Promise<T>((_, reject) => {
-      timer = setTimeout(() => reject(new Error(message)), ms);
-    }),
-  ]);
-}
-
 let supervisor: SandboxSupervisor | null = null;
 
 export function getSandboxSupervisor(): SandboxSupervisor {
@@ -1044,9 +1007,4 @@ export function getSandboxSupervisor(): SandboxSupervisor {
     );
   }
   return supervisor;
-}
-
-/** Test seam. */
-export function setSandboxSupervisor(next: SandboxSupervisor | null): void {
-  supervisor = next;
 }

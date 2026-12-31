@@ -1,25 +1,18 @@
-/* eslint-disable react-refresh/only-export-components */
+import { readLocalJson, saveLocalJson } from "@/lib/local-storage";
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useRef,
   useState,
   type ReactNode,
 } from "react";
-import {
-  getUiPreferences,
-  saveUiPreferences,
-  getUserPreferences,
-} from "@/main-axios";
+import { getUiPreferences, saveUiPreferences } from "@/api/ui-preferences-api";
+import { getUserPreferences } from "@/api/open-tabs-api";
 import {
   defaultUiPreferences,
-  PRESETS,
   resolveArea,
   resolvePluginArea,
-  type UiPluginPresets,
   sanitizeUiPreferences,
   type UiAreaKey,
   type UiAreaPreferences,
@@ -28,66 +21,19 @@ import {
   type UiPreset,
 } from "@/types/ui-preferences";
 import { mergeSeen } from "@/types/onboarding";
+import type { OverviewLayouts } from "@/types/overview-layout";
+import {
+  UiPreferencesContext,
+  type UiPreferencesContextValue,
+} from "@/contexts/ui-preferences";
 
 const SAVE_DEBOUNCE_MS = 500;
 const LS_KEY = "uiPreferences";
 
 function readCache(): UiPreferences | null {
-  try {
-    const raw = localStorage.getItem(LS_KEY);
-    if (!raw) return null;
-    return sanitizeUiPreferences(JSON.parse(raw));
-  } catch {
-    return null;
-  }
+  const saved = readLocalJson(LS_KEY);
+  return saved ? sanitizeUiPreferences(saved) : null;
 }
-
-function writeCache(preferences: UiPreferences) {
-  try {
-    localStorage.setItem(LS_KEY, JSON.stringify(preferences));
-  } catch {
-    /* ignore */
-  }
-}
-
-interface UiPreferencesContextValue {
-  preferences: UiPreferences;
-  loaded: boolean;
-  resolve: <A extends UiAreaKey>(area: A) => UiAreaPreferences[A];
-  setPreset: (preset: UiPreset) => void;
-  setOverride: <A extends UiAreaKey, K extends keyof UiAreaPreferences[A]>(
-    area: A,
-    key: K,
-    value: UiAreaPreferences[A][K] | null,
-  ) => void;
-  clearArea: (area: UiAreaKey) => void;
-  clearAllOverrides: () => void;
-  /**
-   * Records onboarding steps as seen (per-step max, never lowered).
-   * `completed` stamps completedAt the first time a run finishes, and
-   * `baselineDone` clears the carried-over-user flag.
-   */
-  markOnboardingSeen: (
-    seen: Record<string, number>,
-    options?: {
-      completed?: boolean;
-      skipped?: boolean;
-      baselineDone?: boolean;
-    },
-  ) => void;
-  /** Sends any queued change now instead of after the debounce. */
-  flushNow: () => Promise<void>;
-  /** A plugin's own area, from the presets it declared. */
-  resolvePlugin: (
-    pluginId: string,
-    presets: UiPluginPresets | undefined,
-  ) => Record<string, unknown>;
-  setPluginOverride: (pluginId: string, key: string, value: unknown) => void;
-}
-
-const UiPreferencesContext = createContext<UiPreferencesContextValue | null>(
-  null,
-);
 
 /**
  * App-wide interface preset and per-area overrides. Cached in localStorage for
@@ -116,7 +62,7 @@ export function UiPreferencesProvider({
 
   useEffect(() => {
     if (initial) {
-      writeCache(initial);
+      saveLocalJson(LS_KEY, initial);
       return;
     }
     let cancelled = false;
@@ -125,7 +71,7 @@ export function UiPreferencesProvider({
       .then((remote) => {
         if (cancelled) return;
         setPreferences(remote);
-        writeCache(remote);
+        saveLocalJson(LS_KEY, remote);
       })
       .catch(() => {
         /* keep cache/default */
@@ -137,11 +83,10 @@ export function UiPreferencesProvider({
     return () => {
       cancelled = true;
     };
-    // initial only matters on mount.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- initial only matters on mount
   }, []);
 
-  const flush = useCallback((): Promise<void> => {
+  const flush = useCallback((keepalive = false): Promise<void> => {
     if (saveTimer.current) {
       clearTimeout(saveTimer.current);
       saveTimer.current = null;
@@ -151,7 +96,10 @@ export function UiPreferencesProvider({
     if (Object.keys(body).length === 0) return Promise.resolve();
     return getUserPreferences()
       .then((prefs) => {
-        if (prefs.storageMode === "cloud") return saveUiPreferences(body);
+        if (prefs.storageMode === "cloud")
+          return keepalive
+            ? saveUiPreferences(body, true)
+            : saveUiPreferences(body);
         // The server copy replaces the cache on load, so onboarding has to
         // reach it even in local mode or it reruns every time.
         if (body.onboarding)
@@ -164,9 +112,12 @@ export function UiPreferencesProvider({
       });
   }, []);
 
-  // A pending edit must not be lost when the provider goes away.
+  // A pending edit must not be lost when the provider or the page goes away.
   useEffect(() => {
+    const onPageHide = () => void flush(true);
+    window.addEventListener("pagehide", onPageHide);
     return () => {
+      window.removeEventListener("pagehide", onPageHide);
       void flush();
     };
   }, [flush]);
@@ -228,7 +179,7 @@ export function UiPreferencesProvider({
     ) => {
       setPreferences((prev) => {
         const next = sanitizeUiPreferences(mutate(prev));
-        writeCache(next);
+        saveLocalJson(LS_KEY, next);
         return next;
       });
       queueSave(patch);
@@ -291,6 +242,15 @@ export function UiPreferencesProvider({
     applyLocal((prev) => ({ ...prev, overrides: {} }), { overrides: null });
   }, [applyLocal]);
 
+  const setOverview = useCallback(
+    (overview: OverviewLayouts | undefined) => {
+      applyLocal((prev) => ({ ...prev, overview }), {
+        overview: overview ?? null,
+      });
+    },
+    [applyLocal],
+  );
+
   const markOnboardingSeen = useCallback(
     (
       seen: Record<string, number>,
@@ -333,7 +293,7 @@ export function UiPreferencesProvider({
       clearArea,
       clearAllOverrides,
       markOnboardingSeen,
-      flushNow: flush,
+      flushNow: () => flush(),
       resolvePlugin: (pluginId, presets) =>
         resolvePluginArea(preferences, pluginId, presets),
       setPluginOverride: (pluginId, key, value) =>
@@ -342,6 +302,7 @@ export function UiPreferencesProvider({
           key as never,
           value as never,
         ),
+      setOverview,
     }),
     [
       preferences,
@@ -352,6 +313,7 @@ export function UiPreferencesProvider({
       clearAllOverrides,
       markOnboardingSeen,
       flush,
+      setOverview,
     ],
   );
 
@@ -360,29 +322,4 @@ export function UiPreferencesProvider({
       {children}
     </UiPreferencesContext.Provider>
   );
-}
-
-export function useUiPreferencesContext(): UiPreferencesContextValue | null {
-  return useContext(UiPreferencesContext);
-}
-
-/**
- * Effective settings for one area. Falls back to the balanced preset (today's
- * behavior) outside a provider, so components rendered in isolation -- tests,
- * Electron sub-windows -- behave exactly as they did before presets existed
- * rather than crashing or silently going Simple.
- */
-export function useAreaPreferences<A extends UiAreaKey>(
-  area: A,
-): UiAreaPreferences[A] {
-  const ctx = useContext(UiPreferencesContext);
-  if (!ctx) return PRESETS.balanced[area];
-  return ctx.resolve(area);
-}
-
-export function useUiPreference<
-  A extends UiAreaKey,
-  K extends keyof UiAreaPreferences[A],
->(area: A, key: K): UiAreaPreferences[A][K] {
-  return useAreaPreferences(area)[key];
 }

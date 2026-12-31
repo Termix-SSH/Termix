@@ -5,9 +5,13 @@
 
 import { listSecondFactors } from "./registry.js";
 import { SECOND_FACTOR_SETUP } from "./policy.js";
-import { routingPath } from "../utils/routing-path.js";
+import { routingPath } from "../http/routing-path.js";
 
-const PLUGIN_ROUTE_PATH = /^\/plugin-(?:api|ws)\/([a-z][a-z0-9-]*)(\/|$)/;
+const PLUGIN_ROUTE_PATHS = [
+  /^\/plugin-(?:api|ws)\/([a-z][a-z0-9-]*)(?:\/|$)/,
+  // The browser prompts of its screens run through core.
+  /^\/plugins\/([a-z][a-z0-9-]*)\/passkey-steps\//,
+];
 
 // Routes that change how a user signs in or mint a credential that outlives
 // the session. A plugin-minted session is refused on them, and on every
@@ -15,6 +19,8 @@ const PLUGIN_ROUTE_PATH = /^\/plugin-(?:api|ws)\/([a-z][a-z0-9-]*)(\/|$)/;
 const PLUGIN_SESSION_BLOCKLIST = [
   /^\/users\/(change-password|api-keys|link-external-to-password|unlink-external-from-password|admin\/reset-password)(\/|$)/,
   /^\/users\/admin\/[^/]+\/second-factors(\/|$)/,
+  /^\/server-backup(\/|$)/,
+  /^\/plugin-api\/sso\/links\/./,
 ];
 
 // What a session that must set up a second factor first may call: who am I,
@@ -37,9 +43,9 @@ const SETUP_SESSION_READS = [
 ];
 
 function isSecondFactorPlugin(path: string): boolean {
-  const plugin = PLUGIN_ROUTE_PATH.exec(path)?.[1];
-  return (
-    !!plugin && listSecondFactors().some((factor) => factor.pluginId === plugin)
+  const plugins = PLUGIN_ROUTE_PATHS.map((route) => route.exec(path)?.[1]);
+  return listSecondFactors().some((factor) =>
+    plugins.includes(factor.pluginId),
   );
 }
 
@@ -68,13 +74,13 @@ export function allowsSetupSession(rawPath: string, method = "GET"): boolean {
   return isSecondFactorPlugin(path);
 }
 
-export interface SessionAccessInput {
+interface SessionAccessInput {
   pendingTOTP?: boolean;
   restriction?: string | null;
   pluginSession?: boolean;
 }
 
-export interface SessionRefusal {
+interface SessionRefusal {
   status: number;
   code: string;
   error: string;

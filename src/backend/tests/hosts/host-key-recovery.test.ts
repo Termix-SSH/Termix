@@ -19,7 +19,7 @@ vi.mock("../../hosts/host-key-policy.js", async (original) => ({
   ...(await original<typeof import("../../hosts/host-key-policy.js")>()),
   hostKeyTrustOnFirstUse: trustOnFirstUse,
 }));
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   sshLogger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
 const hostId = 991267;

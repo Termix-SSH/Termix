@@ -5,9 +5,11 @@
 // file protocol fuse off. Nothing here runs page code or opens an IPC channel.
 
 const { readOriginStorage } = require("./local-storage-read.cjs");
+const { errorMessage } = require("./error-text.cjs");
 
 const FILE_ORIGIN = "file://";
 
+/** @param {[string, string][]} entries */
 function writeScript(entries) {
   return `(() => {
     const entries = ${JSON.stringify(entries)};
@@ -22,6 +24,10 @@ function writeScript(entries) {
   })()`;
 }
 
+/**
+ * @param {unknown} list
+ * @returns {[string, string][]}
+ */
 function cleanEntries(list) {
   if (!Array.isArray(list)) return [];
   return list.filter(
@@ -33,6 +39,12 @@ function cleanEntries(list) {
   );
 }
 
+/**
+ * @param {typeof import("electron").BrowserWindow} BrowserWindow
+ * @param {string} partition
+ * @param {(win: import("electron").BrowserWindow) => Promise<void>} load
+ * @param {string} run
+ */
 async function withHiddenWindow(BrowserWindow, partition, load, run) {
   const win = new BrowserWindow({
     show: false,
@@ -58,6 +70,17 @@ async function withHiddenWindow(BrowserWindow, partition, load, run) {
  * Copies file:// localStorage into the app origin. Keys the app origin
  * already has win. Returns how many keys were copied, or null when it had
  * already run.
+ * @param {{
+ *   BrowserWindow: typeof import("electron").BrowserWindow,
+ *   partition: string,
+ *   markerPath: string,
+ *   storageDir: string,
+ *   appBlankUrl: string,
+ *   fs: typeof import("fs"),
+ *   path: typeof import("path"),
+ *   readStorage?: typeof readOriginStorage,
+ *   log?: import("./types").Log,
+ * }} options
  */
 async function migrateFileStorage({
   BrowserWindow,
@@ -87,7 +110,7 @@ async function migrateFileStorage({
     log(`Moved ${copied} saved settings to the app origin`);
   } catch (error) {
     // Losing saved view state is better than not starting; try again next time.
-    log("Could not move saved settings:", error?.message || String(error));
+    log("Could not move saved settings:", errorMessage(error));
     return 0;
   }
   try {

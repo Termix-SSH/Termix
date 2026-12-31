@@ -1,14 +1,17 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect, useRef, useState, type MutableRefObject } from "react";
-import type { TabHandle } from "@termix-ssh/plugin-sdk/frontend";
+import type { TabHandle } from "@/app-api";
 import {
   createCommandPaletteShortcutMatcher,
   isCloseTabKey,
   isShiftKey,
 } from "@/lib/app-keyboard-shortcuts";
 import { isElectron } from "@/lib/electron";
-import { getUserPreferences } from "@/main-axios";
-import { parseCustomKeybindings } from "@/api/open-tabs-api";
+import { lockApp } from "@/lib/app-lock";
+
+import {
+  parseCustomKeybindings,
+  getUserPreferences,
+} from "@/api/open-tabs-api";
 import {
   eventMatchesCombo,
   findMatchingKeybinding,
@@ -23,8 +26,10 @@ import {
   listKeybindingDefaults,
   SHELL_KEYBINDING_ACTION_IDS,
   runKeybindingAction,
-} from "@/shell/keybinding-registry";
+} from "@/registry/keybinding-registry";
+import { setCustomShortcuts } from "@/shell/shortcut-keys";
 import { globalShortcutHandler } from "@/lib/global-shortcut-handler";
+import { toggleCompanion } from "@/registry/companion-registry";
 import { getPaneNavDirection } from "@/lib/pane-nav-hotkey";
 import { getTabJumpDigit, isMacPlatform } from "@/lib/tab-jump-hotkey";
 import type { TabsState } from "./use-tabs";
@@ -60,6 +65,7 @@ export function useShellKeybindings({
           globalKeybindingsRef.current = parseCustomKeybindings(
             prefs.customKeybindings,
           );
+          setCustomShortcuts(globalKeybindingsRef.current);
         })
         .catch(() => {});
     };
@@ -82,6 +88,14 @@ export function useShellKeybindings({
         if (!tabId) return;
         const termRef = tabsState.terminalRefs.current.get(tabId);
         (termRef?.current as TabHandle | null)?.reconnect?.();
+        return;
+      }
+      if (type === "lockApp") {
+        lockApp();
+        return;
+      }
+      if (type === "reopenClosedTab") {
+        tabsState.reopenClosed();
         return;
       }
       if (type === "toggleSidebar") {
@@ -148,6 +162,7 @@ export function useShellKeybindings({
       window.removeEventListener("keydown", handleKeyDown, true);
       window.removeEventListener(GLOBAL_KEYBINDING_EVENT, handleAction);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- listeners are added once and read only refs and state setters
   }, []);
 
   // Desktop app on Windows and Linux: Ctrl+W closes the tab unless what has
@@ -162,6 +177,7 @@ export function useShellKeybindings({
     };
     window.addEventListener("keydown", handle);
     return () => window.removeEventListener("keydown", handle);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- listeners are added once and read only refs
   }, []);
 
   const [commandPaletteShortcutEnabled, setCommandPaletteShortcutEnabled] =
@@ -188,10 +204,11 @@ export function useShellKeybindings({
       window.removeEventListener("blur", shortcut.reset);
       window.removeEventListener("compositionstart", shortcut.reset);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- palette.setOpen is a state setter
   }, [commandPaletteShortcutEnabled]);
 
-  // Ctrl+Shift+E toggles between the two most recent sidebar panels. Read
-  // through a ref: railClick also depends on what the right dock shows.
+  // Ctrl+Shift+E shows a hidden sidebar, or goes back to the page or host
+  // that was in front before this one.
   const regionsRef = useRef(regions);
   regionsRef.current = regions;
   useEffect(() => {
@@ -199,16 +216,16 @@ export function useShellKeybindings({
       if (!e.ctrlKey || !e.shiftKey || e.altKey || e.code !== "KeyE") return;
       e.preventDefault();
       const current = regionsRef.current;
-      const previous = current.previousView();
       if (!current.left.open) {
         current.left.setOpen(true);
         return;
       }
-      if (previous && previous !== current.left.view)
-        current.railClick(previous);
+      const previous = tabsState.tabHistory.recent(activeTabIdRef.current);
+      if (previous) setActiveTabId(previous);
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- listeners are added once and read only refs and state setters
   }, []);
 
   // Split-screen and tab navigation hotkeys
@@ -220,6 +237,17 @@ export function useShellKeybindings({
         if (e.code === "KeyF") {
           e.preventDefault();
           toggleFullscreenRef.current();
+          return;
+        }
+        // Ctrl+Shift+L opens or closes the side list of the active terminal.
+        if (e.code === "KeyL") {
+          const tab = tabsRef.current.find(
+            (item) => item.id === activeTabIdRef.current,
+          );
+          if (tab?.type === "terminal" || tab?.type === "local-terminal") {
+            e.preventDefault();
+            toggleCompanion(tab);
+          }
           return;
         }
       }
@@ -288,6 +316,7 @@ export function useShellKeybindings({
       globalShortcutHandler.current = null;
       window.removeEventListener("keydown", handleKeyDown);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- listeners are added once and read only refs and state setters
   }, []);
 
   useEffect(() => {

@@ -12,6 +12,13 @@ const state = vi.hoisted(() => ({
   recipient: new Map<string, Record<string, unknown> | Error>(),
 }));
 
+vi.mock("../../hosts/protocol-auth/logins.js", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("../../hosts/protocol-auth/logins.js")
+  >()),
+  listProtocolLogins: async () => state.logins,
+}));
+
 vi.mock(
   "../../hosts/protocol-auth/protocol-auth.js",
   async (importOriginal) => {
@@ -21,7 +28,6 @@ vi.mock(
       >();
     return {
       ...actual,
-      listProtocolLogins: async () => state.logins,
       resolveRecipientProtocolLogin: async (
         _host: unknown,
         _userId: string,
@@ -43,10 +49,10 @@ vi.mock(
 );
 vi.mock("../../database/repositories/factory.js", () => ({
   createCurrentHostProtocolAuthRepository: () => ({
-    listRowsForHost: async () => state.rows,
+    listRowsForHosts: async () => state.rows,
   }),
 }));
-vi.mock("../../database/db/index.js", () => ({
+vi.mock("../../database/db/connection.js", () => ({
   getDb: () => null,
   getSqlite: () => null,
 }));
@@ -55,6 +61,7 @@ import {
   exportProtocolLogins,
   exportSharedProtocolLogins,
   importProtocolLogins,
+  listStoredProtocols,
 } from "../../sync/host-protocol-auth.js";
 import { setHostProtocolSource } from "../../hosts/protocol-auth/registry.js";
 
@@ -85,7 +92,7 @@ beforeEach(() => {
 
 describe("host protocol logins over sync", () => {
   it("sends each login with its credential as a syncId", async () => {
-    const wire = await exportProtocolLogins(1, "owner", async (type, id) =>
+    const wire = await exportProtocolLogins(state.logins, async (type, id) =>
       type === "sshCredentials" && id === 4 ? "cred-sync-4" : null,
     );
     expect(wire).toEqual({
@@ -151,7 +158,13 @@ describe("host protocol logins over sync", () => {
 
 describe("shared host protocol logins over sync", () => {
   it("sends what the recipient may use as direct logins", async () => {
-    state.rows = [{ protocol: "spice" }, { protocol: "unknown" }];
+    state.rows = [
+      { hostId: 1, protocol: "spice" },
+      { hostId: 1, protocol: "unknown" },
+      { hostId: 2, protocol: "vnc" },
+    ];
+    const stored = await listStoredProtocols([1, 2]);
+    expect(stored.get(2)).toEqual(["vnc"]);
     state.recipient.set("spice", {
       authType: "credential",
       username: "alice",
@@ -159,7 +172,11 @@ describe("shared host protocol logins over sync", () => {
       fields: { display: "2", ticket: "" },
     });
     expect(
-      await exportSharedProtocolLogins({ id: 1, userId: "owner" }, "viewer"),
+      await exportSharedProtocolLogins(
+        { id: 1, userId: "owner" },
+        "viewer",
+        stored.get(1)!,
+      ),
     ).toEqual({
       spice: {
         authType: "direct",
@@ -176,7 +193,6 @@ describe("shared host protocol logins over sync", () => {
       { id: "spice", credentialFields: [], pluginId: "p", pluginName: "P" },
       { id: "vnc", credentialFields: [], pluginId: "p", pluginName: "P" },
     ]);
-    state.rows = [{ protocol: "spice" }, { protocol: "vnc" }];
     state.recipient.set("spice", {
       authType: "none",
       username: "",
@@ -185,7 +201,10 @@ describe("shared host protocol logins over sync", () => {
     });
     state.recipient.set("vnc", new Error("locked"));
     expect(
-      await exportSharedProtocolLogins({ id: 1, userId: "owner" }, "viewer"),
+      await exportSharedProtocolLogins({ id: 1, userId: "owner" }, "viewer", [
+        "spice",
+        "vnc",
+      ]),
     ).toEqual({
       spice: {
         authType: "none",

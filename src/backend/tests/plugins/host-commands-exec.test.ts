@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { EventEmitter } from "events";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import {
   buildListUpgradableCommand,
   buildPackageActionCommand,
@@ -15,9 +15,9 @@ import {
   execPowerShell,
   isValidPackageName,
   parseUpgradable,
-  shellSingleQuote,
   sudoStdin,
-} from "../../../../packages/plugin-sdk/src/host-commands.js";
+} from "../../hosts/commands.js";
+import { shellQuote } from "../../../types/shell-quote.js";
 
 type Reply = {
   stdout?: string | Buffer;
@@ -31,6 +31,7 @@ type Reply = {
 /** An ssh2 client whose exec answers from a function of the command. */
 function fakeClient(answer: (command: string, stdin?: string) => Reply) {
   const commands: Array<{ command: string; stdin?: string }> = [];
+  const signals: string[] = [];
   const client = {
     exec: (
       command: string,
@@ -42,6 +43,7 @@ function fakeClient(answer: (command: string, stdin?: string) => Reply) {
       const stream = Object.assign(new EventEmitter(), {
         stderr: new EventEmitter(),
         destroy: vi.fn(),
+        signal: (name: string) => signals.push(name),
         end: (input?: string) => {
           entry.stdin = input;
         },
@@ -65,7 +67,7 @@ function fakeClient(answer: (command: string, stdin?: string) => Reply) {
       }, 0);
     },
   };
-  return { client: client as never, commands };
+  return { client: client as never, commands, signals };
 }
 
 describe("execCommand", () => {
@@ -80,6 +82,15 @@ describe("execCommand", () => {
       stderr: "err",
       code: 3,
     });
+  });
+
+  it("stops a command that prints without end", async () => {
+    const { client } = fakeClient(() => ({
+      stdout: Buffer.alloc(64 * 1024 * 1024 + 1),
+    }));
+    await expect(execCommand(client, "yes")).rejects.toThrow(
+      "The command printed too much",
+    );
   });
 
   it("rejects on exec errors, stream errors and timeouts", async () => {
@@ -98,6 +109,34 @@ describe("execCommand", () => {
     await expect(
       execCommand(fakeClient(() => ({ hang: true })).client, "x", 20),
     ).rejects.toThrow("Command timeout after 20ms");
+  });
+
+  it("ends a timed out command on the host only when asked", async () => {
+    const left = fakeClient(() => ({ hang: true }));
+    await expect(execCommand(left.client, "x", 20)).rejects.toThrow();
+    expect(left.signals).toEqual([]);
+    const ended = fakeClient(() => ({ hang: true }));
+    await expect(
+      execCommand(ended.client, "x", 20, undefined, false, true),
+    ).rejects.toThrow();
+    expect(ended.signals).toEqual(["KILL"]);
+  });
+
+  it("closes a channel that opens after the time ran out", async () => {
+    let open = (_error: undefined, _stream: unknown) => {};
+    const client = {
+      exec: (_command: string, _options: unknown, cb: typeof open) => {
+        open = cb;
+      },
+    };
+    await expect(
+      execCommand(client as never, "x", 10, undefined, false, true),
+    ).rejects.toThrow("Command timeout");
+    const destroy = vi.fn();
+    const signal = vi.fn();
+    open(undefined, Object.assign(new EventEmitter(), { destroy, signal }));
+    expect(signal).toHaveBeenCalledWith("KILL");
+    expect(destroy).toHaveBeenCalledOnce();
   });
 
   it("writes stdin and then closes it", async () => {
@@ -153,6 +192,10 @@ describe("platform detection", () => {
     expect(windows.commands[1].command).toMatch(
       /^powershell -NoProfile -NonInteractive -EncodedCommand [A-Za-z0-9+/=]+$/,
     );
+    const withGit = fakeClient((c) => ({
+      stdout: c === "uname -s" ? "MINGW64_NT-10.0-26100\n" : "WIN_OK\r\n",
+    }));
+    expect(await detectHostPlatform(withGit.client)).toBe("windows");
     const nothing = fakeClient(() => ({ error: new Error("down") }));
     expect(await detectHostPlatform(nothing.client)).toBe("other");
   });
@@ -231,7 +274,7 @@ describe("sudo", () => {
   });
 
   it("quotes for a single quoted shell word", () => {
-    expect(shellSingleQuote("it's")).toBe(`'it'"'"'s'`);
+    expect(shellQuote("it's")).toBe(`'it'\\''s'`);
   });
 
   it("runs directly when that works and skips sudo for other failures", async () => {

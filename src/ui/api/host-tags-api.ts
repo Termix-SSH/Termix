@@ -1,4 +1,4 @@
-import { hostApi } from "@/main-axios";
+import { hostApi } from "@/api/client";
 
 export async function getHostTags(): Promise<string[]> {
   return (await hostApi.get<{ tags: string[] }>("/tags")).data.tags;

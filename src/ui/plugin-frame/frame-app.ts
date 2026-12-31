@@ -8,34 +8,34 @@
  * sending their values.
  */
 
+import { createDisposerBag } from "@/plugin-host/disposer-bag";
 import { noteLiveWork } from "./frame-liveness";
 import type { ComponentType } from "react";
 import type {
   Disposer,
   PluginManifest,
+  SettingsChangeResult,
   TermixApp,
-} from "@termix-ssh/plugin-sdk/frontend";
-import { pluginDocsPage, pluginDocsUrl } from "@termix-ssh/plugin-sdk/docs";
+} from "@/app-api";
+import { pluginDocsPage, pluginDocsUrl } from "../../backend/plugins/sdk/docs";
 import i18n from "@/i18n/i18n";
 import { pluginKey } from "@/lib/plugin-i18n";
 import { withPluginScope } from "@/plugin-host/scope";
-import { registerExtension as registerOwnExtension } from "@/plugin-host/extension-registry";
+import { registerExtension as registerOwnExtension } from "@/registry/extension-registry";
 import { resolvePluginPermission } from "@/plugin-host/bridge";
 import { hasPermission } from "@/hooks/use-permissions";
 import { iconToWire, isReactElement } from "./wire";
 import type { FrameRole, WireComponent } from "./protocol";
-import { addHook, removeHook, type HookSpec } from "./frame-hooks";
+import {
+  type HookSpec,
+  addHook,
+  removeHook,
+} from "@/plugin-frame/hook-registry";
 import { getFrameState, subscribeFrameState } from "./frame-store";
 import { isElectron } from "@/lib/electron";
 
 /** A plugin component, keyed for the shell to ask for it again. */
 const components = new Map<string, ComponentType<Record<string, unknown>>>();
-
-export function frameComponent(
-  key: string,
-): ComponentType<Record<string, unknown>> | undefined {
-  return components.get(key);
-}
 
 /**
  * A plugin may register a view a moment after activate returns, for example
@@ -54,12 +54,7 @@ export async function whenFrameComponent(
   }
 }
 
-/** Keys of the plugin's components that start with a prefix, in order. */
-export function frameComponentKeys(prefix: string): string[] {
-  return [...components.keys()].filter((key) => key.startsWith(prefix));
-}
-
-export interface FrameAppHost {
+interface FrameAppHost {
   pluginId: string;
   role: FrameRole;
   manifest: PluginManifest;
@@ -91,26 +86,8 @@ export function createFrameApp(host: FrameAppHost): {
 } {
   const { pluginId, manifest } = host;
   const background = host.role === "background";
-  const bag: Disposer[] = [];
-  let disposed = false;
+  const { track, onDispose, dispose } = createDisposerBag(pluginId);
   let counter = 0;
-
-  const track = (disposer: Disposer): Disposer => {
-    if (disposed) {
-      try {
-        disposer();
-      } catch {
-        // Never thrown into activate.
-      }
-      return () => {};
-    }
-    bag.push(disposer);
-    return () => {
-      const index = bag.indexOf(disposer);
-      if (index >= 0) bag.splice(index, 1);
-      disposer();
-    };
-  };
 
   const scoped = (component: unknown, componentKey: string): WireComponent => {
     if (typeof component !== "function" && typeof component !== "object") {
@@ -335,14 +312,8 @@ export function createFrameApp(host: FrameAppHost): {
           `${pluginId}: a framed plugin's host badge can only be a dot or a value (useDot, useValue)`,
         );
       }
+      // useDot is still accepted but core 27.1+ draws no host dots.
       const hooks: HookSpec[] = [];
-      if (badge.useDot) {
-        hooks.push({
-          key: `badge:${badge.id}:dot`,
-          use: badge.useDot,
-          perHost: true,
-        });
-      }
       if (badge.useValue) {
         hooks.push({
           key: `badge:${badge.id}:value`,
@@ -356,7 +327,6 @@ export function createFrameApp(host: FrameAppHost): {
           id: badge.id,
           when: badge.when,
           order: badge.order,
-          dotKey: badge.useDot ? `badge:${badge.id}:dot` : undefined,
           valueKey: badge.useValue ? `badge:${badge.id}:value` : undefined,
         },
         { hooks },
@@ -720,6 +690,11 @@ export function createFrameApp(host: FrameAppHost): {
 
     stepUp: () => host.call("stepUp") as Promise<boolean>,
 
+    requestSettingsChange: (request) =>
+      host.call("settings.request", request) as Promise<SettingsChangeResult>,
+
+    settingsChangeFeatures: { listEdits: true },
+
     openDiagnostics: (options) => {
       void host.call("diagnostics.open", options ?? {}).catch(() => {});
     },
@@ -820,13 +795,7 @@ export function createFrameApp(host: FrameAppHost): {
       );
     },
 
-    onDispose(dispose) {
-      if (disposed) {
-        dispose();
-        return;
-      }
-      bag.push(dispose);
-    },
+    onDispose,
   };
 
   (app as unknown as { frame: unknown }).frame = {
@@ -834,18 +803,5 @@ export function createFrameApp(host: FrameAppHost): {
     available: true,
   };
 
-  return {
-    app,
-    dispose() {
-      disposed = true;
-      while (bag.length > 0) {
-        const disposer = bag.pop()!;
-        try {
-          disposer();
-        } catch (error) {
-          console.error(`[plugins] ${pluginId}: a disposer threw`, error);
-        }
-      }
-    },
-  };
+  return { app, dispose };
 }

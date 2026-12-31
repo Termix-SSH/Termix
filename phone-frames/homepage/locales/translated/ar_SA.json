@@ -1,0 +1,328 @@
+{
+  "nav": {
+    "homepage": "الصفحة الرئيسية"
+  },
+  "dashboard": {
+    "serviceLinks": "روابط الخدمات",
+    "homepagePreview": "معاينة الصفحة الرئيسية"
+  },
+  "dashboardTab": {
+    "serviceLinksTitle": "روابط الخدمات",
+    "serviceLinksEmpty": "لا توجد روابط خدمات بعد",
+    "serviceLinksAdd": "إضافة",
+    "serviceLinksLabelPlaceholder": "خدمتي",
+    "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
+    "serviceLinksInvalidUrl": "أدخل عنوان ويب صالحاً",
+    "serviceLinksAddFailed": "فشل في إضافة رابط الخدمة",
+    "serviceLinksDeleteConfirm": "حذف الرابط {{name}}؟"
+  },
+  "homepage": {
+    "addWidget": "إضافة عنصر واجهة",
+    "noWidgetsInCategory": "لا توجد عناصر واجهة في هذه الفئة",
+    "editWidget": "تعديل عنصر الواجهة",
+    "zoomIn": "تكبير",
+    "zoomOut": "تصغير",
+    "resetView": "إعادة تعيين العرض",
+    "lockLayout": "قفل التخطيط",
+    "unlockLayout": "فك قفل التخطيط",
+    "noWidgets": "افتح تخصيص لإضافة أول أداة لك",
+    "openFullView": "فتح العرض الكامل",
+    "previewTitle": "معاينة الصفحة الرئيسية",
+    "cancel": "إلغاء",
+    "save": "حفظ",
+    "title_label": "العنوان",
+    "widgetTitlePlaceholder": "عنوان عنصر الواجهة (اختياري)",
+    "url": "URL",
+    "imageUrl": "URL صورة مخصص",
+    "imageUrlHint": "اتركه فارغاً لاستخدام أيقونة الموقع تلقائياً",
+    "showImage": "إظهار الصورة",
+    "description": "الوصف",
+    "color": "اللون",
+    "timezone": "المنطقة الزمنية",
+    "invalidTimezone": "منطقة زمنية غير صالحة. استخدم اسماً من IANA مثل America/New_York",
+    "showSeconds": "إظهار الثواني",
+    "format12h": "12 ساعة",
+    "content": "المحتوى",
+    "backgroundColor": "لون الخلفية",
+    "addLink": "إضافة رابط",
+    "linkLabel": "التسمية",
+    "categoryLinks": "الروابط",
+    "categoryInfo": "معلومات",
+    "categorySystem": "النظام",
+    "copyLink": "نسخ الرابط",
+    "linkCopied": "تم نسخ الرابط!",
+    "location": "الموقع",
+    "temperatureUnit": "وحدة درجة الحرارة",
+    "showForecast": "إظهار التوقعات لـ 3 أيام",
+    "scrolling": "السماح بالتمرير",
+    "feedUrl": "URL التغذية",
+    "maxItems": "الحد الأقصى للعناصر",
+    "showDescription": "إظهار الوصف",
+    "widgetRssName": "تغذية RSS",
+    "rssNoFeedUrl": "قم بتكوين URL للتغذية في إعدادات عنصر الواجهة",
+    "rssLoadError": "تعذر تحميل التغذية",
+    "rssNoItems": "لا توجد عناصر",
+    "noHostSelected": "لم يتم تحديد مضيف",
+    "displayedMetrics": "المقاييس المعروضة",
+    "metricCpu": "CPU",
+    "metricMemory": "الذاكرة",
+    "metricDisk": "القرص",
+    "metricUptime": "وقت التشغيل",
+    "metricSystem": "النظام",
+    "metricNetwork": "الشبكة",
+    "metricProcesses": "العمليات",
+    "categoryMonitoring": "المراقبة",
+    "noPingUrls": "لم يتم تكوين عناوين URL",
+    "pingLabel": "التسمية",
+    "addPingUrl": "إضافة عنوان URL",
+    "showLatency": "إظهار زمن الاستجابة",
+    "refreshInterval": "فترة التحديث",
+    "seconds": "ثوانٍ",
+    "filterActivityTypes": "تصفية الأنواع",
+    "filterTypesHint": "اتركه فارغًا لإظهار الكل",
+    "showTimestamp": "إظهار الطابع الزمني",
+    "uptimeUnavailable": "وقت التشغيل غير متاح",
+    "uptimeLabel": "وقت التشغيل",
+    "overviewVersion": "الإصدار",
+    "overviewUpdateLabel": "تحديث",
+    "overviewUpdateAvailable": "تحديث متاح",
+    "overviewDatabase": "قاعدة البيانات",
+    "overviewUptime": "وقت التشغيل",
+    "noHosts": "لم يتم تكوين مضيفين",
+    "hostGridHosts": "المضيفين",
+    "hostGridAllHint": "اتركه فارغًا لإظهار جميع المضيفين",
+    "columns": "الأعمدة",
+    "showIp": "إظهار عنوان IP",
+    "layout": "التخطيط",
+    "showStatus": "إظهار الحالة",
+    "noActivity": "لا توجد نشاطات",
+    "widgetPingStatusName": "حالة Ping",
+    "widgetRecentActivityName": "النشاطات الأخيرة",
+    "sshTerminalNoHost": "لم يتم تكوين مضيف",
+    "sshTerminalConnect": "اتصال",
+    "sshTerminalAutoConnect": "الاتصال التلقائي عند التحميل",
+    "connectionTypes": "أنواع الاتصال",
+    "calMon": "إث",
+    "calTue": "ثل",
+    "calWed": "أر",
+    "calThu": "خم",
+    "calFri": "جم",
+    "calSat": "سب",
+    "calSun": "أح",
+    "startOnMonday": "بدء الأسبوع يوم الاثنين",
+    "countdownNoDate": "لم يتم تعيين تاريخ الهدف",
+    "countdownPast": "انتهت الفعالية",
+    "countdownDays": "أيام",
+    "countdownHours": "ساعات",
+    "countdownMinutes": "دقائق",
+    "countdownSeconds": "ثوانٍ",
+    "countdownLabel": "التسمية",
+    "countdownLabelPlaceholder": "مثلًا: يوم الإطلاق",
+    "countdownShowDays": "إظهار الأيام",
+    "countdownShowHours": "إظهار الساعات",
+    "targetDate": "تاريخ الهدف",
+    "searchEngine": "محرك البحث",
+    "customSearchUrl": "عنوان URL مخصص للبحث",
+    "searchPlaceholder": "بحث...",
+    "searchGo": "انتقل",
+    "searchPlaceholderLabel": "نص نائب",
+    "searchPlaceholderHint": "النص المعروض داخل حقل البحث",
+    "openInNewTab": "فتح في علامة تبويب جديدة",
+    "searchQueryPlaceholder": "أدخل الاستعلام...",
+    "noSearchShortcuts": "لم يتم تكوين اختصارات",
+    "addSearchShortcut": "إضافة اختصار",
+    "fontSize": "حجم الخط",
+    "textAlign": "محاذاة النص",
+    "fontWeight": "وزن الخط",
+    "clearColor": "إزالة اللون",
+    "imageFit": "تناسب الصورة",
+    "imageLinkUrl": "رابط URL",
+    "noImage": "لم يتم تعيين عنوان URL للصورة",
+    "altText": "نص بديل",
+    "altTextPlaceholder": "صف الصورة",
+    "renderMarkdown": "عرض Markdown",
+    "displayMode": "وضع العرض",
+    "displayField": "حقل العرض",
+    "jsonPath": "مسار JSON",
+    "customApiLabel": "التسمية",
+    "customApiLabelPlaceholder": "مثال: درجة الحرارة",
+    "customApiUnit": "الوحدة",
+    "customApiNoUrl": "لم يتم تكوين عنوان URL للواجهة البرمجية (API)",
+    "customApiError": "فشل في الاسترداد",
+    "customApiNotArray": "الاستجابة ليست مصفوفة",
+    "addService": "إضافة خدمة",
+    "showLabels": "إظهار التسميات",
+    "iconSize": "حجم الأيقونة",
+    "noDashboardLinks": "لم يتم تكوين روابط لوحة التحكم",
+    "noLimit": "بدون حد",
+    "sectionHeading": "عنوان القسم",
+    "addSection": "إضافة قسم",
+    "compactMode": "الوضع المدمج",
+    "selectHosts": "تحديد المضيفين",
+    "listLayout": "قائمة",
+    "gridLayout": "شبكة",
+    "configureUrl": "قم بتعيين عنوان URL في إعدادات الأداة",
+    "embedFailed": "تعذر فتح هذه الصفحة",
+    "embeddedContent": "محتوى مضمن",
+    "noBookmarks": "لا توجد إشارات مرجعية",
+    "noSections": "لم يتم إعداد أقسام",
+    "noServices": "لم يتم إعداد خدمات",
+    "configureLocation": "قم بتعيين موقع في إعدادات الأداة",
+    "bannerTextPlaceholder": "نص الشريط",
+    "serviceNamePlaceholder": "خدمتي",
+    "emptyNote": "ملاحظة فارغة...",
+    "weatherLoadFailed": "تعذر تحميل الطقس لـ \"{{location}}\"",
+    "feelsLike": "الإحساس بـ {{temperature}}",
+    "timezonePlaceholder": "America/New_York (اتركه فارغًا للموقع المحلي)",
+    "notesPlaceholder": "اكتب ملاحظاتك هنا...",
+    "locationPlaceholder": "نيويورك، لندن، طوكيو...",
+    "widgets": {
+      "bookmark_list": {
+        "name": "إشارات مرجعية",
+        "description": "قائمة من الروابط السريعة"
+      },
+      "calendar": {
+        "name": "التقويم",
+        "description": "تقويم شهري مع تمييز اليوم الحالي"
+      },
+      "clock": {
+        "name": "الساعة",
+        "description": "ساعة حية مع منطقة زمنية قابلة للتكوين"
+      },
+      "countdown": {
+        "name": "العد التنازلي",
+        "description": "يعمل بالعد التنازلي حتى تاريخ ووقت محدد"
+      },
+      "custom_api": {
+        "name": "واجهة برمجية مخصصة",
+        "description": "استرداد وعرض البيانات من أي واجهة برمجية JSON"
+      },
+      "dashboard_links": {
+        "name": "روابط لوحة التحكم",
+        "description": "يعرض روابط خدمات لوحة التحكم المحفوظة لديك"
+      },
+      "folder": {
+        "name": "مجلد",
+        "description": "عنوان لمجموعة من الأدوات"
+      },
+      "host_grid": {
+        "name": "شبكة المضيفين",
+        "description": "شبكة لمحة عامة على الحالة المباشرة لجميع مضيفي SSH لديك"
+      },
+      "host_status": {
+        "name": "حالة المضيف",
+        "description": "يعرض الحالة والمقاييس المباشرة لمضيف SSH"
+      },
+      "iframe_embed": {
+        "name": "تضمين iFrame",
+        "description": "تضمين أي عنوان URL في إطار iFrame"
+      },
+      "image_widget": {
+        "name": "صورة",
+        "description": "عرض أي صورة من عنوان URL"
+      },
+      "link_tree": {
+        "name": "شجرة الروابط",
+        "description": "روابط مجمعة منظمة في أقسام ذات تسميات"
+      },
+      "markdown_notes": {
+        "name": "ملاحظات Markdown",
+        "description": "ملاحظات مع إمكانية عرض Markdown وتعديل مضمن"
+      },
+      "notes": {
+        "name": "ملاحظات",
+        "description": "أداة ملاحظات نصية"
+      },
+      "ping_status": {
+        "name": "حالة Ping",
+        "description": "التحقق مما إذا كانت عناوين URL أو الخدمات قابلة للوصول"
+      },
+      "quick_connect": {
+        "name": "اتصال سريع",
+        "description": "تشغيل المحطة الطرفية، والملفات، وDocker، والأنفاق، والمزيد لمضيفيك"
+      },
+      "recent_activity": {
+        "name": "النشاط الأخير",
+        "description": "يعرض النشاط الأخير للمحطة الطرفية، وDocker، والملفات، والأنفاق"
+      },
+      "rss_feed": {
+        "name": "تغذية RSS",
+        "description": "عرض العناصر من تغذية RSS أو Atom"
+      },
+      "search_bar": {
+        "name": "شريط البحث",
+        "description": "بحث سريع باستخدام Google أو DuckDuckGo أو Bing أو محرك مخصص"
+      },
+      "search_links": {
+        "name": "اختصارات البحث",
+        "description": "أزرار سريعة للبحث في محركات مختلفة"
+      },
+      "service_grid": {
+        "name": "شبكة الخدمات",
+        "description": "شبكة من بلاطات الخدمات مع أيقونات وروابط"
+      },
+      "service_link": {
+        "name": "رابط الخدمة",
+        "description": "بلاطة قابلة للنقر تربط بعنوان URL للخدمة"
+      },
+      "ssh_terminal": {
+        "name": "محطة SSH الطرفية",
+        "description": "محطة SSH طرفية مضمنة متصلة بمضيف مُعد"
+      },
+      "system_overview": {
+        "name": "نظرة عامة على النظام",
+        "description": "إصدار Termix، وصحة قاعدة البيانات، ووقت التشغيل بنظرة واحدة"
+      },
+      "termix_uptime": {
+        "name": "وقت تشغيل Termix",
+        "description": "يعرض المدة التي يعمل فيها خادم Termix"
+      },
+      "text_banner": {
+        "name": "شريط نصي",
+        "description": "تسمية نصية مصممة للأقسام والعناوين"
+      },
+      "weather": {
+        "name": "الطقس",
+        "description": "طقس مباشر لأي موقع"
+      },
+      "docker_widget": {
+        "name": "مدير Docker",
+        "description": "مدير حاويات Docker مضمن لمضيف مُعد"
+      },
+      "file_manager_widget": {
+        "name": "مدير الملفات",
+        "description": "مدير ملفات SFTP مضمن لمضيف مُعد"
+      },
+      "tunnel_widget": {
+        "name": "مدير الأنفاق",
+        "description": "مدير أنفاق SSH مضمن لمضيف مُعد"
+      },
+      "metrics_chart": {
+        "name": "رسم بياني للمقاييس",
+        "description": "رسم بياني تاريخي لوحدة المعالجة المركزية، والذاكرة، والقرص، أو الشبكة لمضيف"
+      }
+    },
+    "deleteWidgetConfirm": "حذف هذه الأداة؟",
+    "customize": "تخصيص"
+  },
+  "permissions": {
+    "use": {
+      "title": "استخدام الصفحة الرئيسية",
+      "description": "عرض وتعديل روابط الصفحة الرئيسية ولوحة التحكم."
+    }
+  },
+  "settings": {
+    "privateEndpoints": {
+      "label": "المضيفين الخاصين المسموح بهم",
+      "description": "أسماء المضيفين أو عناوين IP الخاصة أو المحلية الدقيقة لأدوات حالة Ping وAPI المخصص. افصل بين الإدخالات بفواصل أو أسطر جديدة؛ احذف البروتوكولات والمنافذ والمسارات. يترك فراغًا لمنع الوجهات الخاصة."
+    },
+    "privateCertificateAuthority": {
+      "label": "سلطة الشهادات الخاصة (PEM)",
+      "description": "حزمة CA موثوقة اختيارية للمضيفين المدرجين في القائمة البيضاء. يبقى التحقق من الشهادات مفعلاً. اتركه فارغًا لاستخدام مخزن الثقة النظامي."
+    }
+  },
+  "plugin": {
+    "name": "الصفحة الرئيسية",
+    "description": "صفحة أدوات قابلة للسحب والإفلات لخوادمك وخدماتك، بالإضافة إلى روابط الخدمات للوحة التحكم."
+  }
+}

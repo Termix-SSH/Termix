@@ -1,0 +1,1 @@
+ALTER TABLE "user_preferences" ADD COLUMN "date_format" text;

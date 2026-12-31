@@ -12,13 +12,13 @@ const post = vi.hoisted(() =>
   })),
 );
 
-vi.mock("@/main-axios", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/main-axios")>()),
+vi.mock("@/api/client", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/client")>()),
   authApi: { post },
 }));
 
-vi.mock("@/lib/linked-server", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/linked-server")>()),
+vi.mock("@/api/linked-server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/linked-server")>()),
   getLinkedSession: async () => ({
     serverUrl: "https://linked.example",
     token: "session-on-linked",

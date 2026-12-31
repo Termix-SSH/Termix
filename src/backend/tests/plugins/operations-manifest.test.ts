@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseManifest } from "@termix-ssh/plugin-sdk/manifest";
+import { parseManifest } from "../../plugins/sdk/manifest.js";
 import {
   invokeAllowed,
   matchesWhen,
@@ -9,7 +9,7 @@ import {
   toJsonSchema,
   type OperationAction,
   type OperationField,
-} from "@termix-ssh/plugin-sdk/operations";
+} from "../../plugins/sdk/operations.js";
 
 const action = (overrides: Partial<OperationAction> = {}): OperationAction => ({
   id: "demo.allow-port",

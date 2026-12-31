@@ -337,7 +337,7 @@ export function buildFilesystemList(
 ): DiskFilesystem[] {
   const aligned = humanRows.length === bytesRows.length;
   return bytesRows
-    .map((row, index) => {
+    .map((row, index): DiskFilesystem | null => {
       const totalBytes = Number(row.parts[2]) * blockSizeBytes;
       const usedBytes = Number(row.parts[3]) * blockSizeBytes;
       const availableBytes = Number(row.parts[4]) * blockSizeBytes;

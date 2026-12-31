@@ -20,9 +20,7 @@ describe("AuditLogRepository", () => {
     }
   });
 
-  async function createRepository(
-    onWrite?: () => void | Promise<void>,
-  ): Promise<AuditLogRepository> {
+  async function createRepository(): Promise<AuditLogRepository> {
     adapter = new TestSqliteDatabase();
     const context = await adapter.connect();
     await adapter.exec(`
@@ -30,7 +28,7 @@ describe("AuditLogRepository", () => {
       VALUES ('user-1', 'alice', 'hash'), ('user-2', 'bob', 'hash');
     `);
 
-    return new AuditLogRepository(context, onWrite);
+    return new AuditLogRepository(context);
   }
 
   it("creates, filters, pages, and lists actions", async () => {
@@ -103,49 +101,6 @@ describe("AuditLogRepository", () => {
       userId: null,
       username: "plugin:example",
     });
-  });
-
-  it("clears only background routine plugin entries", async () => {
-    let writeCount = 0;
-    const repo = await createRepository(() => {
-      writeCount += 1;
-    });
-    // Old rows from before the chain, written straight to the table.
-    const entry = (userId: string | null, action: string) =>
-      adapter!.exec(
-        `INSERT INTO audit_logs (user_id, username, action, resource_type, success)
-         VALUES (${userId ? `'${userId}'` : "NULL"}, 'plugin:host-metrics', '${action}', 'plugin', 1);`,
-      );
-
-    await entry(null, "plugin_db_client");
-    await entry(null, "plugin_kv_get");
-    await entry(null, "plugin_kv_set");
-    await entry("user-1", "plugin_db_client");
-    await entry(null, "plugin_as_user");
-    // A chained row is never removed from the middle, even if it matches.
-    await repo.create({
-      userId: null,
-      username: "plugin:host-metrics",
-      action: "plugin_kv_get",
-      resourceType: "plugin",
-      success: true,
-    });
-    writeCount = 0;
-
-    expect(await repo.deleteRoutinePluginNoise()).toBe(2);
-    expect(writeCount).toBe(1);
-    const left = (
-      await repo.listPage({ filters: {}, limit: 10, offset: 0 })
-    ).logs.map((log) => `${log.userId}:${log.action}`);
-    expect(left.sort()).toEqual([
-      "null:plugin_as_user",
-      "null:plugin_kv_get",
-      "null:plugin_kv_set",
-      "user-1:plugin_db_client",
-    ]);
-
-    expect(await repo.deleteRoutinePluginNoise()).toBe(0);
-    expect(writeCount).toBe(1);
   });
 
   it("keeps entries when their user is deleted, detaching instead of removing", async () => {
@@ -306,5 +261,38 @@ describe("AuditLogRepository", () => {
       await expect(write(repo, 1)).resolves.toBeUndefined();
       expect(await countEntries()).toBe(1);
     });
+  });
+
+  it("filters by time within one day and finds the newest id", async () => {
+    const repo = await createRepository();
+    expect(await repo.lastId()).toBe(0);
+    for (const hour of ["09", "11", "13"]) {
+      await repo.create({
+        userId: "user-1",
+        username: "alice",
+        action: hour === "11" ? "logout" : "login",
+        resourceType: "user",
+        success: true,
+        timestamp: `2026-12-01 ${hour}:00:00`,
+      });
+    }
+
+    const page = await repo.listPage({
+      filters: {
+        startDate: "2026-12-01T10:00:00.000Z",
+        endDate: "2026-12-01T12:00:00.000Z",
+      },
+      limit: 10,
+      offset: 0,
+    });
+    expect(page.logs.map((row) => row.action)).toEqual(["logout"]);
+
+    expect(await repo.lastId()).toBe(3);
+    expect(await repo.lastId("2026-12-01 11:00:00")).toBe(2);
+    expect(
+      (await repo.listChainBatch(1, 10, { action: "login" })).map(
+        (row) => row.id,
+      ),
+    ).toEqual([3]);
   });
 });

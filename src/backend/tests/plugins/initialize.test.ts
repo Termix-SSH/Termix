@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { LoadedPlugin } from "../../plugins/loader.js";
+import type { LoadedPlugin } from "../../plugins/loaded.js";
 
 const records = [
   { id: "notes", state: "enabled", manifestJson: "{}" },
@@ -14,32 +14,24 @@ vi.mock("../../database/repositories/factory.js", () => ({
     create: async () => {},
   }),
   createCurrentPluginPermissionGrantRepository: () => ({
-    listByPlugin: async () => [],
+    listAll: async () => [],
     revoke: async () => {},
     grant: async () => {},
   }),
 }));
 vi.mock("../../plugins/manage.js", () => ({
   applyStoredPluginChoices: async () => {},
-  restoreMissingPlugins: async () => [],
-  installNewShippedPlugins: async () => [],
-  updateStuckSyncProvider: async () => {},
 }));
 vi.mock("../../plugins/revocations.js", () => ({
   loadStoredRevocations: async () => {},
 }));
-vi.mock("../../plugins/community-looks.js", () => ({
-  loadCommunityLooks: async () => {},
-}));
 vi.mock("../../plugins/signers.js", () => ({
   noteSignerChanges: async () => {},
 }));
-vi.mock("../../plugins/bundled-index.js", () => ({
-  initialPluginState: () => "enabled",
-}));
 
-const { getPluginRuntime, initializePlugins, resetPluginRuntime } =
-  await import("../../plugins/index.js");
+const { getPluginRuntime, resetPluginRuntime } =
+  await import("../../plugins/runtime.js");
+const { initializePlugins } = await import("../../plugins/index.js");
 
 function plugin(id: string): LoadedPlugin {
   return {

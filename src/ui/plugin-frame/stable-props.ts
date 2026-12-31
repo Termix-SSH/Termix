@@ -51,14 +51,3 @@ export function useStableProps(
     return out;
   }, [props]);
 }
-
-/** A props signature for "did anything change", functions as one marker. */
-export function propsSignature(props: unknown): string | null {
-  try {
-    return JSON.stringify(props, (_key, value) =>
-      typeof value === "function" ? "[fn]" : value,
-    );
-  } catch {
-    return null;
-  }
-}

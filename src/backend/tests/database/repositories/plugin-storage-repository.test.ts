@@ -12,9 +12,7 @@ describe("PluginStorageRepository", () => {
     }
   });
 
-  async function createRepository(
-    onWrite?: () => void | Promise<void>,
-  ): Promise<PluginStorageRepository> {
+  async function createRepository(): Promise<PluginStorageRepository> {
     adapter = new TestSqliteDatabase();
     const context = await adapter.connect();
     await adapter.exec(`
@@ -24,7 +22,7 @@ describe("PluginStorageRepository", () => {
       VALUES ('plugin-b', 'Plugin B', '1.0.0', '{}');
     `);
 
-    return new PluginStorageRepository(context, onWrite);
+    return new PluginStorageRepository(context);
   }
 
   it("round-trips a value", async () => {
@@ -57,19 +55,13 @@ describe("PluginStorageRepository", () => {
   });
 
   it("deletes a key and reports whether a row changed", async () => {
-    let writes = 0;
-    const repo = await createRepository(() => {
-      writes += 1;
-    });
+    const repo = await createRepository();
 
     await repo.set("plugin-a", "k", "v");
-    expect(writes).toBe(1);
 
     expect(await repo.delete("plugin-a", "nope")).toBe(false);
-    expect(writes).toBe(1);
 
     expect(await repo.delete("plugin-a", "k")).toBe(true);
-    expect(writes).toBe(2);
     expect(await repo.get("plugin-a", "k")).toBeNull();
   });
 

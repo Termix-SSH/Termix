@@ -1,20 +1,20 @@
-import { and, desc, eq, inArray, lt, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, lt, ne, or, sql } from "drizzle-orm";
 import {
   operationApprovals,
   operationEvents,
   operationRuns,
 } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
-import { countValue, rowsAffected } from "./mutation-result.js";
+import { rowsAffected } from "./mutation-result.js";
 
 export type OperationRunRecord = typeof operationRuns.$inferSelect;
-export type NewOperationRunRecord = typeof operationRuns.$inferInsert;
+type NewOperationRunRecord = typeof operationRuns.$inferInsert;
 export type OperationApprovalRecord = typeof operationApprovals.$inferSelect;
-export type NewOperationApprovalRecord = typeof operationApprovals.$inferInsert;
-export type OperationEventRecord = typeof operationEvents.$inferSelect;
-export type NewOperationEventRecord = typeof operationEvents.$inferInsert;
+type NewOperationApprovalRecord = typeof operationApprovals.$inferInsert;
+type OperationEventRecord = typeof operationEvents.$inferSelect;
+type NewOperationEventRecord = typeof operationEvents.$inferInsert;
 
-export interface OperationRunFilters {
+interface OperationRunFilters {
   userId?: string;
   /** Rows also visible because the viewer owns the host. */
   orHostIds?: number[];
@@ -27,15 +27,14 @@ export interface OperationRunFilters {
 
 const MAX_PAGE = 200;
 
+/** Origin of plain job rows, see src/backend/jobs/history.ts. */
+const JOB_ORIGIN = JSON.stringify({ kind: "job" });
+
 export class OperationRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async insertRun(run: NewOperationRunRecord): Promise<void> {
     await this.context.drizzle.insert(operationRuns).values(run);
-    await this.onWrite?.();
   }
 
   async findRun(id: string): Promise<OperationRunRecord | null> {
@@ -45,6 +44,19 @@ export class OperationRepository {
       .where(eq(operationRuns.id, id))
       .limit(1);
     return rows[0] ?? null;
+  }
+
+  async findRuns(ids: string[]): Promise<OperationRunRecord[]> {
+    const rows: OperationRunRecord[] = [];
+    for (let i = 0; i < ids.length; i += 500) {
+      rows.push(
+        ...(await this.context.drizzle
+          .select()
+          .from(operationRuns)
+          .where(inArray(operationRuns.id, ids.slice(i, i + 500)))),
+      );
+    }
+    return rows;
   }
 
   async findByIdempotencyKey(
@@ -77,6 +89,7 @@ export class OperationRepository {
         : eq(operationRuns.userId, filters.userId)
       : undefined;
     const conditions = [
+      ne(operationRuns.origin, JOB_ORIGIN),
       owner,
       filters.hostId !== undefined
         ? eq(operationRuns.hostId, filters.hostId)
@@ -108,7 +121,6 @@ export class OperationRepository {
       .where(
         and(eq(operationRuns.id, id), eq(operationRuns.status, fromStatus)),
       );
-    await this.onWrite?.();
     return rowsAffected(result) > 0;
   }
 
@@ -123,13 +135,28 @@ export class OperationRepository {
         error: "The server stopped during this run. Check the host.",
       })
       .where(eq(operationRuns.status, "running"));
-    await this.onWrite?.();
     return rowsAffected(result);
+  }
+
+  /** Runs and jobs the last restart cut off, to tell their owners. */
+  async listInterrupted(finishedAt: string): Promise<OperationRunRecord[]> {
+    return this.context.drizzle
+      .select()
+      .from(operationRuns)
+      .where(
+        and(
+          eq(operationRuns.status, "interrupted"),
+          eq(operationRuns.finishedAt, finishedAt),
+          eq(operationRuns.dryRun, false),
+          ne(operationRuns.risk, "read"),
+        ),
+      )
+      .orderBy(desc(operationRuns.createdAt))
+      .limit(MAX_PAGE);
   }
 
   async insertApproval(approval: NewOperationApprovalRecord): Promise<void> {
     await this.context.drizzle.insert(operationApprovals).values(approval);
-    await this.onWrite?.();
   }
 
   async findApproval(id: string): Promise<OperationApprovalRecord | null> {
@@ -178,7 +205,6 @@ export class OperationRepository {
           eq(operationApprovals.status, "pending"),
         ),
       );
-    await this.onWrite?.();
     return rowsAffected(result) > 0;
   }
 
@@ -197,7 +223,6 @@ export class OperationRepository {
 
   async insertEvent(event: NewOperationEventRecord): Promise<void> {
     await this.context.drizzle.insert(operationEvents).values(event);
-    await this.onWrite?.();
   }
 
   async listEvents(
@@ -233,15 +258,7 @@ export class OperationRepository {
     const events = await this.context.drizzle
       .delete(operationEvents)
       .where(lt(operationEvents.createdAt, before));
-    await this.onWrite?.();
     return rowsAffected(runs) + rowsAffected(events);
-  }
-
-  async countRuns(): Promise<number> {
-    const rows = await this.context.drizzle
-      .select({ value: sql<number>`count(*)` })
-      .from(operationRuns);
-    return countValue(rows[0]?.value);
   }
 
   /** History outlives the account, but the name goes with it. */
@@ -250,6 +267,5 @@ export class OperationRepository {
       .update(operationRuns)
       .set({ username: "deleted user" })
       .where(eq(operationRuns.userId, userId));
-    await this.onWrite?.();
   }
 }

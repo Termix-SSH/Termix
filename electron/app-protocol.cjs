@@ -13,6 +13,7 @@ const APP_INDEX_URL = `${APP_ORIGIN}/index.html`;
 const APP_BLANK_PATH = "/__termix-blank.html";
 const APP_BLANK_URL = `${APP_ORIGIN}${APP_BLANK_PATH}`;
 
+/** @type {Record<string, string>} */
 const TYPES = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -43,6 +44,11 @@ const TYPES = {
 // These are the ones a meta tag cannot carry or that never change.
 const HTML_CSP = "object-src 'none'; base-uri 'self'; frame-ancestors 'none'";
 
+// Same text as APP_REPORT_ONLY_CSP in src/backend/http/security-headers.ts.
+const HTML_REPORT_ONLY_CSP =
+  "require-trusted-types-for 'script'; trusted-types default";
+
+/** @param {Pick<import("electron").Protocol, "registerSchemesAsPrivileged">} protocol */
 function registerAppScheme(protocol) {
   protocol.registerSchemesAsPrivileged([
     {
@@ -58,7 +64,10 @@ function registerAppScheme(protocol) {
   ]);
 }
 
-// Node gives custom schemes an opaque origin, so the parts are compared.
+/**
+ * Node gives custom schemes an opaque origin, so the parts are compared.
+ * @param {string} value
+ */
 function isAppUrl(value) {
   try {
     const url = new URL(value);
@@ -74,6 +83,10 @@ function isAppUrl(value) {
   }
 }
 
+/**
+ * @param {string} root
+ * @param {string} target
+ */
 function inside(root, target) {
   return target === root || target.startsWith(root + path.sep);
 }
@@ -81,6 +94,9 @@ function inside(root, target) {
 /**
  * The file under root an app:// URL names, or null. A path with no extension
  * that is not a file is a page route and gets index.html.
+ * @param {string} root
+ * @param {string} requestUrl
+ * @param {typeof import("fs")} [fsImpl]
  */
 function resolveAppFile(root, requestUrl, fsImpl = fs) {
   let url;
@@ -122,8 +138,10 @@ function resolveAppFile(root, requestUrl, fsImpl = fs) {
   return path.extname(rel) ? null : index;
 }
 
+/** @param {string} file */
 function headersFor(file) {
   const ext = path.extname(file).toLowerCase();
+  /** @type {Record<string, string>} */
   const headers = {
     "Content-Type": TYPES[ext] || "application/octet-stream",
     "X-Content-Type-Options": "nosniff",
@@ -131,13 +149,18 @@ function headersFor(file) {
   };
   if (ext === ".html") {
     headers["Content-Security-Policy"] = HTML_CSP;
+    headers["Content-Security-Policy-Report-Only"] = HTML_REPORT_ONLY_CSP;
     headers["Cache-Control"] = "no-cache";
   }
   return headers;
 }
 
+/**
+ * @param {string} root
+ * @param {typeof import("fs")} [fsImpl]
+ */
 function createAppHandler(root, fsImpl = fs) {
-  return async (request) => {
+  return async (/** @type {Request} */ request) => {
     if (request.method !== "GET" && request.method !== "HEAD") {
       return new Response("Method not allowed", { status: 405 });
     }
@@ -164,6 +187,10 @@ function createAppHandler(root, fsImpl = fs) {
   };
 }
 
+/**
+ * @param {Pick<import("electron").Session, "protocol">} ses
+ * @param {string} root
+ */
 function serveApp(ses, root) {
   ses.protocol.handle(APP_SCHEME, createAppHandler(root));
 }
@@ -175,6 +202,7 @@ module.exports = {
   APP_ORIGIN,
   APP_SCHEME,
   HTML_CSP,
+  HTML_REPORT_ONLY_CSP,
   createAppHandler,
   headersFor,
   isAppUrl,

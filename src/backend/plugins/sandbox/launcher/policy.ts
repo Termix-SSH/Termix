@@ -25,6 +25,7 @@ export const CORE_ONLY_ENV = new Set([
   "ENCRYPTION_KEY",
   "ENCRYPTION_KEY_PREVIOUS",
   "INTERNAL_AUTH_TOKEN",
+  "METRICS_TOKEN",
   "OIDC_SYSTEM_SECRET",
   "WEBAUTHN_SYSTEM_SECRET",
   "DB_FILE_KEY",
@@ -70,7 +71,7 @@ const FIXED_FLAGS = new Set([
   "--disable-sigusr1",
 ]);
 
-export interface SpawnCheck {
+interface SpawnCheck {
   ok: boolean;
   reason?: string;
 }
@@ -152,7 +153,7 @@ export function validateSpawn(
 }
 
 /** What the desktop's OS sandbox helper (termix-plugin-jail) enforces. */
-export interface JailPolicy {
+interface JailPolicy {
   name: string;
   read: string[];
   write: string[];

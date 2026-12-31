@@ -1,26 +1,26 @@
-/* eslint-disable react-hooks/exhaustive-deps */
-import { useCallback, useEffect, useState, type MutableRefObject } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import type { FontSizeId, ThemeId } from "@/types/ui-types";
 import { resetPermissionsCache } from "@/hooks/use-permissions";
-import { applyAccentColor, applyFontSize } from "@/lib/theme";
-import { useTheme } from "@/components/theme-provider";
+import { applyAccentColor, applyFontSize } from "@/theme/saved-choices";
+import { setUiFont } from "@/theme/ui-font";
+import { useTheme } from "@/look/use-theme";
+import { getUserInfo } from "@/api/auth-api";
 import {
-  getUserInfo,
   getUserPreferences,
   saveUserPreferences,
   type UserPreferences,
-} from "@/main-axios";
+} from "@/api/open-tabs-api";
 import { dbHealthMonitor } from "@/lib/db-health-monitor";
 import { isElectron } from "@/lib/electron";
 import { changeAppLanguage, consumeLoginLanguage } from "@/i18n/i18n";
 import {
-  MANAGE_REQUEST_EVENT,
   requestFromLegacyEvent,
   requestManage,
 } from "@/manage/manage-requests";
-import type { TabType } from "@/types/ui-types";
+import { deviceTimeZone, setDateFormatPrefs } from "@/lib/format";
+import { parseDateFormat } from "@/types/date-format";
 
 /** Keys a cloud-synced profile overwrites, snapshotted first so they can come back. */
 const SNAPSHOT_KEYS = [
@@ -28,6 +28,7 @@ const SNAPSHOT_KEYS = [
   "termix-font-size",
   "termix-ui-font",
   "i18nextLng",
+  "termix-date-format",
   "commandPaletteShortcutEnabled",
   "showHostTags",
   "hostTrayOnClick",
@@ -39,7 +40,7 @@ const SNAPSHOT_KEYS = [
 ];
 
 /** Applies a cloud-synced profile to this browser. */
-function applyCloudPreferences(
+export function applyCloudPreferences(
   prefs: UserPreferences,
   setTheme: (theme: ThemeId) => void,
   currentLanguage: string,
@@ -57,10 +58,19 @@ function applyCloudPreferences(
   const cloudTheme = prefs.themeId ?? prefs.theme;
   if (cloudTheme) setTheme(cloudTheme as ThemeId);
   if (prefs.fontSize) applyFontSize(prefs.fontSize as FontSizeId);
-  if (prefs.accentColor) {
-    localStorage.setItem("termix-accent", prefs.accentColor);
+  // The synced profile says the accent, also when it was cleared.
+  if (prefs.accentColor !== undefined) {
+    if (prefs.accentColor)
+      localStorage.setItem("termix-accent", prefs.accentColor);
+    else localStorage.removeItem("termix-accent");
     applyAccentColor(prefs.accentColor);
   }
+  // Same for the interface font. Empty means the theme's own, null means
+  // the profile never set one and this browser keeps what it has.
+  if (prefs.uiFont !== undefined && prefs.uiFont !== null) {
+    setUiFont(prefs.uiFont || null, true);
+  }
+  if (prefs.dateFormat) setDateFormatPrefs(parseDateFormat(prefs.dateFormat));
   const preferredLanguage = loginLanguage ?? prefs.language;
   if (preferredLanguage && preferredLanguage !== currentLanguage) {
     void changeAppLanguage(preferredLanguage);
@@ -113,6 +123,19 @@ function applyCloudPreferences(
 }
 
 /**
+ * Keeps the zone of the device in use in the profile, for dates in what the
+ * server sends. The person's own picks stay as they are.
+ */
+function reportTimeZone(prefs: UserPreferences) {
+  const saved = parseDateFormat(prefs.dateFormat);
+  const seenZone = deviceTimeZone();
+  if (saved.seenZone === seenZone) return;
+  void saveUserPreferences({
+    dateFormat: JSON.stringify({ ...saved, seenZone }),
+  }).catch(() => {});
+}
+
+/**
  * A desktop app with no linked account has nowhere to sync to, so a saved
  * "cloud" mode is stale there. It falls back to this device and is saved so.
  */
@@ -129,10 +152,8 @@ export async function resolveStorageMode(
 /** Who is signed in and what the shell does around the tabs: prefs, health, logout. */
 export function useShellLifecycle({
   onLogout,
-  openSingletonTabRef,
 }: {
   onLogout: (options?: { manual?: boolean }) => void;
-  openSingletonTabRef: MutableRefObject<(type: TabType) => string | undefined>;
 }) {
   const { t, i18n } = useTranslation();
   const { setTheme } = useTheme();
@@ -145,8 +166,8 @@ export function useShellLifecycle({
     () => !!document.fullscreenElement,
   );
 
-  // Anything that asks to add or edit a host, a credential or host defaults
-  // ends up in the Manage tab, whichever event it still speaks.
+  // Older events that ask to add or edit a host, a credential or host
+  // defaults become a request; the shell controller opens the right page.
   useEffect(() => {
     const names = [
       "host-manager:add-host",
@@ -160,12 +181,9 @@ export function useShellLifecycle({
       const request = requestFromLegacyEvent(e.type, (e as CustomEvent).detail);
       if (request) requestManage(request);
     };
-    const open = () => openSingletonTabRef.current("host-manager");
     for (const name of names) window.addEventListener(name, handler);
-    window.addEventListener(MANAGE_REQUEST_EVENT, open);
     return () => {
       for (const name of names) window.removeEventListener(name, handler);
-      window.removeEventListener(MANAGE_REQUEST_EVENT, open);
     };
   }, []);
 
@@ -191,7 +209,7 @@ export function useShellLifecycle({
     } catch {
       toast.error(t("nav.fullscreenFailed"));
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     const handleFullscreenChange = () => {
@@ -237,7 +255,7 @@ export function useShellLifecycle({
 
     const handleRestored = () => {
       toast.dismiss("db-connection-degraded");
-      toast.success(t("common.backendReconnected"), { duration: 3000 });
+      toast.success(t("common.backendReconnected"), { duration: 8000 });
     };
 
     dbHealthMonitor.on("database-connection-degraded", handleDegraded);
@@ -258,12 +276,14 @@ export function useShellLifecycle({
       .then((prefs) => {
         const loginLanguage = consumeLoginLanguage();
         setUserPrefs(prefs);
+        reportTimeZone(prefs);
         if (prefs.storageMode === "cloud") {
           applyCloudPreferences(prefs, setTheme, i18n.language, loginLanguage);
         }
       })
       .catch(() => {})
       .finally(() => setUserPrefsLoaded(true));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- preferences load once, at sign in
   }, []);
 
   return {

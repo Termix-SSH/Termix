@@ -132,7 +132,7 @@ function passesThrough(value: object): boolean {
   );
 }
 
-export interface EncodeOptions {
+interface EncodeOptions {
   /** Makes a function callable from the other side. */
   exportFn: (fn: (...args: never[]) => unknown) => WireFn;
   /** Sends another object in place of this one, or undefined to keep it. */
@@ -191,7 +191,7 @@ export function encode(value: unknown, options: EncodeOptions): unknown {
   return walk(value, 0);
 }
 
-export interface DecodeOptions {
+interface DecodeOptions {
   importFn: (ref: WireFn) => (...args: unknown[]) => Promise<unknown>;
   icon?: (ref: WireIcon) => unknown;
   component?: (ref: WireComponent) => unknown;

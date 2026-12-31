@@ -15,10 +15,10 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { sql } from "drizzle-orm";
-import { pluginLogger } from "../utils/logger.js";
+import { pluginLogger } from "../logging/logger.js";
 import type { DatabaseDialect } from "../database/db/dialect.js";
-import { LEGACY_TABLE_OWNERS } from "@termix-ssh/plugin-sdk/db";
+import { LEGACY_TABLE_OWNERS, tablePrefix } from "@termix-ssh/plugin-sdk/db";
+import { checkPluginMigration } from "./sandbox/sql-guard.js";
 import {
   collectOwnedIndexes,
   findUnownedTableWrites,
@@ -148,7 +148,33 @@ export function assertOwnedTables(
   }
 }
 
-export interface AppliedMigration {
+/**
+ * Checks a plugin's migration statement by statement, as its database reads
+ * it. Everything it writes or fills a table from is the plugin's own, and no
+ * table of it shows rows of another one. The last also holds for migrations
+ * that ran before this was checked.
+ */
+function assertOwnStatements(
+  pluginId: string,
+  migration: PluginMigration,
+  dialect: DatabaseDialect,
+  applied: boolean,
+  ownedIndexes: ReadonlySet<string>,
+): void {
+  const prefix = tablePrefix(pluginId);
+  const own = { has: (name: string) => name.startsWith(prefix) };
+  for (const statement of splitStatements(migration.sql)) {
+    const verdict = checkPluginMigration(statement, own, dialect, applied);
+    if (!verdict.ok) {
+      throw new Error(
+        `Plugin "${pluginId}" migration ${migration.id} refused: ${verdict.reason}`,
+      );
+    }
+    if (!applied) assertOwnedTables(pluginId, verdict.plain, { ownedIndexes });
+  }
+}
+
+interface AppliedMigration {
   migrationId: string;
   checksum: string;
 }
@@ -183,7 +209,40 @@ export async function applyPluginMigrations(
   runner: MigrationRunner | AtomicMigrationRunner,
   options: { bundled?: boolean } = {},
 ): Promise<string[]> {
-  const migrations = readMigrations(pluginDir, runner.dialect);
+  return applyMigrationList(
+    pluginId,
+    readMigrations(pluginDir, runner.dialect),
+    runner,
+    options,
+  );
+}
+
+/** Builds migrations from SQL held in code, the way readMigrations would. */
+export function migrationsFromSource(
+  entries: ReadonlyArray<{ id: string; sql: string }>,
+): PluginMigration[] {
+  return entries
+    .map((entry) => {
+      const match = FILE_PATTERN.exec(`${entry.id}.sql`);
+      if (!match) throw new Error(`Bad migration id "${entry.id}"`);
+      return {
+        id: entry.id,
+        sequence: Number(match[1]),
+        file: `${entry.id}.sql`,
+        sql: entry.sql,
+        checksum: checksum(entry.sql),
+      };
+    })
+    .sort((a, b) => a.sequence - b.sequence);
+}
+
+/** Applies a list of migrations, recording each the same way. */
+export async function applyMigrationList(
+  pluginId: string,
+  migrations: PluginMigration[],
+  runner: MigrationRunner | AtomicMigrationRunner,
+  options: { bundled?: boolean } = {},
+): Promise<string[]> {
   if (migrations.length === 0) return [];
 
   const prepare = (rows: AppliedMigration[]) => {
@@ -195,11 +254,22 @@ export async function applyPluginMigrations(
         throw new PluginMigrationChecksumError(pluginId, migration.id);
       return false;
     });
-    if (!pending.length) return [];
     const ownedIndexes = collectOwnedIndexes(
       pluginId,
       migrations.map((m) => m.sql),
     );
+    if (!options.bundled) {
+      for (const migration of migrations) {
+        assertOwnStatements(
+          pluginId,
+          migration,
+          runner.dialect,
+          applied.has(migration.id),
+          ownedIndexes,
+        );
+      }
+    }
+    if (!pending.length) return [];
     return pending.map((migration) => {
       assertOwnedTables(pluginId, migration.sql, { ...options, ownedIndexes });
       return { ...migration, statements: splitStatements(migration.sql) };
@@ -224,33 +294,4 @@ export async function applyPluginMigrations(
     );
   }
   return ids;
-}
-
-/**
- * Renames a legacy core table into a plugin's namespace, or creates it fresh.
- *
- * Adoption is how a feature keeps its data when it moves out of core. The
- * table is renamed rather than copied so nothing is duplicated and nothing has
- * to be migrated row by row.
- */
-export function adoptLegacyTableSql(
-  dialect: DatabaseDialect,
-  legacyName: string,
-  newName: string,
-): string {
-  if (dialect === "mysql") {
-    return `RENAME TABLE \`${legacyName}\` TO \`${newName}\`;`;
-  }
-  return `ALTER TABLE "${legacyName}" RENAME TO "${newName}";`;
-}
-
-/** Whether a table exists, asked in the dialect's own catalog. */
-export function tableExistsSql(dialect: DatabaseDialect, table: string) {
-  if (dialect === "sqlite") {
-    return sql`SELECT name FROM sqlite_master WHERE type = 'table' AND name = ${table}`;
-  }
-  if (dialect === "postgres") {
-    return sql`SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema() AND table_name = ${table}`;
-  }
-  return sql`SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ${table}`;
 }

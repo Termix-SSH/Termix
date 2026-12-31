@@ -11,8 +11,6 @@ export {
   validateManifest,
   parseManifest,
   SUPPORTED_PLUGIN_API_VERSION,
-  PLUGIN_API_VERSION,
-  isApiCompatible,
   isTermixCompatible,
   SYSTEM_ROLE_NAMES,
   RESERVED_PERMISSION_PREFIXES,
@@ -27,25 +25,7 @@ export {
 export type {
   PluginManifest,
   PluginEnvVar,
-  PluginAuthor,
-  PluginEngine,
-  PluginContributions,
-  PluginTabContribution,
-  PluginActionContribution,
-  PluginActionSlot,
   PluginPermissionContribution,
-  SystemRoleName,
-  PluginServiceProvide,
   PluginServiceRequire,
-  PluginSecretProvide,
   PluginSecretRequire,
-  HostCapabilityContribution,
-  ActionContributionKind,
-  ParsedManifest,
 } from "@termix-ssh/plugin-sdk/manifest";
-
-export type {
-  Capability,
-  CapabilityInfo,
-  CapabilityRisk,
-} from "@termix-ssh/plugin-sdk/capabilities";

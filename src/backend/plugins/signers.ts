@@ -4,9 +4,10 @@
  * the same as a stolen key being used, so it is always worth a look.
  */
 
-import type { LoadedPlugin } from "./loader.js";
-import { pluginLogger } from "../utils/logger.js";
+import type { LoadedPlugin } from "./loaded.js";
+import { pluginLogger } from "../logging/logger.js";
 import { COMMUNITY_PLUGIN_KEYS, TRUSTED_PLUGIN_KEYS } from "./trust.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 const SIGNERS_KEY = "plugin_signers";
 
@@ -14,12 +15,12 @@ const PRE_CHAIN = new Set(
   [...TRUSTED_PLUGIN_KEYS, ...COMMUNITY_PLUGIN_KEYS].map((key) => key.id),
 );
 
-export interface Signer {
+interface Signer {
   key: string;
   tier: string;
 }
 
-export interface SignerChange {
+interface SignerChange {
   id: string;
   name: string;
   version: string;
@@ -112,9 +113,7 @@ export async function noteSignerChanges(
     }
   } catch (error) {
     pluginLogger.warn(
-      `Could not check plugin signing keys: ${
-        error instanceof Error ? error.message : String(error)
-      }`,
+      `Could not check plugin signing keys: ${getErrorMessage(error)}`,
       { operation: "plugin_trust" },
     );
   }

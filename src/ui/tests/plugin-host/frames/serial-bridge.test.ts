@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PluginSummary } from "@/api/plugins-api";
 
-vi.mock("@/auth/StepUpPrompt", () => ({ requestStepUp: vi.fn() }));
+vi.mock("@/auth/step-up", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  requestStepUp: vi.fn(),
+}));
 
 import {
   connectFrame,
@@ -11,10 +14,7 @@ import {
   parseSerialOptions,
   resetSerialBridge,
 } from "@/plugin-host/frames/serial-bridge";
-import {
-  resetPluginStore,
-  setPluginSummaries,
-} from "@/plugin-host/plugin-store";
+import { resetPluginStore, setPluginSummaries } from "@/registry/plugin-store";
 import { FRAME_CHANNEL } from "@/plugin-frame/protocol";
 
 const summary = (id: string, capabilities: string[]): PluginSummary =>

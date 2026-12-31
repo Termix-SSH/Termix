@@ -9,7 +9,7 @@ import {
   parseUpgradable,
   execCommand,
   decodeCommandOutput,
-} from "@termix-ssh/plugin-sdk/host-commands";
+} from "../../hosts/commands.js";
 
 describe("parsePlatformProbe", () => {
   it("prefers dnf over yum when both are present", () => {

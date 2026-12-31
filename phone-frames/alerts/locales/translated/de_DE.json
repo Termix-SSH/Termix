@@ -1,0 +1,236 @@
+{
+  "nav": {
+    "alerts": "Warnungen"
+  },
+  "permissions": {
+    "use": {
+      "title": "Warnungen verwenden",
+      "description": "Erhalte Warnungen im Posteingang und sende sie an deine eigenen Kanäle."
+    }
+  },
+  "settings": {
+    "group": {
+      "general": "Allgemein",
+      "email": "E-Mail",
+      "mobile": "Mobile-App"
+    },
+    "mobileHint": "Ein Telefon, das mit der Termix-App verknüpft ist. Schalten Sie es aus oder ändern Sie, welche Benachrichtigungen es in den Einstellungen der App erhält.",
+    "admin": {
+      "announcements": {
+        "label": "Termix-Ankündigungen",
+        "description": "Zeige Neuigkeiten vom Termix-Team, wie Sicherheitshinweise und Releases, im Posteingang aller Benutzer."
+      },
+      "retentionDays": {
+        "label": "Warnungen aufbewahren (Tage)",
+        "description": "Ältere Warnungen werden aus allen Posteingängen entfernt."
+      },
+      "smtpHost": {
+        "label": "SMTP-Server",
+        "description": "Erforderlich für E-Mail-Kanäle. Leer lassen, um E-Mail zu deaktivieren.",
+        "placeholder": "smtp.beispiel.de"
+      },
+      "smtpPort": {
+        "label": "SMTP-Port",
+        "description": "Normalerweise 587 mit STARTTLS oder 465 mit TLS."
+      },
+      "smtpSecure": {
+        "label": "TLS von Anfang an verwenden",
+        "description": "Für Port 465 aktivieren. Für 587 deaktivieren, da dieser automatisch auf TLS aktualisiert."
+      },
+      "smtpUser": {
+        "label": "SMTP-Benutzername",
+        "description": "Leer lassen, wenn der Server keine Anmeldung benötigt."
+      },
+      "smtpPassword": {
+        "label": "SMTP-Passwort",
+        "description": "Verschlüsselt gespeichert."
+      },
+      "smtpFrom": {
+        "label": "Absenderadresse",
+        "description": "Die Adresse, von der Warnungen gesendet werden.",
+        "placeholder": "Termix <warnungen@beispiel.de>"
+      }
+    },
+    "user": {
+      "popups": {
+        "label": "Warnungs-Popups",
+        "description": "Welche neuen Warnungen als Popup angezeigt werden, während du Termix nutzt. Sie landen immer im Posteingang.",
+        "all": "Alle Warnungen",
+        "warning": "Warnungen und kritisch",
+        "critical": "Nur kritisch",
+        "off": "Keine"
+      },
+      "alwaysShowActions": {
+        "label": "Buttons immer anzeigen",
+        "description": "Halte die Buttons unter jeder Warnung, jedem Kanal und jeder Regel sichtbar. Deaktivieren, um sie nur beim Hover anzuzeigen."
+      }
+    }
+  },
+  "sections": {
+    "inbox": "Posteingang",
+    "channels": "Kanäle",
+    "rules": "Lieferregeln"
+  },
+  "severity": {
+    "info": "Info",
+    "success": "Erfolg",
+    "warning": "Warnung",
+    "critical": "Kritisch"
+  },
+  "inbox": {
+    "sourceTermix": "Termix",
+    "openLink": "Öffnen",
+    "view": "Anzeigen",
+    "viewInInbox": "Im Posteingang anzeigen",
+    "close": "Schließen",
+    "unread": "Ungelesen",
+    "deliveryFailed_one": "{{count}} Kanal fehlgeschlagen",
+    "deliveryFailed_other": "{{count}} Kanäle fehlgeschlagen",
+    "markRead": "Als gelesen markieren",
+    "markUnread": "Als ungelesen markieren",
+    "markAllRead": "Alle als gelesen markieren",
+    "delete": "Löschen",
+    "clearRead": "Gelesene Warnungen löschen",
+    "cleared_one": "{{count}} Warnung gelöscht",
+    "cleared_other": "{{count}} Warnungen gelöscht",
+    "filterAll": "Alle",
+    "filterUnread": "Ungelesen",
+    "anySeverity": "Alle Schweregrade",
+    "anySource": "Alle Quellen",
+    "openAll": "In einem Tab öffnen",
+    "empty": "Noch keine Warnungen.",
+    "emptyUnread": "Du bist auf dem neuesten Stand.",
+    "loadMore": "Mehr laden",
+    "deleteConfirm": "Warnung {{title}} löschen?",
+    "clearReadConfirm": "Alle gelesenen Warnungen löschen?",
+    "search": "Warnungen durchsuchen",
+    "noMatches": "Keine Warnungen entsprechen Ihrer Suche."
+  },
+  "channels": {
+    "intro": "Kanäle sind der Ort, an den Warnungen außerhalb von Termix gesendet werden können. Zustellregeln bestimmen, welche Warnungen sie verwenden.",
+    "add": "Kanal hinzufügen",
+    "edit": "Kanal bearbeiten",
+    "test": "Test senden",
+    "testSent": "Testwarnung gesendet",
+    "testFailed": "Test fehlgeschlagen: {{error}}",
+    "deleteConfirm": "Kanal \"{{name}}\" löschen?",
+    "deleted": "Kanal gelöscht",
+    "empty": "Noch keine Kanäle.",
+    "enabled": "Aktiviert",
+    "needsSave": "Dieser Kanal muss erneut geöffnet und gespeichert werden, bevor er senden kann.",
+    "name": "Name",
+    "nameRequired": "Name ist erforderlich",
+    "type": "Typ",
+    "types": {
+      "webhook": "Webhook",
+      "ntfy": "ntfy",
+      "discord": "Discord",
+      "telegram": "Telegram",
+      "slack": "Slack",
+      "teams": "Teams",
+      "gotify": "Gotify",
+      "pushover": "Pushover",
+      "matrix": "Matrix",
+      "email": "E-Mail"
+    },
+    "emailUnavailable": "E-Mail benötigt einen SMTP-Server, den ein Administrator in den Warnungseinstellungen einrichtet.",
+    "webhookUrl": "URL",
+    "webhookHint": "Erhält für jede Warnung einen JSON-Body.",
+    "method": "Methode",
+    "headers": "Header",
+    "headersHint": "Einer pro Zeile, z. B. Name: Wert. Ein gespeicherter Wert wird ausgeblendet; lassen Sie das Feld leer, um ihn beizubehalten.",
+    "savedKeep": "Gespeichert. Leer lassen, um beizubehalten.",
+    "savedUrl": "Gespeichert für {{origin}}. Leer lassen, um beizubehalten.",
+    "bodyTemplate": "Nachrichtentext-Vorlage (optional)",
+    "bodyTemplateHint": "Ihr eigener JSON-Nachrichtentext, für Dienste wie Mattermost. Werte in Anführungszeichen setzen: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Leer sendet den Standard-Nachrichtentext.",
+    "telegramToken": "Bot-Token",
+    "telegramTokenHint": "Erstellen Sie einen Bot mit BotFather in Telegram und fügen Sie das von ihm erhaltene Token ein.",
+    "telegramChat": "Chat-ID",
+    "telegramChatHint": "Der Chat, die Gruppe oder der Kanal, in dem gepostet werden soll, z. B. -1001234567890 oder @mychannel. Fügen Sie den Bot zuerst hinzu.",
+    "ntfyServer": "Server-URL",
+    "ntfyTopic": "Thema",
+    "ntfyToken": "Zugriffstoken (optional)",
+    "slackUrl": "Slack-Webhook-URL",
+    "slackHint": "Fügen Sie Ihrer Slack-Arbeitsbereich eine „Incoming Webhooks“-App hinzu und wählen Sie einen Kanal aus.",
+    "teamsUrl": "Teams-Workflow-URL",
+    "teamsHint": "Fügen Sie im Teams-Kanal den Workflow „Nachricht in einen Kanal posten, wenn eine Webhook-Anfrage empfangen wird“ hinzu und fügen Sie dessen URL ein.",
+    "gotifyServer": "Server-URL",
+    "gotifyToken": "App-Token",
+    "gotifyTokenHint": "Erstellen Sie unter Apps in Gotify eine App und fügen Sie deren Token ein.",
+    "pushoverToken": "Anwendungstoken",
+    "pushoverTokenHint": "Erstellen Sie auf pushover.net eine Anwendung und fügen Sie deren API-Token ein.",
+    "pushoverUser": "Benutzer- oder Gruppen-Schlüssel",
+    "pushoverUserHint": "Wird auf Ihrem pushover.net-Dashboard angezeigt.",
+    "matrixServer": "Homeserver-URL",
+    "matrixRoom": "Raum-ID",
+    "matrixRoomHint": "Raumeinstellungen, Erweitert, z. B. !abcdef:matrix.org. Laden Sie zuerst das Bot-Konto in den Raum ein.",
+    "matrixToken": "Zugriffstoken",
+    "matrixTokenHint": "Das Zugriffstoken des Kontos, das die Beiträge veröffentlicht. Verwenden Sie ein separates Bot-Konto.",
+    "discordUrl": "Discord-Webhook-URL",
+    "discordHint": "Aus den Kanaleinstellungen in Discord unter Integrationen.",
+    "discordUsername": "Anzeigename (optional)",
+    "discordAvatar": "Avatar-URL (optional)",
+    "emailTo": "Senden an",
+    "emailHint": "Trennen Sie mehrere Adressen mit Kommas.",
+    "privateNetwork": "Private Netzwerkadresse zulassen",
+    "privateNetworkHint": "Funktioniert nur für Hosts, die ein Administrator in der Liste der privaten Endpunkte erlaubt hat."
+  },
+  "rules": {
+    "intro": "Eine Zustellregel sendet passende Warnungen an Ihre Kanäle. Warnungen bleiben immer auch im Posteingang.",
+    "add": "Regel hinzufügen",
+    "edit": "Regel bearbeiten",
+    "empty": "Noch keine Regeln, daher erscheinen Warnungen nur im Posteingang.",
+    "needChannel": "Fügen Sie zuerst einen Kanal hinzu.",
+    "enabled": "Aktiviert",
+    "name": "Name",
+    "nameRequired": "Name ist erforderlich",
+    "match": "Zu sendende Warnungen",
+    "matchHint": "* für alles, automations.* für alles von Automatisierungen oder eine genaue Art.",
+    "minSeverity": "Mindestens",
+    "channels": "Senden an",
+    "channelRequired": "Wählen Sie mindestens einen Kanal aus",
+    "deleteConfirm": "Regel \"{{name}}\" löschen?",
+    "everything": "Alles",
+    "summary": "{{match}}, {{severity}} oder höher, an {{channels}}"
+  },
+  "actions": {
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "delete": "Löschen"
+  },
+  "widget": {
+    "name": "Warnungsfeed",
+    "description": "Ihre neuesten Warnungen mit einer schnellen Möglichkeit, sie als gelesen zu markieren",
+    "maxItems": "Max. Elemente",
+    "showRead": "Gelesene Warnungen anzeigen",
+    "allClear": "Alles klar",
+    "loading": "Wird geladen..."
+  },
+  "plugin": {
+    "name": "Warnungen",
+    "description": "Ein Posteingang für alle Warnungen in Termix mit Zustellung an Webhooks, ntfy, Discord und E-Mail."
+  },
+  "alertSettings": {
+    "title": "Warnungseinstellungen",
+    "display": "Anzeige"
+  },
+  "card": {
+    "title": "Warnungen",
+    "denied": "Sie können keine Warnungen anzeigen."
+  },
+  "operations": {
+    "unread": {
+      "title": "Ungelesene Warnungen"
+    },
+    "send": {
+      "title": "Warnung an mich senden",
+      "alertTitle": "Titel",
+      "body": "Nachricht",
+      "severity": "Schweregrad",
+      "info": "Info",
+      "success": "Erfolg",
+      "warning": "Warnung",
+      "critical": "Kritisch"
+    }
+  }
+}

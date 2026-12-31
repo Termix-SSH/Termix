@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OperationAction } from "@termix-ssh/plugin-sdk/operations";
+import type { OperationAction } from "../../plugins/sdk/operations.js";
 
 const state = vi.hoisted(() => ({
   permissions: new Set<string>(),
@@ -26,7 +26,7 @@ const state = vi.hoisted(() => ({
   events: [] as Record<string, unknown>[],
 }));
 
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   pluginLogger: {
     warn: vi.fn(),
     info: vi.fn(),
@@ -34,17 +34,17 @@ vi.mock("../../utils/logger.js", () => ({
     debug: vi.fn(),
   },
 }));
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: async (entry: Record<string, unknown>) => {
     state.audits.push(entry);
   },
 }));
-vi.mock("../../utils/system-secret-crypto.js", () => ({
+vi.mock("../../crypto/system-secret-crypto.js", () => ({
   encryptSystemSecret: async (text: string) => `sealed:${text}`,
   decryptSystemSecret: async (text: string) => text.slice("sealed:".length),
   isSystemEncrypted: (text: string) => text.startsWith("sealed:"),
 }));
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       hasPermission: async (userId: string, permission: string) =>
@@ -70,8 +70,8 @@ vi.mock("../../plugins/manifest.js", () => ({
   qualifyPermission: (pluginId: string, name: string) =>
     name.startsWith(`${pluginId}.`) ? name : `${pluginId}.${name}`,
 }));
-vi.mock("../../plugins/index.js", () => ({
-  getPluginRuntime: () => ({ loader: { get: () => state.plugin } }),
+vi.mock("../../plugins/loaded.js", () => ({
+  loadedPlugins: () => ({ get: () => state.plugin }),
 }));
 vi.mock("../../plugins/host-status-provider.js", () => ({
   hostStatus: { get: () => null },

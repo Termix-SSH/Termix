@@ -6,14 +6,15 @@
  * run, since skipping a safety rule is worse than a refused action.
  */
 
-import type { OperationRisk } from "@termix-ssh/plugin-sdk/operations";
-import { riskRank } from "@termix-ssh/plugin-sdk/operations";
+import type { OperationRisk } from "../plugins/sdk/operations.js";
+import { riskRank } from "../plugins/sdk/operations.js";
 import { hasCapability } from "../plugins/permissions.js";
-import { pluginLogger } from "../utils/logger.js";
+import { pluginLogger } from "../logging/logger.js";
 import type { ActorOrigin } from "../plugins/actor.js";
 import type { PluginManifest } from "../plugins/manifest.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
-export interface ApprovalPolicyInput {
+interface ApprovalPolicyInput {
   actionId: string;
   pluginId: string;
   /** What the plugin declared. */
@@ -35,7 +36,7 @@ export interface ApprovalDecision {
   expiresInMinutes?: number;
 }
 
-export type ApprovalPolicyProvider = (
+type ApprovalPolicyProvider = (
   input: ApprovalPolicyInput,
 ) =>
   | ApprovalDecision
@@ -114,7 +115,7 @@ export async function evaluateApproval(
       pluginLogger.warn("Approval rule failed, refusing the run", {
         operation: "operation_approval",
         pluginId: entry.pluginId,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
       return {
         decision: "deny",

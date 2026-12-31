@@ -55,14 +55,3 @@ export function writeFrameStorage(
     // Full or private mode; the frame keeps its copy for this session.
   }
 }
-
-/** Drops a plugin's stored values, when its data is deleted. */
-export function clearFrameStorage(pluginId: string): void {
-  try {
-    for (const name of Object.keys(readFrameStorage(pluginId))) {
-      localStorage.removeItem(`${prefixOf(pluginId)}${name}`);
-    }
-  } catch {
-    // Nothing to clear.
-  }
-}

@@ -1,9 +1,6 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-
-type TrayNoticeBridge = {
-  setTrayNoticeText?: (text: { title: string; body: string }) => void;
-};
+import { desktopBridge } from "@/lib/desktop-bridge";
 
 /**
  * Desktop only: hands the main process the translated text it shows the
@@ -13,8 +10,7 @@ export function DesktopTrayNotice() {
   const { t, i18n } = useTranslation();
 
   useEffect(() => {
-    const bridge = window.electronAPI as TrayNoticeBridge | undefined;
-    bridge?.setTrayNoticeText?.({
+    desktopBridge()?.setTrayNoticeText?.({
       title: t("desktopTray.noticeTitle"),
       body: t("desktopTray.noticeBody"),
     });

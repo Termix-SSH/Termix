@@ -1,4 +1,5 @@
-import { databaseLogger } from "../../utils/logger.js";
+import { databaseLogger } from "../../logging/logger.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 /**
  * Indexes for the columns the app filters, joins and sorts on.
@@ -14,7 +15,7 @@ import { databaseLogger } from "../../utils/logger.js";
  * range/sort column second, so the same index serves both the filter and the
  * ORDER BY.
  */
-export interface PerformanceIndex {
+interface PerformanceIndex {
   name: string;
   table: string;
   columns: string;
@@ -78,6 +79,11 @@ export const PERFORMANCE_INDEXES: PerformanceIndex[] = [
     table: "trusted_devices",
     columns: "user_id",
   },
+  {
+    name: "idx_login_history_user_id",
+    table: "login_history",
+    columns: "user_id",
+  },
   { name: "idx_api_keys_user_id", table: "api_keys", columns: "user_id" },
 
   // Credentials and folders.
@@ -110,7 +116,7 @@ interface IndexableDatabase {
   exec(sql: string): unknown;
 }
 
-export interface IndexCreationSummary {
+interface IndexCreationSummary {
   created: number;
   skipped: number;
   failed: number;
@@ -137,7 +143,7 @@ export function createPerformanceIndexes(
       );
       summary.created++;
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = getErrorMessage(error);
       // A missing table or column means this install does not have that
       // feature's schema; nothing to index and nothing to warn loudly about.
       if (/no such table|no such column/i.test(message)) {

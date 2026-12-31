@@ -19,10 +19,6 @@ on:
 
 permissions: {}
 
-concurrency:
-  group: hostile-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   changes:
     runs-on: ubuntu-24.04
@@ -48,7 +44,7 @@ jobs:
             echo "run=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          if git diff --name-only "$BASE" "$HEAD" | grep -qE '^(src/backend/plugins/|src/backend/http/|src/ui/plugin-host/|src/ui/plugin-frame/|packages/plugin-sdk/|electron/|docker/|scripts/hostile/|\.github/workflows/hostile\.yml$)'; then
+          if git diff --name-only "$BASE" "$HEAD" | grep -qE '^(src/backend/plugins/|src/backend/http/|src/ui/plugin-host/|src/ui/plugin-frame/|packages/plugin-sdk/|packages/plugin-kit/|electron/|docker/|scripts/hostile/|\.github/workflows/hostile\.yml$)'; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
@@ -58,6 +54,10 @@ jobs:
     name: Hostile plugins (${{ matrix.mode }})
     needs: changes
     if: needs.changes.outputs.run == 'true'
+    # On the job, so a push that needs no run never cancels one that does.
+    concurrency:
+      group: hostile-run-${{ matrix.mode }}-${{ github.ref }}
+      cancel-in-progress: true
     strategy:
       fail-fast: false
       matrix:
@@ -92,7 +92,7 @@ jobs:
         run: node scripts/budgets/stage-plugins.mjs "$RUNNER_TEMP/plugins" --jobs 6
 
       - name: Build every plugin
-        run: node scripts/build-plugins.cjs --profile none --local "$RUNNER_TEMP/plugins"
+        run: node scripts/build-plugins.cjs --local "$RUNNER_TEMP/plugins"
 
       - name: Stage them with the hostile fixtures
         run: node scripts/hostile/run.mjs --stage dist/plugins --local-plugins "$RUNNER_TEMP/plugins"
@@ -125,7 +125,6 @@ jobs:
             --load \
             --provenance=false \
             --sbom=false \
-            --build-arg PLUGIN_PROFILE=none \
             -t termix-hostile \
             -f docker/Dockerfile .
 

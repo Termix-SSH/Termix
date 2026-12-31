@@ -12,7 +12,7 @@
  * host's own.
  */
 
-import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
+import type { PluginManifest } from "../../plugins/sdk/manifest.js";
 import {
   createCurrentHostDefaultsRepository,
   createCurrentPluginSettingsRepository,
@@ -27,10 +27,10 @@ import {
   type HostDefaultsLevel,
   type ResolvedHostDefault,
 } from "../../../types/host-defaults.js";
-import { hostSettingsPlugins } from "../../database/routes/host-plugin-settings.js";
+import { syncedRowsChanged } from "../../sync/changed.js";
+import { hostSettingsPlugins } from "../host-settings-plugins.js";
 import { notifySettingChange } from "../../plugins/settings.js";
-import { databaseLogger } from "../../utils/logger.js";
-import { DatabaseSaveTrigger } from "../../utils/database-save-trigger.js";
+import { databaseLogger } from "../../logging/logger.js";
 import {
   buildCatalog,
   catalogNamespaces,
@@ -55,6 +55,7 @@ import {
   type HostLevels,
   type HostPlacement,
 } from "./resolve.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 export interface HostDefaultsTarget {
   hostIds?: number[];
@@ -63,7 +64,7 @@ export interface HostDefaultsTarget {
 }
 
 /** A level change that has not been saved yet, for a preview. */
-export interface LevelOverlay {
+interface LevelOverlay {
   level: HostDefaultsLevel;
   userId?: string;
   folderId?: number;
@@ -71,7 +72,7 @@ export interface LevelOverlay {
   unset: Set<string>;
 }
 
-export interface MaterializeOptions {
+interface MaterializeOptions {
   /** Only these keys are rewritten. Classification still covers every key. */
   keys?: Set<string>;
   dryRun?: boolean;
@@ -82,7 +83,7 @@ export interface MaterializeResult {
   changedHostIds: number[];
 }
 
-export interface PluginWrite {
+interface PluginWrite {
   hostId: number;
   pluginId: string;
   key: string;
@@ -90,7 +91,7 @@ export interface PluginWrite {
   value: unknown;
 }
 
-export interface HostPlan {
+interface HostPlan {
   columns: Record<string, unknown>;
   pluginWrites: PluginWrite[];
   overrides: DefaultOverrides;
@@ -109,7 +110,7 @@ function decode(raw: string | null | undefined): unknown {
   }
 }
 
-export function currentPluginValue(
+function currentPluginValue(
   info: DefaultKeyInfo,
   rows: PluginRows | undefined,
 ): unknown {
@@ -117,7 +118,7 @@ export function currentPluginValue(
   return info.normalize(row ? decode(row.value) : undefined);
 }
 
-export function applyOverlay(
+function applyOverlay(
   index: DefaultsIndex,
   overlay: LevelOverlay | undefined,
 ): DefaultsIndex {
@@ -168,7 +169,7 @@ export function resolveForHost(
  * Plans one host: which namespaces get classified, and what each inheriting
  * key has to be rewritten to. Pure, apart from the catalog it is handed.
  */
-export function planHost(
+function planHost(
   row: HostRow,
   levels: HostLevels,
   catalog: DefaultsCatalog,
@@ -179,13 +180,6 @@ export function planHost(
   const overrides: DefaultOverrides = { ...(stored ?? {}) };
   let overridesChanged = stored === null;
 
-  const byNamespace = new Map<string, DefaultKeyInfo[]>();
-  for (const info of catalog.values()) {
-    const list = byNamespace.get(info.namespace);
-    if (list) list.push(info);
-    else byNamespace.set(info.namespace, [info]);
-  }
-
   const current = (info: DefaultKeyInfo) =>
     info.namespace === CORE_NAMESPACE
       ? readCoreDefault(info.key, row as unknown as Record<string, unknown>)
@@ -193,7 +187,8 @@ export function planHost(
 
   for (const namespace of catalogNamespaces(catalog)) {
     if (overrides[namespace]) continue;
-    overrides[namespace] = (byNamespace.get(namespace) ?? [])
+    overrides[namespace] = [...catalog.values()]
+      .filter((info) => info.namespace === namespace)
       .filter((info) =>
         isOwnValue(info, current(info), resolveForHost(info, levels, row.id)),
       )
@@ -258,7 +253,7 @@ export function currentCatalog(): {
   return { manifests, catalog: buildCatalog(manifests) };
 }
 
-export async function loadPluginRows(
+async function loadPluginRows(
   hostIds: number[],
 ): Promise<Map<number, PluginRows>> {
   const result = new Map<number, PluginRows>();
@@ -301,12 +296,7 @@ async function afterHostsChanged(
   changed: Array<{ row: HostRow; plan: HostPlan }>,
 ): Promise<void> {
   if (changed.length === 0) return;
-  try {
-    const { markChanged } = await import("../../sync/server/feed.js");
-    markChanged();
-  } catch {
-    // Sync is not loaded in every context.
-  }
+  syncedRowsChanged();
 
   const { pluginEvents, TOPICS } = await import("../../plugins/events.js");
   const notified = new Map<string, unknown>();
@@ -332,7 +322,7 @@ async function afterHostsChanged(
       try {
         if (!secrets) {
           const { SharedHostSecretsManager } =
-            await import("../../utils/shared-host-secrets-manager.js");
+            await import("../../rbac/shared-host-secrets-manager.js");
           secrets = SharedHostSecretsManager.getInstance();
         }
         await secrets.resyncHost(row.id);
@@ -340,7 +330,7 @@ async function afterHostsChanged(
         databaseLogger.warn("Failed to resync shared host after defaults", {
           operation: "host_defaults_resync",
           hostId: row.id,
-          error: error instanceof Error ? error.message : String(error),
+          error: getErrorMessage(error),
         });
       }
     }
@@ -355,85 +345,83 @@ async function afterHostsChanged(
  * Classifies and rewrites a set of hosts. Returns the hosts whose values or
  * overrides changed; with `dryRun` nothing is written.
  */
-export const materializeHosts = DatabaseSaveTrigger.batched(
-  async (
-    target: HostDefaultsTarget,
-    options: MaterializeOptions = {},
-  ): Promise<MaterializeResult> => {
-    const repository = createCurrentHostDefaultsRepository();
-    const rows = (await repository.listHosts(target)).filter(
-      // A desktop's read-only copy of a shared host follows its owner's server.
-      (row) => !row.sharedSource,
+export const materializeHosts = async (
+  target: HostDefaultsTarget,
+  options: MaterializeOptions = {},
+): Promise<MaterializeResult> => {
+  const repository = createCurrentHostDefaultsRepository();
+  const rows = (await repository.listHosts(target)).filter(
+    // A desktop's read-only copy of a shared host follows its owner's server.
+    (row) => !row.sharedSource,
+  );
+  if (rows.length === 0) return { changedHostIds: [] };
+
+  const { catalog } = currentCatalog();
+  const userIds = [...new Set(rows.map((row) => row.userId))];
+  const [index, placement, pluginRows] = await Promise.all([
+    loadDefaultsIndex(userIds),
+    loadPlacement(userIds),
+    loadPluginRows(rows.map((row) => row.id)),
+  ]);
+  const withOverlay = applyOverlay(index, options.overlay);
+
+  const changed: Array<{ row: HostRow; plan: HostPlan }> = [];
+  for (const row of rows) {
+    const levels = levelsForHost(
+      withOverlay,
+      row.userId,
+      effectiveFolderPath(row.id, placement),
     );
-    if (rows.length === 0) return { changedHostIds: [] };
-
-    const { catalog } = currentCatalog();
-    const userIds = [...new Set(rows.map((row) => row.userId))];
-    const [index, placement, pluginRows] = await Promise.all([
-      loadDefaultsIndex(userIds),
-      loadPlacement(userIds),
-      loadPluginRows(rows.map((row) => row.id)),
-    ]);
-    const withOverlay = applyOverlay(index, options.overlay);
-
-    const changed: Array<{ row: HostRow; plan: HostPlan }> = [];
-    for (const row of rows) {
-      const levels = levelsForHost(
-        withOverlay,
-        row.userId,
-        effectiveFolderPath(row.id, placement),
-      );
-      const plan = planHost(row, levels, catalog, pluginRows.get(row.id), {
-        keys: options.keys,
-      });
-      const valuesChanged =
-        Object.keys(plan.columns).some((key) => key !== "defaultOverrides") ||
-        plan.pluginWrites.length > 0;
-      if (options.dryRun) {
-        if (valuesChanged) changed.push({ row, plan });
-        continue;
-      }
-      if (valuesChanged || plan.overridesChanged) changed.push({ row, plan });
-    }
-
+    const plan = planHost(row, levels, catalog, pluginRows.get(row.id), {
+      keys: options.keys,
+    });
+    const valuesChanged =
+      Object.keys(plan.columns).some((key) => key !== "defaultOverrides") ||
+      plan.pluginWrites.length > 0;
     if (options.dryRun) {
-      return { changedHostIds: changed.map(({ row }) => row.id) };
+      if (valuesChanged) changed.push({ row, plan });
+      continue;
     }
+    if (valuesChanged || plan.overridesChanged) changed.push({ row, plan });
+  }
 
-    await repository.updateHosts(
-      changed.map(({ row, plan }) => ({
-        id: row.id,
-        values: plan.columns as Partial<HostRow>,
-      })),
-    );
-    const settings = createCurrentPluginSettingsRepository();
-    for (const { plan } of changed) {
-      for (const write of plan.pluginWrites) {
-        if (write.value === undefined) {
-          await settings.delete(
-            write.pluginId,
-            "host",
-            String(write.hostId),
-            write.key,
-          );
-        } else {
-          await settings.set(
-            write.pluginId,
-            "host",
-            String(write.hostId),
-            write.key,
-            JSON.stringify(write.value),
-          );
-        }
+  if (options.dryRun) {
+    return { changedHostIds: changed.map(({ row }) => row.id) };
+  }
+
+  await repository.updateHosts(
+    changed.map(({ row, plan }) => ({
+      id: row.id,
+      values: plan.columns as Partial<HostRow>,
+    })),
+  );
+  const settings = createCurrentPluginSettingsRepository();
+  for (const { plan } of changed) {
+    for (const write of plan.pluginWrites) {
+      if (write.value === undefined) {
+        await settings.delete(
+          write.pluginId,
+          "host",
+          String(write.hostId),
+          write.key,
+        );
+      } else {
+        await settings.set(
+          write.pluginId,
+          "host",
+          String(write.hostId),
+          write.key,
+          JSON.stringify(write.value),
+        );
       }
     }
+  }
 
-    const valueChanges = changed.filter(
-      ({ plan }) =>
-        plan.pluginWrites.length > 0 ||
-        Object.keys(plan.columns).some((key) => key !== "defaultOverrides"),
-    );
-    await afterHostsChanged(valueChanges);
-    return { changedHostIds: valueChanges.map(({ row }) => row.id) };
-  },
-);
+  const valueChanges = changed.filter(
+    ({ plan }) =>
+      plan.pluginWrites.length > 0 ||
+      Object.keys(plan.columns).some((key) => key !== "defaultOverrides"),
+  );
+  await afterHostsChanged(valueChanges);
+  return { changedHostIds: valueChanges.map(({ row }) => row.id) };
+};

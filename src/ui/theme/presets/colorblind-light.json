@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "name": "Colorblind light",
+  "author": "Termix",
+  "base": "light",
+  "tokens": {
+    "content": "#ffffff",
+    "frame": "#f7f7f7",
+    "field": "#ededed",
+    "group": "#f0f0f0",
+    "hover": "#e5e5e5",
+    "line": "#d4d4d4",
+    "fg": "#1f201d",
+    "fg-dim": "#555555",
+    "selected": "#cde8f8",
+    "selected-fg": "#000000",
+    "primary": "#2b2c29",
+    "primary-fg": "#ffffff",
+    "accent": "#0072b2",
+    "accent-fg": "#ffffff",
+    "link": "#005a91",
+    "ok": "#005f94",
+    "warn": "#8a5300",
+    "error": "#a83600",
+    "focus": "#0072b2",
+    "scrollbar": "#b5b5b5"
+  }
+}

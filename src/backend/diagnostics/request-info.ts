@@ -5,7 +5,7 @@
  */
 import type { Request } from "express";
 import { isIP } from "net";
-import { getClientIp } from "../utils/request-origin.js";
+import { getClientIp } from "../http/request-origin.js";
 
 /** Headers that point at a login proxy or a tunnel in front of Termix. */
 const PROXY_SIGNS: [RegExp, string][] = [
@@ -22,7 +22,7 @@ const PROXY_SIGNS: [RegExp, string][] = [
   [/^via$/, "a proxy that sets Via"],
 ];
 
-export type IpClass = "loopback" | "private" | "public" | "unknown";
+type IpClass = "loopback" | "private" | "public" | "unknown";
 
 export function classifyIp(raw: string): IpClass {
   const ip = raw.replace(/^::ffff:/, "");
@@ -48,7 +48,7 @@ export function classifyIp(raw: string): IpClass {
   return "public";
 }
 
-export interface RequestInfo {
+interface RequestInfo {
   method: string;
   protocol: string;
   headerNames: string[];

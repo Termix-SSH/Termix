@@ -4,10 +4,10 @@
  * the same moment (every frame on a page load) share one request.
  */
 
-import { authApi } from "@/main-axios";
-import type { WebSocketConnectionTarget } from "@/lib/connection-origin";
+import { authApi } from "@/api/client";
+import type { WebSocketConnectionTarget } from "@/api/connection-origin";
 import { isElectron } from "@/lib/electron";
-import { getLinkedSession } from "@/lib/linked-server";
+import { getLinkedSession } from "@/api/linked-server";
 import { websocketAuthProtocols } from "@/lib/ws-auth";
 
 interface Token {
@@ -141,9 +141,7 @@ export async function cachedRemoteFrameToken(
  * never the desktop's own session there. Null when this desktop is not
  * linked, the server has no token for the plugin, or it took too long.
  */
-export async function remoteFrameToken(
-  pluginId: string,
-): Promise<RemoteToken | null> {
+async function remoteFrameToken(pluginId: string): Promise<RemoteToken | null> {
   if (!isElectron()) return null;
   // One read of the link for both the URL and the token, so a link that
   // changes meanwhile can't pair one server's URL with another's token.

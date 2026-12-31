@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "name": "Catppuccin Latte",
+  "author": "Termix",
+  "base": "light",
+  "tokens": {
+    "content": "#eff1f5",
+    "frame": "#e6e9ef",
+    "field": "#fafbfd",
+    "group": "#dee2ea",
+    "hover": "#d6dbe5",
+    "line": "#bcc0cc",
+    "fg": "#4c4f69",
+    "fg-dim": "#5b5e73",
+    "selected": "#c5d5fa",
+    "selected-fg": "#000000",
+    "primary": "#ccd0da",
+    "primary-fg": "#32344d",
+    "accent": "#1e66f5",
+    "accent-fg": "#ffffff",
+    "link": "#024edc",
+    "ok": "#1d6e05",
+    "warn": "#88540a",
+    "error": "#c00332",
+    "focus": "#1e66f5",
+    "scrollbar": "#acb0be"
+  }
+}

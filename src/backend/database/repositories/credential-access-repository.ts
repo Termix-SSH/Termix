@@ -8,10 +8,10 @@ import {
 import type { DatabaseContext } from "./database-context.js";
 import { insertReturning } from "./returning.js";
 
-export type CredentialAccessRecord = typeof credentialAccess.$inferSelect;
-export type CredentialPermissionLevel = "use" | "manage";
+type CredentialAccessRecord = typeof credentialAccess.$inferSelect;
+type CredentialPermissionLevel = "use" | "manage";
 
-export interface CredentialAccessListItem extends CredentialAccessRecord {
+interface CredentialAccessListItem extends CredentialAccessRecord {
   targetType: "user" | "role";
   username: string | null;
   roleName: string | null;
@@ -19,11 +19,11 @@ export interface CredentialAccessListItem extends CredentialAccessRecord {
   grantedByUsername: string | null;
 }
 
-export type CredentialAccessTarget =
+type CredentialAccessTarget =
   | { targetType: "user"; targetUserId: string }
   | { targetType: "role"; targetRoleId: number };
 
-export interface UpsertCredentialAccessInput {
+interface UpsertCredentialAccessInput {
   credentialId: number;
   grantedBy: string;
   permissionLevel: CredentialPermissionLevel;
@@ -57,10 +57,7 @@ function granteeFilter(userId: string, roleIds: number[]): SQL {
 }
 
 export class CredentialAccessRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async listForCredential(
     credentialId: number,
@@ -120,7 +117,6 @@ export class CredentialAccessRepository {
           grantedBy: input.grantedBy,
         })
         .where(eq(credentialAccess.id, existing[0].id));
-      await this.afterWrite();
       return { id: existing[0].id, created: false };
     }
 
@@ -134,7 +130,6 @@ export class CredentialAccessRepository {
       permissionLevel: input.permissionLevel,
       expiresAt: input.expiresAt,
     });
-    await this.afterWrite();
     return { id: created.id, created: true };
   }
 
@@ -173,7 +168,6 @@ export class CredentialAccessRepository {
           eq(credentialAccess.credentialId, credentialId),
         ),
       );
-    await this.afterWrite();
   }
 
   /** The strongest unexpired grant admitting this user to the credential. */
@@ -271,18 +265,5 @@ export class CredentialAccessRepository {
           eq(credentialAccess.grantedBy, userId),
         ),
       );
-    await this.afterWrite();
-  }
-
-  async reassignGrantedBy(fromUserId: string, toUserId: string): Promise<void> {
-    await this.context.drizzle
-      .update(credentialAccess)
-      .set({ grantedBy: toUserId })
-      .where(eq(credentialAccess.grantedBy, fromUserId));
-    await this.afterWrite();
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

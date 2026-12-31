@@ -1,0 +1,69 @@
+@@CPU
+{"threads":5803,"processes":366,"percent":12,"cores":16,"handles":188330}
+@@PROC
+{"top":[{"ppid":5348,"ws":1272791040,"pid":21792,"command":"\"C:\\Program Files\\Editor\\editor.exe\"","user":"alex","cpu":108.3},{"ppid":0,"ws":16093184,"pid":4,"command":"System","user":"","cpu":13.5},{"ppid":1876,"ws":45993984,"pid":5328,"command":"C:\\WINDOWS\\system32\\wbem\\wmiprvse.exe","user":"NETWORK SERVICE","cpu":8.1},{"ppid":1628,"ws":30072832,"pid":3532,"command":"C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p -s W","user":"SYSTEM","cpu":8.1}]}
+@@HOST
+{"arch":"AMD64","kernel":"10.0.26300.0","hostname":"DESKTOP-TEST","os":"Microsoft Windows 11 Enterprise","uptime":21841.1425201}
+@@MEM
+{"freeKb":15220156,"pagefile":[{"used":263,"mb":16384}],"totalKb":32613812}
+@@DISK
+{"disks":[{"total":1999508598784,"drive":"C:","free":437122592768,"type":"NTFS"}]}
+@@NET
+{"adapters":[{"tx":2837908,"ip":"100.64.0.10","name":"Tailscale","rx":1986844,"main":false},{"tx":80161180,"ip":"192.168.1.20","name":"Ethernet","rx":1313886559,"main":true},{"tx":1397,"ip":"192.168.107.1","name":"VMware Network Adapter VMnet1","rx":0,"main":false},{"tx":1399,"ip":"192.168.60.1","name":"VMware Network Adapter VMnet8","rx":0,"main":false},{"tx":281216,"ip":"172.22.240.1","name":"vEthernet (Default Switch)","rx":0,"main":false}]}
+@@NETSTAT
+Active Connections
+
+  Proto  Local Address          Foreign Address        State           PID
+  TCP    0.0.0.0:22             0.0.0.0:0              LISTENING       6444
+  TCP    0.0.0.0:135            0.0.0.0:0              LISTENING       896
+  TCP    0.0.0.0:445            0.0.0.0:0              LISTENING       4
+  TCP    100.64.0.10:22        203.0.113.5:59222   ESTABLISHED     6444
+  TCP    100.64.0.10:14632     203.0.113.5:21116   TIME_WAIT       0
+  TCP    100.64.0.10:14637     203.0.113.5:21116   ESTABLISHED     9180
+  TCP    127.0.0.1:1861         127.0.0.1:1862         ESTABLISHED     20712
+  TCP    192.168.1.20:3389       192.168.1.5:48202      CLOSE_WAIT      5628
+  TCP    192.168.1.20:14558      203.0.113.5:443       CLOSE_WAIT      11984
+  TCP    192.168.1.20:14616      203.0.113.5:443            TIME_WAIT       0
+  TCP    192.168.1.20:14646      203.0.113.5:443            TIME_WAIT       0
+  TCP    192.168.1.20:61736      203.0.113.5:443       CLOSE_WAIT      10120
+  TCP    [::]:22                [::]:0                 LISTENING       6444
+  TCP    [::]:135               [::]:0                 LISTENING       896
+  TCP    [::]:445               [::]:0                 LISTENING       4
+  UDP    0.0.0.0:53             *:*                                    4480
+  UDP    0.0.0.0:123            *:*                                    4184
+  UDP    0.0.0.0:500            *:*                                    6148
+  UDP    [::]:123               *:*                                    4184
+  UDP    [::]:500               *:*                                    6148
+  UDP    [::]:3389              *:*                                    5628
+@@PIDS
+0 System Idle Process
+4 System
+896 svchost.exe
+4480 svchost.exe
+5628 svchost.exe
+6148 svchost.exe
+6444 sshd.exe
+9180 RustDesk.exe
+10120 nvcontainer.exe
+11984 TeamViewer.exe
+20712 firefox.exe
+4184 svchost.exe
+@@FIREWALL
+{"stopped":false,"profiles":[{"name":"Domain","block":true,"rules":379,"enabled":true},{"name":"Private","block":true,"rules":617,"enabled":true},{"name":"Public","block":false,"rules":576,"enabled":true}]}
+@@TEMP
+{"refused":false}
+@@LOGINS
+{"ok":[{"time":"2026-12-23T18:12:53Z","ip":"127.0.0.1","user":"alex"},{"time":"2026-12-23T18:12:53Z","ip":"127.0.0.1","user":"alex"},{"time":"2026-12-22T16:46:53Z","ip":"127.0.0.1","user":"alex"},{"time":"2026-12-22T16:46:53Z","ip":"127.0.0.1","user":"alex"}],"ssh":[{"time":"2026-12-24T00:15:10Z","text":"Accepted publickey for alex from 100.64.0.2 port 59222 ssh2: ED25519 SHA256:AAAAexampleAAAA"},{"time":"2026-12-24T00:11:19Z","text":"Accepted publickey for alex from 100.64.0.2 port 42410 ssh2: ED25519 SHA256:AAAAexampleAAAA"},{"time":"2026-12-24T00:11:09Z","text":"Accepted publickey for alex from 100.64.0.2 port 54622 ssh2: ED25519 SHA256:AAAAexampleAAAA"},{"time":"2026-12-22T09:00:00Z","text":"Failed password for invalid user admin from 203.0.113.9 port 4022 ssh2"}],"failed":[{"time":"2026-12-22T09:00:01Z","ip":"-","user":"admin"},{"time":"2026-12-21T08:30:00Z","ip":"192.168.1.30","user":"alex"}]}
+@@PERF
+{"cpu":{"l1":[{"InstalledSize":640}],"processors":[{"Name":"AMD Ryzen 7 9800X3D 8-Core Processor           ","MaxClockSpeed":4700,"NumberOfCores":8,"NumberOfLogicalProcessors":16,"VirtualizationFirmwareEnabled":true,"L2CacheSize":8192,"L3CacheSize":98304}],"currentMHz":4700,"logical":[{"Name":"0,0","PercentProcessorTime":4,"ProcessorFrequency":4700},{"Name":"0,1","PercentProcessorTime":10,"ProcessorFrequency":4700},{"Name":"0,10","PercentProcessorTime":70,"ProcessorFrequency":4700},{"Name":"0,11","PercentProcessorTime":4,"ProcessorFrequency":4700},{"Name":"0,12","PercentProcessorTime":4,"ProcessorFrequency":4700},{"Name":"0,13","PercentProcessorTime":4,"ProcessorFrequency":4700},{"Name":"0,14","PercentProcessorTime":0,"ProcessorFrequency":4700},{"Name":"0,15","PercentProcessorTime":4,"ProcessorFrequency":4700},{"Name":"0,2","PercentProcessorTime":16,"ProcessorFrequency":4700},{"Name":"0,3","PercentProcessorTime":4,"ProcessorFrequency":4700},{"Name":"0,4","PercentProcessorTime":16,"ProcessorFrequency":4700},{"Name":"0,5","PercentProcessorTime":28,"ProcessorFrequency":4700},{"Name":"0,6","PercentProcessorTime":16,"ProcessorFrequency":4700},{"Name":"0,7","PercentProcessorTime":10,"ProcessorFrequency":4700},{"Name":"0,8","PercentProcessorTime":4,"ProcessorFrequency":4700},{"Name":"0,9","PercentProcessorTime":0,"ProcessorFrequency":4700}]},"memory":{"modules":[{"Capacity":17179869184,"ConfiguredClockSpeed":6000,"SMBIOSMemoryType":34,"FormFactor":8},{"Capacity":17179869184,"ConfiguredClockSpeed":6000,"SMBIOSMemoryType":34,"FormFactor":8}],"visibleKb":32613812,"arrays":[{"MemoryDevices":4}],"counters":{"AvailableBytes":15541989376,"CacheBytes":526974976,"StandbyCacheCoreBytes":51122176,"StandbyCacheNormalPriorityBytes":15318970368,"StandbyCacheReserveBytes":21573632,"ModifiedPageListBytes":30937088,"CommittedBytes":34879729664,"CommitLimit":50576412672,"PoolPagedBytes":1319317504,"PoolNonpagedBytes":1229094912}},"disks":[{"id":"1","model":"WDC WD10EACS-00ZJB0","latencyTicks":41233572,"readBps":0,"latencyOperations":29844,"bus":"SATA","pagefile":false,"formattedBytes":null,"writeBps":0,"idle":99,"frequency":10000000,"media":"Unspecified","system":false,"capacityBytes":1000202273280},{"id":"0","model":"Samsung SSD 840 EVO 250GB","latencyTicks":2926694,"readBps":0,"latencyOperations":7552,"bus":"SATA","pagefile":false,"formattedBytes":null,"writeBps":0,"idle":99,"frequency":10000000,"media":"SSD","system":false,"capacityBytes":250056737280},{"id":"2","model":"Samsung SSD 990 EVO 2TB","latencyTicks":2418580213,"readBps":0,"latencyOperations":3584222,"bus":"NVMe","pagefile":true,"formattedBytes":1999609262080,"writeBps":0,"idle":99,"frequency":10000000,"media":"SSD","system":true,"capacityBytes":2000396321280}],"network":[{"ipv4":["192.168.1.20"],"type":"Wireless80211","duplex":null,"mac":"00-11-22-33-44-55","state":"Down","name":"Wi-Fi","linkMbps":null,"model":"RZ616 Wi-Fi 6E 160MHz","dns":["192.168.1.1"],"ipv6":["2001:db8::20"]},{"ipv4":["192.168.1.20"],"type":"53","duplex":null,"mac":"00-11-22-33-44-55","state":"Up","name":"Tailscale","linkMbps":100000,"model":"Tailscale Tunnel","dns":["192.168.1.1"],"ipv6":["2001:db8::20"]}],"hardware":{}}
+@@NVIDIA
+0, GPU-00000000-1111-2222-3333-444444444444, 621.47, 98, 6425, 8192, 71.28, 239.52, 240.00, 81, NVIDIA GeForce RTX 3070
+---
+GPU-00000000-1111-2222-3333-444444444444, 1800, [N/A], C:\Windows\System32\dwm.exe
+GPU-00000000-1111-2222-3333-444444444444, 9560, [N/A], C:\Windows\System32\ShellHost.exe
+GPU-00000000-1111-2222-3333-444444444444, 5028, [N/A], C:\Windows\SystemApps\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\CrossDeviceResume.exe
+@@ADAPTERS
+{"cards":[{"busy":0,"name":"AMD Radeon(TM) Graphics","id":"luid_0x00000000_0x00016AD9","total":509362176,"used":7270400}]}
+@@UPDATES
+{"reboot":false,"pending":0,"security":0}
+@@END

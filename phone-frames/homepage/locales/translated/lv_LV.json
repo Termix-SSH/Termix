@@ -1,0 +1,328 @@
+{
+  "nav": {
+    "homepage": "Sākumlapa"
+  },
+  "dashboard": {
+    "serviceLinks": "Pakalpojumu saites",
+    "homepagePreview": "Sākumlapas priekšskatījums"
+  },
+  "dashboardTab": {
+    "serviceLinksTitle": "Pakalpojumu saites",
+    "serviceLinksEmpty": "Pakalpojumu saites vēl nav",
+    "serviceLinksAdd": "Pievienot",
+    "serviceLinksLabelPlaceholder": "Manis pakalpojums",
+    "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
+    "serviceLinksInvalidUrl": "Ievadiet derīgu tīmekļa adresi",
+    "serviceLinksAddFailed": "Neizdevās pievienot pakalpojuma saiti",
+    "serviceLinksDeleteConfirm": "Dzēst saiti {{name}}?"
+  },
+  "homepage": {
+    "addWidget": "Pievienot logrīku",
+    "noWidgetsInCategory": "Šajā kategorijā nav logrīku",
+    "editWidget": "Rediģēt logrīku",
+    "zoomIn": "Pietuvināt",
+    "zoomOut": "Attālināt",
+    "resetView": "Atiestatīt skatu",
+    "lockLayout": "Bloķēt izkārtojumu",
+    "unlockLayout": "Atbloķēt izkārtojumu",
+    "noWidgets": "Atveriet pielāgošanas opciju, lai pievienotu savu pirmo logrīku",
+    "openFullView": "Atvērt pilnu skatu",
+    "previewTitle": "Sākumlapas priekšskatījums",
+    "cancel": "Atcelt",
+    "save": "Saglabāt",
+    "title_label": "Nosaukums",
+    "widgetTitlePlaceholder": "Vidūjiena nosaukums (neobligāts)",
+    "url": "URL",
+    "imageUrl": "Pielāgots attēla URL",
+    "imageUrlHint": "Atstājiet tukšu, lai automātiski izmantotu vietnes favicon",
+    "showImage": "Rādīt attēlu",
+    "description": "Apraksts",
+    "color": "Krāsa",
+    "timezone": "Laika josla",
+    "invalidTimezone": "Nederīga laika josla. Izmantojiet IANA nosaukumu, piemēram, America/New_York",
+    "showSeconds": "Rādīt sekundes",
+    "format12h": "12 stundu",
+    "content": "Saturs",
+    "backgroundColor": "Fona krāsa",
+    "addLink": "Pievienot saiti",
+    "linkLabel": "Etiķete",
+    "categoryLinks": "Saites",
+    "categoryInfo": "Informācija",
+    "categorySystem": "Sistēma",
+    "copyLink": "Kopēt saiti",
+    "linkCopied": "Saite nokopēta!",
+    "location": "Atrašanās vieta",
+    "temperatureUnit": "Temperatūras mērvienība",
+    "showForecast": "Rādīt 3 dienu prognozi",
+    "scrolling": "Atļaut ritināšanu",
+    "feedUrl": "Barošanas avota URL",
+    "maxItems": "Maks. elementi",
+    "showDescription": "Rādīt aprakstu",
+    "widgetRssName": "RSS plūsma",
+    "rssNoFeedUrl": "Iestatiet plūsmas URL widgeta iestatījumos",
+    "rssLoadError": "Neizdevās ielādēt plūsmu",
+    "rssNoItems": "Nav elementu",
+    "noHostSelected": "Nav izvēlēts mezgls",
+    "displayedMetrics": "Rādāmie metriķes",
+    "metricCpu": "CPU",
+    "metricMemory": "Atmiņa",
+    "metricDisk": "Diska",
+    "metricUptime": "Darba laiks",
+    "metricSystem": "Sistēma",
+    "metricNetwork": "Tīkls",
+    "metricProcesses": "Procesi",
+    "categoryMonitoring": "Pārraudzība",
+    "noPingUrls": "Nav konfigurēti URL",
+    "pingLabel": "Etiķete",
+    "addPingUrl": "Pievienot URL",
+    "showLatency": "Rādīt aizturi",
+    "refreshInterval": "Atjaunināšanas intervāls",
+    "seconds": "sekundes",
+    "filterActivityTypes": "Filtrēt veidus",
+    "filterTypesHint": "Atstājiet tukšu, lai parādītu visus",
+    "showTimestamp": "Rādīt laika zīmogu",
+    "uptimeUnavailable": "Darbības laiks nav pieejams",
+    "uptimeLabel": "Darbības laiks",
+    "overviewVersion": "Versija",
+    "overviewUpdateLabel": "Atjauninājums",
+    "overviewUpdateAvailable": "Pieejams atjauninājums",
+    "overviewDatabase": "Datubāze",
+    "overviewUptime": "Darba laiks",
+    "noHosts": "Nav konfigurēti mezgli",
+    "hostGridHosts": "Mezgli",
+    "hostGridAllHint": "Atstājiet tukšu, lai parādītu visus mezglus",
+    "columns": "Kolonnas",
+    "showIp": "Rādīt IP adresi",
+    "layout": "Izkārtojums",
+    "showStatus": "Rādīt statusu",
+    "noActivity": "Nav aktivitātes",
+    "widgetPingStatusName": "Ping statuss",
+    "widgetRecentActivityName": "Nesenā aktivitāte",
+    "sshTerminalNoHost": "Nav konfigurēts mezgls",
+    "sshTerminalConnect": "Savienot",
+    "sshTerminalAutoConnect": "Automātiski savienot pēc ielādes",
+    "connectionTypes": "Savienojumu veidi",
+    "calMon": "Pr",
+    "calTue": "Ot",
+    "calWed": "Tr",
+    "calThu": "Ce",
+    "calFri": "Pk",
+    "calSat": "Sv",
+    "calSun": "Sv",
+    "startOnMonday": "Sākt nedēļu ar pirmdienu",
+    "countdownNoDate": "Mērķa datums nav iestatīts",
+    "countdownPast": "Notikums ir beidzies",
+    "countdownDays": "dienas",
+    "countdownHours": "stundas",
+    "countdownMinutes": "minūtes",
+    "countdownSeconds": "sekundes",
+    "countdownLabel": "Etiķete",
+    "countdownLabelPlaceholder": "piem. Palaišanas diena",
+    "countdownShowDays": "Rādīt dienas",
+    "countdownShowHours": "Rādīt stundas",
+    "targetDate": "Mērķa datums",
+    "searchEngine": "Meklēšanas dzinējs",
+    "customSearchUrl": "Pielāgots meklēšanas URL",
+    "searchPlaceholder": "Meklēt...",
+    "searchGo": "Doties",
+    "searchPlaceholderLabel": "Vietnieka teksts",
+    "searchPlaceholderHint": "Teksts, kas tiek parādīts meklēšanas laukā",
+    "openInNewTab": "Atvērt jaunā cilnē",
+    "searchQueryPlaceholder": "Ievadiet vaicājumu...",
+    "noSearchShortcuts": "Nav konfigurēti saīsinājumi",
+    "addSearchShortcut": "Pievienot saīsinājumu",
+    "fontSize": "Fonta izmērs",
+    "textAlign": "Teksta izlīdzinājums",
+    "fontWeight": "Fonta biezums",
+    "clearColor": "Notīrīt krāsu",
+    "imageFit": "Attēla pielāgošana",
+    "imageLinkUrl": "Saites URL",
+    "noImage": "Attēla URL nav norādīts",
+    "altText": "Alternatīvais teksts",
+    "altTextPlaceholder": "Aprakstiet attēlu",
+    "renderMarkdown": "Attēlot Markdown",
+    "displayMode": "Attēlošanas režīms",
+    "displayField": "Attēlošanas lauks",
+    "jsonPath": "JSON ceļš",
+    "customApiLabel": "Etiķete",
+    "customApiLabelPlaceholder": "piem., Temperatūra",
+    "customApiUnit": "Vienība",
+    "customApiNoUrl": "Nav konfigurēts API URL",
+    "customApiError": "Neizdevās iegūt datus",
+    "customApiNotArray": "Atbilde nav masīvs",
+    "addService": "Pievienot pakalpojumu",
+    "showLabels": "Rādīt etiķetes",
+    "iconSize": "Ikona izmērs",
+    "noDashboardLinks": "Nav konfigurētas panela saites",
+    "noLimit": "Bez ierobežojuma",
+    "sectionHeading": "Sadaļas virsraksts",
+    "addSection": "Pievienot sadaļu",
+    "compactMode": "Kompaktais režīms",
+    "selectHosts": "Izvēlēties mezglus",
+    "listLayout": "Saraksts",
+    "gridLayout": "Režģis",
+    "configureUrl": "Iestatiet URL widgeta iestatījumos",
+    "embedFailed": "Šo lapu neizdevās atvērt",
+    "embeddedContent": "Iegults saturs",
+    "noBookmarks": "Nav grāmatzīmju",
+    "noSections": "Nav iestatītu sadaļu",
+    "noServices": "Nav iestatītu pakalpojumu",
+    "configureLocation": "Iestatiet atrašanās vietu logrīka iestatījumos",
+    "bannerTextPlaceholder": "Karogteksts",
+    "serviceNamePlaceholder": "Mana pakalpojuma",
+    "emptyNote": "Tukša piezīme...",
+    "weatherLoadFailed": "Neizdevās ielādēt laika apstākļus vietai „{{location}}”",
+    "feelsLike": "Jūtas kā {{temperature}}",
+    "timezonePlaceholder": "America/New_York (atstājiet tukšu, lai izmantotu vietējo)",
+    "notesPlaceholder": "Šeit rakstiet savas piezīmes...",
+    "locationPlaceholder": "Ņujorka, Londona, Tokija...",
+    "widgets": {
+      "bookmark_list": {
+        "name": "Grāmatzīmes",
+        "description": "Ātro saikņu saraksts"
+      },
+      "calendar": {
+        "name": "Kalendārs",
+        "description": "Mēneša kalendārs ar šodienu izceltu"
+      },
+      "clock": {
+        "name": "Pulkstenis",
+        "description": "Reāllaika pulkstenis ar konfigurējamu laika joslu"
+      },
+      "countdown": {
+        "name": "Atskaitīšana",
+        "description": "Atskaitās līdz mērķa datumam un laikam"
+      },
+      "custom_api": {
+        "name": "Pielāgots API",
+        "description": "Iegūst un attēlo datus no jebkura JSON API"
+      },
+      "dashboard_links": {
+        "name": "Panela saites",
+        "description": "Rāda jūsu saglabātos panela pakalpojumu saites"
+      },
+      "folder": {
+        "name": "Mapes",
+        "description": "Virsraksts logrīku grupai"
+      },
+      "host_grid": {
+        "name": "Resursu režģis",
+        "description": "Visu jūsu SSH resursu tiešā statusa pārskata režģis"
+      },
+      "host_status": {
+        "name": "Resursa statuss",
+        "description": "Rāda SSH resursa tiešo statusu un metrikas"
+      },
+      "iframe_embed": {
+        "name": "iFrame iegults",
+        "description": "Iegulda jebkuru URL iFrame"
+      },
+      "image_widget": {
+        "name": "Attēls",
+        "description": "Rādīt jebkuru attēlu no URL"
+      },
+      "link_tree": {
+        "name": "Saite koks",
+        "description": "Sagrupētas saites, kas organizētas apzīmētās sadaļās"
+      },
+      "markdown_notes": {
+        "name": "Markdown piezīmes",
+        "description": "Piezīmes ar iespēju renderēt Markdown un rediģēt tiešsaistē"
+      },
+      "notes": {
+        "name": "Piezīmes",
+        "description": "Teksta piezīmju logrīks"
+      },
+      "ping_status": {
+        "name": "Ping statuss",
+        "description": "Pārbaudīt, vai URL vai pakalpojumi ir sasniedzami"
+      },
+      "quick_connect": {
+        "name": "Ātrā pieslēgšanās",
+        "description": "Palaiet termināli, failus, Docker, tuneļus un citu savām mašīnām"
+      },
+      "recent_activity": {
+        "name": "Nesenā aktivitāte",
+        "description": "Rāda nesenās termināļa, Docker, failu un tuneļu darbības"
+      },
+      "rss_feed": {
+        "name": "RSS plūsma",
+        "description": "Rāda vienumus no RSS vai Atom plūsmas"
+      },
+      "search_bar": {
+        "name": "Meklēšanas josla",
+        "description": "Ātra meklēšana ar Google, DuckDuckGo, Bing vai pielāgotu meklētājprogrammu"
+      },
+      "search_links": {
+        "name": "Meklēšanas saīsinājumi",
+        "description": "Ātrie pogas meklēšanai dažādās meklētājprogrammās"
+      },
+      "service_grid": {
+        "name": "Pakalpojumu režģis",
+        "description": "Pakalpojumu flīžu režģis ar ikonām un saitēm"
+      },
+      "service_link": {
+        "name": "Pakalpojuma saite",
+        "description": "Klikšķināma flīze ar saiti uz pakalpojuma URL"
+      },
+      "ssh_terminal": {
+        "name": "SSH terminālis",
+        "description": "Iebūvēts SSH terminālis, kas savienots ar konfigurētu hostu"
+      },
+      "system_overview": {
+        "name": "Sistēmas pārskats",
+        "description": "Termix versija, datubāzes stāvoklis un darbības laiks vienā skatā"
+      },
+      "termix_uptime": {
+        "name": "Termix darbības laiks",
+        "description": "Rāda, cik ilgi Termix serveris ir darbojies"
+      },
+      "text_banner": {
+        "name": "Teksta karogs",
+        "description": "Stilizēts teksta etiķete sadaļām un virsrakstiem"
+      },
+      "weather": {
+        "name": "Laikapstākļi",
+        "description": "Reāllaika laika apstākļi jebkurā vietā"
+      },
+      "docker_widget": {
+        "name": "Docker pārvaldnieks",
+        "description": "Iebūvēts Docker konteineru pārvaldnieks konfigurētam mezglam"
+      },
+      "file_manager_widget": {
+        "name": "Failu pārvaldnieks",
+        "description": "Iebūvēts SFTP failu pārvaldnieks konfigurētam mezglam"
+      },
+      "tunnel_widget": {
+        "name": "Tunelu pārvaldnieks",
+        "description": "Iebūvēts SSH tunelu pārvaldnieks konfigurētam mezglam"
+      },
+      "metrics_chart": {
+        "name": "Metriku grafiks",
+        "description": "Vēsturisks procesora, atmiņas, diska vai tīkla grafiks konkrētam mezglam"
+      }
+    },
+    "deleteWidgetConfirm": "Vai dzēst šo logrīku?",
+    "customize": "Pielāgot"
+  },
+  "permissions": {
+    "use": {
+      "title": "Izmantot sākumlapu",
+      "description": "Skatīt un rediģēt sākumlapas un panela pakalpojumu saites."
+    }
+  },
+  "settings": {
+    "privateEndpoints": {
+      "label": "Atļautie privātie mezgli",
+      "description": "Precīzi privātie vai cilpas mezglu nosaukumi/IP Ping Status un Custom API logrīkiem. Atdaliet ierakstus ar komatiem vai jaunām rindām; izlaižiet shēmas, portus un ceļus. Tukšs bloks privātos galamērķus."
+    },
+    "privateCertificateAuthority": {
+      "label": "Privāta sertifikātu iestāde (PEM)",
+      "description": "Neobligāts uzticams CA komplekts atļautajiem mezgliem. Sertifikāta verifikācija paliek iespējota. Atstājiet tukšu, lai izmantotu sistēmas uzticības krātuvi."
+    }
+  },
+  "plugin": {
+    "name": "Sākumlapa",
+    "description": "Velk un nometīšanas logrīku lapa jūsu serveriem un pakalpojumiem, kā arī pakalpojumu saites informācijas panelim."
+  }
+}

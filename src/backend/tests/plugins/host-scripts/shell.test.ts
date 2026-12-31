@@ -1,11 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 import {
-  actionScript,
   errLine,
-  isActiveScript,
-  listUnitsScript,
-  openRcActionScript,
   parseKeys,
   passwordSudoScript,
   scriptError,
@@ -16,7 +12,7 @@ import {
   utf8Decode,
   utf8Encode,
   watchdog,
-} from "@termix-ssh/plugin-sdk/host-scripts";
+} from "../../../hosts/scripts/index.js";
 
 describe("text helpers", () => {
   it("encodes base64 like Buffer does", () => {
@@ -125,22 +121,7 @@ describe("script shells", () => {
   );
 });
 
-describe("unit scripts", () => {
-  it("quotes units and refuses bad names", () => {
-    expect(actionScript("a.service", "enable-now")).toContain(
-      "systemctl enable --now -- 'a.service'",
-    );
-    expect(() => actionScript("a;b.service", "start")).toThrow();
-    expect(isActiveScript(["a.service", "b.timer"])).toContain(
-      "-- 'a.service' 'b.timer'",
-    );
-    expect(() => listUnitsScript("bogus" as never)).toThrow();
-    expect(openRcActionScript("sshd", "enable")).toContain(
-      "rc-update add 'sshd' default",
-    );
-    expect(() => openRcActionScript("sshd", "mask")).toThrow();
-  });
-
+describe("watchdog", () => {
   it("stops a watched command once stdin closes", () => {
     expect(watchdog("journalctl -f")).toContain("cat >/dev/null");
   });

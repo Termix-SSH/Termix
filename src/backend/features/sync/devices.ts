@@ -1,0 +1,75 @@
+import { and, eq } from "drizzle-orm";
+import type { FeatureContext, FeatureTable } from "../types.js";
+import type { ClientType } from "./protocol.js";
+
+interface DeviceInfo {
+  deviceId: string;
+  clientType: string;
+  name: string;
+  lastSeenAt: string;
+}
+
+export interface DeviceRow extends DeviceInfo {
+  id: number;
+  ownerId: string;
+}
+
+export interface DeviceStore {
+  /** The clients this account linked, newest first. */
+  list: (userId: string) => Promise<DeviceInfo[]>;
+  /** Records that a client linked or synced. A client without an id is not kept. */
+  touch: (
+    userId: string,
+    device: { clientType: ClientType; deviceId: string | null; name: string },
+  ) => Promise<void>;
+}
+
+export function createDeviceStore(
+  ctx: FeatureContext,
+  table: FeatureTable<DeviceRow>,
+): DeviceStore {
+  return {
+    list: async (userId) => {
+      const db = ctx.db.client();
+      const rows = await db
+        .select()
+        .from(table)
+        .where(eq(table.ownerId, userId));
+      return rows
+        .map((row) => ({
+          deviceId: row.deviceId,
+          clientType: row.clientType,
+          name: row.name,
+          lastSeenAt: row.lastSeenAt,
+        }))
+        .sort((a, b) => b.lastSeenAt.localeCompare(a.lastSeenAt));
+    },
+    touch: async (userId, device) => {
+      if (!device.deviceId) return;
+      const db = ctx.db.client();
+      const where = and(
+        eq(table.ownerId, userId),
+        eq(table.deviceId, device.deviceId),
+      );
+      const [existing] = await db.select().from(table).where(where).limit(1);
+      const now = new Date().toISOString();
+      if (existing) {
+        await db
+          .update(table)
+          .set({
+            clientType: device.clientType,
+            name: device.name,
+            lastSeenAt: now,
+          })
+          .where(where);
+      } else {
+        await db.insert(table).values({
+          ownerId: userId,
+          deviceId: device.deviceId,
+          clientType: device.clientType,
+          name: device.name,
+        });
+      }
+    },
+  };
+}

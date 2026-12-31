@@ -16,7 +16,7 @@ import {
   toWire,
   toWritable,
 } from "../../sync/wire.js";
-import { FieldCrypto } from "../../utils/field-crypto.js";
+import { FieldCrypto } from "../../crypto/field-crypto.js";
 
 const KEY = Buffer.alloc(32, 9);
 const OTHER_KEY = Buffer.alloc(32, 4);

@@ -1,0 +1,94 @@
+import { runWithConcurrency } from "./local-transfer-utils";
+import { formatBytes } from "@/lib/format";
+export function formatFileSize(bytes?: number): string {
+  if (bytes === undefined || bytes === null) return "-";
+  return formatBytes(bytes);
+}
+
+/** Size for a preview header; "Unknown size" when it is missing or 0. */
+export function formatPreviewSize(
+  bytes?: number,
+  t?: (key: string) => string,
+): string {
+  if (!bytes) return t ? t("fileManager.unknownSize") : "Unknown size";
+  return formatBytes(bytes, { digits: 1 });
+}
+
+/** What the server reports for items it skipped because the user cancelled. */
+const CANCELLED = "Cancelled";
+
+/**
+ * Sends `items` to `trash` in batches, `limit` batches at a time. `trash`
+ * returns one entry per item in order; an entry with `error` failed on its own
+ * and the rest carry on. A thrown batch (or an abort) stops new batches, waits
+ * for those running, and leaves the untouched items out of `done` and
+ * `failed`, so both are exact when this returns. Items of a batch that threw
+ * count as failed; items the server skipped on Cancel count as neither.
+ */
+export async function trashInBatches<T>(
+  items: T[],
+  size: number,
+  limit: number,
+  trash: (
+    batch: T[],
+  ) => Promise<Array<{ error?: string; needsSudo?: boolean }>>,
+  opts: {
+    signal?: AbortSignal;
+    onProgress?: (finished: number) => void;
+    /** Items of a batch the server confirmed trashed, as each batch returns. */
+    onBatchDone?: (trashed: T[]) => void;
+  } = {},
+): Promise<{
+  done: Set<T>;
+  failed: Set<T>;
+  needsSudo: Set<T>;
+  itemError?: string;
+  thrown?: unknown;
+}> {
+  const batches: T[][] = [];
+  for (let i = 0; i < items.length; i += size)
+    batches.push(items.slice(i, i + size));
+  const done = new Set<T>();
+  const failed = new Set<T>();
+  const needsSudo = new Set<T>();
+  let finished = 0;
+  let itemError: string | undefined;
+  let thrown: unknown;
+  await runWithConcurrency(batches, limit, async (batch) => {
+    if (thrown !== undefined || opts.signal?.aborted) return;
+    try {
+      const results = await trash(batch);
+      const trashed: T[] = [];
+      batch.forEach((item, i) => {
+        const error = results[i]?.error;
+        if (error === undefined && results[i]) {
+          done.add(item);
+          trashed.push(item);
+        } else if (error !== CANCELLED) {
+          failed.add(item);
+          if (results[i]?.needsSudo) needsSudo.add(item);
+          itemError ??= error ?? "No result";
+        }
+      });
+      opts.onBatchDone?.(trashed);
+    } catch (error) {
+      thrown = error ?? new Error("Batch failed");
+      for (const item of batch) failed.add(item);
+      return;
+    }
+    finished += batch.length;
+    opts.onProgress?.(finished);
+  });
+  return { done, failed, needsSudo, itemError, thrown };
+}
+
+/** Resolves once no delete is running, including ones started while waiting. */
+export async function waitForDeletes(ref: {
+  current: Promise<unknown>;
+}): Promise<void> {
+  let seen: Promise<unknown>;
+  do {
+    seen = ref.current;
+    await seen;
+  } while (seen !== ref.current);
+}

@@ -28,17 +28,23 @@ export function maySignal(
   return value < 0 && started.has(-value);
 }
 
-type Resolve<R> = (specifier: string, context: { parentURL?: string }) => R;
+interface ResolveContext {
+  parentURL?: string;
+  conditions?: string[];
+}
+type Resolve<R> = (specifier: string, context: ResolveContext) => R;
 
 /**
  * Resolves a bare package from the app root when the plugin's own folder
  * has no node_modules, as for a plugin unpacked into the desktop data dir.
  * ESM imports fail with ERR_MODULE_NOT_FOUND, require() with
  * MODULE_NOT_FOUND, and require() ignores parentURL, so it gets a path.
+ * A node_modules above that folder, like one in the home folder, is outside
+ * what the plugin may read, so a refusal there counts as not found.
  */
 export function resolveFromApp<R>(
   specifier: string,
-  context: { parentURL?: string },
+  context: ResolveContext,
   error: unknown,
   next: Resolve<R>,
   anchor: string,
@@ -46,10 +52,12 @@ export function resolveFromApp<R>(
 ): R {
   const code = (error as { code?: string } | null)?.code;
   if (isBare(specifier)) {
-    if (code === "ERR_MODULE_NOT_FOUND") {
+    const refused = code === "ERR_ACCESS_DENIED";
+    const viaRequire = context.conditions?.includes("require") === true;
+    if (code === "ERR_MODULE_NOT_FOUND" || (refused && !viaRequire)) {
       return next(specifier, { ...context, parentURL: anchor });
     }
-    if (code === "MODULE_NOT_FOUND") {
+    if (code === "MODULE_NOT_FOUND" || refused) {
       let resolved: string;
       try {
         resolved = requireResolve(specifier);

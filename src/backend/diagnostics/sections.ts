@@ -2,21 +2,23 @@
  * Report sections plugins add with ctx.diagnostics.provide. Only admins read
  * them, and core masks and caps whatever a plugin hands back.
  */
-import { redactData } from "../utils/logger.js";
+import { redactData } from "../logging/logger.js";
+import { withTimeout } from "../utils/with-timeout.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
-export interface DiagnosticsSectionProvider {
+interface DiagnosticsSectionProvider {
   title?: string;
   collect: () => unknown;
 }
 
-export interface CollectedSection {
+interface CollectedSection {
   pluginId: string;
   title: string;
   data?: unknown;
   error?: string;
 }
 
-export const SECTION_TIMEOUT_MS = 3000;
+const SECTION_TIMEOUT_MS = 3000;
 export const MAX_SECTION_BYTES = 64 * 1024;
 const MAX_TITLE = 80;
 
@@ -45,23 +47,6 @@ export function provideDiagnosticsSection(
 
 export function hasDiagnosticsSection(pluginId: string): boolean {
   return sections.has(pluginId);
-}
-
-function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error("Timed out")), ms);
-    timer.unref?.();
-    promise.then(
-      (value) => {
-        clearTimeout(timer);
-        resolve(value);
-      },
-      (error) => {
-        clearTimeout(timer);
-        reject(error);
-      },
-    );
-  });
 }
 
 /** Plain JSON only, masked and cut to size. */
@@ -93,10 +78,11 @@ export async function collectDiagnosticsSections(
         const data = await withTimeout(
           Promise.resolve().then(() => provider.collect()),
           timeoutMs,
+          "Timed out",
         );
         return { pluginId, title, data: cleanSectionData(data) };
       } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
+        const message = getErrorMessage(error);
         return {
           pluginId,
           title,

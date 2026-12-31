@@ -5,13 +5,14 @@
  */
 
 import { randomUUID } from "crypto";
-import { databaseLogger } from "../../utils/logger.js";
+import { databaseLogger } from "../../logging/logger.js";
 import type { HostDefaultsScope } from "../../database/repositories/host-defaults-repository.js";
 import {
   materializeHosts,
   type HostDefaultsTarget,
   type MaterializeResult,
 } from "./materialize.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 let queue: Promise<unknown> = Promise.resolve();
 
@@ -21,7 +22,7 @@ function enqueue<T>(task: () => Promise<T>): Promise<T> {
   return run;
 }
 
-export interface RecomputeJob {
+interface RecomputeJob {
   id: string;
   status: "running" | "done" | "failed";
   changedHosts: number;
@@ -75,7 +76,7 @@ export function startRecomputeJob(
     })
     .catch((error) => {
       job.status = "failed";
-      job.error = error instanceof Error ? error.message : String(error);
+      job.error = getErrorMessage(error);
       databaseLogger.error("Host defaults recompute failed", error, {
         operation: "host_defaults_recompute",
       });
@@ -109,7 +110,7 @@ export function recomputeEverything(reason: string): void {
       databaseLogger.warn("Could not apply host defaults", {
         operation: "host_defaults_recompute",
         reason,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
     });
 }

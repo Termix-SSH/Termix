@@ -63,7 +63,8 @@ export function hasMarker(text, marker) {
   return plain.split(/[\r\n]/).some((line) => line.trim() === marker);
 }
 
-export async function typeInTerminal(target, keyboard, marker) {
+// `answered` gets the text on screen and says whether the command ran.
+export async function typeInTerminal(target, keyboard, command, answered) {
   let output = "";
   const session = await connectTarget(target, (event) => {
     if (event.method !== "Network.webSocketFrameReceived") return;
@@ -77,8 +78,9 @@ export async function typeInTerminal(target, keyboard, marker) {
   });
   try {
     await session.send("Network.enable");
+    // The page can hold hidden terminals too, so pick the one on screen.
     const focus =
-      "document.querySelector('.xterm-helper-textarea')?.focus(); document.activeElement?.matches('.xterm-helper-textarea')";
+      "Array.from(document.querySelectorAll('.xterm-helper-textarea')).find(n => n.closest('.xterm')?.offsetParent)?.focus(); document.activeElement?.matches('.xterm-helper-textarea')";
     if (!(await session.evaluate(focus)))
       throw Error("Local Terminal did not expose the shell input");
     // Typing before a slow shell (PowerShell on ARM) has drawn its prompt
@@ -88,13 +90,14 @@ export async function typeInTerminal(target, keyboard, marker) {
       if (output.length && output.length === seen) break;
       seen = output.length;
     }
-    await keyboard.type("echo " + marker);
+    await keyboard.type(command);
     await keyboard.press("Enter");
     let retried = false;
     const start = Date.now();
-    const end = start + 30000;
+    // PowerShell on a cold ARM runner can take most of a minute to answer.
+    const end = start + 90000;
     do {
-      if (hasMarker(output, marker)) return;
+      if (answered(output)) return;
       if (!retried && Date.now() - start > 10000) {
         retried = true;
         await keyboard.press("Enter");
@@ -102,11 +105,11 @@ export async function typeInTerminal(target, keyboard, marker) {
       const rows = await session.evaluate(
         "Array.from(document.querySelectorAll('.xterm-rows > div,.xterm-accessibility-tree [role=listitem]'), n => n.textContent).join('\\n')",
       );
-      if (hasMarker(rows, marker)) return;
+      if (answered(rows)) return;
       await sleep(250);
     } while (Date.now() < end);
     throw Error(
-      "No output line contained the marker after pressing Enter in Local Terminal",
+      "The command got no answer after pressing Enter in Local Terminal",
     );
   } finally {
     session.close();

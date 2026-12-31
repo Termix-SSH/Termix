@@ -38,7 +38,8 @@ vi.mock("@/api/plugins-api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/api/plugins-api")>()),
   ...api,
 }));
-vi.mock("@/components/surface/surface-scope", () => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => vi.fn(async () => confirmAnswer.value),
 }));
 const i18n = vi.hoisted(() => {
@@ -136,4 +137,22 @@ it("says when turning a plugin on waits for the other admins", async () => {
   });
   expect(toasts.info).toHaveBeenCalledWith("plugins.manager.toast.held");
   expect(toasts.error).not.toHaveBeenCalled();
+});
+
+it("leaves features built into the app off the Plugins page", async () => {
+  api.getPlugins.mockResolvedValueOnce([
+    { id: "notes", name: "Notes", version: "1.0.0", enabled: true },
+    {
+      id: "totp",
+      name: "TOTP",
+      version: "27.1.0",
+      enabled: true,
+      builtIn: true,
+    },
+  ] as never);
+  const { result } = renderHook(() => usePluginsManager());
+  await waitFor(() => expect(result.current.loading).toBe(false));
+  const ids = result.current.plugins.map((entry) => entry.id);
+  expect(ids).toContain("notes");
+  expect(ids).not.toContain("totp");
 });

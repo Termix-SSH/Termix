@@ -1,0 +1,328 @@
+{
+  "nav": {
+    "homepage": "Startsida"
+  },
+  "dashboard": {
+    "serviceLinks": "Tjänstelänkar",
+    "homepagePreview": "Förhandsgranskning av startsida"
+  },
+  "dashboardTab": {
+    "serviceLinksTitle": "Tjänstelänkar",
+    "serviceLinksEmpty": "Inga tjänstelänkar ännu",
+    "serviceLinksAdd": "Lägg till",
+    "serviceLinksLabelPlaceholder": "Min tjänst",
+    "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
+    "serviceLinksInvalidUrl": "Ange en giltig webbadress",
+    "serviceLinksAddFailed": "Kunde inte lägga till tjänstelänk",
+    "serviceLinksDeleteConfirm": "Ta bort länken {{name}}?"
+  },
+  "homepage": {
+    "addWidget": "Lägg till widget",
+    "noWidgetsInCategory": "Inga widgetar i denna kategori",
+    "editWidget": "Redigera widget",
+    "zoomIn": "Zooma in",
+    "zoomOut": "Zooma ut",
+    "resetView": "Återställ vy",
+    "lockLayout": "Lås layout",
+    "unlockLayout": "Lås upp layout",
+    "noWidgets": "Öppna Anpassa för att lägga till din första widget",
+    "openFullView": "Öppna fullskärmsvy",
+    "previewTitle": "Förhandsgranskning av startsida",
+    "cancel": "Avbryt",
+    "save": "Spara",
+    "title_label": "Titel",
+    "widgetTitlePlaceholder": "Widgettitel (valfritt)",
+    "url": "URL",
+    "imageUrl": "Anpassad bild-URL",
+    "imageUrlHint": "Lämna tomt för att automatiskt använda webbplatsens favicon",
+    "showImage": "Visa bild",
+    "description": "Beskrivning",
+    "color": "Färg",
+    "timezone": "Tidszon",
+    "invalidTimezone": "Ogiltig tidszon. Använd ett IANA-namn som America/New_York",
+    "showSeconds": "Visa sekunder",
+    "format12h": "12-timmars",
+    "content": "Innehåll",
+    "backgroundColor": "Bakgrundsfärg",
+    "addLink": "Lägg till länk",
+    "linkLabel": "Etikett",
+    "categoryLinks": "Länkar",
+    "categoryInfo": "Info",
+    "categorySystem": "System",
+    "copyLink": "Kopiera länk",
+    "linkCopied": "Länk kopierad!",
+    "location": "Plats",
+    "temperatureUnit": "Temperatur-enhet",
+    "showForecast": "Visa 3-dagars prognos",
+    "scrolling": "Tillåt rullning",
+    "feedUrl": "Flödes-URL",
+    "maxItems": "Max antal objekt",
+    "showDescription": "Visa beskrivning",
+    "widgetRssName": "RSS-flöde",
+    "rssNoFeedUrl": "Konfigurera en flödes-URL i widgetinställningarna",
+    "rssLoadError": "Kunde inte ladda flödet",
+    "rssNoItems": "Inga objekt",
+    "noHostSelected": "Ingen värd vald",
+    "displayedMetrics": "Visade mått",
+    "metricCpu": "CPU",
+    "metricMemory": "Minne",
+    "metricDisk": "Disk",
+    "metricUptime": "Upptid",
+    "metricSystem": "System",
+    "metricNetwork": "Nätverk",
+    "metricProcesses": "Processer",
+    "categoryMonitoring": "Övervakning",
+    "noPingUrls": "Inga URL:er konfigurerade",
+    "pingLabel": "Etikett",
+    "addPingUrl": "Lägg till URL",
+    "showLatency": "Visa latens",
+    "refreshInterval": "Uppdateringsintervall",
+    "seconds": "sekunder",
+    "filterActivityTypes": "Filtrera typer",
+    "filterTypesHint": "Lämna tomt för att visa alla",
+    "showTimestamp": "Visa tidsstämpel",
+    "uptimeUnavailable": "Upptid ej tillgänglig",
+    "uptimeLabel": "Upptid",
+    "overviewVersion": "Version",
+    "overviewUpdateLabel": "Uppdatera",
+    "overviewUpdateAvailable": "Uppdatering tillgänglig",
+    "overviewDatabase": "Databas",
+    "overviewUptime": "Upptid",
+    "noHosts": "Inga värdar konfigurerade",
+    "hostGridHosts": "Värdar",
+    "hostGridAllHint": "Lämna tomt för att visa alla värdar",
+    "columns": "Kolumner",
+    "showIp": "Visa IP-adress",
+    "layout": "Layout",
+    "showStatus": "Visa status",
+    "noActivity": "Ingen aktivitet",
+    "widgetPingStatusName": "Pingstatus",
+    "widgetRecentActivityName": "Senaste aktiviteten",
+    "sshTerminalNoHost": "Ingen värd konfigurerad",
+    "sshTerminalConnect": "Anslut",
+    "sshTerminalAutoConnect": "Anslut automatiskt vid start",
+    "connectionTypes": "Anslutningstyper",
+    "calMon": "Ma",
+    "calTue": "Ti",
+    "calWed": "On",
+    "calThu": "To",
+    "calFri": "Fr",
+    "calSat": "Lö",
+    "calSun": "Sö",
+    "startOnMonday": "Börja veckan på måndag",
+    "countdownNoDate": "Inget måldatum angivet",
+    "countdownPast": "Händelsen har passerat",
+    "countdownDays": "dagar",
+    "countdownHours": "tim",
+    "countdownMinutes": "min",
+    "countdownSeconds": "sek",
+    "countdownLabel": "Etikett",
+    "countdownLabelPlaceholder": "t.ex. Lanseringsdag",
+    "countdownShowDays": "Visa dagar",
+    "countdownShowHours": "Visa timmar",
+    "targetDate": "Måldatum",
+    "searchEngine": "Sökmotor",
+    "customSearchUrl": "Anpassad sök-URL",
+    "searchPlaceholder": "Sök...",
+    "searchGo": "Gå",
+    "searchPlaceholderLabel": "Platshållartext",
+    "searchPlaceholderHint": "Text som visas i sökfältet",
+    "openInNewTab": "Öppna i ny flik",
+    "searchQueryPlaceholder": "Skriv in fråga...",
+    "noSearchShortcuts": "Inga genvägar konfigurerade",
+    "addSearchShortcut": "Lägg till genväg",
+    "fontSize": "Teckenstorlek",
+    "textAlign": "Textjustering",
+    "fontWeight": "Tecknstil",
+    "clearColor": "Rensa färg",
+    "imageFit": "Bildanpassning",
+    "imageLinkUrl": "Länk-URL",
+    "noImage": "Ingen bild-URL har angetts",
+    "altText": "Alternativ text",
+    "altTextPlaceholder": "Beskriv bilden",
+    "renderMarkdown": "Visa Markdown",
+    "displayMode": "Visningsläge",
+    "displayField": "Visningsfält",
+    "jsonPath": "JSON-sökväg",
+    "customApiLabel": "Etikett",
+    "customApiLabelPlaceholder": "t.ex. Temperatur",
+    "customApiUnit": "Enhet",
+    "customApiNoUrl": "Ingen API-URL konfigurerad",
+    "customApiError": "Hämtning misslyckades",
+    "customApiNotArray": "Svaret är inte en array",
+    "addService": "Lägg till tjänst",
+    "showLabels": "Visa etiketter",
+    "iconSize": "Ikonstorlek",
+    "noDashboardLinks": "Inga dashboard-länkar konfigurerade",
+    "noLimit": "Ingen gräns",
+    "sectionHeading": "Sektionsrubrik",
+    "addSection": "Lägg till sektion",
+    "compactMode": "Kompakt läge",
+    "selectHosts": "Välj värdar",
+    "listLayout": "Lista",
+    "gridLayout": "Rutnät",
+    "configureUrl": "Ange en URL i widgetinställningarna",
+    "embedFailed": "Den här sidan kunde inte öppnas",
+    "embeddedContent": "Inbäddat innehåll",
+    "noBookmarks": "Inga bokmärken",
+    "noSections": "Inga sektioner har konfigurerats",
+    "noServices": "Inga tjänster har konfigurerats",
+    "configureLocation": "Ange en plats i widgetinställningarna",
+    "bannerTextPlaceholder": "Rubrikttext",
+    "serviceNamePlaceholder": "Min tjänst",
+    "emptyNote": "Tom anteckning...",
+    "weatherLoadFailed": "Kunde inte hämta vädret för \"{{location}}\"",
+    "feelsLike": "Känns som {{temperature}}",
+    "timezonePlaceholder": "America/New_York (lämna tomt för lokal tid)",
+    "notesPlaceholder": "Skriv dina anteckningar här...",
+    "locationPlaceholder": "New York, London, Tokyo...",
+    "widgets": {
+      "bookmark_list": {
+        "name": "Bokmärken",
+        "description": "En lista med snabblänkar"
+      },
+      "calendar": {
+        "name": "Kalender",
+        "description": "En månadskalender med dagens datum markerat"
+      },
+      "clock": {
+        "name": "Klocka",
+        "description": "En liveklocka med konfigurerbar tidszon"
+      },
+      "countdown": {
+        "name": "Räknare",
+        "description": "Räknar ner till ett angivet datum och tid"
+      },
+      "custom_api": {
+        "name": "Anpassad API",
+        "description": "Hämta och visa data från valfri JSON-API"
+      },
+      "dashboard_links": {
+        "name": "Dashboard-länkar",
+        "description": "Visar dina sparade dashboard-tjänstelänkar"
+      },
+      "folder": {
+        "name": "Mapp",
+        "description": "En rubrik för en grupp widgets"
+      },
+      "host_grid": {
+        "name": "Värdnät",
+        "description": "Översiktsnät med live-status för alla dina SSH-värdar"
+      },
+      "host_status": {
+        "name": "Värdstatus",
+        "description": "Visar live-status och mått för en SSH-värd"
+      },
+      "iframe_embed": {
+        "name": "iFrame-inbäddning",
+        "description": "Bädda in valfri URL i en iframe"
+      },
+      "image_widget": {
+        "name": "Bild",
+        "description": "Visa valfri bild från en URL"
+      },
+      "link_tree": {
+        "name": "Länkträd",
+        "description": "Grupperade länkar organiserade i märkta sektioner"
+      },
+      "markdown_notes": {
+        "name": "Markdown-anteckningar",
+        "description": "Anteckningar med valfri Markdown-rendering och redigering på plats"
+      },
+      "notes": {
+        "name": "Anteckningar",
+        "description": "En widget för textanteckningar"
+      },
+      "ping_status": {
+        "name": "Ping-status",
+        "description": "Kontrollera om URL:er eller tjänster är nåbara"
+      },
+      "quick_connect": {
+        "name": "Snabbanslutning",
+        "description": "Starta terminal, filer, Docker, tunnlar och mer för dina värdar"
+      },
+      "recent_activity": {
+        "name": "Senaste aktiviteten",
+        "description": "Visar senaste aktivitet i terminal, Docker, filer och tunnlar"
+      },
+      "rss_feed": {
+        "name": "RSS-flöde",
+        "description": "Visa objekt från ett RSS- eller Atom-flöde"
+      },
+      "search_bar": {
+        "name": "Sökfält",
+        "description": "Snabbsök med Google, DuckDuckGo, Bing eller en anpassad sökmotor"
+      },
+      "search_links": {
+        "name": "Sök-genvägar",
+        "description": "Snabbknappar för att söka i olika motorer"
+      },
+      "service_grid": {
+        "name": "Tjänstenät",
+        "description": "Ett nät av tjänstekort med ikoner och länkar"
+      },
+      "service_link": {
+        "name": "Tjänstelänk",
+        "description": "Ett klickbart kort som länkar till en tjänst-URL"
+      },
+      "ssh_terminal": {
+        "name": "SSH-terminal",
+        "description": "En inbäddad SSH-terminal ansluten till en konfigurerad värd"
+      },
+      "system_overview": {
+        "name": "Systemöversikt",
+        "description": "Termix-version, databasstatus och drifttid på ett ögonblick"
+      },
+      "termix_uptime": {
+        "name": "Termix drifttid",
+        "description": "Visar hur länge Termix-servern har varit igång"
+      },
+      "text_banner": {
+        "name": "Textbanner",
+        "description": "En stilad textetikett för sektioner och rubriker"
+      },
+      "weather": {
+        "name": "Väder",
+        "description": "Live-väder för valfri plats"
+      },
+      "docker_widget": {
+        "name": "Docker-hanterare",
+        "description": "Inbäddad Docker-containerhanterare för en konfigurerad värd"
+      },
+      "file_manager_widget": {
+        "name": "Filhanterare",
+        "description": "Inbäddad SFTP-filhanterare för en konfigurerad värd"
+      },
+      "tunnel_widget": {
+        "name": "Tunnelhanterare",
+        "description": "Inbäddad SSH-tunnelhanterare för en konfigurerad värd"
+      },
+      "metrics_chart": {
+        "name": "Måttgraf",
+        "description": "Historisk graf för CPU, minne, disk eller nätverk för en värd"
+      }
+    },
+    "deleteWidgetConfirm": "Ta bort denna widget?",
+    "customize": "Anpassa"
+  },
+  "permissions": {
+    "use": {
+      "title": "Använd startsidan",
+      "description": "Visa och redigera länkarna till startsidan och dashboard-tjänsterna."
+    }
+  },
+  "settings": {
+    "privateEndpoints": {
+      "label": "Tillåtna privata värdar",
+      "description": "Exakta privata eller loopback-värdnamn/IP:er för Ping-status och anpassade API-widgets. Separera poster med kommatecken eller radbrytningar; utelämna scheman, portar och sökvägar. Tomt blockerar privata destinationer."
+    },
+    "privateCertificateAuthority": {
+      "label": "Privat certifikatmyndighet (PEM)",
+      "description": "Valfritt betroet CA-bundle för tillåtna värdar. Certifikatverifiering förblir aktiverad. Lämna tomt för att använda systemets betrodda förvar."
+    }
+  },
+  "plugin": {
+    "name": "Startsida",
+    "description": "En widget-sida med dra-och-släpp för dina servrar och tjänster, samt länkar till tjänsterna på instrumentpanelen."
+  }
+}

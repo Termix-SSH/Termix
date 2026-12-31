@@ -9,7 +9,6 @@
 // Options: --plugins <dir> staged plugins (default dist/plugins),
 // --local-plugins <dir> stages every built plugin repo in <dir> for this run,
 // --local-plugin <repo> stages one built plugin repo (both repeat),
-// --with-pinned keeps the dist/plugins builds beside the local ones,
 // --only <text,...> entries whose key contains the text, --keep keeps the
 // temp data dir, --report <file> writes the failures as JSON, --seed-only
 // stops after seeding.
@@ -18,10 +17,17 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { createWorkspace, startServer } from "./lib/server.mjs";
 import { startFakeSsh } from "./lib/fake-ssh.mjs";
-import { PASSWORD, seedFirstBoot, seedGuest, seedWorld } from "./lib/seed.mjs";
-import { openSocket } from "./lib/client.mjs";
+import {
+  PASSWORD,
+  assertRefused,
+  seedFirstBoot,
+  seedGuest,
+  seedWorld,
+} from "./lib/seed.mjs";
+import { checkGuest } from "./lib/guest.mjs";
 import { coverage, loadTable, runMatrix, runSeed } from "./lib/matrix.mjs";
 import { scanCore } from "./lib/inventory.mjs";
+import { pluginSource } from "./lib/plugin-source.mjs";
 
 const coreDir = path.resolve(import.meta.dirname, "../..");
 const args = process.argv.slice(2);
@@ -36,6 +42,10 @@ const values = (name) =>
   );
 
 const log = (message) => console.log(`[authz] ${message}`);
+// Built in features are checked in core's own table, not their old repos.
+const builtIn = createRequire(import.meta.url)(
+  "../lib/bundled-plugins.cjs",
+).builtInFeatureIds();
 
 function pluginTables() {
   const found = [];
@@ -52,6 +62,7 @@ function pluginTables() {
     const manifest = JSON.parse(
       fs.readFileSync(path.join(dir, "manifest.json"), "utf8"),
     );
+    if (builtIn.has(manifest.id)) continue;
     if (!fs.existsSync(file)) {
       tables.push({ missing: true, file, pluginId: manifest.id });
       continue;
@@ -67,7 +78,7 @@ function pluginTables() {
  * Copies built plugin repos (each with dist/) into the run's own folder, so a
  * run never fights a dev build over dist/plugins.
  */
-function stageLocal(parents, repos, workDir, pinnedDir) {
+function stageLocal(parents, repos, workDir) {
   const lib = createRequire(import.meta.url)("../lib/bundled-plugins.cjs");
   // Inside the core checkout: plugins import the SDK from core's node_modules.
   const target = path.join(
@@ -75,6 +86,7 @@ function stageLocal(parents, repos, workDir, pinnedDir) {
     "node_modules/.cache/authz",
     path.basename(workDir),
   );
+  fs.mkdirSync(target, { recursive: true });
   const builds = new Map();
   for (const parent of parents) {
     for (const [id, repo] of lib.findLocalPluginBuilds(path.resolve(parent)))
@@ -88,36 +100,43 @@ function stageLocal(parents, repos, workDir, pinnedDir) {
   }
   for (const [id, repo] of builds)
     lib.copyLocalBuild(repo, path.join(target, id));
-  const ids = [...builds.keys()];
-  // Keeps the staged release builds next to the local ones.
-  if (pinnedDir) {
-    for (const entry of fs.readdirSync(pinnedDir, { withFileTypes: true })) {
-      if (!entry.isDirectory() || builds.has(entry.name)) continue;
-      fs.cpSync(
-        path.join(pinnedDir, entry.name),
-        path.join(target, entry.name),
-        {
-          recursive: true,
-        },
-      );
-      ids.push(entry.name);
-    }
-  }
-  const pinned = lib.loadBundledPlugins(coreDir);
-  const index = lib.buildBundledIndex(pinned, ids, "full");
-  fs.writeFileSync(
-    path.join(target, "bundled-index.json"),
-    `${JSON.stringify(index, null, 2)}
-`,
-  );
   log(`staged ${builds.size} local plugin build(s)`);
   return target;
+}
+
+/** Live routes of built in features, nested ones matched to their entry. */
+function builtInRoutes(inventory, table) {
+  const keys = Object.keys(table.routes);
+  const out = [];
+  for (const route of [...inventory.http, ...inventory.ws]) {
+    const id = /^\/plugin-(?:api|ws)\/([^/]+)/.exec(route.path)?.[1];
+    if (!id || !builtIn.has(id)) continue;
+    if (!route.partial) {
+      out.push(route);
+      continue;
+    }
+    const prefix = `/plugin-api/${id}`;
+    const tail = route.path.slice(prefix.length).replace(/\/+$/, "");
+    const match = keys.find((key) => {
+      const [method, keyPath] = key.split(" ");
+      return (
+        method === route.method &&
+        keyPath.startsWith(`${prefix}/`) &&
+        keyPath.replace(/\/+$/, "").endsWith(tail)
+      );
+    });
+    out.push(
+      match ? { method: route.method, path: match.split(" ")[1] } : route,
+    );
+  }
+  return out;
 }
 
 async function main() {
   const only = value("--only")?.split(",");
   const tables = [];
   const problems = [];
+  let core = null;
 
   if (!flag("--no-core")) {
     const table = loadTable(path.join(coreDir, "authz.json"));
@@ -125,7 +144,7 @@ async function main() {
     const { rows, unresolved } = scanCore(coreDir);
     for (const route of unresolved)
       problems.push(`core: route with no known mount: ${route}`);
-    problems.push(...coverage(table, rows).map((p) => `core: ${p}`));
+    core = { table, rows };
     tables.push(table);
   }
   const plugins = pluginTables();
@@ -139,16 +158,15 @@ async function main() {
   }
 
   const workspace = createWorkspace();
-  const staged =
-    values("--local-plugins").length + values("--local-plugin").length > 0;
-  const pluginsDir = staged
-    ? stageLocal(
-        values("--local-plugins"),
-        values("--local-plugin"),
-        workspace.workDir,
-        flag("--with-pinned") ? path.join(coreDir, "dist/plugins") : null,
-      )
-    : path.resolve(value("--plugins") ?? path.join(coreDir, "dist/plugins"));
+  const source = pluginSource({
+    coreDir,
+    local: values("--local-plugins"),
+    localOne: values("--local-plugin"),
+    plugins: value("--plugins"),
+  });
+  const pluginsDir = source.dir
+    ? source.dir
+    : stageLocal(source.local, source.localOne, workspace.workDir);
   const ssh = await startFakeSsh({ username: "authz", password: PASSWORD });
   let server;
   let failures = [];
@@ -179,6 +197,16 @@ async function main() {
     });
 
     const inventory = server.inventory();
+    if (core) {
+      // Built in features build some routes and sockets at runtime, so
+      // the live list is added to the static scan.
+      const served = builtInRoutes(inventory, core.table);
+      problems.push(
+        ...coverage(core.table, [...core.rows, ...served]).map(
+          (p) => `core: ${p}`,
+        ),
+      );
+    }
     for (const table of tables.filter((t) => t.pluginId)) {
       const served = [...inventory.http, ...inventory.ws].filter(
         (route) =>
@@ -228,27 +256,13 @@ async function main() {
       log(`waiting ${Math.ceil(wait / 1000)}s for the idle session to expire`);
       await new Promise((resolve) => setTimeout(resolve, wait));
     }
+    if (!flag("--seed-only"))
+      await assertRefused(server.base, world.ids.expired, "expired");
 
     if (!flag("--seed-only"))
       failures = await runMatrix(server.base, tables, world, { only, log });
-    if (sharing && !flag("--seed-only")) {
-      // A read only guest can watch but never type into the owner's shell.
-      const marker = "authz-guest-typed";
-      await openSocket(server.base, {
-        path: "/plugin-ws/ssh-terminal/terminal",
-        identity: world.ids.guest,
-        send: [{ type: "input", data: `${marker}\r` }],
-        waitMs: 2000,
-      });
-      if (ssh.received.some((chunk) => chunk.includes(marker))) {
-        failures.push({
-          key: "WS /plugin-ws/ssh-terminal/terminal",
-          identity: "guest",
-          why: "a read only guest typed into the shell",
-          file: "guest check",
-        });
-      }
-    }
+    if (sharing && !flag("--seed-only"))
+      failures.push(...(await checkGuest(server.base, world, ssh)));
   } finally {
     closeGuest();
     await server?.stop().catch(() => {});
@@ -256,7 +270,7 @@ async function main() {
     if (flag("--keep")) log(`kept ${workspace.workDir}`);
     else {
       workspace.cleanup();
-      if (staged) fs.rmSync(pluginsDir, { recursive: true, force: true });
+      if (!source.dir) fs.rmSync(pluginsDir, { recursive: true, force: true });
     }
   }
 

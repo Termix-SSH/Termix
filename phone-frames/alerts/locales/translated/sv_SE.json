@@ -1,0 +1,236 @@
+{
+  "nav": {
+    "alerts": "Varningar"
+  },
+  "permissions": {
+    "use": {
+      "title": "Använd varningar",
+      "description": "Få varningar i inkorgen och skicka dem till dina egna kanaler."
+    }
+  },
+  "settings": {
+    "group": {
+      "general": "Allmänt",
+      "email": "E-post",
+      "mobile": "Mobilapp"
+    },
+    "mobileHint": "En telefon som är länkad från Termix-appen. Stäng av den eller ändra vilka aviseringar den får i appens inställningar.",
+    "admin": {
+      "announcements": {
+        "label": "Termix-nyheter",
+        "description": "Visa nyheter från Termix-teamet, som säkerhetsmeddelanden och nya versioner, i allas inkorg."
+      },
+      "retentionDays": {
+        "label": "Behåll varningar i (dagar)",
+        "description": "Äldre varningar tas bort från alla inkorgar."
+      },
+      "smtpHost": {
+        "label": "SMTP-server",
+        "description": "Krävs för e-postkanaler. Lämna tomt för att stänga av e-post.",
+        "placeholder": "smtp.example.com"
+      },
+      "smtpPort": {
+        "label": "SMTP-port",
+        "description": "Vanligtvis 587 med STARTTLS eller 465 med TLS."
+      },
+      "smtpSecure": {
+        "label": "Använd TLS från start",
+        "description": "Aktivera för port 465. Lämna inaktiverat för 587, som uppgraderar till TLS automatiskt."
+      },
+      "smtpUser": {
+        "label": "SMTP-användarnamn",
+        "description": "Lämna tomt om servern inte kräver inloggning."
+      },
+      "smtpPassword": {
+        "label": "SMTP-lösenord",
+        "description": "Lagras krypterat."
+      },
+      "smtpFrom": {
+        "label": "Avsändaradress",
+        "description": "Den adress varningar skickas från.",
+        "placeholder": "Termix <alerts@example.com>"
+      }
+    },
+    "user": {
+      "popups": {
+        "label": "Varningspopupar",
+        "description": "Vilka nya varningar som visas som popup när du använder Termix. De hamnar alltid i inkorgen.",
+        "all": "Alla varningar",
+        "warning": "Varningar och kritiska",
+        "critical": "Endast kritiska",
+        "off": "Inga"
+      },
+      "alwaysShowActions": {
+        "label": "Visa alltid knappar",
+        "description": "Håll knapparna under varje varning, kanal och regel synliga. Stäng av för att bara visa dem vid hovring."
+      }
+    }
+  },
+  "sections": {
+    "inbox": "Inkorg",
+    "channels": "Kanaler",
+    "rules": "Leveransregler"
+  },
+  "severity": {
+    "info": "Info",
+    "success": "Lyckades",
+    "warning": "Varning",
+    "critical": "Kritisk"
+  },
+  "inbox": {
+    "sourceTermix": "Termix",
+    "openLink": "Öppna",
+    "view": "Visa",
+    "viewInInbox": "Visa i inkorgen",
+    "close": "Stäng",
+    "unread": "Oläst",
+    "deliveryFailed_one": "{{count}} kanal misslyckades",
+    "deliveryFailed_other": "{{count}} kanaler misslyckades",
+    "markRead": "Markera som läst",
+    "markUnread": "Markera som oläst",
+    "markAllRead": "Markera alla som lästa",
+    "delete": "Ta bort",
+    "clearRead": "Ta bort lästa varningar",
+    "cleared_one": "Tog bort {{count}} varning",
+    "cleared_other": "Tog bort {{count}} varningar",
+    "filterAll": "Alla",
+    "filterUnread": "Olästa",
+    "anySeverity": "Alla allvarlighetsgrader",
+    "anySource": "Alla källor",
+    "openAll": "Öppna i en flik",
+    "empty": "Inga varningar än.",
+    "emptyUnread": "Du har läst allt.",
+    "loadMore": "Ladda mer",
+    "deleteConfirm": "Ta bort varningen {{title}}?",
+    "clearReadConfirm": "Ta bort alla lästa aviseringar?",
+    "search": "Sök aviseringar",
+    "noMatches": "Inga aviseringar matchar din sökning."
+  },
+  "channels": {
+    "intro": "Kanaler är var aviseringar kan skickas utanför Termix. Leveransregler väljer vilka aviseringar som använder dem.",
+    "add": "Lägg till kanal",
+    "edit": "Redigera kanal",
+    "test": "Skicka ett test",
+    "testSent": "Testavisering skickad",
+    "testFailed": "Testet misslyckades: {{error}}",
+    "deleteConfirm": "Ta bort kanalen \"{{name}}\"?",
+    "deleted": "Kanalen har tagits bort",
+    "empty": "Inga kanaler ännu.",
+    "enabled": "Aktiverad",
+    "needsSave": "Denna kanal måste öppnas och sparas igen innan den kan skicka.",
+    "name": "Namn",
+    "nameRequired": "Namn krävs",
+    "type": "Typ",
+    "types": {
+      "webhook": "Webhook",
+      "ntfy": "ntfy",
+      "discord": "Discord",
+      "telegram": "Telegram",
+      "slack": "Slack",
+      "teams": "Teams",
+      "gotify": "Gotify",
+      "pushover": "Pushover",
+      "matrix": "Matrix",
+      "email": "E-post"
+    },
+    "emailUnavailable": "E-post kräver en SMTP-server, som en administratör konfigurerar i inställningarna för aviseringar.",
+    "webhookUrl": "URL",
+    "webhookHint": "Får en JSON-kropp för varje avisering.",
+    "method": "Metod",
+    "headers": "Rubriker",
+    "headersHint": "En per rad, som Namn: värde. Ett sparade värde är dolt, lämna det tomt för att behålla det.",
+    "savedKeep": "Sparat. Lämna tomt för att behålla det",
+    "savedUrl": "Sparat för {{origin}}. Lämna tomt för att behålla det",
+    "bodyTemplate": "Kroppsmall (valfritt)",
+    "bodyTemplateHint": "Din egen JSON-kropp, för tjänster som Mattermost. Sätt värden i citattecken: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Tomt skickar standardkroppen.",
+    "telegramToken": "Bot-token",
+    "telegramTokenHint": "Skapa en bot med BotFather i Telegram och klistra in token den ger dig.",
+    "telegramChat": "Chatt-ID",
+    "telegramChatHint": "Chatten, gruppen eller kanalen du vill posta i, t.ex. -1001234567890 eller @mychannel. Lägg till boten i den först.",
+    "ntfyServer": "Server-URL",
+    "ntfyTopic": "Ämne",
+    "ntfyToken": "Åtkomsttoken (valfritt)",
+    "slackUrl": "Slack webhook-URL",
+    "slackHint": "Lägg till en Incoming Webhooks-app i ditt Slack-arbetsområde och välj en kanal.",
+    "teamsUrl": "Teams-arbetsflödes-URL",
+    "teamsHint": "I Teams-kanalen, lägg till arbetsflödet \"Posta till en kanal när en webhook-begäran tas emot\" och klistra in dess URL.",
+    "gotifyServer": "Server-URL",
+    "gotifyToken": "App-token",
+    "gotifyTokenHint": "Skapa en app i Gotify under Appar och klistra in dess token.",
+    "pushoverToken": "Applikationstoken",
+    "pushoverTokenHint": "Skapa en applikation på pushover.net och klistra in dess API-token.",
+    "pushoverUser": "Användar- eller gruppnyckel",
+    "pushoverUserHint": "Visas på ditt pushover.net-dashboard.",
+    "matrixServer": "Homeserver-URL",
+    "matrixRoom": "Rums-ID",
+    "matrixRoomHint": "Rumsinställningar, Avancerat, som !abcdef:matrix.org. Bjud in bot-kontot till rummet först.",
+    "matrixToken": "Åtkomsttoken",
+    "matrixTokenHint": "Åtkomsttoken för kontot som postar. Använd ett separat bot-konto.",
+    "discordUrl": "Discord webhook-URL",
+    "discordHint": "Från kanalens inställningar i Discord, under Integrationer.",
+    "discordUsername": "Visningsnamn (valfritt)",
+    "discordAvatar": "Avatar-URL (valfritt)",
+    "emailTo": "Skicka till",
+    "emailHint": "Separera flera adresser med kommatecken.",
+    "privateNetwork": "Tillåt en privat nätverksadress",
+    "privateNetworkHint": "Fungerar bara för värdar som en administratör tillåter i listan över privata ändpunkter."
+  },
+  "rules": {
+    "intro": "En leveransregel skickar matchande aviseringar till dina kanaler. Aviseringar finns alltid kvar i inkorgen också.",
+    "add": "Lägg till regel",
+    "edit": "Redigera regel",
+    "empty": "Inga regler ännu, så aviseringar visas bara i inkorgen.",
+    "needChannel": "Lägg till en kanal först.",
+    "enabled": "Aktiverad",
+    "name": "Namn",
+    "nameRequired": "Namn krävs",
+    "match": "Aviseringar att skicka",
+    "matchHint": "* för allt, automations.* för allt från automationer, eller en exakt typ.",
+    "minSeverity": "Minst",
+    "channels": "Skicka till",
+    "channelRequired": "Välj minst en kanal",
+    "deleteConfirm": "Ta bort regeln \"{{name}}\"?",
+    "everything": "Allt",
+    "summary": "{{match}}, {{severity}} eller högre, till {{channels}}"
+  },
+  "actions": {
+    "cancel": "Avbryt",
+    "save": "Spara",
+    "delete": "Ta bort"
+  },
+  "widget": {
+    "name": "Aviseringsflöde",
+    "description": "Dina senaste aviseringar, med ett snabbt sätt att markera dem som lästa",
+    "maxItems": "Max antal objekt",
+    "showRead": "Visa lästa aviseringar",
+    "allClear": "Allt klart",
+    "loading": "Laddar..."
+  },
+  "plugin": {
+    "name": "Aviseringar",
+    "description": "En inkorg för alla varningar i Termix, med leverans till webbhookar, ntfy, Discord och e-post."
+  },
+  "alertSettings": {
+    "title": "Aviseringsinställningar",
+    "display": "Visning"
+  },
+  "card": {
+    "title": "Varningar",
+    "denied": "Du kan inte se varningar."
+  },
+  "operations": {
+    "unread": {
+      "title": "Olästa aviseringar"
+    },
+    "send": {
+      "title": "Skicka en avisering till mig",
+      "alertTitle": "Rubrik",
+      "body": "Meddelande",
+      "severity": "Allvarlighetsgrad",
+      "info": "Info",
+      "success": "Lyckades",
+      "warning": "Varning",
+      "critical": "Kritisk"
+    }
+  }
+}

@@ -40,7 +40,7 @@ export function readOomKills(
   return null;
 }
 
-export interface OomTracker {
+interface OomTracker {
   /** A plugin process ended by a SIGKILL the launcher didn't send. */
   pluginKilled(): void;
   /** Whether an out-of-memory kill is left over for core. */

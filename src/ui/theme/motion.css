@@ -1,0 +1,76 @@
+/*
+ * Nothing moves except a loading spinner, a progress bar, live data, a thing
+ * dragged under the pointer and the terminal cursor blink (rules.md). This
+ * turns every other transition, animation and smooth scroll off, in old
+ * screens too. A part that may move marks itself with data-motion.
+ */
+@layer base {
+  *:not([data-motion], [data-motion] *, .xterm, .xterm *),
+  *:not([data-motion], [data-motion] *, .xterm, .xterm *)::before,
+  *:not([data-motion], [data-motion] *, .xterm, .xterm *)::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  html,
+  * {
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes tmx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes tmx-progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+.tmx-spinner {
+  animation: tmx-spin 0.8s linear infinite;
+}
+
+.tmx-progress-run {
+  width: 33%;
+  animation: tmx-progress 1.2s linear infinite;
+}
+
+/* Old file transfer bar, until the jobs bar replaces it. */
+.transfer-progress-track {
+  position: relative;
+  height: var(--tmx-space-1);
+  overflow: hidden;
+  background: var(--tmx-hover);
+}
+
+.transfer-progress-fill {
+  width: 100%;
+  height: 100%;
+  background: var(--tmx-accent);
+  transform: scaleX(var(--transfer-progress, 0));
+  transform-origin: left center;
+}
+
+.transfer-progress-indeterminate {
+  width: 33%;
+  animation: tmx-progress 1.2s linear infinite;
+}
+
+.transfer-progress-stalled {
+  background: var(--tmx-error);
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-motion],
+  [data-motion] * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

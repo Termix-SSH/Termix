@@ -10,6 +10,12 @@ const DEV_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"];
 const PLUGIN_FRAME = /^\/plugin-assets\/[^/]+\/_frame(\/|$)/;
 const PLUGIN_FRAME_ID = /^\/plugin-assets\/([a-z][a-z0-9-]*)\/_frame(\/|$)/;
 
+/** @typedef {Record<string, string | string[]>} Headers */
+
+/**
+ * @param {Headers | undefined} headers
+ * @param {string} name
+ */
 function headerValues(headers, name) {
   const out = [];
   for (const [key, value] of Object.entries(headers ?? {})) {
@@ -19,7 +25,10 @@ function headerValues(headers, name) {
   return out;
 }
 
-/** The Termix app shell sends both of these on every page. */
+/**
+ * The Termix app shell sends both of these on every page.
+ * @param {Headers | undefined} headers
+ */
 function looksLikeTermixShell(headers) {
   const csp = headerValues(headers, "content-security-policy").join(";");
   const xfo = headerValues(headers, "x-frame-options").join(",");
@@ -30,6 +39,13 @@ function looksLikeTermixShell(headers) {
  * True when the response's frame headers should be relaxed.
  * opts.serverOrigins: origins of the local backend and the linked server.
  * opts.dev: the dev server may hold the app shell.
+ * @param {{
+ *   url: string,
+ *   resourceType: string,
+ *   responseHeaders?: Headers,
+ *   frame?: { top?: { url: string } | null } | null,
+ * }} details
+ * @param {{ serverOrigins?: string[], dev?: boolean }} [opts]
  */
 function shouldRelax(details, opts = {}) {
   if (details.resourceType !== "subFrame") return false;
@@ -55,7 +71,10 @@ function shouldRelax(details, opts = {}) {
   );
 }
 
-/** Drops frame-ancestors and X-Frame-Options in place. */
+/**
+ * Drops frame-ancestors and X-Frame-Options in place.
+ * @param {Headers} headers
+ */
 function relaxFrameHeaders(headers) {
   for (const key of Object.keys(headers)) {
     const lower = key.toLowerCase();
@@ -75,7 +94,10 @@ function relaxFrameHeaders(headers) {
   return headers;
 }
 
-// The linked server's socket root, like wss://host/base, or null.
+/**
+ * The linked server's socket root, like wss://host/base, or null.
+ * @param {string} serverUrl
+ */
 function linkedSocketRoot(serverUrl) {
   let url;
   try {
@@ -96,6 +118,9 @@ function linkedSocketRoot(serverUrl) {
  * lists only the local backend, which does not know the link.
  * opts.localOrigins: origins of the local backend.
  * opts.linkedServerUrl: the linked server, with its base path.
+ * @param {string} url
+ * @param {Headers} headers
+ * @param {{ localOrigins?: string[], linkedServerUrl?: string }} [opts]
  */
 function allowLinkedPluginSockets(url, headers, opts = {}) {
   let parsed;
@@ -106,7 +131,7 @@ function allowLinkedPluginSockets(url, headers, opts = {}) {
   }
   if (!(opts.localOrigins ?? []).includes(parsed.origin)) return headers;
   const match = PLUGIN_FRAME_ID.exec(parsed.pathname);
-  const root = linkedSocketRoot(opts.linkedServerUrl);
+  const root = linkedSocketRoot(opts.linkedServerUrl ?? "");
   if (!match || !root) return headers;
   const source = `${root}/plugin-ws/${match[1]}/`;
   for (const key of Object.keys(headers ?? {})) {

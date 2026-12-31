@@ -1,4 +1,8 @@
-/** Whether a request goes to this app's own backend on loopback. */
+/**
+ * Whether a request goes to this app's own backend on loopback.
+ * @param {string} url
+ * @param {number} port
+ */
 function isLocalBackendUrl(url, port) {
   try {
     const parsed = new URL(url);
@@ -15,6 +19,8 @@ function isLocalBackendUrl(url, port) {
 /**
  * A plugin download link the shell made: the local backend, a plugin route
  * and a one use ticket. Nothing else may start a download from the renderer.
+ * @param {unknown} url
+ * @param {number} port
  */
 function isPluginDownloadUrl(url, port) {
   if (typeof url !== "string" || !isLocalBackendUrl(url, port)) return false;

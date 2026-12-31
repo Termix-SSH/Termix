@@ -2,6 +2,6 @@
 Title=Termix
 Url=REPO_URL_PLACEHOLDER
 Homepage=https://github.com/Termix-SSH/Termix
-Comment=Self-hosted, plugin-based server management.
+Comment=Connect to and manage your servers from web, desktop and phone.
 Icon=https://raw.githubusercontent.com/Termix-SSH/Termix/main/public/icon.png
 GPGKey=GPG_KEY_PLACEHOLDER

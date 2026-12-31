@@ -532,7 +532,7 @@ export interface SyncRemotePlugin {
 export interface PluginSyncHost {
   /** True on the desktop app's own backend. */
   readonly embedded: boolean;
-  info: { appName: () => Promise<string>; version: () => string };
+  info: { appName: () => Promise<string>; version: () => string | null };
 
   entities: {
     list: () => SyncEntityInfo[];
@@ -1046,8 +1046,7 @@ export interface PluginWebSockets {
   ) => void;
   /**
    * Hands the raw upgrade to the plugin, for a library that insists on owning
-   * its own WebSocket server (guacamole-lite attaches this way). Auth and the
-   * actor still run first.
+   * its own WebSocket server. Auth and the actor still run first.
    */
   upgrade: (
     path: string,
@@ -1193,6 +1192,10 @@ export interface PluginHostSummary {
   tags: string | null;
   folder: string | null;
   authType: string;
+  /** False when the host has SSH switched off. */
+  enableSsh?: boolean | null;
+  /** The user's own name and value pairs. Only from get, not list. */
+  customFields?: { name: string; value: string }[];
 }
 
 /**
@@ -1711,6 +1714,11 @@ export interface PluginHostProbeTarget {
    * Termix 26.12.0.
    */
   relayed?: boolean;
+  /**
+   * The host sits behind a proxy or needs a port knock. Check it with
+   * ctx.ssh.probe, which goes the same way a connection does. Termix 27.1.0.
+   */
+  routed?: boolean;
 }
 
 /**
@@ -1737,7 +1745,7 @@ export interface PluginHostStatusProvider {
     connectionType: string,
     resolve: (
       hostId: number,
-    ) => number | undefined | Promise<number | undefined>,
+    ) => number | null | undefined | Promise<number | null | undefined>,
   ) => () => void;
   /** The global check interval in seconds. */
   getIntervalSeconds: () => Promise<number>;
@@ -1818,13 +1826,15 @@ export interface PluginHostStatusApi {
   /**
    * Tells core which port proves a host of this connection type is up, for
    * protocols whose port lives in the plugin's own host settings. Core falls
-   * back to the host's port. Removed on deactivate.
+   * back to the host's port. Return null when connecting to the port at all
+   * does harm (a server that blocks clients that never log in); the status
+   * then comes from open sessions only. Removed on deactivate.
    */
   registerPort: (
     connectionType: string,
     resolve: (
       hostId: number,
-    ) => number | undefined | Promise<number | undefined>,
+    ) => number | null | undefined | Promise<number | null | undefined>,
   ) => () => void;
   /**
    * Becomes core's host status. Needs hosts:status-provide. Removed on
@@ -1887,6 +1897,8 @@ export type PluginSshAuthOutcome =
       requestTab?: string;
       /** For access-required: "verify" when that tab asks for a second factor. */
       requestKind?: string;
+      /** For missing-secret: typing a password at a prompt would fix it. */
+      askable?: boolean;
     }
   | {
       /** Try once more with these config changes. */
@@ -2481,8 +2493,8 @@ export interface PluginLoginInstance {
   label: string;
   enabled: boolean;
   /**
-   * Provider type shown to 2.8 clients by the old `GET /users/sso-providers`
-   * route ("oidc", "github", "google", "ldap"). Leave unset otherwise.
+   * @deprecated Nothing reads it since 27.1. It was the provider type in the
+   * old `GET /users/sso-providers` route.
    */
   type?: string;
   /**
@@ -2802,7 +2814,7 @@ export interface PluginAuth {
   /**
    * A short-lived session for an existing user, for calling core's own HTTP
    * API as them from work with no request behind it, like a scheduled task
-   * driving the Termix CLI. The user's RBAC applies unchanged. Needs
+   * calling the API. The user's RBAC applies unchanged. Needs
    * users:impersonate, not auth:provide, and every call is audited.
    *
    * The session is marked with the plugin and purpose. It cannot change the
@@ -3144,8 +3156,8 @@ export type PluginHostProtocol = string;
 
 /**
  * What a plugin needs to hand a host's protocol login to something core
- * does not run (guacd): the address and the plaintext credentials the acting
- * user is allowed to use. A shared recipient gets the owner's shared
+ * does not run: the address and the plaintext credentials the acting user is
+ * allowed to use. A shared recipient gets the owner's shared
  * snapshot or their own override, never the owner's raw secret.
  */
 export interface PluginProtocolTarget {
@@ -3915,7 +3927,15 @@ export interface PluginOperations {
   };
 }
 
+export interface PluginJobs {
+  start(title: string, onStop?: () => void | Promise<void>): Promise<string>;
+  update(id: string, percent: number | null): Promise<void>;
+  finish(id: string): Promise<void>;
+  fail(id: string): Promise<void>;
+}
+
 export interface PluginContext {
+  readonly jobs: PluginJobs;
   readonly pluginId: string;
   readonly manifest: PluginManifest;
   readonly log: PluginLogger;

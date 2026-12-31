@@ -3,6 +3,11 @@
 const MAX_BYTES = 64 * 1024;
 const MAX_LINES = 400;
 
+/**
+ * @param {typeof import("fs")} fs
+ * @param {string} file
+ * @param {{ maxBytes?: number, maxLines?: number }} [limits]
+ */
 function readLogTail(
   fs,
   file,

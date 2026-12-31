@@ -1,0 +1,1 @@
+ALTER TABLE "user_open_tabs" ADD COLUMN "tab_group" text;

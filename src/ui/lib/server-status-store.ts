@@ -1,6 +1,9 @@
+import { createListeners, type Listeners } from "@/lib/listeners";
+
 export type StatusValue = "online" | "offline" | "unknown";
 
 export interface ServerStatusEntry {
+  reason?: "host_key_changed";
   status: "online" | "offline";
   lastChecked: string;
 }
@@ -15,13 +18,18 @@ export class ServerStatusStore {
   private statuses = new Map<number, ServerStatusEntry>();
   private initialLoadComplete = false;
   private checksOff = false;
-  private readonly hostListeners = new Map<number, Set<Listener>>();
-  private readonly allListeners = new Set<Listener>();
-  private readonly metaListeners = new Set<Listener>();
+  private readonly hostListeners = new Map<number, Listeners>();
+  private readonly allListeners = createListeners();
+  private readonly metaListeners = createListeners();
 
   /** "unknown" until the host has been checked. */
   getStatus(hostId: number): StatusValue {
     return this.statuses.get(hostId)?.status ?? "unknown";
+  }
+
+  /** Whether the last check met another host key than the saved one. */
+  hasChangedKey(hostId: number): boolean {
+    return this.statuses.get(hostId)?.reason === "host_key_changed";
   }
 
   getStatuses(): Map<number, ServerStatusEntry> {
@@ -44,31 +52,21 @@ export class ServerStatusStore {
   subscribeHost(hostId: number, listener: Listener): () => void {
     let set = this.hostListeners.get(hostId);
     if (!set) {
-      set = new Set();
+      set = createListeners();
       this.hostListeners.set(hostId, set);
     }
-    set.add(listener);
+    const leave = set.subscribe(listener);
     return () => {
-      set!.delete(listener);
-      if (set!.size === 0) {
+      leave();
+      if (set.size() === 0) {
         this.hostListeners.delete(hostId);
       }
     };
   }
 
-  subscribeAll(listener: Listener): () => void {
-    this.allListeners.add(listener);
-    return () => {
-      this.allListeners.delete(listener);
-    };
-  }
-
-  subscribeMeta(listener: Listener): () => void {
-    this.metaListeners.add(listener);
-    return () => {
-      this.metaListeners.delete(listener);
-    };
-  }
+  subscribeAll = (listener: Listener) => this.allListeners.subscribe(listener);
+  subscribeMeta = (listener: Listener) =>
+    this.metaListeners.subscribe(listener);
 
   setInitialLoadComplete(complete: boolean): void {
     if (this.initialLoadComplete === complete) return;
@@ -93,7 +91,11 @@ export class ServerStatusStore {
     const changedIds: number[] = [];
 
     for (const [id, entry] of next) {
-      if (this.statuses.get(id)?.status !== entry.status) changedIds.push(id);
+      if (
+        this.statuses.get(id)?.status !== entry.status ||
+        this.statuses.get(id)?.reason !== entry.reason
+      )
+        changedIds.push(id);
     }
     for (const id of this.statuses.keys()) {
       if (!next.has(id)) changedIds.push(id);
@@ -115,16 +117,14 @@ export class ServerStatusStore {
   }
 
   private emitHost(hostId: number): void {
-    const set = this.hostListeners.get(hostId);
-    if (!set) return;
-    for (const listener of set) listener();
+    this.hostListeners.get(hostId)?.emit();
   }
 
   private emitAll(): void {
-    for (const listener of this.allListeners) listener();
+    this.allListeners.emit();
   }
 
   private emitMeta(): void {
-    for (const listener of this.metaListeners) listener();
+    this.metaListeners.emit();
   }
 }

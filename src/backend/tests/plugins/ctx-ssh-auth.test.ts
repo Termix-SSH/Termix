@@ -7,8 +7,8 @@ const h = vi.hoisted(() => ({
   factors: [] as Array<{ userId: string; pluginId: string; factorId: string }>,
   actor: undefined as string | undefined,
   cleared: [] as string[],
-  clearedAll: 0,
   pooled: [] as string[],
+  scopes: new Map<string, unknown>(),
   sessionId: undefined as string | undefined,
   revoked: [] as Array<{ userId: string; except?: string }>,
   trustedCleared: [] as string[],
@@ -16,15 +16,16 @@ const h = vi.hoisted(() => ({
   policyError: null as Error | null,
   logins: [] as Array<{ hostId: number; outcome: unknown }>,
   connectError: null as Error | null,
+  storedUsername: "root",
 }));
 
-vi.mock("../../utils/logger.js", () => {
+vi.mock("../../logging/logger.js", () => {
   const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() };
   return { pluginLogger: log, sshLogger: log, logger: log, authLogger: log };
 });
 vi.mock("../../plugins/permissions.js", async () => {
   const { PluginCapabilityError } =
-    await import("@termix-ssh/plugin-sdk/backend");
+    await import("../../plugins/sdk/backend.js");
   return {
     assertCapability: async (
       pluginId: string,
@@ -50,8 +51,8 @@ vi.mock("../../plugins/permissions.js", async () => {
       new PluginCapabilityError(pluginId, capability),
   };
 });
-vi.mock("../../plugins/actor.js", () => ({
-  getActor: () => h.actor,
+vi.mock("../../plugins/actor.js", async () => ({
+  ...(await import("../fixtures/actor.js")).fakeActor(() => h.actor),
   getActorSessionId: () => h.sessionId,
 }));
 vi.mock("../../auth/core-auth.js", () => ({
@@ -64,14 +65,19 @@ vi.mock("../../hosts/ssh-connection-pool.js", () => ({
     key: string,
     factory: () => Promise<unknown>,
     fn: (client: unknown) => Promise<unknown>,
+    scope: unknown,
   ) => {
     h.pooled.push(key);
+    h.scopes.set(key, scope);
     return fn(await factory());
   },
   connectionPool: {
-    clearKeyConnections: (key: string) => h.cleared.push(key),
-    clearAllConnections: () => {
-      h.clearedAll += 1;
+    clear: (filter: (scope: unknown) => boolean) => {
+      for (const [key, scope] of h.scopes) {
+        if (!filter(scope)) continue;
+        h.scopes.delete(key);
+        h.cleared.push(key.slice(0, key.lastIndexOf(":")));
+      }
     },
   },
 }));
@@ -106,7 +112,7 @@ vi.mock("../../hosts/host-resolver.js", () => ({
     userId,
     ip: "10.0.0.5",
     port: 22,
-    username: "root",
+    username: h.storedUsername,
     authType: "password",
     password: "stored-secret",
   }),
@@ -155,8 +161,7 @@ const { classifyKeyboardInteractive } =
   await import("../../hosts/connect/keyboard-interactive.js");
 const { getLoginMethod, getSecondFactor } =
   await import("../../auth/registry.js");
-const { PluginCapabilityError } =
-  await import("@termix-ssh/plugin-sdk/backend");
+const { PluginCapabilityError } = await import("../../plugins/sdk/backend.js");
 const { hasAuthPolicies, clearAuthPolicies } =
   await import("../../auth/policy.js");
 
@@ -176,10 +181,11 @@ beforeEach(() => {
   h.factors = [];
   h.actor = "user-1";
   h.cleared = [];
-  h.clearedAll = 0;
+  h.scopes.clear();
   h.pooled = [];
   h.logins = [];
   h.connectError = null;
+  h.storedUsername = "root";
 });
 
 describe("ctx.ssh", () => {
@@ -301,6 +307,45 @@ describe("ctx.ssh", () => {
     expect(h.logins.map((login) => login.hostId)).toEqual([5, 5]);
   });
 
+  it("logs in as the typed name when the host is saved as $ask", async () => {
+    h.granted = new Set(["ssh:connect", "credentials:use"]);
+    h.storedUsername = " $ask ";
+    const ssh = createPluginSsh({
+      manifest: manifest(["ssh:connect", "credentials:use"]),
+      bag: new DisposableBag("fixture"),
+      audit: vi.fn(async () => {}),
+    });
+    const host = (await ssh.resolveHost(5))!;
+
+    await ssh.connect({ ...host, username: "site1" });
+    expect(h.connects[0].target).toMatchObject({
+      username: "site1",
+      password: "stored-secret",
+    });
+
+    await ssh.connect({ ...host, username: "site1", password: "typed" });
+    expect(h.connects[1].target).toMatchObject({
+      username: "site1",
+      password: "typed",
+    });
+  });
+
+  it("keeps the stored username of a host that does not ask", async () => {
+    h.granted = new Set(["ssh:connect", "credentials:use"]);
+    const ssh = createPluginSsh({
+      manifest: manifest(["ssh:connect", "credentials:use"]),
+      bag: new DisposableBag("fixture"),
+      audit: vi.fn(async () => {}),
+    });
+    const host = (await ssh.resolveHost(5))!;
+
+    await ssh.connect({ ...host, username: "other", password: "typed" });
+    expect(h.connects[0].target).toMatchObject({
+      username: "root",
+      password: "typed",
+    });
+  });
+
   it("connects a host that came back from a plugin process as plain data", async () => {
     h.granted = new Set(["ssh:connect", "credentials:use"]);
     const ssh = createPluginSsh({
@@ -411,9 +456,8 @@ describe("ctx.ssh pooled connections", () => {
     await other.ssh.withConnection(8, { pool: "fleet" }, async () => "b");
     await metrics.bag.disposeAll();
 
-    expect(h.clearedAll).toBe(0);
     expect(h.cleared).toEqual([
-      "stats:host-metrics:user-1:user-1:10.0.0.7:22:root",
+      "stats:host-metrics:user-1:user-1:7:10.0.0.7:22:root",
     ]);
     await expect(
       other.ssh.withConnection(8, { pool: "fleet" }, async () => "still"),
@@ -429,14 +473,14 @@ describe("ctx.ssh pooled connections", () => {
     metrics.ssh.dropPooled("stats", 7);
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(h.cleared).toEqual([
-      "stats:host-metrics:user-1:user-1:10.0.0.7:22:root",
+      "stats:host-metrics:user-1:user-1:7:10.0.0.7:22:root",
     ]);
 
-    // Dropped keys are forgotten, so deactivate only clears what is left.
+    // Deactivate only clears what is left.
     h.cleared = [];
     await metrics.bag.disposeAll();
     expect(h.cleared).toEqual([
-      "stats:host-metrics:user-1:user-1:10.0.0.8:22:root",
+      "stats:host-metrics:user-1:user-1:8:10.0.0.8:22:root",
     ]);
   });
 
@@ -448,6 +492,22 @@ describe("ctx.ssh pooled connections", () => {
     await metrics.ssh.withConnection(7, { pool: "stats" }, async () => 1);
     expect(new Set(h.pooled).size).toBe(2);
     expect(h.pooled[1]).toContain(":user-2:");
+  });
+
+  it("keeps two hosts with one address behind different jump hosts apart", async () => {
+    h.granted = new Set(both);
+    const { ssh } = plugin("host-metrics");
+    const at = (id: number, jump: number) => ({
+      id,
+      userId: "user-1",
+      ip: "192.168.1.1",
+      port: 22,
+      username: "root",
+      jumpHosts: [{ hostId: jump }],
+    });
+    await ssh.withConnection(at(7, 1), { pool: "stats" }, async () => 1);
+    await ssh.withConnection(at(8, 2), { pool: "stats" }, async () => 1);
+    expect(new Set(h.pooled).size).toBe(2);
   });
 
   it("asks the connect policy before reusing a pooled connection", async () => {
@@ -809,7 +869,7 @@ describe("ctx.auth", () => {
   it("refuses enrolment when core policy forbids second factors", async () => {
     h.granted = new Set(["auth:provide"]);
     h.factors = [];
-    const { LoginMethodError } = await import("@termix-ssh/plugin-sdk/backend");
+    const { LoginMethodError } = await import("../../plugins/sdk/backend.js");
     h.policyError = new LoginMethodError("password login is off", 409);
     const auth = createPluginAuth({
       manifest: manifest(["auth:provide"], { secondFactors: ["pin"] }),

@@ -66,15 +66,6 @@ function stage(target) {
   for (const [id, repo] of repos) {
     lib.copyLocalBuild(repo, path.join(target, id));
   }
-  const index = lib.buildBundledIndex(
-    lib.loadBundledPlugins(coreDir),
-    [...repos.keys()],
-    "full",
-  );
-  fs.writeFileSync(
-    path.join(target, "bundled-index.json"),
-    `${JSON.stringify(index, null, 2)}\n`,
-  );
   return target;
 }
 
@@ -149,9 +140,11 @@ export async function runBrowser(browserName, base) {
     await page.keyboard.press("Enter");
     await finishSetup(page);
     await page
-      .locator(
-        '[data-rail-item][title="Frame Conformance"], [data-rail-item][aria-label="Frame Conformance"]',
-      )
+      .locator('aside input[aria-label="Find anything"]')
+      .first()
+      .fill("Frame Conformance", { timeout: 60_000 });
+    await page
+      .locator('[data-find-item^="page-"]', { hasText: "Frame Conformance" })
       .first()
       .click({ timeout: 60_000 });
     const frame = await fixtureFrame(page);
@@ -259,15 +252,13 @@ export async function runBrowser(browserName, base) {
       return where;
     });
   } catch (error) {
-    const rail = await page
-      .locator("[data-rail-item]")
-      .evaluateAll((items) =>
-        items.map((item) => item.getAttribute("title") ?? item.textContent),
-      )
+    const pages = await page
+      .locator("[data-find-item]")
+      .evaluateAll((items) => items.map((item) => item.textContent))
       .catch(() => []);
     rows.setup = {
       ok: false,
-      detail: `${String(error?.message ?? error)} (rail: ${rail.join(", ")})`,
+      detail: `${String(error?.message ?? error)} (found: ${pages.join(", ")})`,
     };
     log(`${browserName} FAIL setup ${rows.setup.detail.split(/\r?\n/)[0]}`);
     const shot = value("--report");

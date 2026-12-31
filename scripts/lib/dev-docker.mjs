@@ -28,15 +28,6 @@ export const SERVICES = {
     volume: ["termix-dev-mysql", "/var/lib/mysql"],
     ready: ["mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-ptermix"],
   },
-  guacd: {
-    container: "termix-dev-guacd",
-    image: "guacamole/guacd:1.6.0",
-    hostPort: 4822,
-    port: 4822,
-    env: {},
-    volume: null,
-    ready: null,
-  },
 };
 
 function envArgs(env) {
@@ -57,9 +48,8 @@ export function serviceRunArgs(service) {
     "-p",
     `${service.hostPort}:${service.port}`,
     ...envArgs(service.env),
-    ...(service.volume
-      ? ["-v", `${service.volume[0]}:${service.volume[1]}`]
-      : []),
+    "-v",
+    `${service.volume[0]}:${service.volume[1]}`,
     service.image,
   ];
 }
@@ -80,13 +70,6 @@ export function serviceEnv(options, inDocker) {
   } else if (options.db === "mysql") {
     env.DATABASE_DIALECT = "mysql";
     env.DATABASE_URL = `mysql://root:termix@${address(SERVICES.mysql)}/termix`;
-  }
-  if (options.guacd) {
-    const guacd = SERVICES.guacd;
-    env.GUACD_HOST = inDocker ? guacd.container : "127.0.0.1";
-    env.GUACD_PORT = String(inDocker ? guacd.port : guacd.hostPort);
-    // Remote desktop runs built in unless told to use guacd.
-    env.REMOTE_DESKTOP_ENGINE = "guacd";
   }
   return env;
 }

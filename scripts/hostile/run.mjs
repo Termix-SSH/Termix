@@ -96,40 +96,23 @@ async function seed(base) {
 
 async function enableFixtures(base, admin) {
   const plugins = await must(base, { path: "/plugins", identity: admin });
-  const states = {};
   for (const id of FIXTURES) {
-    const plugin = plugins.find((p) => p.id === id);
-    if (!plugin) throw new Error(`${id} is not staged on this server`);
-    if (!plugin.enabled) {
-      const res = await call(base, {
-        method: "PATCH",
-        path: `/plugins/${id}/state`,
-        identity: admin,
-        body: { enabled: true },
-      });
-      if (res.status !== 200)
-        log(`could not turn on ${id}: ${res.status} ${res.text}`);
-    }
+    if (!plugins.some((p) => p.id === id))
+      throw new Error(`${id} is not staged on this server`);
   }
-  // Settles the fresh install's plugin picker with everything on, so the
-  // browser does not have to.
-  const all = await must(base, { path: "/plugins", identity: admin });
-  // Starting every plugin in one go takes minutes when they share core's
-  // user (fork mode), longer than the client's usual wait.
-  const applied = await fetch(`${base}/plugins/onboarding/apply`, {
-    method: "POST",
-    headers: {
-      authorization: `Bearer ${admin.token}`,
-      "content-type": "application/json",
-    },
-    body: JSON.stringify({
-      choices: Object.fromEntries(all.map((p) => [p.id, "enabled"])),
-    }),
-    signal: AbortSignal.timeout(600_000),
-  });
-  if (!applied.ok) {
-    throw new Error(`onboarding apply gave ${applied.status}`);
+  // Turns on every staged plugin, so the browser sees them all.
+  for (const plugin of plugins) {
+    if (plugin.enabled) continue;
+    const res = await call(base, {
+      method: "PATCH",
+      path: `/plugins/${plugin.id}/state`,
+      identity: admin,
+      body: { enabled: true },
+    });
+    if (res.status !== 200)
+      log(`could not turn on ${plugin.id}: ${res.status} ${res.text}`);
   }
+  const states = {};
   for (const plugin of await must(base, {
     path: "/plugins",
     identity: admin,

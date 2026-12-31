@@ -1,0 +1,155 @@
+import { AsyncResource } from "node:async_hooks";
+import type { IncomingMessage } from "node:http";
+import { WebSocket, type RawData } from "ws";
+import type { PluginWebSocketConnection } from "../../plugins/sdk/backend.js";
+import { handleGuestConnection } from "./socket-guest.js";
+import { onSocketMessage } from "./socket-messages.js";
+import { onSocketClose } from "./socket-session.js";
+import type {
+  TerminalConnection,
+  TerminalShared,
+  TerminalSocketDeps,
+} from "./terminal-connection.js";
+import type { ZmodemGate } from "./zmodem.js";
+
+export type { TerminalSocketDeps } from "./terminal-connection.js";
+
+/**
+ * Serves /plugin-ws/ssh-terminal/terminal.
+ *
+ * The route is public with optional auth: a signed-in user arrives with a
+ * token core verifies, and someone watching a shared session arrives with a
+ * one time ticket instead. Socket and ssh2 listeners are bound with
+ * AsyncResource so every ctx call inside them still runs as the socket's user.
+ */
+export function createTerminalSocket(deps: TerminalSocketDeps) {
+  const { ctx, log: sshLogger, sessionManager } = deps;
+  const authLogger = sshLogger;
+  // Per session, so a reattached tab keeps the transfer state.
+  const zmodemGates = new Map<string, ZmodemGate>();
+  const bind = <A extends unknown[], R>(fn: (...args: A) => R) =>
+    AsyncResource.bind(fn);
+
+  const sockets = new Set<WebSocket>();
+
+  function closeAll(): void {
+    for (const ws of sockets) {
+      try {
+        ws.close(1001, "Terminal plugin disabled");
+      } catch {
+        // Already gone.
+      }
+    }
+    sockets.clear();
+  }
+
+  const shared: TerminalShared = {
+    deps,
+    ctx,
+    sshLogger,
+    authLogger,
+    sessionManager,
+    zmodemGates,
+    bind,
+  };
+
+  async function handleConnection(
+    connection: PluginWebSocketConnection,
+  ): Promise<void> {
+    const c = { ...shared, connection } as TerminalConnection;
+    c.ws = c.connection.socket as WebSocket;
+    c.req = c.connection.request as IncomingMessage;
+    sockets.add(c.ws);
+    c.ws.once("close", () => sockets.delete(c.ws));
+
+    c.ws.on("error", (error) => {
+      c.sshLogger.error("WebSocket connection error", error, {
+        operation: "ws_error",
+      });
+    });
+
+    c.urlObj = new URL(c.req.url || "", "http://localhost");
+    const ticket = c.urlObj.searchParams.get("shareToken");
+    if (ticket !== null) {
+      await handleGuestConnection(shared, c.ws, ticket);
+      return;
+    }
+
+    if (!c.connection.userId) {
+      c.ws.close(1008, "Authentication required");
+      return;
+    }
+    c.userId = c.connection.userId;
+    c.asSessionOwner = (run) => c.ctx.asUser(c.userId, run);
+
+    if (!c.connection.isDataUnlocked()) {
+      c.ws.send(
+        JSON.stringify({
+          type: "error",
+          message: "Data locked - re-authenticate with password",
+          code: "DATA_LOCKED",
+        }),
+      );
+      c.ws.close(1008, "Data access required");
+      return;
+    }
+
+    c.sshLogger.info("Terminal WebSocket connection established", {
+      operation: "terminal_ws_connect",
+      userId: c.userId,
+    });
+
+    c.currentSessionId = null;
+    c.attempt = null;
+    c.question = null;
+    c.lastConnectOptions = {};
+
+    c.wsAlive = true;
+
+    c.ws.on("pong", () => {
+      c.wsAlive = true;
+    });
+
+    // Attached from somewhere else: this socket no longer drives that session.
+    c.sessionManager.onTakenOver(c.ws, () => {
+      c.currentSessionId = null;
+    });
+
+    c.wsPingInterval = setInterval(() => {
+      if (c.ws.readyState === WebSocket.OPEN) {
+        if (!c.wsAlive) {
+          c.sshLogger.warn(
+            "WebSocket pong timeout - terminating zombie connection",
+            {
+              operation: "ws_pong_timeout",
+              userId: c.userId,
+              sessionId: c.currentSessionId,
+            },
+          );
+          c.ws.terminate();
+          return;
+        }
+        c.wsAlive = false;
+        c.ws.ping();
+      }
+    }, 30000);
+
+    c.ws.on(
+      "close",
+      c.bind(() => onSocketClose(c)),
+    );
+
+    c.ws.on(
+      "message",
+      c.bind((msg: RawData) => onSocketMessage(c, msg)),
+    );
+
+    // Note: PTY-level keepalive (writing \x00 to the stream) was removed.
+    // It was causing ^@ characters to appear in terminals with echoctl enabled.
+    // SSH-level keepalive is configured via connectConfig (keepaliveInterval,
+    // keepaliveCountMax, tcpKeepAlive), which handles connection health monitoring
+    // without producing visible output on the terminal.
+  }
+
+  return { handleConnection, closeAll };
+}

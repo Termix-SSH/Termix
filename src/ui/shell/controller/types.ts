@@ -1,29 +1,27 @@
+import type { ConfirmOptions } from "@/components/surface/surface-hooks";
 import type { MutableRefObject } from "react";
-import type { TabHandle } from "@termix-ssh/plugin-sdk/frontend";
-import type {
-  ConfirmOptions,
-  EditingWidth,
-} from "@/components/surface/surface-scope";
+import type { TabHandle } from "@/app-api";
 import type { Host, HostFolder, Tab, TabType } from "@/types/ui-types";
-import type { OpenTabRecord, UserPreferences } from "@/main-axios";
-import type { TabShellCallbacks } from "@/shell/tab-registry";
+import type { OpenTabRecord, UserPreferences } from "@/api/open-tabs-api";
+import type { TabShellCallbacks } from "@/registry/tab-registry";
 import type { SplitViewActions } from "@/shell/split/SplitView";
 import type {
   NewTabOption,
   PickHostTarget,
 } from "@/shell/split/EmptyPanePicker";
 import type {
+  PaneToolPick,
   SplitSummary,
   SplitTab,
   TabSplitAction,
 } from "@/shell/split/split-tabs";
+import type { HostActionDef } from "@/registry/host-contributions";
 
-export interface DockRegion {
+interface DockRegion {
   view: string;
   open: boolean;
   width: number;
   dragging: boolean;
-  editing: EditingWidth;
   setView: (view: string | ((prev: string) => string)) => void;
   setOpen: (open: boolean | ((prev: boolean) => boolean)) => void;
   setWidth: (width: number) => void;
@@ -31,7 +29,7 @@ export interface DockRegion {
   resetWidth: () => void;
 }
 
-export interface RightDockRegion {
+interface RightDockRegion {
   view: string | null;
   open: boolean;
   width: number;
@@ -51,25 +49,24 @@ export interface ShellRegions {
   railClick: (view: string) => void;
   openInRightDock: (view: string) => void;
   toggleRightDock: () => void;
-  previousView: () => string | null;
-  /** Stable setters a panel reports its wanted sidebar width with. */
-  panelEditingSetter: (view: string) => (editing: EditingWidth) => void;
-  scopeEditingSetter: (view: string) => (editing: EditingWidth) => void;
 }
 
 export interface OpenTabOptions {
   data?: Record<string, unknown>;
   label?: string;
   forceNewTab?: boolean;
+  /** Connects again when the tab is already open and not connected. */
+  retry?: boolean;
 }
 
 export interface RestoreTarget {
   instanceId: string;
   restoredSessionId: string | null;
   savedLabel?: string;
+  group?: string;
 }
 
-export interface ShellTabs {
+interface ShellTabs {
   list: Tab[];
   /** Tabs shown in a tab bar: everything not sitting inside a split. */
   topLevel: Tab[];
@@ -86,6 +83,8 @@ export interface ShellTabs {
     next: OpenTabRecord[] | ((prev: OpenTabRecord[]) => OpenTabRecord[]),
   ) => void;
   setActive: (id: string) => void;
+  /** Puts a tab in a named group, or takes it out with null. */
+  setGroup: (tabId: string, group: string | null) => void;
   setList: (next: Tab[] | ((prev: Tab[]) => Tab[])) => void;
   reorder: (topLevel: Tab[]) => void;
   open: (
@@ -109,11 +108,15 @@ export interface ShellTabs {
   close: (id: string) => Promise<void>;
   rename: (id: string, label: string) => void;
   refresh: (id: string) => void;
+  /** Moves a connected terminal into its own window, until that one closes. */
+  moveToWindow: (id: string) => void;
+  /** The newest closed tab, or the one with this id. */
+  reopenClosed: (entryId?: string) => void;
   reconnectAll: () => void;
   handleFor: (id: string) => TabHandle | null | undefined;
 }
 
-export interface EmptyPaneApi {
+interface EmptyPaneApi {
   freeTabs: Tab[];
   newTabOptions: NewTabOption[];
   pickTab: (splitTabId: string, paneId: string, tabId: string) => void;
@@ -137,9 +140,22 @@ export interface ShellSplit {
   handleAction: (action: TabSplitAction) => void;
   viewActions: (splitTabId: string) => SplitViewActions;
   emptyPane: EmptyPaneApi;
+  /**
+   * Shows a host tool in a pane of the active split and keeps the split:
+   * the pane already shows it, a free tab of it moves in, or a new one
+   * opens there (with `action` when the tool has one).
+   */
+  showTool: (
+    paneId: string,
+    host: Host,
+    pick: PaneToolPick,
+    action?: HostActionDef,
+  ) => void;
+  /** The next tab opened in the next few seconds fills the focused pane. */
+  aimFocusedPane: () => void;
 }
 
-export interface ShellHosts {
+interface ShellHosts {
   list: Host[];
   tree: HostFolder | null;
   loading: boolean;
@@ -155,7 +171,7 @@ export interface ShellPalette {
   setOpen: (open: boolean | ((prev: boolean) => boolean)) => void;
 }
 
-export interface ShellSettingsProps {
+interface ShellSettingsProps {
   username: string;
   isAdmin: boolean;
   onLogout: (options?: { manual?: boolean }) => void;

@@ -1,113 +1,107 @@
+import { toPluginHostRecord } from "@/plugin-host/host-record";
+import { createDisposerBag } from "./disposer-bag";
 import { useEffect, type ComponentType } from "react";
 import { openDiagnostics } from "@/diagnostics/open-diagnostics";
-import { startPluginDownload } from "./frames/download-link";
 import { onDeepLink, startDeepLinks } from "@/lib/deep-links";
-import { dataReporter } from "@/components/data-view/data-reporter";
-import type { DataShape } from "@/components/data-view/data-value";
+import { dataReporter } from "@/registry/data-reporter";
+import type { DataShape } from "@/registry/data-value";
 import type { Tab } from "@/types/ui-types";
-import type {
-  Disposer,
-  PluginManifest,
-  TermixApp,
-} from "@termix-ssh/plugin-sdk/frontend";
+import type { PluginManifest, TermixApp } from "@/app-api";
 import {
   PLUGIN_SETTINGS_CHANGED_EVENT,
   type PluginContributions,
 } from "@/api/plugins-api";
 import { registerRailItem } from "@/sidebar/rail-items";
-import { registerTabType, type TabRenderProps } from "@/shell/tab-registry";
+import { registerTabType, type TabRenderProps } from "@/registry/tab-registry";
 import {
   registerCompanionDef,
   registerCompanionLayoutDef,
   toggleCompanion,
   type CompanionDefaults,
   type CompanionRenderProps,
-} from "@/shell/companions";
-import { registerPanel, type PanelRenderProps } from "@/shell/panel-registry";
+} from "@/registry/companion-registry";
+import {
+  registerPanel,
+  type PanelRenderProps,
+} from "@/registry/panel-registry";
 import {
   registerHostEditorSection,
   type HostEditorSectionRenderProps,
-} from "@/sidebar/HostManagerTabs";
+} from "@/registry/host-editor-sections";
 import {
   registerHostAction,
   registerHostBadge,
   registerHostIcon,
-  hostDotReporter,
   registerHostEditorToolbarItem,
   registerHostStatusIndicator,
   registerHostContextMenuItem,
-} from "@/sidebar/host-contributions";
+} from "@/registry/host-contributions";
 import {
   registerPaletteEntry,
   registerPaletteGroup,
   type PaletteItemDef,
-} from "@/shell/palette-registry";
+} from "@/registry/palette-registry";
 import {
   registerKeybindingAction,
   registerKeybindingDefault,
   type KeybindingEditorProps,
-} from "@/shell/keybinding-registry";
-import { registerHostProtocol } from "@/sidebar/host-protocols";
+} from "@/registry/keybinding-registry";
+import { registerHostProtocol } from "@/registry/host-protocols";
 import {
   registerHostSection,
   type HostSectionRenderProps,
-} from "@/shell/host-sections";
+} from "@/registry/host-sections";
 import {
   hostTreeChildrenReporter,
   registerHostTreeChildren,
-} from "@/shell/host-tree-children";
+} from "@/registry/host-tree-children";
 import {
   registerDashboardCard,
   type DashboardCardRenderProps,
-} from "@/dashboard/dashboard-cards-registry";
-import { registerExtension } from "./extension-registry";
-import { registerSettingsComponent } from "@/settings/settings-components";
+} from "@/registry/dashboard-cards-registry";
+import { registerExtension } from "@/registry/extension-registry";
+import { registerSettingsComponent } from "@/registry/settings-components";
 import {
   declareActionSlot,
   invokeAction,
   registerAction,
   registerSlotContribution,
-} from "@/shell/action-registry";
-import { pluginApiFor, pluginFetch, pluginWsUrl } from "@/lib/plugin-transport";
+} from "@/registry/action-registry";
+import { pluginApiFor, pluginFetch, pluginWsUrl } from "@/api/plugin-transport";
 import { registerPluginComponent } from "./component-registry";
 import {
   onboardingSteps,
   sectionPosition,
-} from "@/onboarding/onboarding-registry";
+} from "@/plugin-host/onboarding-registry";
 import { pluginStepKey } from "@/types/onboarding";
 import type { LucideIcon } from "lucide-react";
 import {
   registerLoginMethod,
   registerSecondFactor,
   registerSshAuthEditor,
-} from "./auth-registry";
-import {
-  pluginHostBridge,
-  resolvePluginPermission,
-  toPluginHostRecord,
-} from "./bridge";
-import { shell, shellHost, tabsApi } from "./shell-bridge";
+} from "@/registry/auth-registry";
+import { pluginHostBridge, resolvePluginPermission } from "./bridge";
+import { shell, shellHost, tabsApi } from "@/registry/shell-bridge";
 import { onRemoteServerChange, remoteServerUrl } from "./desktop";
 import { isElectron } from "@/lib/electron";
 import {
-  withPluginContext,
   withPluginScope,
   withIconBoundary,
   withRequiredIcon,
   guardCallback,
 } from "./scope";
-import { registerLayout as registerLayoutComponent } from "@/look/layout-registry";
 import {
   scopeHostArgs,
   scopeHostCallback,
   scopeHostFields,
 } from "./host-scope";
-import { manifestDeclares, type ViewKind } from "./view-ownership";
+import { manifestDeclares, type ViewKind } from "@/registry/view-ownership";
 import { pluginKey } from "@/lib/plugin-i18n";
-import { pluginDocsPage, pluginDocsUrl } from "@termix-ssh/plugin-sdk/docs";
+import { pluginDocsPage, pluginDocsUrl } from "../../backend/plugins/sdk/docs";
 import { hasPermission } from "@/hooks/use-permissions";
 import i18n from "@/i18n/i18n";
-import { requestStepUp } from "@/auth/StepUpPrompt";
+import { requestStepUp } from "@/auth/step-up";
+import { requestSettingsChange } from "./settings-request";
 import {
   closeSerial,
   parseSerialOptions,
@@ -162,27 +156,7 @@ export function createPluginApp(
   contributes: PluginContributions | null,
   options: { guest?: boolean } = {},
 ): PluginAppHandle {
-  const bag: Disposer[] = [];
-  let disposed = false;
-
-  const track = (disposer: Disposer): Disposer => {
-    // An activate that outlived its timeout, or ran on after a disable, still
-    // registers things. Nothing will dispose them later, so undo them now.
-    if (disposed) {
-      try {
-        disposer();
-      } catch {
-        // A failing disposer must not throw into the plugin's activate.
-      }
-      return () => {};
-    }
-    bag.push(disposer);
-    return () => {
-      const index = bag.indexOf(disposer);
-      if (index >= 0) bag.splice(index, 1);
-      disposer();
-    };
-  };
+  const { track, onDispose, dispose } = createDisposerBag(pluginId);
 
   const scoped = <P extends object>(component: ComponentType<P>) =>
     withPluginScope(pluginId, component);
@@ -207,9 +181,9 @@ export function createPluginApp(
       : undefined;
 
   // Every host a plugin callback receives carries only this plugin's settings.
-  const hostCallback = <F extends (...args: never[]) => unknown>(
-    fn: F | undefined,
-  ): F | undefined => scopeHostCallback(fn, pluginId);
+  const hostCallback = <F extends ((...args: never[]) => unknown) | undefined>(
+    fn: F,
+  ): F => scopeHostCallback(fn, pluginId);
 
   const requireStepId = (id: string, what: string) => {
     if (typeof id !== "string" || !ONBOARDING_ID.test(id)) {
@@ -439,6 +413,24 @@ export function createPluginApp(
           connectionOriginNoteKey: protocol.connectionOriginNoteKey
             ? key(protocol.connectionOriginNoteKey)
             : undefined,
+          quickConnect: protocol.quickConnect && {
+            ...protocol.quickConnect,
+            addressLabelKey:
+              protocol.quickConnect.addressLabelKey &&
+              key(protocol.quickConnect.addressLabelKey),
+            addressHintKey:
+              protocol.quickConnect.addressHintKey &&
+              key(protocol.quickConnect.addressHintKey),
+            fields: protocol.quickConnect.fields?.map((field) => ({
+              ...field,
+              labelKey: key(field.labelKey),
+              hintKey: field.hintKey ? key(field.hintKey) : undefined,
+              options: field.options?.map((option) => ({
+                ...option,
+                labelKey: key(option.labelKey),
+              })),
+            })),
+          },
         }),
       );
     },
@@ -451,9 +443,6 @@ export function createPluginApp(
           when: hostCallback(badge.when) as never,
           component: badge.component
             ? (scoped(badge.component) as never)
-            : undefined,
-          dot: badge.useDot
-            ? (scoped(hostDotReporter(badge.useDot)) as never)
             : undefined,
           value: hostValue(badge.useValue, ["badge", "dot", "text"]),
           order: badge.order,
@@ -802,19 +791,9 @@ export function createPluginApp(
       );
     },
 
-    registerLayout(layout) {
-      requireDeclared("layout", layout.id, "layout");
-      return track(
-        registerLayoutComponent({
-          id: layout.id,
-          pluginId,
-          component: withPluginContext(pluginId, layout.component),
-          mobileComponent: layout.mobileComponent
-            ? withPluginContext(pluginId, layout.mobileComponent)
-            : undefined,
-          defaultTheme: layout.defaultTheme,
-        }),
-      );
+    // One shell now: layouts from plugins are accepted and not drawn.
+    registerLayout() {
+      return () => undefined;
     },
 
     t: ((key: string, options?: Record<string, unknown> | string) =>
@@ -858,8 +837,15 @@ export function createPluginApp(
 
     stepUp: () => requestStepUp(),
 
+    requestSettingsChange: (request) =>
+      requestSettingsChange(pluginId, request),
+
+    settingsChangeFeatures: { listEdits: true },
+
     downloadFromApi: (path, options) =>
-      startPluginDownload(pluginId, path, options?.fileName),
+      import("./frames/download-link").then((m) =>
+        m.startPluginDownload(pluginId, path, options?.fileName),
+      ),
 
     openDiagnostics: (options) =>
       openDiagnostics({
@@ -956,27 +942,8 @@ export function createPluginApp(
       );
     },
 
-    onDispose(dispose) {
-      if (disposed) {
-        dispose();
-        return;
-      }
-      bag.push(dispose);
-    },
+    onDispose,
   };
 
-  return {
-    app,
-    dispose() {
-      disposed = true;
-      while (bag.length > 0) {
-        const disposer = bag.pop()!;
-        try {
-          disposer();
-        } catch (error) {
-          console.error(`[plugins] ${pluginId}: a disposer threw`, error);
-        }
-      }
-    },
-  };
+  return { app, dispose };
 }

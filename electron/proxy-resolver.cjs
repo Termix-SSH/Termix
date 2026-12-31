@@ -4,6 +4,7 @@
 
 const MAX_URL_LENGTH = 4096;
 
+/** @param {unknown} value */
 function validateProxyTargetUrl(value) {
   if (
     typeof value !== "string" ||
@@ -25,6 +26,7 @@ function validateProxyTargetUrl(value) {
   return parsed.toString();
 }
 
+/** @param {unknown} pacString */
 function parseResolvedProxy(pacString) {
   if (typeof pacString !== "string" || !pacString.trim()) return null;
   for (const rawEntry of pacString.split(";")) {

@@ -12,9 +12,7 @@ describe("UserPreferenceRepository", () => {
     }
   });
 
-  async function createRepository(
-    onWrite?: () => void | Promise<void>,
-  ): Promise<UserPreferenceRepository> {
+  async function createRepository(): Promise<UserPreferenceRepository> {
     adapter = new TestSqliteDatabase();
     const context = await adapter.connect();
     await adapter.exec(`
@@ -22,7 +20,7 @@ describe("UserPreferenceRepository", () => {
       VALUES ('user-1', 'alice', 'hash');
     `);
 
-    return new UserPreferenceRepository(context, onWrite);
+    return new UserPreferenceRepository(context);
   }
 
   it("finds, creates, and updates preferences by user id", async () => {
@@ -59,19 +57,13 @@ describe("UserPreferenceRepository", () => {
   });
 
   it("deletes preferences by user id only when rows exist", async () => {
-    let writeCount = 0;
-    const repo = await createRepository(() => {
-      writeCount += 1;
-    });
+    const repo = await createRepository();
 
     await repo.upsert("user-1", { theme: "dark" });
-    expect(writeCount).toBe(1);
 
     expect(await repo.deleteByUserId("missing")).toBe(0);
-    expect(writeCount).toBe(1);
 
     expect(await repo.deleteByUserId("user-1")).toBe(1);
-    expect(writeCount).toBe(2);
     expect(await repo.findByUserId("user-1")).toBeNull();
   });
 });

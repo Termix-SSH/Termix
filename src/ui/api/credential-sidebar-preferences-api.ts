@@ -1,11 +1,8 @@
-import { authApi, handleApiError } from "@/main-axios";
+import { authApi, handleApiError } from "@/api/client";
 import {
   sanitizeCredentialSidebarPreferences,
   type CredentialSidebarPreferences,
 } from "@/types/credential-sidebar-preferences";
-
-// CREDENTIAL SIDEBAR PREFERENCES API
-// ============================================================================
 
 export async function getCredentialSidebarPreferences(): Promise<CredentialSidebarPreferences> {
   try {

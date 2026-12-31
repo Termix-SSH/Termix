@@ -6,7 +6,7 @@
  * Re-run whenever the plugin list changes so tabs come and go without a reload.
  */
 
-import { PluginIcon } from "@/lib/plugin-icon";
+import { PluginIcon } from "@/plugin-frame/frame-plugin-icon";
 import { pluginKey } from "@/lib/plugin-i18n";
 import {
   getHostEditorSection,
@@ -15,7 +15,7 @@ import {
   subscribeHostEditorSections,
   unregisterHostEditorSection,
   type HostEditorSectionDef,
-} from "@/sidebar/HostManagerTabs";
+} from "@/registry/host-editor-sections";
 import type {
   PluginHostSettingsContribution,
   PluginSettingsField,
@@ -178,6 +178,10 @@ export function syncHostFeatureTabs(plugins: PluginSummary[]): string[] {
       label: plugin.name,
       // Nothing but the plugin's host settings, so it works for defaults too.
       defaults: coveredByOwn ? "only" : true,
+      switchOnly:
+        host.enableKey && !hasVisibleFields(host.fields)
+          ? `${plugin.id}.${host.enableKey}`
+          : undefined,
       icon: icon
         ? ({ className }: { className?: string }) => (
             <PluginIcon name={icon} className={className} />

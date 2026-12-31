@@ -1,8 +1,9 @@
-import { useId } from "react";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
+import { trendText } from "./chart-text";
 import { sparklineGeometry, SPARKLINE_VIEW_W } from "./geometry";
 
-export interface SparklineProps {
+interface SparklineProps {
   /** Series of values, oldest first. */
   data: Array<number | null | undefined>;
   /**
@@ -18,6 +19,10 @@ export interface SparklineProps {
   showLastDot?: boolean;
   /** Internal coordinate height; the SVG scales to its container. */
   height?: number;
+  /** No box of its own, for a chart that sits straight in a card. */
+  bare?: boolean;
+  /** Writes a value for screen readers. Percent when the domain is 0 to 100. */
+  format?: (value: number) => string;
 }
 
 /**
@@ -28,11 +33,16 @@ export function Sparkline({
   data,
   domain,
   className,
-  colorClassName = "text-accent-brand",
+  colorClassName = "text-accent",
   showLastDot = true,
   height = 56,
+  bare = false,
+  format = (value) =>
+    domain?.[1] === 100
+      ? `${Math.round(value)}%`
+      : String(Math.round(value * 100) / 100),
 }: SparklineProps) {
-  const gradientId = useId();
+  const { t } = useTranslation();
   const { hasData, coords, linePath, areaPath } = sparklineGeometry(
     data,
     height,
@@ -42,8 +52,10 @@ export function Sparkline({
 
   return (
     <div
+      dir="ltr"
       className={cn(
-        "relative w-full overflow-hidden border border-border/50 bg-muted/20",
+        "relative w-full overflow-hidden",
+        !bare && "rounded-control line-box bg-content",
         colorClassName,
         className,
       )}
@@ -54,15 +66,10 @@ export function Sparkline({
           className="absolute inset-0 h-full w-full"
           viewBox={`0 0 ${SPARKLINE_VIEW_W} ${height}`}
           preserveAspectRatio="none"
-          aria-hidden="true"
+          role="img"
+          aria-label={trendText(t, data, format)}
         >
-          <defs>
-            <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="currentColor" stopOpacity="0.28" />
-              <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          <path d={areaPath} fill={`url(#${gradientId})`} />
+          <path d={areaPath} className="fill-hover" />
           <path
             d={linePath}
             fill="none"
@@ -71,7 +78,6 @@ export function Sparkline({
             strokeLinejoin="round"
             strokeLinecap="round"
             vectorEffect="non-scaling-stroke"
-            className="opacity-80"
           />
           {showLastDot && last && (
             <circle

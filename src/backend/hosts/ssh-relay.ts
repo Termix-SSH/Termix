@@ -13,13 +13,14 @@
 import net from "node:net";
 import type { Duplex } from "node:stream";
 import { createWebSocketStream, type WebSocket } from "ws";
-import type { PluginWebSocketConnection } from "@termix-ssh/plugin-sdk/backend";
+import type { PluginWebSocketConnection } from "../plugins/sdk/backend.js";
 import { resolveHostById, resolveHostBySyncId } from "./host-resolver.js";
 import { openSshTransport } from "./connect/transport.js";
 import type { MutableConnectConfig, SshConnectHost } from "./connect/types.js";
-import { sshLogger } from "../utils/logger.js";
+import { sshLogger } from "../logging/logger.js";
 import { registerCoreWsRoute } from "../plugins/ws.js";
 import { trackConnection } from "./open-connections.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 const MAX_RELAYS_PER_USER = 100;
 const open = new Map<string, number>();
@@ -110,7 +111,7 @@ async function handleRelay(
       operation: "ssh_relay_setup",
       hostId: syncId ? undefined : hostId,
       syncId,
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
     close(ws, 1011, "Could not open the connection");
     return;
@@ -151,7 +152,7 @@ async function handleRelay(
     }
     stream.once("error", finish);
     stream.once("close", finish);
-    const untrack = trackConnection((host as { id?: unknown }).id, finish);
+    const untrack = trackConnection(sshHost.id, finish, userId);
     ws.once("close", untrack);
     pipe.once("error", finish);
     stream.pipe(pipe);
@@ -161,7 +162,7 @@ async function handleRelay(
       operation: "ssh_relay_open",
       hostId: syncId ? undefined : hostId,
       syncId,
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
     finish();
   }

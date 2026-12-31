@@ -12,7 +12,7 @@
  * expected to handle that rather than assume it is always there.
  */
 
-import { pluginLogger } from "../utils/logger.js";
+import { pluginLogger } from "../logging/logger.js";
 
 const providers = new Map<string, unknown>();
 

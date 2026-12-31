@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "name": "GitHub light",
+  "author": "Termix",
+  "base": "light",
+  "tokens": {
+    "content": "#ffffff",
+    "frame": "#f6f8fa",
+    "field": "#ebeef2",
+    "group": "#eff2f5",
+    "hover": "#e3e7ec",
+    "line": "#d1d9e0",
+    "fg": "#1f2328",
+    "fg-dim": "#59636e",
+    "selected": "#cfe5ff",
+    "selected-fg": "#000000",
+    "primary": "#dfe4ea",
+    "primary-fg": "#1f2328",
+    "accent": "#0969da",
+    "accent-fg": "#ffffff",
+    "link": "#0761cb",
+    "ok": "#0b7730",
+    "warn": "#8b5e0b",
+    "error": "#ca1929",
+    "focus": "#0969da",
+    "scrollbar": "#bcc4cd"
+  }
+}

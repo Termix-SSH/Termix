@@ -15,3 +15,19 @@ export function findMatchingKeybinding(
 ): CustomKeybinding | undefined {
   return bindings.find((kb) => eventMatchesCombo(e, kb.combo));
 }
+
+/** The keys of a combo in order, with key codes like KeyB shown as B. */
+export function comboKeys(combo: KeyCombo): string[] {
+  const parts: string[] = [];
+  if (combo.ctrl) parts.push("Ctrl");
+  if (combo.alt) parts.push("Alt");
+  if (combo.shift) parts.push("Shift");
+  if (combo.meta) parts.push("Cmd");
+  const key = combo.key.replace(/^(Key|Digit)(.)$/, "$2");
+  parts.push(key.length === 1 ? key.toUpperCase() : key);
+  return parts;
+}
+
+export function formatCombo(combo: KeyCombo): string {
+  return comboKeys(combo).join(" + ");
+}

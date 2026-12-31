@@ -1,9 +1,24 @@
 [
-  { "name": "Auth", "description": "Sign in, sign out and login methods" },
-  { "name": "Users", "description": "Accounts, profiles and sessions" },
-  { "name": "API Keys", "description": "API keys for scripts and the CLI" },
-  { "name": "Encryption", "description": "Data key setup and unlock" },
-  { "name": "SSH", "description": "Hosts, folders and connections" },
+  {
+    "name": "Auth",
+    "description": "Sign in, sign out and login methods"
+  },
+  {
+    "name": "Users",
+    "description": "Accounts, profiles and sessions"
+  },
+  {
+    "name": "API Keys",
+    "description": "API keys for scripts and the CLI"
+  },
+  {
+    "name": "Encryption",
+    "description": "Data key setup and unlock"
+  },
+  {
+    "name": "SSH",
+    "description": "Hosts, folders and connections"
+  },
   {
     "name": "SSH Auth",
     "description": "SSH auth types the server can connect with"
@@ -12,25 +27,140 @@
     "name": "Host Defaults",
     "description": "Admin, user and folder host defaults"
   },
-  { "name": "Host Enrollment", "description": "Adding hosts from a script" },
-  { "name": "Credentials", "description": "Saved credentials" },
-  { "name": "RBAC", "description": "Roles and sharing" },
-  { "name": "Dashboard", "description": "Dashboard stats and recent activity" },
-  { "name": "Audit", "description": "Audit log search and export" },
-  { "name": "Plugins", "description": "Installing and managing plugins" },
-  { "name": "Sync", "description": "Desktop sync with a linked server" },
-  { "name": "Database", "description": "Database export, import and health" },
+  {
+    "name": "Host Enrollment",
+    "description": "Adding hosts from a script"
+  },
+  {
+    "name": "Credentials",
+    "description": "Saved credentials"
+  },
+  {
+    "name": "RBAC",
+    "description": "Roles and sharing"
+  },
+  {
+    "name": "Dashboard",
+    "description": "Dashboard stats and recent activity"
+  },
+  {
+    "name": "Audit",
+    "description": "Audit log search and export"
+  },
+  {
+    "name": "Plugins",
+    "description": "Installing and managing plugins"
+  },
+  {
+    "name": "Sync",
+    "description": "Desktop sync with a linked server"
+  },
+  {
+    "name": "Database",
+    "description": "Database export, import and health"
+  },
   {
     "name": "Diagnostics",
     "description": "Diagnostics reports and server logs"
   },
-  { "name": "General", "description": "Server info and settings" },
-  { "name": "Open Tabs", "description": "Saved open tabs" },
-  { "name": "User Preferences", "description": "Per-user preferences" },
-  { "name": "UI Preferences", "description": "Interface layout preferences" },
-  { "name": "Host Sidebar", "description": "Host sidebar display options" },
+  {
+    "name": "General",
+    "description": "Server info and settings"
+  },
+  {
+    "name": "Open Tabs",
+    "description": "Saved open tabs"
+  },
+  {
+    "name": "User Preferences",
+    "description": "Per-user preferences"
+  },
+  {
+    "name": "UI Preferences",
+    "description": "Interface layout preferences"
+  },
+  {
+    "name": "Host Sidebar",
+    "description": "Host sidebar display options"
+  },
   {
     "name": "Credential Sidebar",
     "description": "Credential sidebar display options"
+  },
+  {
+    "name": "File Manager",
+    "description": "Remote files and transfers"
+  },
+  {
+    "name": "Docker",
+    "description": "Containers, images and stacks"
+  },
+  {
+    "name": "Snippets",
+    "description": "Saved commands and folders"
+  },
+  {
+    "name": "Host Metrics",
+    "description": "Measurements and health checks"
+  },
+  {
+    "name": "Tunnels",
+    "description": "SSH port forwards and X11 apps"
+  },
+  {
+    "name": "Alerts",
+    "description": "Notifications and delivery rules"
+  },
+  {
+    "name": "SSO",
+    "description": "Single sign-on providers"
+  },
+  {
+    "name": "Homepage",
+    "description": "Dashboard widgets and service links"
+  },
+  {
+    "name": "Terminal",
+    "description": "Terminal sessions and settings"
+  },
+  {
+    "name": "Operations",
+    "description": "Host operations"
+  },
+  {
+    "name": "Import and Export",
+    "description": "Data transfers and backups"
+  },
+  {
+    "name": "Remote Desktop",
+    "description": "Remote desktop connections"
+  },
+  {
+    "name": "Passkeys",
+    "description": "Passkey enrollment and sign-in"
+  },
+  {
+    "name": "Jobs",
+    "description": "Background jobs"
+  },
+  {
+    "name": "Usage Statistics",
+    "description": "Usage reports and preferences"
+  },
+  {
+    "name": "TOTP",
+    "description": "Authenticator enrollment and sign-in"
+  },
+  {
+    "name": "Host Status",
+    "description": "Host reachability"
+  },
+  {
+    "name": "Branding",
+    "description": "Server branding"
+  },
+  {
+    "name": "Interface defaults",
+    "description": "Server-wide interface settings"
   }
 ]

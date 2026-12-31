@@ -12,14 +12,13 @@
     "noEmit": false,
     "rootDir": "./src",
     "outDir": "./dist/backend",
-    "strict": false,
-    "noUnusedLocals": false,
-    "noUnusedParameters": false,
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitOverride": true,
     "noImplicitReturns": false,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": false,
-    "noImplicitAny": false,
-    "noImplicitThis": false,
     "noUncheckedIndexedAccess": false,
     "exactOptionalPropertyTypes": false,
     "noPropertyAccessFromIndexSignature": false,
@@ -29,7 +28,9 @@
   "include": [
     "src/backend/**/*.ts",
     "src/types/**/*.ts",
-    "src/ui/types/**/*.ts"
+    "src/ui/types/**/*.ts",
+    "src/ui/theme/tokens.ts",
+    "src/ui/theme/theme-file.ts"
   ],
   "exclude": ["src/**/*.test.ts", "src/backend/test-helpers/**"]
 }

@@ -2,14 +2,11 @@ import { and, eq } from "drizzle-orm";
 import { trustedDevices } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
 
-export type TrustedDeviceRecord = typeof trustedDevices.$inferSelect;
-export type NewTrustedDeviceRecord = typeof trustedDevices.$inferInsert;
+type TrustedDeviceRecord = typeof trustedDevices.$inferSelect;
+type NewTrustedDeviceRecord = typeof trustedDevices.$inferInsert;
 
 export class TrustedDeviceRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async findByUserAndFingerprint(
     userId: string,
@@ -43,7 +40,6 @@ export class TrustedDeviceRepository {
           eq(trustedDevices.deviceFingerprint, deviceFingerprint),
         ),
       );
-    await this.afterWrite();
   }
 
   async upsert(device: NewTrustedDeviceRecord): Promise<void> {
@@ -68,8 +64,6 @@ export class TrustedDeviceRepository {
     } else {
       await this.context.drizzle.insert(trustedDevices).values(device);
     }
-
-    await this.afterWrite();
   }
 
   async deleteByUserAndFingerprint(
@@ -84,17 +78,11 @@ export class TrustedDeviceRepository {
           eq(trustedDevices.deviceFingerprint, deviceFingerprint),
         ),
       );
-    await this.afterWrite();
   }
 
   async deleteByUserId(userId: string): Promise<void> {
     await this.context.drizzle
       .delete(trustedDevices)
       .where(eq(trustedDevices.userId, userId));
-    await this.afterWrite();
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

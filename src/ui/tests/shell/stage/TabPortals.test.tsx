@@ -2,48 +2,37 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { useEffect, useRef, useState } from "react";
 
-vi.mock("@/main-axios", () => ({
+vi.mock("@/api/auth-api", () => ({
   getUserInfo: vi.fn(async () => ({ is_admin: false })),
+}));
+vi.mock("@/api/open-tabs-api", () => ({
   getUserPreferences: vi.fn(async () => ({ reopenTabsOnLogin: false })),
   saveUserPreferences: vi.fn(async () => {}),
-  getSSHHosts: vi.fn(async () => []),
-  getSSHFolders: vi.fn(async () => []),
   getOpenTabs: vi.fn(async () => []),
   getActiveSessions: vi.fn(async () => []),
   addOpenTab: vi.fn(async () => {}),
   deleteOpenTab: vi.fn(async () => {}),
   patchOpenTab: vi.fn(async () => {}),
+}));
+vi.mock("@/api/ssh-host-management-api", () => ({
+  getSSHHosts: vi.fn(async () => []),
   createSSHHost: vi.fn(async () => ({})),
 }));
-const lookApi = vi.hoisted(() => ({
-  getLook: vi.fn(),
-  saveUserLook: vi.fn(async () => {}),
-  saveDefaultLook: vi.fn(),
-}));
-vi.mock("@/api/look-api", () => lookApi);
-vi.mock("@/plugin-host/loader", () => ({
-  retryPluginFrontend: vi.fn(async () => {}),
-  syncPlugins: vi.fn(async () => {}),
+vi.mock("@/api/credentials-api", () => ({
+  getSSHFolders: vi.fn(async () => []),
 }));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => false }));
 
-import type { TabRenderProps } from "@/shell/tab-registry";
-import { registerTabType, resetTabTypes } from "@/shell/tab-registry";
 import {
-  ShellControllerProvider,
-  useShellController,
-} from "@/shell/controller/ShellControllerProvider";
+  type TabRenderProps,
+  registerTabType,
+  resetTabTypes,
+} from "@/registry/tab-registry";
+import { ShellControllerProvider } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import type { ShellController } from "@/shell/controller/types";
 import { TabPortals } from "@/shell/stage/TabPortals";
 import { TabStage } from "@/shell/stage/TabStage";
-import { LayoutHost } from "@/shell/layout/LayoutHost";
-import { registerLayout, resetRegisteredLayouts } from "@/look/layout-registry";
-import { chooseLayout, loadLook, resetLook } from "@/look/look-store";
-import {
-  markPluginsSettled,
-  resetPluginStore,
-  setPluginSummaries,
-} from "@/plugin-host/plugin-store";
 
 const mounts = { count: 0 };
 
@@ -70,7 +59,7 @@ function Capture() {
   return null;
 }
 
-// Two layouts that put the stage in very different places.
+// Two shells that put the stage in very different places.
 function RailLayout() {
   return (
     <div data-testid="rail-layout" className="flex">
@@ -94,41 +83,32 @@ function TopBarLayout() {
   );
 }
 
+let showLayout: ((id: "rail" | "topbar") => void) | null = null;
+function SwitchingLayout() {
+  const [id, setId] = useState<"rail" | "topbar">("rail");
+  showLayout = setId;
+  return id === "rail" ? <RailLayout /> : <TopBarLayout />;
+}
+
 function App() {
   return (
     <ShellControllerProvider username="ada" onLogout={() => {}}>
       <Capture />
-      <LayoutHost />
+      <SwitchingLayout />
       <TabPortals />
     </ShellControllerProvider>
   );
 }
 
-beforeEach(async () => {
+beforeEach(() => {
   mounts.count = 0;
   shell = null;
-  resetLook();
-  resetPluginStore();
-  resetRegisteredLayouts();
   registerTabType({
     id: "fake-terminal",
     component: FakeTerminal,
     hostless: true,
     multiInstance: true,
   });
-  registerLayout({ id: "rail", component: RailLayout });
-  registerLayout({ id: "topbar", component: TopBarLayout });
-  lookApi.getLook.mockResolvedValue({
-    layoutId: "rail",
-    themeId: null,
-    defaults: { layout: null, theme: null },
-    defaultLook: { layout: null, theme: null },
-    safeLayout: false,
-    unavailable: [],
-  });
-  await loadLook();
-  setPluginSummaries([]);
-  markPluginsSettled();
 });
 
 afterEach(() => {
@@ -137,7 +117,7 @@ afterEach(() => {
 });
 
 describe("TabPortals", () => {
-  it("keeps three sessions and their scrollback through a split and a layout switch", async () => {
+  it("keeps three sessions and their scrollback through a split and a move of the stage", async () => {
     render(<App />);
     await screen.findByTestId("rail-layout");
     await waitFor(() => expect(shell).not.toBeNull());
@@ -188,8 +168,8 @@ describe("TabPortals", () => {
     );
     check();
 
-    // Switch layouts and back.
-    await act(() => chooseLayout("topbar"));
+    // Move the stage somewhere else and back.
+    act(() => showLayout!("topbar"));
     const topbar = await screen.findByTestId("topbar-layout");
     await waitFor(() =>
       terms.forEach((el) => expect(topbar.contains(el)).toBe(true)),
@@ -197,7 +177,7 @@ describe("TabPortals", () => {
     expect(screen.queryByTestId("rail-layout")).toBeNull();
     check();
 
-    await act(() => chooseLayout("rail"));
+    act(() => showLayout!("rail"));
     const rail = await screen.findByTestId("rail-layout");
     await waitFor(() =>
       terms.forEach((el) => expect(rail.contains(el)).toBe(true)),

@@ -108,7 +108,7 @@ async function auditRefusal(
   error: Error,
 ): Promise<void> {
   try {
-    const { logAudit } = await import("../utils/audit-logger.js");
+    const { logAudit } = await import("../audit/audit-logger.js");
     await logAudit({
       // Attribution comes from the runtime, never from the plugin.
       userId: getActor() ?? null,

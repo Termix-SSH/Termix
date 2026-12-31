@@ -24,7 +24,13 @@ describe("GHSA-w948-r2qx-h79h", () => {
     }
   });
 
+  it("refuses adding or removing a single sign on link", () => {
+    expect(allowsPluginSession("/plugin-api/sso/links/start")).toBe(false);
+    expect(allowsPluginSession("/plugin-api/sso/links/oidc")).toBe(false);
+  });
+
   it("still lets plugin sessions reach other routes", () => {
+    expect(allowsPluginSession("/plugin-api/sso/links")).toBe(true);
     expect(allowsPluginSession("/Host/db/host")).toBe(true);
   });
 });

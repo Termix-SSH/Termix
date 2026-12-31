@@ -8,7 +8,7 @@ import {
   invalidateSshAuthProviders,
   useSshAuthProviders,
 } from "@/hooks/useSshAuthProviders";
-import { registerSshAuthEditor } from "@/plugin-host/auth-registry";
+import { registerSshAuthEditor } from "@/registry/auth-registry";
 
 function summary(type: string, extra: Record<string, unknown> = {}) {
   return {
@@ -61,6 +61,17 @@ describe("useSshAuthProviders", () => {
     } finally {
       dispose();
     }
+  });
+
+  it("hides old names and finds them as the type they became", async () => {
+    api.getSshAuthProviders.mockResolvedValue([
+      summary("ssh-cert", { pluginId: "vault" }),
+      summary("stepca", { pluginId: "vault", aliasOf: "ssh-cert" }),
+    ]);
+    const { result } = renderHook(() => useSshAuthProviders());
+    await waitFor(() => expect(result.current.loaded).toBe(true));
+    expect(result.current.providers.map((p) => p.type)).toEqual(["ssh-cert"]);
+    expect(result.current.find("stepca")?.type).toBe("ssh-cert");
   });
 
   it("offers the built-in types while the server has not answered", () => {

@@ -4,20 +4,16 @@ import type { DatabaseContext } from "./database-context.js";
 import { rowsAffected } from "./mutation-result.js";
 
 export type AdminHoldRecord = typeof adminHolds.$inferSelect;
-export type NewAdminHoldRecord = typeof adminHolds.$inferInsert;
+type NewAdminHoldRecord = typeof adminHolds.$inferInsert;
 
-export type AdminHoldStatus =
+type AdminHoldStatus =
   "pending" | "applying" | "applied" | "cancelled" | "failed";
 
 export class AdminHoldRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async create(hold: NewAdminHoldRecord): Promise<void> {
     await this.context.drizzle.insert(adminHolds).values(hold);
-    await this.onWrite?.();
   }
 
   async findById(id: string): Promise<AdminHoldRecord | null> {
@@ -65,7 +61,6 @@ export class AdminHoldRepository {
       .set({ status: to, ...fields })
       .where(and(eq(adminHolds.id, id), eq(adminHolds.status, from)));
     const changed = rowsAffected(result) > 0;
-    if (changed) await this.onWrite?.();
     return changed;
   }
 }

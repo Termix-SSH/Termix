@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderHook } from "@testing-library/react";
-import { useFrameHandle } from "@/plugin-host/frames/frame-plugins";
+import { useFrameHandle } from "@/plugin-host/frames/frame-views";
 import { tabHandleOwner } from "@/plugin-host/frames/tab-handle-owners";
 
 describe("useFrameHandle", () => {

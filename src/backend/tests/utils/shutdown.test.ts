@@ -52,6 +52,12 @@ describe("createShutdown", () => {
     expect(exit).toHaveBeenCalledWith(0);
   });
 
+  it("exits with the code it was given", async () => {
+    const exit = vi.fn();
+    await createShutdown(() => [], { totalMs: 1000, exit })("restart", 75);
+    expect(exit).toHaveBeenCalledWith(75);
+  });
+
   it("does not let one stuck step hold the process", async () => {
     const exit = vi.fn();
     const later = vi.fn();

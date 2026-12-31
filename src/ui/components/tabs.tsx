@@ -1,8 +1,12 @@
 import * as React from "react";
-import * as TabsPrimitive from "@radix-ui/react-tabs";
+import { Tabs as TabsPrimitive } from "radix-ui";
 
 import { cn } from "@/lib/utils";
 
+/**
+ * Tabs inside a page. The list is a row on the content color; the active
+ * tab has the accent mark. The panel below draws the line, like a Pane.
+ */
 function Tabs({
   className,
   ...props
@@ -10,7 +14,7 @@ function Tabs({
   return (
     <TabsPrimitive.Root
       data-slot="tabs"
-      className={cn("flex flex-col gap-2", className)}
+      className={cn("flex min-h-0 flex-col", className)}
       {...props}
     />
   );
@@ -24,7 +28,7 @@ function TabsList({
     <TabsPrimitive.List
       data-slot="tabs-list"
       className={cn(
-        "bg-popover text-muted-foreground inline-flex h-8 w-fit items-center justify-center rounded-none border border-border",
+        "flex h-tool-row shrink-0 items-stretch gap-1 overflow-x-auto px-2 scrollbar-none",
         className,
       )}
       {...props}
@@ -40,7 +44,7 @@ function TabsTrigger({
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        "data-[state=active]:bg-accent-brand/10 data-[state=active]:text-accent-brand focus-visible:ring-ring/50 text-muted-foreground data-[state=inactive]:hover:text-foreground inline-flex h-full flex-1 items-center justify-center gap-1.5 rounded-none px-2.5 py-1 text-xs font-medium not-first:border-l not-first:border-border whitespace-nowrap transition-[color,box-shadow] duration-200 focus-visible:ring-1 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap px-3 text-normal text-fg-dim outline-none hover:text-fg focus-visible:bg-hover disabled:pointer-events-none data-[state=active]:text-fg data-[state=active]:tab-mark [&_svg]:size-icon",
         className,
       )}
       {...props}
@@ -55,13 +59,8 @@ function TabsContent({
   return (
     <TabsPrimitive.Content
       data-slot="tabs-content"
-      className={cn(
-        "flex-1 outline-none",
-        "data-[state=active]:animate-in data-[state=inactive]:animate-out",
-        "data-[state=inactive]:fade-out-0 data-[state=active]:fade-in-0",
-        "duration-150",
-        className,
-      )}
+      data-area="content"
+      className={cn("min-h-0 flex-1 bg-content line-t outline-none", className)}
       {...props}
     />
   );

@@ -18,13 +18,7 @@ export const MAX_PANES = 8;
 /** Smallest share of its parent a pane or group can be dragged down to. */
 export const MIN_PANE_SIZE = 10;
 
-export type {
-  SplitDirection,
-  PaneNode,
-  SplitNode,
-  LayoutNode,
-  SplitState,
-} from "@/types/ui-types";
+export type { LayoutNode, SplitState } from "@/types/ui-types";
 export type PaneEdge = "left" | "right" | "top" | "bottom";
 export type DropTarget = PaneEdge | "center";
 export type NavDirection = "left" | "right" | "up" | "down";
@@ -40,7 +34,7 @@ export function createPane(tabId: string | null = null): PaneNode {
   return { kind: "pane", id: createId(), tabId };
 }
 
-export function evenSizes(count: number): number[] {
+function evenSizes(count: number): number[] {
   return Array.from({ length: count }, () => 100 / count);
 }
 
@@ -78,7 +72,7 @@ export function listPanes(node: LayoutNode): PaneNode[] {
   return node.children.flatMap(listPanes);
 }
 
-export function paneCount(state: SplitState): number {
+function paneCount(state: SplitState): number {
   return listPanes(state.root).length;
 }
 
@@ -94,10 +88,6 @@ export function findPaneByTab(
   tabId: string,
 ): PaneNode | undefined {
   return listPanes(state.root).find((pane) => pane.tabId === tabId);
-}
-
-export function emptyPanes(state: SplitState): PaneNode[] {
-  return listPanes(state.root).filter((pane) => pane.tabId === null);
 }
 
 export function tabIdsInSplit(state: SplitState): string[] {

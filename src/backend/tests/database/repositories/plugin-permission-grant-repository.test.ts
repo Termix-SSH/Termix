@@ -12,9 +12,7 @@ describe("PluginPermissionGrantRepository", () => {
     }
   });
 
-  async function createRepository(
-    onWrite?: () => void | Promise<void>,
-  ): Promise<PluginPermissionGrantRepository> {
+  async function createRepository(): Promise<PluginPermissionGrantRepository> {
     adapter = new TestSqliteDatabase();
     const context = await adapter.connect();
     await adapter.exec(`
@@ -24,7 +22,7 @@ describe("PluginPermissionGrantRepository", () => {
       VALUES ('plugin-a', 'Plugin A', '1.0.0', '{}');
     `);
 
-    return new PluginPermissionGrantRepository(context, onWrite);
+    return new PluginPermissionGrantRepository(context);
   }
 
   it("grants and lists capabilities for a plugin", async () => {
@@ -57,23 +55,17 @@ describe("PluginPermissionGrantRepository", () => {
   });
 
   it("revokes a capability and only writes when a row changed", async () => {
-    let writes = 0;
-    const repo = await createRepository(() => {
-      writes += 1;
-    });
+    const repo = await createRepository();
 
     await repo.grant({
       pluginId: "plugin-a",
       capability: "filesystem:read",
       grantedBy: "user-1",
     });
-    expect(writes).toBe(1);
 
     expect(await repo.revoke("plugin-a", "missing:cap")).toBe(false);
-    expect(writes).toBe(1);
 
     expect(await repo.revoke("plugin-a", "filesystem:read")).toBe(true);
-    expect(writes).toBe(2);
     expect(await repo.listByPlugin("plugin-a")).toEqual([]);
   });
 

@@ -1,0 +1,613 @@
+import { randomUUID } from "crypto";
+import { type Client, type ClientChannel } from "ssh2";
+import { WebSocket } from "ws";
+import { createLivenessCheck, probeHost } from "./liveness.js";
+import { REQUIRED_CODE } from "../session-recording/policy.js";
+import type { CutShort } from "../session-recording/writer.js";
+import {
+  MAX_SESSIONS_PER_USER,
+  type SessionParticipant,
+  type TerminalSession,
+} from "./session-types.js";
+import { TerminalSessionStore } from "./session-store.js";
+
+export {
+  DEFAULT_TIMEOUT_MINUTES,
+  isMessageAllowedForParticipant,
+  type SessionParticipant,
+  type TerminalSession,
+} from "./session-types.js";
+
+export class TerminalSessionManager extends TerminalSessionStore {
+  createSession(
+    userId: string,
+    hostId: number,
+    hostName: string,
+    cols: number,
+    rows: number,
+    tabInstanceId?: string,
+    /** What the recording settings are read for, or false to never record. */
+    recorded: { hostId: number | null; target: string } | false = {
+      hostId: hostId || null,
+      target: hostName,
+    },
+  ): string {
+    const userSessions = this.getUserSessions(userId);
+    if (userSessions.length >= MAX_SESSIONS_PER_USER) {
+      const detached = userSessions
+        .filter((s) => this.getOwnerParticipant(s) === null)
+        .sort(
+          (a, b) =>
+            (a.lastDetachedAt ?? a.createdAt) -
+            (b.lastDetachedAt ?? b.createdAt),
+        );
+      if (detached.length > 0) {
+        this.destroySession(detached[0].id);
+      }
+    }
+
+    if (tabInstanceId) {
+      const tabSessions = userSessions.filter(
+        (s) => s.tabInstanceId === tabInstanceId,
+      );
+      for (const existing of tabSessions) {
+        const isLiveSession =
+          existing.isConnected &&
+          existing.sshStream != null &&
+          !existing.sshStream.destroyed;
+        if (isLiveSession) {
+          // Don't destroy a live session (even if detached), the caller should attach instead
+          this.log.warn(
+            "Tab instance has live session, skipping duplicate create",
+            {
+              operation: "session_tab_duplicate_skip",
+              existingSessionId: existing.id,
+              tabInstanceId,
+              hasAttachedWs: this.getOwnerParticipant(existing) !== null,
+            },
+          );
+          return existing.id;
+        }
+        this.log.warn("Tab instance already has session, destroying old", {
+          operation: "session_tab_duplicate_cleanup",
+          existingSessionId: existing.id,
+          tabInstanceId,
+        });
+        this.destroySession(existing.id);
+      }
+    }
+
+    const id = randomUUID();
+    const now = Date.now();
+    const session: TerminalSession = {
+      id,
+      userId,
+      hostId,
+      hostName,
+      tabInstanceId,
+      agent: false,
+      sshConn: null,
+      sshStream: null,
+      jumpClient: null,
+      cols,
+      rows,
+      isConnected: false,
+      createdAt: now,
+      participants: new Map(),
+      lastDetachedAt: null,
+      detachTimeout: null,
+      outputBuffer: [],
+      outputBufferStart: 0,
+      outputBufferBytes: 0,
+      outputTail: "",
+      dataListeners: new Set(),
+      recorder: null,
+      refused: false,
+      drainTimer: null,
+      tmuxSessionName: null,
+      tmuxSessionCreated: null,
+      terminatedByOwner: false,
+      terminationReason: null,
+      liveness: null,
+    };
+    this.sessions.set(id, session);
+    if (recorded) {
+      session.recorder = this.deps.record({
+        ...recorded,
+        userId,
+        protocol: "ssh",
+        cols,
+        rows,
+        onState: () => this.sendRecordingNotice(session),
+        onRefused: (message) => this.refuseSession(session, message),
+      });
+    }
+
+    this.log.info("Terminal session created", {
+      operation: "session_created",
+      sessionId: id,
+      userId,
+      hostId,
+    });
+
+    return id;
+  }
+
+  setSSHState(
+    sessionId: string,
+    conn: Client,
+    stream: ClientChannel,
+    jumpClient?: Client | null,
+  ): void {
+    const session = this.sessions.get(sessionId);
+    if (!session) return;
+
+    session.sshConn = conn;
+    session.sshStream = stream;
+    session.jumpClient = jumpClient ?? null;
+    session.isConnected = true;
+    session.liveness?.stop();
+    session.liveness = createLivenessCheck(
+      (answered) => probeHost(conn, answered),
+      () => this.loseSession(sessionId),
+      this.livenessTiming,
+    );
+  }
+
+  /** Ends a session whose host stopped answering, so the client can reconnect. */
+  private loseSession(sessionId: string): void {
+    const session = this.sessions.get(sessionId);
+    if (!session) return;
+    this.log.warn("Host stopped answering, ending the session", {
+      operation: "terminal_link_lost",
+      sessionId,
+      hostId: session.hostId,
+    });
+    this.broadcast(sessionId, {
+      type: "disconnected",
+      message: "Connection lost",
+    });
+    // end() would wait on a link that is gone.
+    try {
+      session.sshConn?.destroy();
+    } catch {
+      /* ignore */
+    }
+    session.sshConn = null;
+    this.destroySession(sessionId);
+  }
+
+  /** Recording is required and can't go on, so neither does the session. */
+  private refuseSession(session: TerminalSession, message: string): void {
+    session.refused = true;
+    this.broadcast(session.id, {
+      type: "error",
+      code: REQUIRED_CODE,
+      message,
+    });
+    this.destroySession(session.id);
+  }
+
+  /** The owner starts or stops recording by hand. */
+  async setRecording(sessionId: string, on: boolean): Promise<void> {
+    const session = this.sessions.get(sessionId);
+    if (!session?.recorder) return;
+    await session.recorder.setOn(on);
+    this.sendRecordingNotice(session);
+  }
+
+  markAgent(sessionId: string): void {
+    const session = this.sessions.get(sessionId);
+    if (session) session.agent = true;
+  }
+
+  /** Restarts the idle timer of a session no tab is attached to. */
+  keepAlive(sessionId: string): void {
+    const session = this.sessions.get(sessionId);
+    if (session && !this.getOwnerParticipant(session)) {
+      this.detachWs(sessionId);
+    }
+  }
+
+  attachWs(
+    sessionId: string,
+    userId: string,
+    ws: WebSocket,
+    tabInstanceId?: string,
+  ): TerminalSession | null {
+    const session = this.sessions.get(sessionId);
+    if (!session) {
+      this.log.warn("Session not found for attachment", {
+        operation: "session_attach_not_found",
+        sessionId,
+        userId,
+      });
+      return null;
+    }
+    if (session.userId !== userId) {
+      this.log.warn("Session userId mismatch", {
+        operation: "session_attach_user_mismatch",
+        sessionId,
+        expectedUserId: session.userId,
+        providedUserId: userId,
+      });
+      return null;
+    }
+    if (!session.isConnected) {
+      this.log.warn("Session not connected", {
+        operation: "session_attach_not_connected",
+        sessionId,
+        userId,
+        createdAt: session.createdAt,
+        elapsed: Date.now() - session.createdAt,
+      });
+      return null;
+    }
+
+    const ownerParticipant = this.getOwnerParticipant(session);
+    const isDetached =
+      !ownerParticipant || ownerParticipant.ws.readyState !== WebSocket.OPEN;
+    const isOriginalTab =
+      (session.attachedTabInstanceId ?? session.tabInstanceId) ===
+      tabInstanceId;
+
+    if (
+      !isDetached &&
+      !isOriginalTab &&
+      session.tabInstanceId &&
+      tabInstanceId
+    ) {
+      this.log.warn("Session actively attached to different tab instance", {
+        operation: "session_attach_instance_conflict",
+        sessionId,
+        sessionInstanceId: session.tabInstanceId,
+        providedInstanceId: tabInstanceId,
+      });
+      try {
+        ws.send(
+          JSON.stringify({
+            type: "sessionExpired",
+            sessionId,
+            message: "Session belongs to a different tab instance",
+          }),
+        );
+      } catch {
+        /* ignore */
+      }
+      return null;
+    }
+
+    if (
+      session.tabInstanceId &&
+      tabInstanceId &&
+      session.tabInstanceId !== tabInstanceId
+    ) {
+      this.log.info(
+        "Session attached to different tab instance (split-screen)",
+        {
+          operation: "session_attach_split_screen",
+          originalInstanceId: session.tabInstanceId,
+          newInstanceId: tabInstanceId,
+          sessionId,
+        },
+      );
+    }
+
+    const ownerEntry = this.getOwnerEntry(session);
+    if (ownerEntry && ownerEntry[1].ws !== ws) {
+      const replaced = ownerEntry[1].ws;
+      // The old socket lets go first, so a disconnect it sends next (an app
+      // closing its screen) can't end the session that just moved here.
+      this.takeoverListeners.get(replaced)?.();
+      try {
+        ownerEntry[1].ws.send(
+          JSON.stringify({
+            type: "sessionTakenOver",
+            sessionId,
+            message: "Session was attached from another tab",
+          }),
+        );
+      } catch {
+        /* ignore */
+      }
+      session.participants.delete(ownerEntry[0]);
+      session.agentPrompts?.refuseAll();
+    }
+
+    if (session.detachTimeout) {
+      clearTimeout(session.detachTimeout);
+      session.detachTimeout = null;
+    }
+
+    const participantId = randomUUID();
+    session.participants.set(participantId, {
+      ws,
+      permissionLevel: "read-write",
+      isOwner: true,
+      tabInstanceId,
+    });
+    session.attachedTabInstanceId = tabInstanceId;
+    session.lastDetachedAt = null;
+    this.broadcastParticipants(sessionId);
+    if (session.recorder?.state.recording) {
+      this.sendRecordingNotice(session, ws);
+    }
+
+    this.log.info("WebSocket attached to session", {
+      operation: "session_attach",
+      sessionId,
+      userId,
+      tabInstanceId,
+    });
+
+    return session;
+  }
+
+  /**
+   * Adds someone watching a shared session. Purely additive, it never evicts
+   * the owner or anyone else.
+   */
+  joinAsParticipant(
+    sessionId: string,
+    ws: WebSocket,
+    permissionLevel: SessionParticipant["permissionLevel"],
+  ): TerminalSession | null {
+    const session = this.sessions.get(sessionId);
+    if (!session || !session.isConnected) return null;
+
+    session.participants.set(randomUUID(), {
+      ws,
+      permissionLevel,
+      isOwner: false,
+    });
+    if (ws.readyState === WebSocket.OPEN) {
+      ws.send(
+        JSON.stringify({
+          type: "resized",
+          cols: session.cols,
+          rows: session.rows,
+        }),
+      );
+    }
+    if (session.recorder?.state.recording) {
+      this.sendRecordingNotice(session, ws);
+    }
+    this.broadcastParticipants(sessionId);
+
+    this.log.info("Viewer joined shared session", {
+      operation: "session_join_participant",
+      sessionId,
+      permissionLevel,
+    });
+
+    return session;
+  }
+
+  /**
+   * Tells the owner who is watching. Sent on join and leave, and only while
+   * someone is, or just was. Viewers never get it.
+   */
+  private broadcastParticipants(sessionId: string, includeSolo = false): void {
+    const session = this.sessions.get(sessionId);
+    if (!session) return;
+    const participants = Array.from(session.participants.values()).map(
+      ({ isOwner, permissionLevel }) => ({ isOwner, permissionLevel }),
+    );
+    if (!includeSolo && participants.every(({ isOwner }) => isOwner)) return;
+    this.broadcast(
+      sessionId,
+      { type: "participants", participants },
+      ({ isOwner }) => isOwner,
+    );
+  }
+
+  /**
+   * Removes a non-owner participant's socket. No detach timeout or session
+   * destruction side effects - a guest leaving must never end the session.
+   */
+  removeParticipant(sessionId: string, ws: WebSocket): void {
+    const session = this.sessions.get(sessionId);
+    if (!session) return;
+    for (const [id, participant] of session.participants.entries()) {
+      if (participant.ws === ws && !participant.isOwner) {
+        session.participants.delete(id);
+        this.broadcastParticipants(sessionId, true);
+        this.log.info("Viewer left shared session", {
+          operation: "session_leave_participant",
+          sessionId,
+        });
+        return;
+      }
+    }
+  }
+
+  /** Broadcasts termination to all guests, then destroys the session. */
+  ownerEndSession(sessionId: string, reason: string): void {
+    const session = this.sessions.get(sessionId);
+    if (!session) return;
+
+    this.broadcast(sessionId, { type: "sessionTerminatedByOwner", reason });
+    session.terminatedByOwner = true;
+    session.terminationReason = reason;
+
+    this.log.info("Owner ended shared session", {
+      operation: "session_owner_end",
+      sessionId,
+      reason,
+    });
+
+    this.destroySession(sessionId);
+  }
+
+  detachWs(sessionId: string): void {
+    const session = this.sessions.get(sessionId);
+    if (!session) return;
+
+    if (session.detachTimeout) {
+      clearTimeout(session.detachTimeout);
+      session.detachTimeout = null;
+    }
+
+    const ownerEntry = this.getOwnerEntry(session);
+    if (ownerEntry) {
+      session.participants.delete(ownerEntry[0]);
+    }
+    session.agentPrompts?.refuseAll();
+    session.lastDetachedAt = Date.now();
+
+    const timeoutMs = this.getTimeoutMs();
+
+    session.detachTimeout = setTimeout(() => {
+      this.log.info("Session idle timeout expired", {
+        operation: "session_idle_timeout",
+        sessionId,
+        userId: session.userId,
+      });
+      this.destroySession(sessionId);
+    }, timeoutMs);
+
+    this.log.info("WebSocket detached from session", {
+      operation: "session_detach",
+      sessionId,
+      userId: session.userId,
+      timeoutMinutes: timeoutMs / 60_000,
+    });
+  }
+
+  destroySession(sessionId: string, cutShort: CutShort | null = null): void {
+    const session = this.sessions.get(sessionId);
+    if (!session) return;
+
+    session.liveness?.stop();
+    session.liveness = null;
+    if (session.detachTimeout) {
+      clearTimeout(session.detachTimeout);
+      session.detachTimeout = null;
+    }
+    if (session.drainTimer) {
+      clearInterval(session.drainTimer);
+      session.drainTimer = null;
+    }
+
+    void session.recorder?.end({
+      terminatedByOwner: session.terminatedByOwner,
+      terminationReason: session.terminationReason,
+      cutShort,
+    });
+    session.dataListeners.clear();
+    session.agentPrompts?.refuseAll();
+
+    for (const participant of session.participants.values()) {
+      if (participant.isOwner) continue;
+      if (participant.ws.readyState !== WebSocket.OPEN) continue;
+      try {
+        participant.ws.send(
+          JSON.stringify({
+            type: "sessionExpired",
+            sessionId,
+            message: "Session has ended",
+          }),
+        );
+        participant.ws.close(1000, "Session has ended");
+      } catch {
+        /* ignore */
+      }
+    }
+    session.participants.clear();
+
+    if (session.sshStream) {
+      try {
+        session.sshStream.end();
+      } catch {
+        /* ignore */
+      }
+      session.sshStream = null;
+    }
+
+    if (session.sshConn) {
+      try {
+        session.sshConn.end();
+      } catch {
+        /* ignore */
+      }
+      session.sshConn = null;
+    }
+
+    if (session.jumpClient) {
+      try {
+        session.jumpClient.end();
+      } catch {
+        /* ignore */
+      }
+      session.jumpClient = null;
+    }
+
+    session.isConnected = false;
+    session.outputBuffer = [];
+    session.outputBufferStart = 0;
+    session.outputBufferBytes = 0;
+
+    this.sessions.delete(sessionId);
+
+    this.log.info("Terminal session destroyed", {
+      operation: "session_destroyed",
+      sessionId,
+      userId: session.userId,
+      hostId: session.hostId,
+    });
+  }
+
+  protected healthCheck(): void {
+    const toDestroy: string[] = [];
+    const now = Date.now();
+    const GRACE_PERIOD_MS = 10_000;
+
+    for (const [id, session] of this.sessions) {
+      if (!session.isConnected) continue;
+
+      const hasOpenParticipant = Array.from(session.participants.values()).some(
+        (p) => p.ws.readyState === WebSocket.OPEN,
+      );
+      if (hasOpenParticipant) {
+        continue;
+      }
+
+      if (session.sshStream?.destroyed) {
+        const detachedDuration = session.lastDetachedAt
+          ? now - session.lastDetachedAt
+          : 0;
+
+        if (detachedDuration > GRACE_PERIOD_MS) {
+          this.log.info(
+            "SSH stream destroyed during detach window, cleaning up",
+            {
+              operation: "session_health_check_stream_destroyed",
+              sessionId: id,
+              userId: session.userId,
+              detachedFor: detachedDuration,
+            },
+          );
+          toDestroy.push(id);
+        }
+      }
+
+      if (!session.sshConn) {
+        toDestroy.push(id);
+      }
+    }
+
+    for (const id of toDestroy) {
+      this.destroySession(id);
+    }
+  }
+
+  destroyAll(): void {
+    for (const id of [...this.sessions.keys()]) {
+      this.destroySession(id, "stopped");
+    }
+    if (this.healthCheckTimer) {
+      clearInterval(this.healthCheckTimer);
+      this.healthCheckTimer = null;
+    }
+  }
+}

@@ -8,16 +8,64 @@ on:
         description: Electron file build run ID
         type: string
         required: true
+      platforms:
+        description: all, windows, linux or macos
+        type: string
+        default: all
   workflow_call:
     inputs:
       electron_run_id:
         type: string
         required: true
+      platforms:
+        type: string
+        default: all
 
 permissions: {}
 
 jobs:
+  # Only the platforms the Electron run built, so a partial build has no
+  # smoke jobs that fail at the download.
+  plan:
+    runs-on: ubuntu-24.04
+    permissions: {}
+    outputs:
+      matrix: ${{ steps.pick.outputs.matrix }}
+      linux: ${{ steps.pick.outputs.linux }}
+      update: ${{ steps.pick.outputs.update }}
+    steps:
+      - name: Pick platforms
+        id: pick
+        env:
+          PLATFORMS: ${{ inputs.platforms }}
+        run: |
+          node -e '
+            const all = [
+              {"os":"windows","arch":"x64","runner":"windows-2025","format":"nsis"},
+              {"os":"windows","arch":"x64","runner":"windows-2025","format":"portable"},
+              {"os":"windows","arch":"x64","runner":"windows-2025","format":"msi"},
+              {"os":"windows","arch":"arm64","runner":"windows-11-arm","format":"nsis"},
+              {"os":"windows","arch":"arm64","runner":"windows-11-arm","format":"portable"},
+              {"os":"linux","arch":"x64","runner":"ubuntu-24.04","format":"appimage"},
+              {"os":"linux","arch":"x64","runner":"ubuntu-24.04","format":"deb"},
+              {"os":"linux","arch":"arm64","runner":"ubuntu-24.04-arm","format":"appimage"},
+              {"os":"linux","arch":"arm64","runner":"ubuntu-24.04-arm","format":"deb"},
+              {"os":"macos","arch":"arm64","runner":"macos-latest","format":"dmg"},
+              {"os":"macos","arch":"x64","runner":"macos-26-intel","format":"dmg"}
+            ];
+            const want = process.env.PLATFORMS || "all";
+            const include = all.filter((j) => want === "all" || j.os === want);
+            if (!include.length) throw new Error("no smoke jobs for " + want);
+            console.log("matrix=" + JSON.stringify({ include }));
+            console.log("linux=" + include.some((j) => j.os === "linux"));
+            const update = include.filter(
+              (j) => j.arch === "x64" && j.os !== "macos" && j.format !== "portable",
+            );
+            console.log("update=" + JSON.stringify(update));
+          ' >> "$GITHUB_OUTPUT"
+
   smoke:
+    needs: plan
     name: ${{ matrix.os }} ${{ matrix.arch }} ${{ matrix.format }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
@@ -26,48 +74,7 @@ jobs:
       actions: read
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - os: windows
-            arch: x64
-            runner: windows-2025
-            format: nsis
-          - os: windows
-            arch: x64
-            runner: windows-2025
-            format: portable
-          - os: windows
-            arch: arm64
-            runner: windows-11-arm
-            format: nsis
-          - os: windows
-            arch: arm64
-            runner: windows-11-arm
-            format: portable
-          - os: linux
-            arch: x64
-            runner: ubuntu-24.04
-            format: appimage
-          - os: linux
-            arch: x64
-            runner: ubuntu-24.04
-            format: deb
-          - os: linux
-            arch: arm64
-            runner: ubuntu-24.04-arm
-            format: appimage
-          - os: linux
-            arch: arm64
-            runner: ubuntu-24.04-arm
-            format: deb
-          - os: macos
-            arch: arm64
-            runner: macos-latest
-            format: dmg
-          - os: macos
-            arch: x64
-            runner: macos-26-intel
-            format: dmg
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     env:
       ARCH: ${{ matrix.arch }}
       FORMAT: ${{ matrix.format }}
@@ -96,6 +103,10 @@ jobs:
           $dest = Join-Path $env:RUNNER_TEMP "DesktopSmoke"
           if ($env:FORMAT -eq 'portable') {
             Expand-Archive (Get-Item package/*.zip) $dest
+          } elseif ($env:FORMAT -eq 'msi') {
+            $msi = (Get-Item package/*.msi).FullName
+            $installer = Start-Process msiexec.exe -ArgumentList "/i `"$msi`" /qn /norestart APPLICATIONFOLDER=`"$dest`"" -PassThru -Wait
+            if ($installer.ExitCode) { throw "Installer exit $($installer.ExitCode)" }
           } else {
             $installer = Start-Process (Get-Item package/*.exe) -ArgumentList "/S /D=$dest" -PassThru -Wait
             if ($installer.ExitCode) { throw "Installer exit $($installer.ExitCode)" }
@@ -109,11 +120,13 @@ jobs:
           if [[ "$FORMAT" == deb ]]; then
             sudo apt-get install -y ./package/*.deb
             app="$(readlink -f "$(command -v termix)")"
+            echo "DESKTOP_FILE=/usr/share/applications/termix.desktop" >> "$GITHUB_ENV"
             root="$(dirname "$app")"
           else
             chmod +x package/*.AppImage
             package/*.AppImage --appimage-extract >/dev/null
             root="$PWD/squashfs-root"
+            echo "DESKTOP_FILE=$root/termix.desktop" >> "$GITHUB_ENV"
             app="$(realpath package/*.AppImage)"
             sudo apt-get install -y libfuse2t64
           fi
@@ -133,6 +146,37 @@ jobs:
           else
             node scripts/desktop-smoke/smoke.mjs
           fi
+      - name: Uninstall Windows package
+        if: ${{ !cancelled() && runner.os == 'Windows' && matrix.format != 'portable' }}
+        shell: pwsh
+        run: |
+          $dest = Join-Path $env:RUNNER_TEMP "DesktopSmoke"
+          if ($env:FORMAT -eq 'msi') {
+            $msi = (Get-Item package/*.msi).FullName
+            $log = Join-Path $PWD "desktop-result/uninstall.log"
+            # A silent uninstall closes every program that holds a file, and
+            # GitHub's own runner agent sometimes reads one.
+            $removal = Start-Process msiexec.exe -ArgumentList "/x `"$msi`" /qn /norestart MSIRESTARTMANAGERCONTROL=Disable /l*v! `"$log`"" -PassThru
+          } else {
+            # With _?= it runs from its folder, so it can be waited for.
+            $removal = Start-Process "$dest\Uninstall Termix.exe" -ArgumentList "/S _?=$dest" -PassThru
+          }
+          # Without this the exit code reads empty.
+          $null = $removal.Handle
+          if (-not $removal.WaitForExit(180000)) {
+            Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'msiexec|termix|rundll32|cmd|reg|taskkill' } | Format-Table ProcessId, ParentProcessId, Name, CommandLine -Wrap | Out-String -Width 300
+            if ($log -and (Test-Path $log)) { Get-Content $log -Tail 60 }
+            # Left running, it holds the output open and the job never ends.
+            taskkill /f /t /pid $removal.Id
+            throw "The uninstaller hangs"
+          }
+          if ($removal.ExitCode) { throw "Uninstaller exit $($removal.ExitCode)" }
+          node scripts/desktop-smoke/registered.mjs
+      - name: Uninstall Linux package
+        if: ${{ !cancelled() && matrix.format == 'deb' }}
+        run: |
+          sudo apt-get remove -y termix
+          node scripts/desktop-smoke/registered.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: ${{ !cancelled() }}
         with:
@@ -140,3 +184,142 @@ jobs:
           path: desktop-result/
           retention-days: 14
           if-no-files-found: error
+
+  # The last stable version, then this build over it the way the app's own
+  # updater does it. What was saved has to be there after.
+  update:
+    needs: plan
+    if: needs.plan.outputs.update != '[]'
+    name: update ${{ matrix.format }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.update) }}
+    env:
+      LATEST: https://github.com/Termix-SSH/Termix/releases/latest/download
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          run-id: ${{ inputs.electron_run_id }}
+          github-token: ${{ github.token }}
+          name: termix_${{ matrix.os }}_x64_${{ matrix.format }}
+          path: package
+      - name: Install smoke tools
+        shell: bash
+        run: |
+          node scripts/desktop-smoke/install.mjs
+          echo "UPDATE_DATA=$RUNNER_TEMP/update-data" >> "$GITHUB_ENV"
+      - name: Update on Linux
+        if: runner.os == 'Linux'
+        env:
+          FORMAT: ${{ matrix.format }}
+        run: |
+          if [[ "$FORMAT" == deb ]]; then
+            old="$RUNNER_TEMP/old.deb"
+            curl -fsSL -o "$old" "$LATEST/termix_linux_x64_deb.deb"
+            sudo apt-get install -y "$old"
+            APP="$(readlink -f "$(command -v termix)")"
+            install_new() { sudo dpkg -i package/*.deb; }
+          else
+            sudo apt-get install -y libfuse2t64
+            APP="$RUNNER_TEMP/Termix.AppImage"
+            curl -fsSL -o "$APP" "$LATEST/termix_linux_x64_appimage.AppImage"
+            chmod +x "$APP"
+            install_new() { chmod +x package/*.AppImage && mv -f package/*.AppImage "$APP"; }
+          fi
+          export APP
+          xvfb-run -a node scripts/desktop-smoke/update.mjs before
+          install_new
+          xvfb-run -a node scripts/desktop-smoke/update.mjs after
+      - name: Update on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          FORMAT: ${{ matrix.format }}
+        run: |
+          function Install($file, $options) {
+            $setup = if ($env:FORMAT -eq 'msi') {
+              Start-Process msiexec.exe -ArgumentList "/i `"$file`" /qn /norestart $options" -PassThru
+            } else {
+              Start-Process $file -ArgumentList "/S $options" -PassThru
+            }
+            $null = $setup.Handle
+            if (-not $setup.WaitForExit(300000)) { throw "$file hangs" }
+            if ($setup.ExitCode) { throw "$file ended with $($setup.ExitCode)" }
+          }
+          function Exercise($mode) {
+            node scripts/desktop-smoke/update.mjs $mode
+            if ($LASTEXITCODE) { throw "update.mjs $mode failed" }
+          }
+          $dest = Join-Path $env:RUNNER_TEMP "DesktopUpdate"
+          $env:APP = "$dest\Termix.exe"
+          if ($env:FORMAT -eq 'msi') {
+            $old = Join-Path $env:RUNNER_TEMP "old.msi"
+            curl.exe -fsSL -o $old "$env:LATEST/termix_windows_x64_msi.msi"
+            if ($LASTEXITCODE) { throw "No old installer" }
+            Install $old "APPLICATIONFOLDER=`"$dest`""
+            Exercise before
+            Install (Get-Item package/*.msi).FullName "APPLICATIONFOLDER=`"$dest`""
+          } else {
+            $old = Join-Path $env:RUNNER_TEMP "old.exe"
+            curl.exe -fsSL -o $old "$env:LATEST/termix_windows_x64_nsis.exe"
+            if ($LASTEXITCODE) { throw "No old installer" }
+            Install $old "/D=$dest"
+            Exercise before
+            # Without the folder: it has to find the old one itself.
+            Install (Get-Item package/*.exe).FullName "--updated"
+          }
+          Exercise after
+
+  # The rpm on the systems it is for, each from a fresh image.
+  rpm:
+    needs: plan
+    if: needs.plan.outputs.linux == 'true'
+    name: rpm ${{ matrix.arch }} ${{ matrix.system }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [fedora, rocky]
+        arch: [x64, arm64]
+        include:
+          - system: fedora
+            image: quay.io/fedora/fedora:44
+          - system: rocky
+            image: rockylinux/rockylinux:9
+          - arch: x64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          run-id: ${{ inputs.electron_run_id }}
+          github-token: ${{ github.token }}
+          name: termix_linux_${{ matrix.arch }}_rpm
+          path: package
+      - name: Install and start
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: |
+          docker run --rm --volume "$PWD:/work:ro" --workdir /work "$IMAGE" \
+            sh scripts/desktop-smoke/rpm-start.sh

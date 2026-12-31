@@ -8,13 +8,12 @@ const api = vi.hoisted(() => ({
   getUserPreferences: vi.fn(async () => ({ storageMode: "local" })),
 }));
 
-vi.mock("@/main-axios", () => api);
+vi.mock("@/api/ui-preferences-api", () => api);
+vi.mock("@/api/open-tabs-api", () => api);
 
-import {
-  UiPreferencesProvider,
-  useAreaPreferences,
-  useUiPreferencesContext,
-} from "@/contexts/UiPreferencesContext";
+import { UiPreferencesProvider } from "@/contexts/UiPreferencesContext";
+import { useAreaPreferences } from "@/contexts/ui-preferences";
+import { useUiPreferencesContext } from "@/contexts/ui-preferences";
 import { defaultUiPreferences, PRESETS } from "@/types/ui-preferences";
 
 function wrapper({ children }: { children: ReactNode }) {
@@ -280,5 +279,21 @@ describe("onboarding state", () => {
     });
     unmount();
     await waitFor(() => expect(api.saveUiPreferences).toHaveBeenCalled());
+  });
+
+  it("sends a queued change with keepalive when the page unloads", async () => {
+    api.getUserPreferences.mockResolvedValue({ storageMode: "cloud" });
+    const { result } = renderHook(() => useUiPreferencesContext(), { wrapper });
+    await waitFor(() => expect(result.current?.loaded).toBe(true));
+    act(() => {
+      result.current?.markOnboardingSeen({ layout: 1 });
+    });
+    window.dispatchEvent(new Event("pagehide"));
+    await waitFor(() =>
+      expect(api.saveUiPreferences).toHaveBeenCalledWith(
+        expect.objectContaining({ onboarding: expect.anything() }),
+        true,
+      ),
+    );
   });
 });

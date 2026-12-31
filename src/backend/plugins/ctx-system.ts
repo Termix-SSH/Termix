@@ -8,6 +8,7 @@ import type { PluginSystem } from "@termix-ssh/plugin-sdk/backend";
 import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
 import { assertCapability } from "./permissions.js";
 import type { DisposableBag } from "./disposables.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 type AuditFn = (
   action: string,
@@ -41,7 +42,7 @@ async function audited<T>(
   } catch (error) {
     await deps.audit(action, details, {
       success: false,
-      errorMessage: error instanceof Error ? error.message : String(error),
+      errorMessage: getErrorMessage(error),
     });
     throw error;
   }

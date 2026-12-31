@@ -1,8 +1,5 @@
+import { frameBaseUrl, frameUrl } from "@/plugin-host/frames/frame-url";
 import { describe, it, expect, afterEach } from "vitest";
-import {
-  frameBaseUrl,
-  frameUrl,
-} from "../../../plugin-host/frames/frame-connection.js";
 
 const originalLocation = window.location;
 const win = window as unknown as Record<string, unknown>;

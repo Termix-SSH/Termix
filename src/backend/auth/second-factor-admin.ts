@@ -8,11 +8,11 @@ import {
   createCurrentTrustedDeviceRepository,
   createCurrentUserAuthRepository,
 } from "../database/repositories/factory.js";
-import { authLogger } from "../utils/logger.js";
-import { ensureCoreLoginProviders } from "./core-auth.js";
+import { authLogger } from "../logging/logger.js";
+import { ensureCoreLoginProviders } from "./builtin-login-methods.js";
 import { getSecondFactor, listSecondFactors } from "./registry.js";
 
-export interface UserSecondFactorSummary {
+interface UserSecondFactorSummary {
   pluginId: string;
   factorId: string;
   labelKey: string | null;

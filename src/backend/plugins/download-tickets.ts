@@ -9,6 +9,7 @@
  */
 
 import crypto from "node:crypto";
+import { ExpiringMap } from "../utils/expiring-map.js";
 
 export const DOWNLOAD_TICKET_QUERY_PARAM = "_download";
 const TICKET_TTL_MS = 60_000;
@@ -20,16 +21,9 @@ interface Ticket {
   sessionId: string;
   target: string;
   token: string;
-  expires: number;
 }
 
-const tickets = new Map<string, Ticket>();
-
-function sweep(now: number): void {
-  for (const [id, ticket] of tickets) {
-    if (ticket.expires <= now) tickets.delete(id);
-  }
-}
+const tickets = new ExpiringMap<Ticket>(TICKET_TTL_MS);
 
 /**
  * A plugin relative path with its query in one fixed form, or null when it
@@ -67,15 +61,12 @@ export function issueDownloadTicket(args: {
   target: string;
   token: string;
 }): string | null {
-  const now = Date.now();
-  sweep(now);
-  let live = 0;
-  for (const ticket of tickets.values()) {
-    if (ticket.sessionId === args.sessionId) live += 1;
-  }
-  if (live >= MAX_PER_SESSION) return null;
+  const live = tickets
+    .values()
+    .filter((ticket) => ticket.sessionId === args.sessionId);
+  if (live.length >= MAX_PER_SESSION) return null;
   const id = crypto.randomBytes(32).toString("base64url");
-  tickets.set(id, { ...args, expires: now + TICKET_TTL_MS });
+  tickets.set(id, args);
   return id;
 }
 
@@ -88,10 +79,8 @@ export function consumeDownloadTicket(
   pluginId: string,
   requestUrl: string,
 ): string | null {
-  const ticket = tickets.get(id);
+  const ticket = tickets.take(id);
   if (!ticket) return null;
-  tickets.delete(id);
-  if (ticket.expires <= Date.now()) return null;
   if (ticket.pluginId !== pluginId) return null;
   if (downloadTarget(requestUrl) !== ticket.target) return null;
   return ticket.token;

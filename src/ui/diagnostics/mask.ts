@@ -4,7 +4,7 @@
  * which keeps the report readable.
  */
 
-export interface MaskNames {
+interface MaskNames {
   /** Saved host addresses and names. */
   hosts?: string[];
   /** Usernames: the signed in user, host logins. */

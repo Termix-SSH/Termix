@@ -16,14 +16,14 @@ export function StatRow({
   return (
     <div
       className={cn(
-        "flex items-center justify-between gap-3 py-1.5 text-xs",
+        "flex items-center justify-between gap-3 py-1 text-small",
         className,
       )}
     >
-      <span className="shrink-0 text-muted-foreground">{label}</span>
+      <span className="shrink-0 text-fg-dim">{label}</span>
       <span
         className={cn(
-          "min-w-0 truncate text-right font-semibold",
+          "min-w-0 truncate text-end font-strong",
           mono && "font-mono",
         )}
       >
@@ -33,26 +33,20 @@ export function StatRow({
   );
 }
 
-/** A compact stacked stat: small uppercase caption over a bold value. */
+/** A compact stacked stat: caption over a value. */
 export function MiniStat({
   caption,
   value,
-  valueClassName,
   className,
 }: {
   caption: ReactNode;
   value: ReactNode;
-  valueClassName?: string;
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col gap-0.5", className)}>
-      <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-        {caption}
-      </span>
-      <span className={cn("text-sm font-bold leading-none", valueClassName)}>
-        {value}
-      </span>
+    <div className={cn("flex flex-col gap-1", className)}>
+      <span className="text-small text-fg-dim">{caption}</span>
+      <span className="text-normal font-strong">{value}</span>
     </div>
   );
 }

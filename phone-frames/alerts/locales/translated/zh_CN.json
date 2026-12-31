@@ -1,0 +1,234 @@
+{
+  "nav": {
+    "alerts": "警报"
+  },
+  "permissions": {
+    "use": {
+      "title": "使用警报",
+      "description": "在收件箱中接收警报，并将其发送到您自己的频道。"
+    }
+  },
+  "settings": {
+    "group": {
+      "general": "常规",
+      "email": "电子邮件",
+      "mobile": "移动应用"
+    },
+    "mobileHint": "从 Termix 应用绑定的手机。您可以在应用设置中关闭它或更改其接收的警报类型。",
+    "admin": {
+      "announcements": {
+        "label": "Termix 公告",
+        "description": "在所有人的收件箱中显示来自 Termix 团队的新闻，例如安全通知和版本发布。"
+      },
+      "retentionDays": {
+        "label": "保留警报（天数）",
+        "description": "较旧的警报将从所有收件箱中移除。"
+      },
+      "smtpHost": {
+        "label": "SMTP 服务器",
+        "description": "电子邮件频道所需。留空以关闭电子邮件功能。",
+        "placeholder": "smtp.example.com"
+      },
+      "smtpPort": {
+        "label": "SMTP 端口",
+        "description": "通常为 587（配合 STARTTLS）或 465（配合 TLS）。"
+      },
+      "smtpSecure": {
+        "label": "立即使用 TLS",
+        "description": "端口 465 请开启。端口 587 请关闭，它会自动升级为 TLS。"
+      },
+      "smtpUser": {
+        "label": "SMTP 用户名",
+        "description": "如果服务器不需要登录，请留空。"
+      },
+      "smtpPassword": {
+        "label": "SMTP 密码",
+        "description": "已加密存储。"
+      },
+      "smtpFrom": {
+        "label": "发件人地址",
+        "description": "警报的发件人地址。",
+        "placeholder": "Termix <alerts@example.com>"
+      }
+    },
+    "user": {
+      "popups": {
+        "label": "警报弹窗",
+        "description": "在使用 Termix 时，哪些新警报会弹出。它们始终会进入收件箱。",
+        "all": "所有警报",
+        "warning": "警告和严重",
+        "critical": "仅严重",
+        "off": "无"
+      },
+      "alwaysShowActions": {
+        "label": "始终显示按钮",
+        "description": "保持每个警报、频道和规则下方的按钮可见。关闭后，仅在悬停时显示。"
+      }
+    }
+  },
+  "sections": {
+    "inbox": "收件箱",
+    "channels": "频道",
+    "rules": "投递规则"
+  },
+  "severity": {
+    "info": "信息",
+    "success": "成功",
+    "warning": "警告",
+    "critical": "严重"
+  },
+  "inbox": {
+    "sourceTermix": "Termix",
+    "openLink": "打开",
+    "view": "查看",
+    "viewInInbox": "在收件箱中查看",
+    "close": "关闭",
+    "unread": "未读",
+    "deliveryFailed_other": "{{count}} 个频道失败",
+    "markRead": "标记为已读",
+    "markUnread": "标记为未读",
+    "markAllRead": "全部标记为已读",
+    "delete": "删除",
+    "clearRead": "删除已读警报",
+    "cleared_other": "已删除 {{count}} 条警报",
+    "filterAll": "全部",
+    "filterUnread": "未读",
+    "anySeverity": "任意严重级别",
+    "anySource": "任意来源",
+    "openAll": "在新标签页中打开",
+    "empty": "暂无警报。",
+    "emptyUnread": "您已全部赶上。",
+    "loadMore": "加载更多",
+    "deleteConfirm": "删除警报 {{title}}？",
+    "clearReadConfirm": "删除所有已读警报？",
+    "search": "搜索警报",
+    "noMatches": "没有警报符合您的搜索条件。"
+  },
+  "channels": {
+    "intro": "通道是将警报发送到 Termix 之外的地方。投递规则决定哪些警报使用这些通道。",
+    "add": "添加通道",
+    "edit": "编辑通道",
+    "test": "发送测试",
+    "testSent": "测试警报已发送",
+    "testFailed": "测试失败：{{error}}",
+    "deleteConfirm": "删除通道“{{name}}”？",
+    "deleted": "通道已删除",
+    "empty": "暂无通道。",
+    "enabled": "已启用",
+    "needsSave": "此通道需要重新打开并保存后才能发送。",
+    "name": "名称",
+    "nameRequired": "名称为必填项",
+    "type": "类型",
+    "types": {
+      "webhook": "Webhook",
+      "ntfy": "ntfy",
+      "discord": "Discord",
+      "telegram": "Telegram",
+      "slack": "Slack",
+      "teams": "Teams",
+      "gotify": "Gotify",
+      "pushover": "Pushover",
+      "matrix": "Matrix",
+      "email": "电子邮件"
+    },
+    "emailUnavailable": "电子邮件需要 SMTP 服务器，由管理员在警报设置中配置。",
+    "webhookUrl": "URL",
+    "webhookHint": "每次警报都会收到一个 JSON 请求体。",
+    "method": "方法",
+    "headers": "请求头",
+    "headersHint": "每行一个，格式为 Name: value。已保存的值会被隐藏，留空即可保留原值。",
+    "savedKeep": "已保存。留空即可保留。",
+    "savedUrl": "已为 {{origin}} 保存。留空即可保留。",
+    "bodyTemplate": "正文模板（可选）",
+    "bodyTemplateHint": "自定义 JSON 正文，适用于 Mattermost 等服务。请将变量用引号括起来：{{title}}、{{message}}、{{severity}}、{{category}}、{{source}}、{{link}}、{{hostName}}、{{hostId}}、{{ruleName}}、{{value}}、{{threshold}}、{{timestamp}}。留空则发送标准正文。",
+    "telegramToken": "Bot 令牌",
+    "telegramTokenHint": "在 Telegram 中通过 BotFather 创建一个 Bot，并粘贴它提供的令牌。",
+    "telegramChat": "聊天 ID",
+    "telegramChatHint": "要发布消息的聊天、群组或频道，例如 -1001234567890 或 @mychannel。请先将 Bot 添加到其中。",
+    "ntfyServer": "服务器 URL",
+    "ntfyTopic": "主题",
+    "ntfyToken": "访问令牌（可选）",
+    "slackUrl": "Slack Webhook URL",
+    "slackHint": "在您的 Slack 工作区中添加 Incoming Webhooks 应用，并选择一个频道。",
+    "teamsUrl": "Teams 工作流 URL",
+    "teamsHint": "在 Teams 频道中，添加“收到 Webhook 请求时发布到频道”的工作流，并粘贴其 URL。",
+    "gotifyServer": "服务器 URL",
+    "gotifyToken": "应用令牌",
+    "gotifyTokenHint": "在 Gotify 的 Apps 下创建一个应用，并粘贴其令牌。",
+    "pushoverToken": "应用令牌",
+    "pushoverTokenHint": "在 pushover.net 上创建一个应用，并粘贴其 API 令牌。",
+    "pushoverUser": "用户或群组密钥",
+    "pushoverUserHint": "显示在您的 pushover.net 仪表板上。",
+    "matrixServer": "Homeserver URL",
+    "matrixRoom": "房间 ID",
+    "matrixRoomHint": "房间设置，高级选项，例如 !abcdef:matrix.org。请先将机器人账号邀请到房间。",
+    "matrixToken": "访问令牌",
+    "matrixTokenHint": "用于发布消息的账号的访问令牌。建议使用单独的机器人账号。",
+    "discordUrl": "Discord Webhook URL",
+    "discordHint": "来自 Discord 中该通道的设置，位于“集成”下。",
+    "discordUsername": "显示名称（可选）",
+    "discordAvatar": "头像 URL（可选）",
+    "emailTo": "发送至",
+    "emailHint": "多个地址请用逗号分隔。",
+    "privateNetwork": "允许使用私有网络地址",
+    "privateNetworkHint": "仅对管理员在私有端点列表中允许的宿主机有效。"
+  },
+  "rules": {
+    "intro": "投递规则会将匹配的警报发送到您的通道。警报也会始终保留在收件箱中。",
+    "add": "添加规则",
+    "edit": "编辑规则",
+    "empty": "暂无规则，因此警报仅显示在收件箱中。",
+    "needChannel": "请先添加一个通道。",
+    "enabled": "已启用",
+    "name": "名称",
+    "nameRequired": "名称为必填项",
+    "match": "要发送的警报",
+    "matchHint": "* 表示所有，automations.* 表示所有自动化警报，或指定一种确切类型。",
+    "minSeverity": "至少",
+    "channels": "发送至",
+    "channelRequired": "请至少选择一个通道",
+    "deleteConfirm": "删除规则“{{name}}”？",
+    "everything": "所有",
+    "summary": "{{match}}，{{severity}} 及以上，发送至 {{channels}}"
+  },
+  "actions": {
+    "cancel": "取消",
+    "save": "保存",
+    "delete": "删除"
+  },
+  "widget": {
+    "name": "警报动态",
+    "description": "您最新的警报，并提供快速标记为已读的方式",
+    "maxItems": "最大条目数",
+    "showRead": "显示已读警报",
+    "allClear": "全部清除",
+    "loading": "加载中..."
+  },
+  "plugin": {
+    "name": "警报",
+    "description": "Termix 中所有告警的统一收件箱，可推送到 Webhook、ntfy、Discord 和邮件。"
+  },
+  "alertSettings": {
+    "title": "警报设置",
+    "display": "显示"
+  },
+  "card": {
+    "title": "警报",
+    "denied": "您无法查看警报。"
+  },
+  "operations": {
+    "unread": {
+      "title": "未读警报"
+    },
+    "send": {
+      "title": "向我发送警报",
+      "alertTitle": "标题",
+      "body": "消息",
+      "severity": "严重级别",
+      "info": "信息",
+      "success": "成功",
+      "warning": "警告",
+      "critical": "严重"
+    }
+  }
+}

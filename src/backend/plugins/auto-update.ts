@@ -5,14 +5,20 @@
  * the Plugins tab. Nothing is ever installed from here.
  */
 
-import { pluginLogger } from "../utils/logger.js";
+import { pluginLogger } from "../logging/logger.js";
+import { coreTimers } from "../schedule/timers.js";
+import { loadedPlugins } from "./loaded.js";
 
 const FIRST_CHECK_MS = 2 * 60_000;
 const CHECK_EVERY_MS = 6 * 60 * 60_000;
 
-let timer: NodeJS.Timeout | null = null;
-
 export async function runPluginAutoUpdate(): Promise<void> {
+  if (
+    !loadedPlugins()
+      .list()
+      .some((plugin) => plugin.source !== "builtin")
+  )
+    return;
   const { syncDownloadCounts } = await import("./download-counts.js");
   await syncDownloadCounts();
 
@@ -47,17 +53,8 @@ export async function runPluginAutoUpdate(): Promise<void> {
 }
 
 export function startPluginAutoUpdate(): void {
-  if (timer) return;
-  const run = () =>
-    void runPluginAutoUpdate().catch((error) => {
-      pluginLogger.warn(
-        `Plugin auto-update check failed: ${
-          error instanceof Error ? error.message : String(error)
-        }`,
-        { operation: "plugin_auto_update" },
-      );
-    });
-  setTimeout(run, FIRST_CHECK_MS).unref?.();
-  timer = setInterval(run, CHECK_EVERY_MS);
-  timer.unref?.();
+  coreTimers.every(CHECK_EVERY_MS, runPluginAutoUpdate, {
+    id: "plugin_auto_update",
+    firstAfterMs: FIRST_CHECK_MS,
+  });
 }

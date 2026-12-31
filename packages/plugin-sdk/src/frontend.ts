@@ -44,6 +44,8 @@ export interface PluginHostRecord {
   tags?: string[];
   pin?: boolean;
   notes?: string;
+  /** The user's own name and value pairs (rack, owner, ticket link). */
+  customFields?: { name: string; value: string }[];
   /** Stable across a desktop and the server it syncs with. */
   syncId?: string | null;
   /** Sub-host nesting: the host this one is organized under. */
@@ -247,6 +249,47 @@ export interface ConfirmRequest {
   cancelLabel?: string;
   /** Red confirm button. Defaults to true. */
   destructive?: boolean;
+}
+
+/** What app.requestSettingsChange asks the person to save. */
+export interface SettingsChangeRequest {
+  /** The plugin whose settings change. It may be this plugin or another one. */
+  plugin: string;
+  /** "admin": install-wide, needs admin.plugins.manage. "user": the person's own. */
+  scope: "admin" | "user";
+  /**
+   * Field key to new value, as the settings PUT route takes them. With
+   * `edits`, at most 50 keys in both together, and a key in only one of them.
+   */
+  values?: Record<string, unknown>;
+  /**
+   * Field key to list edit, for a `list`, `multiselect` or `json` field
+   * whose value is a list: core adds the items that are not there and removes
+   * the ones that are, items compared as JSON. The server makes the edit on
+   * the value it has when it saves, so an item someone added meanwhile stays.
+   * The result's `values` leaves these keys out. Check
+   * `app.settingsChangeFeatures?.listEdits` first: an older core refuses a
+   * request without `values`.
+   */
+  edits?: Record<string, { add?: unknown[]; remove?: unknown[] }>;
+  /** Why, in this plugin's words. The prompt shows it as coming from this plugin. */
+  reason?: string;
+}
+
+/**
+ * The answer to app.requestSettingsChange. `ok` is true once core saved
+ * every value; `values` then holds the asked keys as core keeps them, with
+ * secrets as `{ set }`. `cancelled`: the person said no and nothing changed.
+ * `errors`: core's words for each key it refused. `error`: why the whole
+ * request failed, such as no such plugin or no permission to read its
+ * settings.
+ */
+export interface SettingsChangeResult {
+  ok: boolean;
+  cancelled?: boolean;
+  values?: Record<string, unknown>;
+  errors?: Record<string, string>;
+  error?: string;
 }
 
 export interface TabsApi extends Pick<
@@ -585,7 +628,7 @@ export interface TabOptions {
 
 export interface HostEditorSectionProps {
   // The editor form is a plain object; a section reads the fields it owns.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published type, plugins read fields off it
   form: any;
   setField: (key: string, value: unknown) => void;
   /** Sets several fields at once, computed from the latest form. */
@@ -823,9 +866,8 @@ export interface HostBadgeContribution {
    */
   useValue?: (host: PluginHostRecord) => DataResult;
   /**
-   * A hook that returns a problem or null. Every plugin's dots merge into one
-   * dot on the row, with the worst tone and each label in its tooltip, so two
-   * plugins reporting the same host never draw two dots. Core 26.11.1+.
+   * A hook that returns a problem or null. Core 26.11.1 to 26.12 drew it as a
+   * dot on the host row. Core 27.1+ accepts it and draws nothing.
    */
   useDot?: (host: PluginHostRecord) => HostDot | null;
   /** Lower comes first. Ties sort by id. */
@@ -1083,7 +1125,7 @@ export interface ExtensionContribution {
   id: string;
   /** Set by core to the registering plugin's id; a plugin never sets this itself. */
   pluginId?: string;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each component takes its own props
   components?: Record<string, ComponentType<any>>;
   [key: string]: unknown;
 }
@@ -1210,7 +1252,7 @@ export type OnboardingMode = "full" | "partial" | "rerun";
 /**
  * Where a plugin step sits in onboarding. "setup" comes right after the
  * appearance steps, for things that need doing before the feature works
- * (like pointing at a guacd server). "explore" (the default) comes after
+ * (like the address of a server it needs). "explore" (the default) comes after
  * that, "security" after the account security step. "start" comes before
  * the appearance steps, for choices that shape how the rest looks. Onboarding is for
  * choices, not for explaining features.
@@ -1655,6 +1697,29 @@ export interface TermixApp extends TermixAppInfo {
    * Termix 26.11.2 and plugin API 2.6; check it exists on older cores.
    */
   stepUp?: () => Promise<boolean>;
+  /**
+   * Asks the person to change a plugin's admin or user settings, another
+   * plugin's included. The shell draws its own prompt with each field's value
+   * now and the new one (secrets only as set or not set) and, on Apply, saves
+   * them with the person's session through the same route and checks as the
+   * Plugins settings screen. In a frame it only works right after the person
+   * did something in it. Termix 27.1.0; check it exists on older cores and
+   * keep a fallback.
+   */
+  requestSettingsChange?: (
+    request: SettingsChangeRequest,
+  ) => Promise<SettingsChangeResult>;
+  /**
+   * What this core's requestSettingsChange takes beyond `values`. Termix
+   * 27.1.0; missing on older cores.
+   */
+  settingsChangeFeatures?: {
+    /**
+     * True on a core whose requestSettingsChange takes `edits`; an older
+     * core refuses a request without `values`.
+     */
+    listEdits?: boolean;
+  };
   /**
    * termix:// links the desktop app was opened with, like
    * termix://connect?host=web-1 from an asset manager. The listener first
@@ -2520,7 +2585,7 @@ export function useConnectionRetry({
       isMountedRef.current = false;
       clearTimers();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on unmount only, clearTimers reads refs
   }, []);
 
   useEffect(() => {
@@ -2531,7 +2596,7 @@ export function useConnectionRetry({
       clearTimers();
       setNextRetryInMs(null);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only turning retry on or off restarts it
   }, [enabled]);
 
   return {

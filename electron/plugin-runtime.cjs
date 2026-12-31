@@ -9,17 +9,32 @@ const path = require("path");
 const { spawnSync } = require("child_process");
 const { runtimeHash } = require("./runtime-hash.cjs");
 
+/**
+ * @typedef {object} PluginRuntime
+ * @property {string} [node]
+ * @property {string} [jail]
+ * @property {string} [dir]
+ * @property {string} [version]
+ * @property {string} [error] why plugin backends can't run
+ * @property {boolean} [unsupported]
+ */
+
+/** @param {string} platform */
 function binaryNames(platform) {
   const exe = platform === "win32" ? ".exe" : "";
   return { NODE: `node${exe}`, JAIL: `termix-plugin-jail${exe}` };
 }
 
-/** Where the runtime folder is for this build. */
+/**
+ * Where the runtime folder is for this build.
+ * @param {{ isPackaged: boolean, resourcesPath: string, appRoot: string, platform: string, arch: string }} build
+ */
 function runtimeDir({ isPackaged, resourcesPath, appRoot, platform, arch }) {
   if (isPackaged) return path.join(resourcesPath, "plugin-runtime");
   return path.join(appRoot, ".plugin-runtime", `${platform}-${arch}`);
 }
 
+/** @param {string} lockPath */
 function readLock(lockPath) {
   try {
     return JSON.parse(fs.readFileSync(lockPath, "utf8"));
@@ -28,6 +43,7 @@ function readLock(lockPath) {
   }
 }
 
+/** @param {string} target */
 function teamOf(target) {
   const out = spawnSync("/usr/bin/codesign", ["-dv", "--verbose=2", target], {
     encoding: "utf8",
@@ -37,6 +53,7 @@ function teamOf(target) {
   return match ? match[1] : null;
 }
 
+/** @param {string} file */
 function codesignValid(file) {
   const out = spawnSync("/usr/bin/codesign", ["--verify", "--strict", file]);
   return out.status === 0;
@@ -45,6 +62,22 @@ function codesignValid(file) {
 /**
  * Checks the runtime once. Returns { node, jail, dir } or { error }.
  * deps lets tests stand in for the file system and codesign.
+ * @param {{
+ *   isPackaged: boolean,
+ *   resourcesPath: string,
+ *   appRoot: string,
+ *   platform?: string,
+ *   arch?: string,
+ *   lockPath?: string,
+ *   appBundle?: string | null,
+ * }} options
+ * @param {{
+ *   hash?: (file: string) => string,
+ *   exists?: (file: string) => boolean,
+ *   teamOf?: (target: string) => string | null,
+ *   codesignValid?: (file: string) => boolean,
+ * }} [deps]
+ * @returns {PluginRuntime}
  */
 function checkRuntime(options, deps = {}) {
   const {
@@ -81,25 +114,24 @@ function checkRuntime(options, deps = {}) {
     if (!names.includes(extra)) names.push(extra);
   }
   const appTeam = platform === "darwin" && appBundle ? team(appBundle) : null;
-  for (const name of names) {
+  /** @param {string} name */
+  const problemWith = (name) => {
     const file = path.join(dir, name);
-    if (!exists(file))
-      return { error: `The plugin runtime is missing ${name}.` };
+    if (!exists(file)) return `The plugin runtime is missing ${name}.`;
+    // A signed app: each runtime file must carry a valid signature from the
+    // same team.
     if (appTeam) {
-      // A signed app: each runtime file must carry a valid signature from
-      // the same team.
-      if (!valid(file) || team(file) !== appTeam) {
-        return {
-          error: `The plugin runtime file ${name} is not signed by Termix.`,
-        };
-      }
-      continue;
+      return valid(file) && team(file) === appTeam
+        ? null
+        : `The plugin runtime file ${name} is not signed by Termix.`;
     }
-    if (!expected[name] || hash(file) !== expected[name]) {
-      return {
-        error: `The plugin runtime file ${name} does not match this build.`,
-      };
-    }
+    return expected[name] && hash(file) === expected[name]
+      ? null
+      : `The plugin runtime file ${name} does not match this build.`;
+  };
+  for (const name of names) {
+    const error = problemWith(name);
+    if (error) return { error };
   }
   return { node, jail, dir, version: lock.version };
 }

@@ -1,0 +1,8 @@
+{
+  "extends": "../packages/plugin-kit/tsconfig.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "../node_modules/.tmp/tsconfig.phone-frames.tsbuildinfo",
+    "types": ["vite/client"]
+  },
+  "include": ["*/src/**/*.ts", "*/src/**/*.tsx"]
+}

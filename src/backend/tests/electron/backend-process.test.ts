@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const require = createRequire(import.meta.url);
 const {
+  isBackendProcess,
   killProcessTree,
   listDescendants,
   stopBackendProcess,
@@ -40,6 +41,64 @@ function isListening(port: number): Promise<boolean> {
     socket.once("error", () => resolve(false));
   });
 }
+
+describe("isBackendProcess", () => {
+  const ask = (
+    platform: string,
+    execPath: string,
+    stdout: string,
+    status: number | null = 0,
+  ) =>
+    isBackendProcess(42, {
+      platform,
+      execPath,
+      spawnSync: () => ({ status, stdout }),
+    });
+  const service =
+    "--type=utility --utility-sub-type=node.mojom.NodeService --lang=en-US";
+
+  it("knows the backend an earlier run left behind", () => {
+    const linux = "/opt/Termix/termix";
+    expect(ask("linux", linux, `${linux} ${service}\n`)).toBe(true);
+    // An AppImage is mounted somewhere else each time.
+    expect(
+      ask("linux", "/tmp/.mount_b/termix", `/tmp/.mount_a/termix ${service}`),
+    ).toBe(true);
+    expect(
+      ask(
+        "darwin",
+        "/Applications/Termix.app/Contents/MacOS/Termix",
+        `/Applications/Termix.app/Contents/Frameworks/Termix Helper.app/Contents/MacOS/Termix Helper ${service}`,
+      ),
+    ).toBe(true);
+    expect(
+      ask(
+        "win32",
+        "C:\\Apps\\Termix.exe",
+        '"Termix.exe","42","Console","1","90 K"\r\n',
+      ),
+    ).toBe(true);
+  });
+
+  it("leaves another program with that number alone", () => {
+    const linux = "/opt/Termix/termix";
+    expect(ask("linux", linux, "/usr/bin/postgres -D /data")).toBe(false);
+    expect(ask("linux", linux, `/usr/share/code/code ${service}`)).toBe(false);
+    expect(ask("linux", linux, "vim /opt/Termix/termix")).toBe(false);
+    expect(
+      ask(
+        "win32",
+        "C:\\Apps\\Termix.exe",
+        '"chrome.exe","42","Console","1","90 K"',
+      ),
+    ).toBe(false);
+  });
+
+  it("says no when it can't tell", () => {
+    expect(ask("linux", "/opt/Termix/termix", "", 1)).toBe(false);
+    expect(ask("linux", "/opt/Termix/termix", "", null)).toBe(false);
+  });
+});
 
 describe("listDescendants", () => {
   it("walks the tree from ps, deepest first", () => {

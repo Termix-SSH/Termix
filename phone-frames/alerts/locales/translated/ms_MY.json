@@ -1,0 +1,234 @@
+{
+  "nav": {
+    "alerts": "Amaran"
+  },
+  "permissions": {
+    "use": {
+      "title": "Gunakan amaran",
+      "description": "Terima amaran dalam peti masuk dan hantar ke saluran anda sendiri."
+    }
+  },
+  "settings": {
+    "group": {
+      "general": "Umum",
+      "email": "E-mel",
+      "mobile": "Aplikasi mudah alih"
+    },
+    "mobileHint": "Telefon yang disambungkan dari aplikasi Termix. Matikannya atau ubah amaran yang diterimanya dalam tetapan aplikasi.",
+    "admin": {
+      "announcements": {
+        "label": "Pengumuman Termix",
+        "description": "Paparkan berita daripada pasukan Termix, seperti notis keselamatan dan keluaran, dalam peti masuk semua orang."
+      },
+      "retentionDays": {
+        "label": "Simpan amaran selama (hari)",
+        "description": "Amaran lama akan dibuang daripada setiap peti masuk."
+      },
+      "smtpHost": {
+        "label": "Pelayan SMTP",
+        "description": "Diperlukan untuk saluran e-mel. Kosongkan untuk mematikan e-mel.",
+        "placeholder": "smtp.example.com"
+      },
+      "smtpPort": {
+        "label": "Port SMTP",
+        "description": "Biasanya 587 dengan STARTTLS atau 465 dengan TLS."
+      },
+      "smtpSecure": {
+        "label": "Gunakan TLS dari awal",
+        "description": "Hidupkan untuk port 465. Biarkan mati untuk 587, yang akan menaik taraf ke TLS secara automatik."
+      },
+      "smtpUser": {
+        "label": "Nama pengguna SMTP",
+        "description": "Kosongkan jika pelayan tidak memerlukan log masuk."
+      },
+      "smtpPassword": {
+        "label": "Kata laluan SMTP",
+        "description": "Disimpan dalam bentuk terenkripsi."
+      },
+      "smtpFrom": {
+        "label": "Alamat dari",
+        "description": "Penghantar bagi amaran yang dihantar.",
+        "placeholder": "Termix <alerts@example.com>"
+      }
+    },
+    "user": {
+      "popups": {
+        "label": "Tetingkap timbul amaran",
+        "description": "Amaran baharu mana yang akan muncul semasa anda menggunakan Termix. Ia sentiasa masuk ke peti masuk.",
+        "all": "Semua amaran",
+        "warning": "Amaran dan kritikal",
+        "critical": "Kritikal sahaja",
+        "off": "Tiada"
+      },
+      "alwaysShowActions": {
+        "label": "Sentiasa papar butang",
+        "description": "Pastikan butang di bawah setiap amaran, saluran dan peraturan kelihatan. Matikan untuk memaparkannya hanya semasa kursor di atas."
+      }
+    }
+  },
+  "sections": {
+    "inbox": "Peti masuk",
+    "channels": "Saluran",
+    "rules": "Peraturan penghantaran"
+  },
+  "severity": {
+    "info": "Maklumat",
+    "success": "Berjaya",
+    "warning": "Amaran",
+    "critical": "Kritikal"
+  },
+  "inbox": {
+    "sourceTermix": "Termix",
+    "openLink": "Buka",
+    "view": "Lihat",
+    "viewInInbox": "Lihat dalam peti masuk",
+    "close": "Tutup",
+    "unread": "Belum dibaca",
+    "deliveryFailed_other": "{{count}} saluran gagal",
+    "markRead": "Tanda sebagai dibaca",
+    "markUnread": "Tanda sebagai belum dibaca",
+    "markAllRead": "Tanda semua sebagai dibaca",
+    "delete": "Padam",
+    "clearRead": "Padam amaran yang dibaca",
+    "cleared_other": "Memadam {{count}} amaran",
+    "filterAll": "Semua",
+    "filterUnread": "Belum dibaca",
+    "anySeverity": "Sebarang tahap keparahan",
+    "anySource": "Sebarang sumber",
+    "openAll": "Buka dalam tab",
+    "empty": "Tiada amaran lagi.",
+    "emptyUnread": "Anda telah kemas.",
+    "loadMore": "Muat lebih banyak",
+    "deleteConfirm": "Padam amaran {{title}}?",
+    "clearReadConfirm": "Padamkan setiap amaran yang telah dibaca?",
+    "search": "Cari amaran",
+    "noMatches": "Tiada amaran sepadan dengan carian anda."
+  },
+  "channels": {
+    "intro": "Saluran adalah tempat amaran dihantar ke luar Termix. Peraturan penghantaran memilih amaran mana yang menggunakannya.",
+    "add": "Tambah saluran",
+    "edit": "Sunting saluran",
+    "test": "Hantar ujian",
+    "testSent": "Amaran ujian dihantar",
+    "testFailed": "Ujian gagal: {{error}}",
+    "deleteConfirm": "Padamkan saluran \"{{name}}\"?",
+    "deleted": "Saluran dipadam",
+    "empty": "Belum ada saluran.",
+    "enabled": "Difahami",
+    "needsSave": "Saluran ini perlu dibuka dan disimpan semula sebelum ia boleh menghantar.",
+    "name": "Nama",
+    "nameRequired": "Nama diperlukan",
+    "type": "Jenis",
+    "types": {
+      "webhook": "Webhook",
+      "ntfy": "ntfy",
+      "discord": "Discord",
+      "telegram": "Telegram",
+      "slack": "Slack",
+      "teams": "Teams",
+      "gotify": "Gotify",
+      "pushover": "Pushover",
+      "matrix": "Matrix",
+      "email": "E-mel"
+    },
+    "emailUnavailable": "E-mel memerlukan pelayan SMTP, yang ditetapkan oleh pentadbir dalam tetapan Amaran.",
+    "webhookUrl": "URL",
+    "webhookHint": "Menerima badan JSON untuk setiap amaran.",
+    "method": "Kaedah",
+    "headers": "Pengepala",
+    "headersHint": "Satu setiap baris, seperti Nama: nilai. Nilai yang disimpan adalah tersembunyi, biarkan kosong untuk mengekalkannya.",
+    "savedKeep": "Disimpan. Biarkan kosong untuk mengekalkannya",
+    "savedUrl": "Disimpan untuk {{origin}}. Biarkan kosong untuk mengekalkannya",
+    "bodyTemplate": "Templat badan (pilihan)",
+    "bodyTemplateHint": "Badan JSON anda sendiri, untuk perkhidmatan seperti Mattermost. Letakkan nilai dalam tanda petik: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Kosong menghantar badan piawai.",
+    "telegramToken": "Token bot",
+    "telegramTokenHint": "Buat bot dengan BotFather di Telegram dan tampal token yang diberikan.",
+    "telegramChat": "ID Sembang",
+    "telegramChatHint": "Sembang, kumpulan atau saluran untuk disiarkan, seperti -1001234567890 atau @mychannel. Tambahkan bot ke dalamnya terlebih dahulu.",
+    "ntfyServer": "URL Pelayan",
+    "ntfyTopic": "Topik",
+    "ntfyToken": "Token akses (pilihan)",
+    "slackUrl": "URL webhook Slack",
+    "slackHint": "Tambahkan aplikasi Incoming Webhooks ke ruang kerja Slack anda dan pilih saluran.",
+    "teamsUrl": "URL aliran kerja Teams",
+    "teamsHint": "Dalam saluran Teams, tambah aliran kerja 'Post to a channel when a webhook request is received' dan tampal URLnya.",
+    "gotifyServer": "URL pelayan",
+    "gotifyToken": "Token aplikasi",
+    "gotifyTokenHint": "Buat aplikasi dalam Gotify di bawah Aplikasi dan tampal tokennya.",
+    "pushoverToken": "Token aplikasi",
+    "pushoverTokenHint": "Buat aplikasi di pushover.net dan tampal token API-nya.",
+    "pushoverUser": "Kunci pengguna atau kumpulan",
+    "pushoverUserHint": "Dipaparkan pada papan pemuka pushover.net anda.",
+    "matrixServer": "URL pelayan rumah",
+    "matrixRoom": "ID bilik",
+    "matrixRoomHint": "Tetapan bilik, Lanjutan, seperti !abcdef:matrix.org. Jemput akaun bot ke bilik terlebih dahulu.",
+    "matrixToken": "Token akses",
+    "matrixTokenHint": "Token akses untuk akaun yang menghantar. Gunakan akaun bot yang berasingan.",
+    "discordUrl": "URL webhook Discord",
+    "discordHint": "Dari tetapan saluran dalam Discord, di bawah Integrasi.",
+    "discordUsername": "Nama paparan (pilihan)",
+    "discordAvatar": "URL avatar (pilihan)",
+    "emailTo": "Hantar ke",
+    "emailHint": "Pisahkan lebih daripada satu alamat dengan koma.",
+    "privateNetwork": "Benarkan alamat rangkaian peribadi",
+    "privateNetworkHint": "Hanya berfungsi untuk hos yang dibenarkan oleh pentadbir dalam senarai titik akhir peribadi."
+  },
+  "rules": {
+    "intro": "Peraturan penghantaran menghantar amaran yang sepadan ke saluran anda. Amaran sentiasa kekal dalam peti masuk juga.",
+    "add": "Tambah peraturan",
+    "edit": "Sunting peraturan",
+    "empty": "Belum ada peraturan, jadi amaran hanya muncul dalam peti masuk.",
+    "needChannel": "Tambah saluran terlebih dahulu.",
+    "enabled": "Difahami",
+    "name": "Nama",
+    "nameRequired": "Nama diperlukan",
+    "match": "Amaran untuk dihantar",
+    "matchHint": "* untuk semua, automations.* untuk semua daripada automasi, atau satu jenis tepat.",
+    "minSeverity": "Sekurang-kurangnya",
+    "channels": "Hantar ke",
+    "channelRequired": "Pilih sekurang-kurangnya satu saluran",
+    "deleteConfirm": "Padamkan peraturan \"{{name}}\"?",
+    "everything": "Semua",
+    "summary": "{{match}}, {{severity}} atau lebih tinggi, ke {{channels}}"
+  },
+  "actions": {
+    "cancel": "Batal",
+    "save": "Simpan",
+    "delete": "Padam"
+  },
+  "widget": {
+    "name": "Suapan Amaran",
+    "description": "Amaran terkini anda, dengan cara pantas untuk menandainya sebagai dibaca",
+    "maxItems": "Item maksimum",
+    "showRead": "Paparkan amaran yang dibaca",
+    "allClear": "Semua jelas",
+    "loading": "Memuatkan..."
+  },
+  "plugin": {
+    "name": "Amaran",
+    "description": "Satu peti masuk untuk setiap amaran dalam Termix, dengan penghantaran ke webhooks, ntfy, Discord dan e-mel."
+  },
+  "alertSettings": {
+    "title": "Tetapan amaran",
+    "display": "Paparan"
+  },
+  "card": {
+    "title": "Amaran",
+    "denied": "Anda tidak dapat melihat amaran."
+  },
+  "operations": {
+    "unread": {
+      "title": "Amaran belum dibaca"
+    },
+    "send": {
+      "title": "Hantar amaran kepada saya",
+      "alertTitle": "Tajuk",
+      "body": "Mesej",
+      "severity": "Parah",
+      "info": "Maklumat",
+      "success": "Berjaya",
+      "warning": "Amaran",
+      "critical": "Kritikal"
+    }
+  }
+}

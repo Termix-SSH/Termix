@@ -1,0 +1,24 @@
+import type { HostSshOptions } from "@/app-api";
+
+/**
+ * Host shapes as the terminal reads them. The plugin keeps its
+ * own copy instead of importing core's types; only the fields it uses matter,
+ * and the index signatures let the rest of a host record through.
+ */
+
+export type { BackspaceMode as HostBackspaceMode } from "../../../types/ssh-terminal/terminal-settings";
+
+/** A host as the shell hands it to a tab. */
+export interface Host {
+  id: number | string;
+  name?: string;
+  ip: string;
+  port: number;
+  username: string;
+  sshOptions?: HostSshOptions | null;
+  pluginSettings?: Record<string, Record<string, unknown>>;
+
+  [key: string]: unknown;
+}
+
+export type TabType = string;

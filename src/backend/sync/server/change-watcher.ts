@@ -11,7 +11,6 @@ const GLOBAL_PATH_PREFIXES = [
   "/users/make-admin",
   "/users/remove-admin",
   "/host/share",
-  "/database/restore",
   "/encryption/",
   "/plugins",
   "/plugin-api",

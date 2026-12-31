@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
-import { readFileSync } from "node:fs";
-import { TestSqliteDatabase, testDialect } from "./test-support.js";
+import { TestSqliteDatabase } from "./test-support.js";
 import { PluginSettingsRepository } from "../../../database/repositories/plugin-settings-repository.js";
 
 describe("PluginSettingsRepository", () => {
@@ -72,46 +71,4 @@ describe("PluginSettingsRepository", () => {
       value: "original",
     });
   });
-
-  it.runIf(testDialect() === "mysql")(
-    "preserves existing settings through the enum upgrade",
-    async () => {
-      const migrationDir = new URL(
-        "../../../../../drizzle/mysql/",
-        import.meta.url,
-      );
-      const create = readFileSync(
-        new URL("0029_open_captain_america.sql", migrationDir),
-        "utf8",
-      )
-        .split("--> statement-breakpoint")[0]
-        .replace("`plugin_settings`", "`plugin_settings_upgrade_test`")
-        .replace("enum('admin','user','host','secret')", "varchar(255)")
-        .replace(/\);\s*$/, ") DEFAULT CHARSET=utf8mb3;");
-      const upgrade = readFileSync(
-        new URL("0061_plugin_settings_scope_enum.sql", migrationDir),
-        "utf8",
-      ).replace("`plugin_settings`", "`plugin_settings_upgrade_test`");
-      await adapter.run(sql.raw(create));
-      try {
-        for (const scope of ["admin", "user", "host", "secret"]) {
-          await adapter.run(sql`
-          INSERT INTO plugin_settings_upgrade_test (plugin_id, scope, scope_id, ${sql.identifier("key")}, value, encrypted)
-          VALUES (${pluginId}, ${scope}, ${scope === "admin" ? null : "42"}, 'setting', ${scope}, true)
-        `);
-        }
-        const before = await adapter.query(
-          sql`SELECT * FROM plugin_settings_upgrade_test ORDER BY id`,
-        );
-        await adapter.run(sql.raw(upgrade));
-        expect(
-          await adapter.query(
-            sql`SELECT * FROM plugin_settings_upgrade_test ORDER BY id`,
-          ),
-        ).toEqual(before);
-      } finally {
-        await adapter.run(sql`DROP TABLE plugin_settings_upgrade_test`);
-      }
-    },
-  );
 });

@@ -4,9 +4,8 @@ import { userExternalIdentities, userSecondFactors } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
 import { rowsAffected } from "./mutation-result.js";
 
-export type UserExternalIdentityRecord =
-  typeof userExternalIdentities.$inferSelect;
-export type UserSecondFactorRecord = typeof userSecondFactors.$inferSelect;
+type UserExternalIdentityRecord = typeof userExternalIdentities.$inferSelect;
+type UserSecondFactorRecord = typeof userSecondFactors.$inferSelect;
 
 /** Subjects are indexed, so they stay within the portable key length. */
 const MAX_EXTERNAL_SUBJECT_LENGTH = 255;
@@ -22,10 +21,7 @@ function normalizeExternalSubject(subject: string): string {
 
 /** External sign-in identities and second-factor enrolments. */
 export class UserAuthRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async findIdentity(
     providerId: string,
@@ -62,10 +58,6 @@ export class UserAuthRepository {
     return new Set(rows.map((row) => row.userId)).size;
   }
 
-  async listAllIdentities(): Promise<UserExternalIdentityRecord[]> {
-    return this.context.drizzle.select().from(userExternalIdentities);
-  }
-
   /** Links or moves an identity to a user. Idempotent. */
   async linkIdentity(input: {
     userId: string;
@@ -90,7 +82,6 @@ export class UserAuthRepository {
         createdAt: new Date().toISOString(),
       });
     }
-    await this.onWrite?.();
   }
 
   async unlinkProviderForUser(
@@ -106,7 +97,6 @@ export class UserAuthRepository {
         ),
       );
     const affected = rowsAffected(result);
-    if (affected > 0) await this.onWrite?.();
     return affected;
   }
 
@@ -115,7 +105,6 @@ export class UserAuthRepository {
       .delete(userExternalIdentities)
       .where(eq(userExternalIdentities.userId, userId));
     const affected = rowsAffected(result);
-    if (affected > 0) await this.onWrite?.();
     return affected;
   }
 
@@ -124,7 +113,6 @@ export class UserAuthRepository {
       .update(userExternalIdentities)
       .set({ userId: toUserId })
       .where(eq(userExternalIdentities.userId, fromUserId));
-    await this.onWrite?.();
   }
 
   async listSecondFactors(userId: string): Promise<UserSecondFactorRecord[]> {
@@ -132,10 +120,6 @@ export class UserAuthRepository {
       .select()
       .from(userSecondFactors)
       .where(eq(userSecondFactors.userId, userId));
-  }
-
-  async listAllSecondFactors(): Promise<UserSecondFactorRecord[]> {
-    return this.context.drizzle.select().from(userSecondFactors);
   }
 
   /** Users enrolled in at least one second factor, whichever plugin owns it. */
@@ -182,7 +166,6 @@ export class UserAuthRepository {
       factorId,
       enrolledAt: new Date().toISOString(),
     });
-    await this.onWrite?.();
   }
 
   async removeSecondFactor(
@@ -200,7 +183,6 @@ export class UserAuthRepository {
         ),
       );
     const affected = rowsAffected(result) > 0;
-    if (affected) await this.onWrite?.();
     return affected;
   }
 
@@ -209,7 +191,6 @@ export class UserAuthRepository {
       .delete(userSecondFactors)
       .where(eq(userSecondFactors.userId, userId));
     const affected = rowsAffected(result);
-    if (affected > 0) await this.onWrite?.();
     return affected;
   }
 }

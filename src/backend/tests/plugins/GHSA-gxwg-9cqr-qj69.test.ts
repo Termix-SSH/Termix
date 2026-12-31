@@ -21,7 +21,7 @@ const state = vi.hoisted(() => ({
   tokens: new Map<string, Payload>(),
 }));
 
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   pluginLogger: {
     debug: vi.fn(),
     info: vi.fn(),
@@ -33,14 +33,14 @@ vi.mock("../../utils/logger.js", () => ({
 vi.mock("../../auth/registry.js", () => ({
   listSecondFactors: () => [{ pluginId: "keys" }],
 }));
-vi.mock("../../utils/auth-manager.js", () => ({
+vi.mock("../../auth/auth-manager.js", () => ({
   AuthManager: {
     getInstance: () => ({
       verifyJWTToken: async (token: string) => state.tokens.get(token) ?? null,
     }),
   },
 }));
-vi.mock("../../utils/data-crypto.js", () => ({
+vi.mock("../../crypto/data-crypto.js", () => ({
   DataCrypto: { getUserDataKey: () => Buffer.from("key") },
 }));
 vi.mock("../../plugins/permissions.js", () => ({

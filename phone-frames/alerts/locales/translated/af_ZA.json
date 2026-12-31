@@ -1,0 +1,236 @@
+{
+  "nav": {
+    "alerts": "Waarskuwings"
+  },
+  "permissions": {
+    "use": {
+      "title": "Gebruik waarskuwings",
+      "description": "Ontvang waarskuwings in die inkassie en stuur dit na jou eie kanale."
+    }
+  },
+  "settings": {
+    "group": {
+      "general": "Algemeen",
+      "email": "E-pos",
+      "mobile": "Mobiele app"
+    },
+    "mobileHint": "'n Foon wat gekoppel is vanaf die Termix-app. Skakel dit af of verander watter waarskuwings dit in die app se instellings kry.",
+    "admin": {
+      "announcements": {
+        "label": "Termix-kundigings",
+        "description": "Wys nuus van die Termix-span, soos sekuriteitskennisgewings en vrystellings, in die inkassie van almal."
+      },
+      "retentionDays": {
+        "label": "Bewaar waarskuwings vir (dae)",
+        "description": "Ouer waarskuwings word uit elke inkassie verwyder."
+      },
+      "smtpHost": {
+        "label": "SMTP-bediener",
+        "description": "Nodig vir e-poskanale. Laat leeg om e-pos af te skakel.",
+        "placeholder": "smtp.example.com"
+      },
+      "smtpPort": {
+        "label": "SMTP-poort",
+        "description": "Gewoonlik 587 met STARTTLS of 465 met TLS."
+      },
+      "smtpSecure": {
+        "label": "Gebruik TLS van die begin af",
+        "description": "Skakel aan vir poort 465. Laat af vir 587, wat self na TLS opgradeer."
+      },
+      "smtpUser": {
+        "label": "SMTP-gebruikersnaam",
+        "description": "Laat leeg as die bediener nie 'n aanmelding benodig nie."
+      },
+      "smtpPassword": {
+        "label": "SMTP-wagwoord",
+        "description": "Versleutel gestoor."
+      },
+      "smtpFrom": {
+        "label": "Van-adres",
+        "description": "Die afsender waar waarskuwings vandaan kom.",
+        "placeholder": "Termix <alerts@example.com>"
+      }
+    },
+    "user": {
+      "popups": {
+        "label": "Waarskuwing-opskudvensters",
+        "description": "Watter nuwe waarskuwings verskyn terwyl jy Termix gebruik. Hulle beland altyd in die inkassie.",
+        "all": "Alle waarskuwings",
+        "warning": "Waarskuwings en kritiek",
+        "critical": "Slegs kritiek",
+        "off": "Geen"
+      },
+      "alwaysShowActions": {
+        "label": "Wys altyd knoppies",
+        "description": "Hou die knoppies onder elke waarskuwing, kanaal en reël sigbaar. Skakel af om dit slegs by oorvleuel te wys."
+      }
+    }
+  },
+  "sections": {
+    "inbox": "Inkassie",
+    "channels": "Kanale",
+    "rules": "Leweringsreëls"
+  },
+  "severity": {
+    "info": "Inligting",
+    "success": "Sukses",
+    "warning": "Waarskuwing",
+    "critical": "Kritiek"
+  },
+  "inbox": {
+    "sourceTermix": "Termix",
+    "openLink": "Maak oop",
+    "view": "Besigtig",
+    "viewInInbox": "Besigtig in inkassie",
+    "close": "Maak toe",
+    "unread": "Ongelees",
+    "deliveryFailed_one": "{{count}} kanaal het misluk",
+    "deliveryFailed_other": "{{count}} kanale het misluk",
+    "markRead": "Merk as gelees",
+    "markUnread": "Merk as ongelees",
+    "markAllRead": "Merk alles as gelees",
+    "delete": "Vee uit",
+    "clearRead": "Vee gelees waarskuwings uit",
+    "cleared_one": "Het {{count}} waarskuwing uitgevee",
+    "cleared_other": "Het {{count}} waarskuwings uitgevee",
+    "filterAll": "Alles",
+    "filterUnread": "Ongelees",
+    "anySeverity": "Enige erns",
+    "anySource": "Enige bron",
+    "openAll": "Maak oop in 'n tab",
+    "empty": "Nog geen waarskuwings nie.",
+    "emptyUnread": "Jy is op datum.",
+    "loadMore": "Laai meer",
+    "deleteConfirm": "Vee die waarskuwing {{title}} uit?",
+    "clearReadConfirm": "Verwyder elke gelees waarskuwing?",
+    "search": "Soek waarskuwings",
+    "noMatches": "Geen waarskuwings pas by jou soektog nie."
+  },
+  "channels": {
+    "intro": "Kanale is waar waarskuwings na buite Termix gestuur kan word. Leweringsreëls kies watter waarskuwings hulle gebruik.",
+    "add": "Voeg kanaal by",
+    "edit": "Wysig kanaal",
+    "test": "Stuur 'n toets",
+    "testSent": "Toetswaarskuwing gestuur",
+    "testFailed": "Toets misluk: {{error}}",
+    "deleteConfirm": "Verwyder die kanaal \"{{name}}\"?",
+    "deleted": "Kanaal verwyder",
+    "empty": "Nog geen kanale nie.",
+    "enabled": "Geaktiveer",
+    "needsSave": "Hierdie kanaal moet weer oopgemaak en gestoor word voordat dit kan stuur.",
+    "name": "Naam",
+    "nameRequired": "Naam is verpligtend",
+    "type": "Tipe",
+    "types": {
+      "webhook": "Webhook",
+      "ntfy": "ntfy",
+      "discord": "Discord",
+      "telegram": "Telegram",
+      "slack": "Slack",
+      "teams": "Teams",
+      "gotify": "Gotify",
+      "pushover": "Pushover",
+      "matrix": "Matrix",
+      "email": "E-pos"
+    },
+    "emailUnavailable": "E-pos benodig 'n SMTP-bedienaar, wat 'n admin in die Waarskuwing-instellings opstel.",
+    "webhookUrl": "URL",
+    "webhookHint": "Ontvang 'n JSON-liggaam vir elke waarskuwing.",
+    "method": "Metode",
+    "headers": "Koppe",
+    "headersHint": "Een per lyn, soos Naam: waarde. 'n Opgewardeerde waarde word verborge, laat dit leeg om dit te behou.",
+    "savedKeep": "Opgewardeer. Laat leeg om dit te behou",
+    "savedUrl": "Opgewardeer vir {{origin}}. Laat leeg om dit te behou",
+    "bodyTemplate": "Liggaamssjabloon (opsioneel)",
+    "bodyTemplateHint": "Jou eie JSON-liggaam, vir dienste soos Mattermost. Plaas waardes in aanhalingstekens: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Leeg stuur die standaardliggaam.",
+    "telegramToken": "Bot-teken",
+    "telegramTokenHint": "Maak 'n bot met BotFather in Telegram en plak die teken wat dit aan jou gee.",
+    "telegramChat": "Klets-ID",
+    "telegramChatHint": "Die klets, groep of kanaal om daarin te plaas, soos -1001234567890 of @mykanaal. Voeg eers die bot daaraan toe.",
+    "ntfyServer": "Bedienaar-URL",
+    "ntfyTopic": "Onderwerp",
+    "ntfyToken": "Toegangsteken (opsioneel)",
+    "slackUrl": "Slack webhook-URL",
+    "slackHint": "Voeg 'n Incoming Webhooks-toepassing by jou Slack-werkruimte en kies 'n kanaal.",
+    "teamsUrl": "Teams-workflow-URL",
+    "teamsHint": "In die Teams-kanaal, voeg die workflow \"Post to a channel when a webhook request is received\" by en plak die URL.",
+    "gotifyServer": "Bediener-URL",
+    "gotifyToken": "Toepassingstoken",
+    "gotifyTokenHint": "Maak 'n toepassing in Gotify onder Apps en plak die token.",
+    "pushoverToken": "Toepassingstoken",
+    "pushoverTokenHint": "Maak 'n toepassing op pushover.net en plak die API-token.",
+    "pushoverUser": "Gebruiker- of groep sleutel",
+    "pushoverUserHint": "Getoon op jou pushover.net-dashboard.",
+    "matrixServer": "Homeserver-URL",
+    "matrixRoom": "Kamer-ID",
+    "matrixRoomHint": "Kamerinstellings, Gevorderd, soos !abcdef:matrix.org. Nodig eers die bot-rekening uit na die kamer.",
+    "matrixToken": "Toegangstoken",
+    "matrixTokenHint": "Die toegangstoken van die rekening wat poste. Gebruik 'n aparte bot-rekening.",
+    "discordUrl": "Discord-webhook-URL",
+    "discordHint": "Van die kanaal se instellings in Discord, onder Integrations.",
+    "discordUsername": "Vertoonnaam (opsioneel)",
+    "discordAvatar": "Avatar-URL (opsioneel)",
+    "emailTo": "Stuur na",
+    "emailHint": "Skei meer as een adres met kommas.",
+    "privateNetwork": "Laat 'n privaat netwerkadres toe",
+    "privateNetworkHint": "Werk slegs vir bedienaars wat 'n admin in die privaat eindpuntlys toelaat."
+  },
+  "rules": {
+    "intro": "'n Leweringsreël stuur ooreenstemmende waarskuwings na jou kanale. Waarskuwings bly ook altyd in die inkassie.",
+    "add": "Voeg reël by",
+    "edit": "Wysig reël",
+    "empty": "Nog geen reëls nie, dus verskyn waarskuwings slegs in die inkassie.",
+    "needChannel": "Voeg eers 'n kanaal by.",
+    "enabled": "Geaktiveer",
+    "name": "Naam",
+    "nameRequired": "Naam is verpligtend",
+    "match": "Waarskuwings om te stuur",
+    "matchHint": "* vir alles, automations.* vir alles van outomasies, of een presiese tipe.",
+    "minSeverity": "Ten minste",
+    "channels": "Stuur na",
+    "channelRequired": "Kies ten minste een kanaal",
+    "deleteConfirm": "Verwyder die reël \"{{name}}\"?",
+    "everything": "Alles",
+    "summary": "{{match}}, {{severity}} of hoër, na {{channels}}"
+  },
+  "actions": {
+    "cancel": "Kanselleer",
+    "save": "Stoor",
+    "delete": "Verwyder"
+  },
+  "widget": {
+    "name": "Waarskuwingvoorraad",
+    "description": "Jy se nuutste waarskuwings, met 'n vinnige manier om hulle as gelees te merk",
+    "maxItems": "Maksimum items",
+    "showRead": "Wys gelees waarskuwings",
+    "allClear": "Alles skoon",
+    "loading": "Laai tans..."
+  },
+  "plugin": {
+    "name": "Waarskuwings",
+    "description": "Één boks vir elke waarskuwing in Termix, met aflewering na webhake, ntfy, Discord en e-pos."
+  },
+  "alertSettings": {
+    "title": "Waarskuwinginstellings",
+    "display": "Vertoon"
+  },
+  "card": {
+    "title": "Waarskuwings",
+    "denied": "Jy kan nie waarskuwings sien nie."
+  },
+  "operations": {
+    "unread": {
+      "title": "Ongelese waarskuwings"
+    },
+    "send": {
+      "title": "Stuur my 'n waarskuwing",
+      "alertTitle": "Titel",
+      "body": "Boodskap",
+      "severity": "Ernstigheid",
+      "info": "Inligting",
+      "success": "Sukses",
+      "warning": "Waarskuwing",
+      "critical": "Krities"
+    }
+  }
+}

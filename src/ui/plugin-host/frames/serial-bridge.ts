@@ -13,7 +13,7 @@ const BAUD_RATES = new Set([
 const MAX_WRITE_BYTES = 64 * 1024;
 const MAX_PORTS_PER_OWNER = 4;
 
-export interface SerialOpenOptions {
+interface SerialOpenOptions {
   baudRate: number;
   dataBits: 7 | 8;
   stopBits: 1 | 2;
@@ -88,7 +88,7 @@ function serialApi(): {
   requestPort(options?: { filters?: unknown[] }): Promise<WebSerialPort>;
 } | null {
   if (typeof navigator === "undefined") return null;
-  const serial = (navigator as Navigator & { serial?: unknown }).serial;
+  const serial = (navigator as { serial?: unknown }).serial;
   return (serial as ReturnType<typeof serialApi>) ?? null;
 }
 

@@ -1,12 +1,9 @@
-import { handleApiError, sshHostApi } from "@/main-axios";
-import { invalidateHostsAndStatusCaches } from "@/lib/hosts-request-cache";
+import { handleApiError, sshHostApi } from "@/api/client";
+import { invalidateHostsAndStatusCaches } from "@/api/hosts-request-cache";
 import type {
   HostDefaultsLevel,
   ResolvedHostDefault,
 } from "@/types/host-defaults";
-
-// HOST DEFAULTS
-// ============================================================================
 
 export interface HostDefaultsLevelData {
   /** Values set at this level, by "namespace.key". */
@@ -124,17 +121,20 @@ export async function resolveHostDefaults(
 export async function resetHostToDefaults(
   hostIds: number[],
   reset: { all?: boolean; namespaces?: string[]; keys?: string[] },
-): Promise<void> {
+): Promise<{ failed: number }> {
   try {
+    let failed = 0;
     if (hostIds.length === 1) {
       await sshHostApi.post(`/db/host/${hostIds[0]}/reset-defaults`, reset);
     } else {
-      await sshHostApi.patch("/bulk-update", {
+      const { data } = await sshHostApi.patch("/bulk-update", {
         hostIds,
         updates: { resetDefaults: reset },
       });
+      failed = data?.failed ?? 0;
     }
     invalidateHostsAndStatusCaches();
+    return { failed };
   } catch (error) {
     handleApiError(error, "reset hosts to defaults");
   }

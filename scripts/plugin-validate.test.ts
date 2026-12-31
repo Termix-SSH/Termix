@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import {
   dataSlotWarnings,
+  retiredLookWarnings,
   uiWarnings,
   validate,
 } from "../packages/plugin-sdk/cli/commands/validate.mjs";
@@ -51,6 +52,25 @@ describe("termix-plugin validate migrations", () => {
   it("accepts all three engines", async () => {
     const output = await problems(plugin(["sqlite", "postgres", "mysql"]));
     expect(output).not.toMatch(/migrations\/\w+ is missing/);
+  });
+});
+
+describe("termix-plugin validate messages", () => {
+  it("says to build first when the built files are missing", async () => {
+    const output = await problems(plugin([]));
+    expect(output).toContain(
+      'dist/backend.js is missing. Run "npm run build" first',
+    );
+  });
+
+  it("warns about a layout or theme, which never load", () => {
+    expect(retiredLookWarnings({ capabilities: ["ui:theme"] })).toEqual([
+      "Termix 27.1.0 and newer never load a plugin that brings a theme",
+    ]);
+    expect(
+      retiredLookWarnings({ contributes: { layouts: [{ id: "a" }] } }),
+    ).toHaveLength(1);
+    expect(retiredLookWarnings({ capabilities: ["hosts:read"] })).toEqual([]);
   });
 });
 
@@ -169,7 +189,7 @@ describe("termix-plugin validate mobile entry", () => {
 
   it("reports a mobile entry that was not built", async () => {
     expect(await problems(mobile(false))).toContain(
-      "manifest references dist/mobile.js, which does not exist",
+      'dist/mobile.js is missing. Run "npm run build" first',
     );
   });
 

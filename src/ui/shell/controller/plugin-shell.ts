@@ -1,18 +1,18 @@
+import { toPluginHostRecord } from "@/plugin-host/host-record";
 import { useMemo } from "react";
 import type {
   PluginHostRecord,
   ShellController as PluginShellController,
   ShellTabState,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "@/app-api";
 import { usePermissions } from "@/hooks/use-permissions";
-import { useBranding } from "@/contexts/BrandingContext";
+import { useBranding } from "@/contexts/branding";
 import { useRailItems } from "@/sidebar/rail-items";
-import { usePanels } from "@/shell/panel-registry";
-import { useTabTypes } from "@/shell/tab-registry";
-import { useRegisteredDashboardCards as useDashboardCards } from "@/dashboard/dashboard-cards-registry";
+import { usePanels } from "@/registry/panel-registry";
+import { useTabTypes } from "@/registry/tab-registry";
+import { useRegisteredDashboardCards as useDashboardCards } from "@/registry/dashboard-cards-registry";
 import type { TabSplitAction } from "@/shell/split/split-tabs";
-import { toPluginHostRecord } from "@/plugin-host/bridge";
-import { useOptionalShellController } from "./ShellControllerProvider";
+import { useOptionalShellController } from "@/shell/controller/shell-context";
 import { useShellSnapshot } from "./shell-store";
 
 const registries: PluginShellController["registries"] = {
@@ -39,7 +39,9 @@ const registries: PluginShellController["registries"] = {
  * the shell this reads the controller's context; outside (an overlay a
  * plugin mounted elsewhere) the last published one.
  */
-export function usePluginShell(pluginId: string): PluginShellController | null {
+export function usePluginShell(
+  pluginId: string | null,
+): PluginShellController | null {
   const fromContext = useOptionalShellController();
   const published = useShellSnapshot();
   const shell = fromContext ?? published;
@@ -101,7 +103,6 @@ export function usePluginShell(pluginId: string): PluginShellController | null {
       },
       right: {
         ...regions.right,
-        editing: false,
         setView: (view) => regions.right.setView(view),
         startResize: (event) =>
           regions.right.startResize(event as unknown as React.MouseEvent),

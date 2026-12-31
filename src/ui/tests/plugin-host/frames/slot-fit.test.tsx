@@ -7,7 +7,7 @@ import {
 import {
   declareActionSlot,
   resetActionRegistry,
-} from "@/shell/action-registry";
+} from "@/registry/action-registry";
 
 afterEach(() => resetActionRegistry());
 

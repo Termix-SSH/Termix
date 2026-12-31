@@ -47,10 +47,10 @@ describe("unencrypted database persistence", () => {
     writeExistingDatabase();
 
     const db = await import("../../../database/db/index.js");
+    const { getSqlite } = await import("../../../database/db/connection.js");
     await db.initializeDatabase();
 
-    const row = db
-      .getSqlite()
+    const row = getSqlite()
       .prepare("SELECT value FROM settings WHERE key = ?")
       .get("survives_restart") as { value: string } | undefined;
 
@@ -59,12 +59,12 @@ describe("unencrypted database persistence", () => {
 
   it("starts empty when there is no file yet", async () => {
     const db = await import("../../../database/db/index.js");
+    const { getSqlite } = await import("../../../database/db/connection.js");
     await db.initializeDatabase();
 
     // Startup creates its own tables; the point is that it does not throw on a
     // missing file and does not carry rows over from nowhere.
-    const row = db
-      .getSqlite()
+    const row = getSqlite()
       .prepare("SELECT COUNT(*) AS count FROM users")
       .get() as { count: number };
 

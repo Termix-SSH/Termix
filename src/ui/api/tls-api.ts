@@ -1,4 +1,4 @@
-import { authApi, handleApiError } from "@/main-axios";
+import { authApi, handleApiError } from "@/api/client";
 
 export type TlsCertificateInfo = {
   subject: string;
@@ -12,6 +12,8 @@ export type TlsCertificateInfo = {
 
 export type TlsStatus = {
   enabled: boolean;
+  /** Where HTTPS answers, or will once it is on. */
+  port: number;
   certificate: TlsCertificateInfo | null;
   renewal: { pluginId: string; pluginName: string } | null;
 };

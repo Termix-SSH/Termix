@@ -23,7 +23,12 @@ import {
   pluginDocsUrl,
   type PluginEnvVar,
 } from "./docs.js";
+import {
+  SETTINGS_FIELD_TYPES,
+  type PluginSettingsField,
+} from "./settings-fields.js";
 
+export * from "./settings-fields.js";
 export { validateThemeCss } from "./theme-css.js";
 export {
   ENV_NAME_PATTERN,
@@ -65,12 +70,6 @@ export const DATA_SLOTS: Readonly<
   "credentials.badges": { shapes: ["badge", "text"], rows: "credential" },
 };
 
-/**
- * The last API 1 release. Core still loads API 1 plugins, but only in process
- * and only when an admin turns on "Run without isolation" for an official one.
- */
-export const LEGACY_PLUGIN_API_VERSION = "1.17.0";
-
 /** The API major, the default engine.api for a new plugin. */
 export const SUPPORTED_PLUGIN_API_VERSION = String(
   semver.major(PLUGIN_API_VERSION),
@@ -79,21 +78,18 @@ export const SUPPORTED_PLUGIN_API_VERSION = String(
 /** Whether this build's plugin API satisfies a manifest's engine.api. */
 export function isApiCompatible(range: string): boolean {
   if (semver.validRange(range) === null) return false;
-  return (
-    semver.satisfies(PLUGIN_API_VERSION, range) ||
-    semver.satisfies(LEGACY_PLUGIN_API_VERSION, range)
-  );
+  return semver.satisfies(PLUGIN_API_VERSION, range);
 }
 
 /**
- * True when engine.api only fits API 1. Such a plugin can't run in its own
- * process, so core needs the admin switch to load it at all.
+ * True when engine.api only fits API 1. Such a plugin never runs. Core reads
+ * its manifest just to say so and to offer an update.
  */
 export function isLegacyPluginApi(range: string): boolean {
   if (semver.validRange(range) === null) return false;
   return (
     !semver.satisfies(PLUGIN_API_VERSION, range) &&
-    semver.satisfies(LEGACY_PLUGIN_API_VERSION, range)
+    semver.intersects(range, "1.x")
   );
 }
 
@@ -341,98 +337,8 @@ export interface PluginSecretRequire {
   optional?: boolean;
 }
 
-export const SETTINGS_FIELD_TYPES = [
-  "boolean",
-  "string",
-  "number",
-  "select",
-  "multiselect",
-  "secret",
-  "textarea",
-  "json",
-  "custom",
-] as const;
-export type PluginSettingsFieldType = (typeof SETTINGS_FIELD_TYPES)[number];
-
 export const SETTINGS_SCOPES = ["admin", "user", "host"] as const;
 export type PluginSettingsScope = (typeof SETTINGS_SCOPES)[number];
-
-export interface PluginSettingsOption {
-  value: string;
-  labelKey: string;
-}
-
-/**
- * One field on a plugin's settings page.
- *
- * Core renders these; a plugin supplies data only, so it cannot ship its own
- * form styling and drift from the rest of the app. `type: "custom"` is the
- * escape hatch for UI a schema cannot express, and names a component the
- * frontend registered rather than carrying markup.
- */
-export interface PluginSettingsField {
-  key: string;
-  type: PluginSettingsFieldType;
-  /** Required except for "custom", which draws its own label. */
-  labelKey?: string;
-  descriptionKey?: string;
-  placeholderKey?: string;
-  default?: unknown;
-  /** select and multiselect only. */
-  options?: PluginSettingsOption[];
-  /** number only. */
-  min?: number;
-  max?: number;
-  /** Key of a boolean field in the same scope that must be on. */
-  requires?: string;
-  /**
-   * Who may write it. Admin fields default to admin.plugins.manage; a short
-   * name resolves against this plugin's own permissions.
-   */
-  permission?: string;
-  /** Section heading this field sits under. */
-  group?: string;
-  /** Registered component id. Required when type is "custom". */
-  component?: string;
-  /**
-   * Host scope only: whether the field can have a host default (server,
-   * user or folder) that hosts follow until they set their own. On by
-   * default for every field except secrets and json fields with
-   * `secretKeys`. Turn it off for a value that only makes sense per host,
-   * such as a MAC address or an API endpoint.
-   */
-  defaultable?: boolean;
-  /**
-   * Host scope only: the levels that may set a default for it. Defaults to
-   * all three. Leave "admin" out for a value that points at one user's own
-   * rows (a snippet id, a profile id).
-   */
-  defaultLevels?: Array<"admin" | "user" | "folder">;
-  /**
-   * Host scope only: a look-and-feel value. When the host follows its
-   * defaults, a user it is shared with gets their own defaults for it
-   * rather than the owner's.
-   */
-  personal?: boolean;
-  /**
-   * Host scope only: the lowest share level whose recipients see this value
-   * in the host payload. Defaults to "connect", everyone who sees the host.
-   */
-  shareRead?: "connect" | "view" | "edit" | "manage";
-  /** Host scope only: only the host's owner may change it. */
-  ownerOnly?: boolean;
-  /**
-   * JSON fields only: keys inside the stored object that hold secrets, such
-   * as a gateway password. Core clears them from exports like any secret.
-   */
-  secretKeys?: string[];
-  /**
-   * Stored and validated like any field, but not drawn by the generic
-   * settings form, because the plugin edits it in its own UI (a host editor
-   * section).
-   */
-  hidden?: boolean;
-}
 
 export interface PluginHostSettingsContribution {
   /** Boolean field rendered first, gating the rest of the section. */
@@ -904,6 +810,8 @@ const ALLOWED_SETTINGS_FIELD = [
   "options",
   "min",
   "max",
+  "addLabelKey",
+  "maxItems",
   "requires",
   "permission",
   "group",
@@ -2456,6 +2364,29 @@ function validateSettingsFields(
     } else if ("min" in raw || "max" in raw) {
       errors.push(`${at}.min and ${at}.max are only valid for number fields`);
     }
+
+    if (raw.type === "list") {
+      if ("addLabelKey" in raw) {
+        requireString(raw.addLabelKey, `${at}.addLabelKey`, errors);
+      }
+      if (
+        "maxItems" in raw &&
+        (!Number.isInteger(raw.maxItems) || (raw.maxItems as number) < 1)
+      ) {
+        errors.push(`${at}.maxItems must be a positive integer`);
+      }
+      if (
+        "default" in raw &&
+        (!Array.isArray(raw.default) ||
+          raw.default.some((entry) => typeof entry !== "string"))
+      ) {
+        errors.push(`${at}.default must be an array of strings`);
+      }
+    } else if ("addLabelKey" in raw || "maxItems" in raw) {
+      errors.push(
+        `${at}.addLabelKey and ${at}.maxItems are only valid for list fields`,
+      );
+    }
   });
 
   // Second pass: every key is known by now, so forward references are fine.
@@ -2769,7 +2700,10 @@ export function parseManifest(raw: unknown): ParsedManifest {
 
   const manifest = raw as PluginManifest;
 
-  if (!isApiCompatible(manifest.engine.api)) {
+  if (
+    !isApiCompatible(manifest.engine.api) &&
+    !isLegacyPluginApi(manifest.engine.api)
+  ) {
     return {
       errors: [
         `Plugin needs plugin API ${manifest.engine.api}, but this build implements ${PLUGIN_API_VERSION}`,

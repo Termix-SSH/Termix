@@ -16,8 +16,10 @@ const runtime = vi.hoisted(() => ({
   audits: [] as Array<Record<string, unknown>>,
 }));
 
-vi.mock("../../plugins/index.js", () => ({
+vi.mock("../../plugins/runtime.js", () => ({
   getPluginRuntime: () => ({ loader: { list: () => runtime.plugins } }),
+}));
+vi.mock("../../plugins/activation.js", () => ({
   deactivatePlugin: async (id: string) => {
     runtime.deactivated.push(id);
   },
@@ -28,7 +30,7 @@ vi.mock("../../plugins/index.js", () => ({
   },
 }));
 
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: async (entry: Record<string, unknown>) => {
     runtime.audits.push(entry);
   },
@@ -92,7 +94,7 @@ import {
   makeRoot,
   rootsFor,
 } from "../fixtures/trust-chain.js";
-import type { LoadedPlugin } from "../../plugins/loader.js";
+import type { LoadedPlugin } from "../../plugins/loaded.js";
 
 const a = makeRoot();
 const b = makeRoot();

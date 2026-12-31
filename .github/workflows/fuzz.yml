@@ -1,0 +1,155 @@
+name: Fuzz
+
+# Feeds random and broken input to the code that reads bytes from strangers
+# (*.fuzz.test.ts and the engine's fuzz_tests.rs). Weekly and by hand. The
+# schedule only runs from main, so it starts with the release that brings it.
+#
+# This log is public and a crash may be a security hole, so it only names what
+# broke. The input, error, seed and full log are encrypted to the maintainer's
+# signing key (.github/fuzz-recipients.txt) and kept as an artifact:
+#   age -d -i <signing key> fuzz-<job>.tar.gz.age | tar -xz
+# The input then goes in the findings folder the test names. Keep the fix
+# private when a released version has the bug.
+
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: Minutes for each test file (the engine gets five times that)
+        type: number
+        default: 1
+  schedule:
+    - cron: "17 4 * * 0"
+  push:
+    branches: ["dev-*"]
+    paths:
+      - ".github/workflows/fuzz.yml"
+      - "scripts/fuzz-report.mjs"
+      - "src/backend/tests/fuzz/**"
+
+permissions: {}
+
+jobs:
+  app:
+    name: Server and web (${{ matrix.shard }})
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    permissions:
+      contents: read
+    env:
+      NODE_OPTIONS: "--max-old-space-size=4096"
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Install dependencies
+        run: npm run ci:install
+
+      - name: Build plugin SDK
+        run: npm run build:sdk
+
+      # shell: bash turns on pipefail, so a failed report fails the job. The
+      # reporter is named, as the GitHub one would put errors in the summary.
+      - name: Fuzz
+        shell: bash
+        env:
+          MINUTES: ${{ inputs.minutes || '1' }}
+          SHARD: ${{ matrix.shard }}
+          FUZZ_OUT: ${{ runner.temp }}/fuzz
+        run: |
+          [[ "$MINUTES" =~ ^[0-9]{1,2}$ ]] || { echo "::error::minutes must be a whole number"; exit 1; }
+          mkdir -p "$FUZZ_OUT"
+          status=0
+          FUZZ_MINUTES="$MINUTES" npx vitest run fuzz.test --shard="$SHARD/3" \
+            --no-file-parallelism --reporter=default \
+            > "$FUZZ_OUT/run.log" 2>&1 || status=$?
+          node scripts/fuzz-report.mjs "$FUZZ_OUT" "$status" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Encrypt what broke
+        if: failure()
+        env:
+          FUZZ_OUT: ${{ runner.temp }}/fuzz
+          SHARD: ${{ matrix.shard }}
+        run: |
+          [ -d "$FUZZ_OUT" ] || exit 0
+          sudo apt-get update -qq
+          sudo apt-get install -qq -y age > /dev/null
+          tar -C "$FUZZ_OUT" -czf - . | age -R .github/fuzz-recipients.txt -o "fuzz-app-$SHARD.tar.gz.age"
+
+      - name: Keep it
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz-app-${{ matrix.shard }}
+          path: fuzz-*.tar.gz.age
+          if-no-files-found: ignore
+          retention-days: 90
+
+  engine:
+    name: Remote desktop engine
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+
+      # The crate builds for wasm by default, so the native target is named.
+      - name: Build the tests
+        working-directory: native/remote-desktop-engine
+        run: |
+          rustup toolchain install stable --profile minimal
+          cargo +stable test --locked --target x86_64-unknown-linux-gnu --no-run
+
+      - name: Fuzz
+        shell: bash
+        env:
+          MINUTES: ${{ inputs.minutes || '1' }}
+          FUZZ_OUT: ${{ runner.temp }}/fuzz
+        run: |
+          [[ "$MINUTES" =~ ^[0-9]{1,2}$ ]] || { echo "::error::minutes must be a whole number"; exit 1; }
+          mkdir -p "$FUZZ_OUT"
+          status=0
+          (cd native/remote-desktop-engine &&
+            FUZZ_MINUTES=$((10#$MINUTES * 5)) cargo +stable test --locked \
+              --target x86_64-unknown-linux-gnu fuzz_ -- --test-threads=1) \
+            > "$FUZZ_OUT/run.log" 2>&1 || status=$?
+          node scripts/fuzz-report.mjs "$FUZZ_OUT" "$status" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Encrypt what broke
+        if: failure()
+        env:
+          FUZZ_OUT: ${{ runner.temp }}/fuzz
+        run: |
+          [ -d "$FUZZ_OUT" ] || exit 0
+          sudo apt-get update -qq
+          sudo apt-get install -qq -y age > /dev/null
+          tar -C "$FUZZ_OUT" -czf - . | age -R .github/fuzz-recipients.txt -o fuzz-engine.tar.gz.age
+
+      - name: Keep it
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz-engine
+          path: fuzz-*.tar.gz.age
+          if-no-files-found: ignore
+          retention-days: 90

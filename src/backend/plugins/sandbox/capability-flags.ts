@@ -10,7 +10,7 @@ import { CAPABILITY_PROCESS_GRANTS } from "@termix-ssh/plugin-sdk/capabilities";
 
 export const DEFAULT_HEAP_MB = 256;
 
-export interface ChildFlagInput {
+interface ChildFlagInput {
   /** Capabilities the plugin declares and an admin granted. */
   granted: readonly string[];
   /** Folders the process may read: the plugin, the runtime, packages. */
@@ -32,7 +32,7 @@ export interface ChildFlagInput {
 // the permission model a refused read throws instead of saying "not there".
 const ADDON_PROBE_READS = ["/etc/alpine-release"];
 
-export interface ChildFlags {
+interface ChildFlags {
   execArgv: string[];
   /** The process may open sockets. Only means something on Node 25+. */
   allowNet: boolean;
@@ -44,7 +44,7 @@ export interface ChildFlags {
 }
 
 /** Both spellings of a path: the model checks the path as asked for. */
-export function withRealPaths(paths: readonly string[]): string[] {
+function withRealPaths(paths: readonly string[]): string[] {
   const out = new Set<string>();
   for (const p of paths) {
     out.add(path.resolve(p));

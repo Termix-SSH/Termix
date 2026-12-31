@@ -1,5 +1,5 @@
 import { createCurrentPluginRepository } from "../database/repositories/factory.js";
-import { getPluginRuntime } from "./index.js";
+import { getPluginRuntime } from "./runtime.js";
 import { describePluginFrontend } from "./assets.js";
 import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
 

@@ -19,12 +19,16 @@ import {
   type HostProtocolAuthRecord,
   type HostProtocolLogin,
 } from "../../database/repositories/host-protocol-auth-repository.js";
-import { DataCrypto } from "../../utils/data-crypto.js";
-import { findUsableCredential } from "../usable-credential.js";
+import { DataCrypto } from "../../crypto/data-crypto.js";
+import {
+  findUsableCredential,
+  findUsableCredentials,
+} from "../usable-credential.js";
 import {
   isSecretReference,
   resolveSecretReference,
 } from "../external-secrets.js";
+import { addsSecretReference, OWNER_REFERENCE_ERROR } from "../shared-edit.js";
 import {
   findHostProtocol,
   listHostProtocols,
@@ -32,15 +36,13 @@ import {
   secretFieldKeys,
   type DeclaredHostProtocol,
 } from "./registry.js";
+import { ownerKey } from "./logins.js";
 import type { ProtocolAuthSummary } from "./summary.js";
-
-export type { ProtocolAuthSummary } from "./summary.js";
-
-export const PROTOCOL_AUTH_TYPES = ["direct", "credential", "none"] as const;
-export type ProtocolAuthType = (typeof PROTOCOL_AUTH_TYPES)[number];
+const PROTOCOL_AUTH_TYPES = ["direct", "credential", "none"] as const;
+type ProtocolAuthType = (typeof PROTOCOL_AUTH_TYPES)[number];
 
 /** One protocol's login as a client sends it. Absent keys keep what is stored. */
-export interface ProtocolAuthInput {
+interface ProtocolAuthInput {
   authType?: unknown;
   credentialId?: unknown;
   username?: unknown;
@@ -52,7 +54,7 @@ export interface ProtocolAuthInput {
 export type ProtocolAuthPatch = Map<string, ProtocolAuthInput | null>;
 
 /** A login ready to hand to the program that connects. */
-export interface ResolvedProtocolLogin {
+interface ResolvedProtocolLogin {
   authType: string;
   username: string;
   password: string;
@@ -67,13 +69,6 @@ export class ProtocolAuthWriteError extends Error {
     super(message);
     this.name = "ProtocolAuthWriteError";
   }
-}
-
-/** The owner's data key; throws while it is locked. */
-function ownerKey(ownerId: string): Buffer {
-  const dek = DataCrypto.getUserDataKey(ownerId);
-  if (!dek) throw new Error(`The data key of ${ownerId} is locked`);
-  return dek;
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -186,10 +181,60 @@ export function protocolPatchHasSecret(patch: ProtocolAuthPatch): boolean {
   for (const [protocolId, input] of patch) {
     if (!input) continue;
     if (filled(input.password)) return true;
-    const secrets = secretFieldKeys(findHostProtocol(protocolId));
+    const protocol = findHostProtocol(protocolId);
+    if (!protocol) continue;
+    const secrets = secretFieldKeys(protocol);
     if (secrets.some((key) => filled(input.fields?.[key]))) return true;
   }
   return false;
+}
+
+/**
+ * The declared fields after a write: what was sent, or what is stored when
+ * nothing was. With `keepEmpty` an empty value keeps the stored one too.
+ */
+function mergeFields(
+  keys: string[],
+  sent: Record<string, unknown>,
+  stored: Record<string, string> = {},
+  keepEmpty = false,
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const key of keys) {
+    const keep = keepEmpty || !Object.prototype.hasOwnProperty.call(sent, key);
+    const value = str(sent[key]) || (keep ? stored[key] : "");
+    if (value) out[key] = value;
+  }
+  return out;
+}
+
+function mergeAuthType(
+  current: HostProtocolLogin | null,
+  input: ProtocolAuthInput,
+): ProtocolAuthType {
+  const sent = asAuthType(input.authType);
+  if (sent) return sent;
+  const stored =
+    input.authType === undefined ? asAuthType(current?.authType) : undefined;
+  return (
+    stored ?? (asCredentialId(input.credentialId) ? "credential" : "direct")
+  );
+}
+
+/** The user name and password of a login typed on the host itself. */
+function mergeDirectLogin(
+  current: HostProtocolLogin | null,
+  input: ProtocolAuthInput,
+) {
+  return {
+    username:
+      (input.username === undefined
+        ? current?.username
+        : str(input.username)) || null,
+    // An empty password keeps the saved one, as 2.8 did: the editor never
+    // shows it, and a shared editor cannot see whether one is set.
+    password: str(input.password) || current?.password || null,
+  };
 }
 
 /** Folds a client's input over the stored login. Pure. */
@@ -199,68 +244,29 @@ export function mergeProtocolLogin(
   current: HostProtocolLogin | null,
   input: ProtocolAuthInput,
 ): HostProtocolLogin {
-  const inputCredential =
-    input.credentialId === undefined
-      ? undefined
-      : asCredentialId(input.credentialId);
-  const authType: ProtocolAuthType =
-    asAuthType(input.authType) ??
-    (input.authType === undefined
-      ? asAuthType(current?.authType)
-      : undefined) ??
-    (inputCredential ? "credential" : "direct");
-
+  const authType = mergeAuthType(current, input);
   const credentialId =
-    authType === "credential"
-      ? inputCredential !== undefined
-        ? inputCredential
-        : (current?.credentialId ?? null)
-      : null;
-
-  const direct = authType === "direct";
-  const username = direct
-    ? input.username !== undefined
-      ? str(input.username) || null
-      : (current?.username ?? null)
-    : null;
-  // An empty password keeps the saved one, as 2.8 did: the editor never
-  // shows it, and a shared editor cannot see whether one is set.
-  const password = direct
-    ? str(input.password) || (current?.password ?? null)
-    : null;
-
-  const incoming = isObject(input.fields) ? input.fields : {};
-  const pick = (
-    keys: string[],
-    stored: Record<string, string>,
-    keepEmpty: boolean,
-  ): Record<string, string> => {
-    const out: Record<string, string> = {};
-    for (const key of keys) {
-      const given = Object.prototype.hasOwnProperty.call(incoming, key)
-        ? str(incoming[key])
-        : "";
-      const value =
-        given ||
-        (keepEmpty || !Object.prototype.hasOwnProperty.call(incoming, key)
-          ? (stored[key] ?? "")
-          : "");
-      if (value) out[key] = value;
-    }
-    return out;
-  };
-
+    input.credentialId === undefined
+      ? (current?.credentialId ?? null)
+      : asCredentialId(input.credentialId);
+  const sent = isObject(input.fields) ? input.fields : {};
   return {
     protocol: protocolId,
     authType,
-    credentialId,
-    username,
-    password,
+    credentialId: authType === "credential" ? credentialId : null,
+    ...(authType === "direct"
+      ? mergeDirectLogin(current, input)
+      : { username: null, password: null }),
     fields: declared
-      ? pick(plainFieldKeys(declared), current?.fields ?? {}, false)
+      ? mergeFields(plainFieldKeys(declared), sent, current?.fields)
       : {},
     secretFields: declared
-      ? pick(secretFieldKeys(declared), current?.secretFields ?? {}, true)
+      ? mergeFields(
+          secretFieldKeys(declared),
+          sent,
+          current?.secretFields,
+          true,
+        )
       : {},
   };
 }
@@ -314,6 +320,21 @@ export async function planProtocolAuthWrite(
         `Only the host owner can change the ${protocolId} credential`,
         403,
       );
+    }
+    if (
+      !options.isOwner &&
+      next &&
+      (addsSecretReference({ ...next }, { ...current }, [
+        "username",
+        "password",
+      ]) ||
+        addsSecretReference(
+          next.secretFields,
+          current?.secretFields,
+          Object.keys(next.secretFields),
+        ))
+    ) {
+      throw new ProtocolAuthWriteError(OWNER_REFERENCE_ERROR, 403);
     }
     planned.push([protocolId, next && isEmptyLogin(next) ? null : next]);
   }
@@ -402,15 +423,6 @@ export async function replaceProtocolLogins(
   }
 }
 
-/** Every login of a host, decrypted with its owner's key. */
-export async function listProtocolLogins(
-  hostId: number,
-  ownerId: string,
-): Promise<HostProtocolLogin[]> {
-  const dek = ownerKey(ownerId);
-  return createCurrentHostProtocolAuthRepository().listForHost(hostId, dek);
-}
-
 function summarize(
   row: HostProtocolAuthRecord,
   dek: Buffer | null,
@@ -439,6 +451,15 @@ function summarize(
   };
 }
 
+interface OwnerLogins {
+  key: Buffer | null;
+  credentials: Awaited<ReturnType<typeof findUsableCredentials>>;
+}
+
+function linkedCredential(row: HostProtocolAuthRecord): number | null {
+  return row.authType === "credential" ? row.credentialId : null;
+}
+
 /** Browser-safe logins for a list of hosts, keyed by host id then protocol. */
 export async function loadProtocolAuthSummaries(
   hosts: Array<Record<string, unknown>>,
@@ -450,24 +471,24 @@ export async function loadProtocolAuthSummaries(
   if (ids.length === 0) return result;
   const rows =
     await createCurrentHostProtocolAuthRepository().listRowsForHosts(ids);
-  const keys = new Map<string, Buffer | null>();
-  const usernames = new Map<string, string | null>();
+  const owners = new Map<string, OwnerLogins>();
+  for (const ownerId of new Set(rows.map((row) => row.userId))) {
+    const theirs = rows.filter((row) => row.userId === ownerId);
+    owners.set(ownerId, {
+      key: DataCrypto.getUserDataKey(ownerId),
+      credentials: await findUsableCredentials(
+        theirs.flatMap((row) => linkedCredential(row) ?? []),
+        ownerId,
+      ),
+    });
+  }
   for (const row of rows) {
-    if (!keys.has(row.userId)) {
-      keys.set(row.userId, DataCrypto.getUserDataKey(row.userId));
-    }
     const own = result.get(row.hostId) ?? {};
-    const summary = summarize(row, keys.get(row.userId) ?? null);
-    if (row.authType === "credential" && row.credentialId) {
-      const key = `${row.userId}:${row.credentialId}`;
-      if (!usernames.has(key)) {
-        const credential = await findUsableCredential(
-          row.credentialId,
-          row.userId,
-        );
-        usernames.set(key, credential?.username || null);
-      }
-      summary.username = usernames.get(key) ?? null;
+    const owner = owners.get(row.userId);
+    const summary = summarize(row, owner?.key ?? null);
+    const credentialId = linkedCredential(row);
+    if (credentialId) {
+      summary.username = owner?.credentials.get(credentialId)?.username || null;
     }
     own[row.protocol] = summary;
     result.set(row.hostId, own);
@@ -539,52 +560,67 @@ async function inheritedCredentialId(
   }
 }
 
+/** The user name and password an owner's login holds or points at. */
+async function ownerNameAndPassword(
+  host: Record<string, unknown>,
+  ownerId: string,
+  login: HostProtocolLogin | null,
+): Promise<{ username: string; password: string }> {
+  const typed = {
+    username: login?.username ?? "",
+    password: login?.password ?? "",
+  };
+  if (login?.authType !== "credential") return typed;
+  const credentialId =
+    login.credentialId ??
+    (await inheritedCredentialId(ownerId, Number(host.id)));
+  if (!credentialId) return typed;
+  // Only the login itself comes from a stored credential, never the fields.
+  const credential = await findUsableCredential(credentialId, ownerId);
+  return {
+    username: credential?.username || typed.username,
+    password: credential?.password || typed.password,
+  };
+}
+
+/** The SSH login of the host, for a protocol that may use it. */
+function hostLogin(
+  host: Record<string, unknown>,
+  { hostLoginFallback = [] }: DeclaredHostProtocol,
+): { username: string; password: string } {
+  // A key or credential host can still carry an old password; never send it.
+  const usable =
+    hostLoginFallback.includes("password") && host.authType === "password";
+  return {
+    username: hostLoginFallback.includes("username") ? str(host.username) : "",
+    password: usable ? str(host.password) : "",
+  };
+}
+
 /** The owner's own login: the stored one, or the credential it points at. */
 export async function resolveOwnerProtocolLogin(
   host: Record<string, unknown>,
   declared: DeclaredHostProtocol,
 ): Promise<ResolvedProtocolLogin> {
-  const hostId = Number(host.id);
   const ownerId = String(host.userId);
-  const dek = ownerKey(ownerId);
   const login = await createCurrentHostProtocolAuthRepository().find(
-    hostId,
+    Number(host.id),
     declared.id,
-    dek,
+    ownerKey(ownerId),
   );
-
-  const authType = login?.authType || "direct";
-  let username = login?.username ?? "";
-  let password = login?.password ?? "";
-  const credentialId =
-    authType === "credential"
-      ? (login?.credentialId ?? (await inheritedCredentialId(ownerId, hostId)))
-      : null;
-  if (credentialId) {
-    const credential = await findUsableCredential(credentialId, ownerId);
-    // Only the login itself comes from a stored credential, never the fields.
-    if (credential?.username) username = credential.username;
-    if (credential?.password) password = credential.password;
-  }
+  const stored = await ownerNameAndPassword(host, ownerId, login);
 
   // A login kept on this desktop beats the one synced for a shared host.
   const { resolveDeviceLogin } = await import("../device-auth.js");
-  const deviceLogin = await resolveDeviceLogin(
+  const device = await resolveDeviceLogin(
     host,
     ownerId,
     declared.id as AuthOverrideProtocol,
   ).catch(() => null);
-  if (deviceLogin) {
-    username = deviceLogin.username || username;
-    password = deviceLogin.password || password;
-  }
 
-  const fallback = declared.hostLoginFallback ?? [];
-  if (fallback.includes("username")) username ||= str(host.username);
-  // A key or credential host can still carry an old password; never send it.
-  if (fallback.includes("password") && host.authType === "password") {
-    password ||= str(host.password);
-  }
+  const fallback = hostLogin(host, declared);
+  const username = device?.username || stored.username || fallback.username;
+  const password = device?.password || stored.password || fallback.password;
 
   const secretFields: Record<string, string> = {};
   for (const [key, value] of Object.entries(login?.secretFields ?? {})) {
@@ -592,7 +628,7 @@ export async function resolveOwnerProtocolLogin(
   }
 
   return {
-    authType,
+    authType: login?.authType || "direct",
     username: username ? await openReference(ownerId, username) : "",
     password: password ? await openReference(ownerId, password) : "",
     fields: withDeclaredFields(declared, secretFields, login?.fields),
@@ -610,7 +646,7 @@ export async function resolveRecipientProtocolLogin(
 ): Promise<ResolvedProtocolLogin> {
   const hostId = Number(host.id);
   const { resolveRecipientSharedHostAuthentication } =
-    await import("../../utils/shared-host-auth-resolver.js");
+    await import("../../rbac/shared-host-auth-resolver.js");
   const row = await createCurrentHostProtocolAuthRepository().findRow(
     hostId,
     declared.id,
@@ -663,7 +699,7 @@ export async function resolveRecipientProtocolLogin(
 }
 
 /** A login in an export or on the sync wire: plaintext, keyed by protocol. */
-export interface PortableProtocolLogin {
+interface PortableProtocolLogin {
   authType: string;
   credentialId: number | null;
   username: string | null;

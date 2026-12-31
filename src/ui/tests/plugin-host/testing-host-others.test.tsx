@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { act } from "@testing-library/react";
-import {
-  useExtensions,
-  usePluginComponent,
-} from "@termix-ssh/plugin-sdk/frontend";
+import { useExtensions, usePluginComponent } from "@/app-api";
 import { ComponentSlot } from "@/shell/ActionSlot";
 import { renderPlugin } from "@/plugin-host/testing-host";
 

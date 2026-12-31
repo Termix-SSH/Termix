@@ -1,4 +1,14 @@
 import { LEGACY_SEEN, sanitizeSeen } from "./onboarding.js";
+import { sanitizeUserLook, type UserLook } from "../ui/theme/theme-file.js";
+import {
+  sanitizeLayout,
+  sanitizePinnedPages,
+  type StoredLayout,
+} from "./layout-settings.js";
+import {
+  sanitizeOverviewLayouts,
+  type OverviewLayouts,
+} from "./overview-layout.js";
 
 /**
  * App-wide UI complexity preferences. Shared by the frontend UI preferences
@@ -32,19 +42,19 @@ export type UiAreaKey =
   | "dashboard"
   | "hostEditor";
 
-export type UiDensity = "comfortable" | "compact";
-export type UiTrayTrigger = "always" | "hover" | "click" | "actionsOnly";
-export type UiRowActions = "essential" | "full";
-export type UiEmptyStateVerbosity = "minimal" | "guided";
-export type UiHostEditorMode = "simple" | "full";
+type UiDensity = "comfortable" | "compact";
+type UiTrayTrigger = "always" | "hover" | "click" | "actionsOnly";
+type UiRowActions = "essential" | "full";
+type UiEmptyStateVerbosity = "minimal" | "guided";
+type UiHostEditorMode = "simple" | "full";
 
-export interface UiChromePreferences {
+interface UiChromePreferences {
   showBreadcrumbs: boolean;
   showStatusBar: boolean;
   emptyStateVerbosity: UiEmptyStateVerbosity;
 }
 
-export interface UiHostListPreferences {
+interface UiHostListPreferences {
   density: UiDensity;
   showTags: boolean;
   showResourceBars: boolean;
@@ -53,7 +63,7 @@ export interface UiHostListPreferences {
   rowActions: UiRowActions;
 }
 
-export interface UiCredentialListPreferences {
+interface UiCredentialListPreferences {
   density: UiDensity;
   showTags: boolean;
 }
@@ -69,11 +79,11 @@ export interface UiRailPreferences {
   order?: string[];
 }
 
-export interface UiDashboardPreferences {
+interface UiDashboardPreferences {
   enabledCards: string[];
 }
 
-export interface UiHostEditorPreferences {
+interface UiHostEditorPreferences {
   mode: UiHostEditorMode;
 }
 
@@ -87,7 +97,7 @@ export interface UiAreaPreferences {
 }
 
 /** A plugin's own area, keyed "plugin:<id>", holding what it declared in contributes.uiPresets. */
-export type UiPluginAreaKey = `plugin:${string}`;
+type UiPluginAreaKey = `plugin:${string}`;
 
 export type UiOverrides = {
   [A in UiAreaKey]?: Partial<UiAreaPreferences[A]>;
@@ -112,6 +122,16 @@ export interface UiPreferences {
   preset: UiPreset;
   overrides: UiOverrides;
   onboarding: UiOnboardingState;
+  /** Density and the user's own theme. */
+  look?: UserLook;
+  /** The frame choices from Settings > Layout that differ from the default. */
+  layout?: StoredLayout;
+  /** Pins from before Hosts could be pinned. Read once, never written. */
+  pinnedPages?: string[];
+  /** Pages pinned at the top of the sidebar, in order. Missing means the defaults. */
+  pagePins?: string[];
+  /** Host Overview layouts, shared and per host. Missing means the default. */
+  overview?: OverviewLayouts;
 }
 
 const PRESET_VALUES: UiPreset[] = ["simple", "balanced", "advanced", "custom"];
@@ -135,13 +155,12 @@ const SIMPLE_HIDDEN_RAIL_TABS = CORE_HIDEABLE_RAIL_VIEWS.filter(
   (view) => !SIMPLE_RAIL_VISIBLE.includes(view),
 );
 
-/** Dashboard card ids, mirroring DASHBOARD_CARDS in ui/lib/theme.ts. */
+/** Dashboard card ids. */
 const BALANCED_DASHBOARD_CARDS = [
-  "stats_bar",
-  "counters_bar",
-  "quick_actions",
-  "host_status",
+  "fleet",
+  "hosts",
   "recent_activity",
+  "quick_actions",
 ];
 // Only core's own cards: a plugin's cards are added from the Add card tray.
 const ADVANCED_DASHBOARD_CARDS = [...BALANCED_DASHBOARD_CARDS];
@@ -166,12 +185,7 @@ export const PRESETS: Record<Exclude<UiPreset, "custom">, UiAreaPreferences> = {
     credentialList: { density: "comfortable", showTags: false },
     rail: { hiddenTabs: SIMPLE_HIDDEN_RAIL_TABS, hidePluginItems: true },
     dashboard: {
-      enabledCards: [
-        "stats_bar",
-        "counters_bar",
-        "quick_actions",
-        "host_status",
-      ],
+      enabledCards: ["fleet", "hosts", "quick_actions"],
     },
     hostEditor: { mode: "simple" },
   },
@@ -359,7 +373,7 @@ export function sanitizeUiOverrides(input: unknown): UiOverrides {
   return out as UiOverrides;
 }
 
-export function defaultOnboardingState(): UiOnboardingState {
+function defaultOnboardingState(): UiOnboardingState {
   return {
     seen: {},
     completedAt: null,
@@ -419,7 +433,36 @@ export function sanitizeUiPreferences(input: unknown): UiPreferences {
       : defaults.preset,
     overrides: sanitizeUiOverrides(obj.overrides),
     onboarding: sanitizeOnboarding(obj.onboarding),
+    ...withLook(sanitizeUserLook(obj.look)),
+    ...withLayout(sanitizeLayout(obj.layout)),
+    ...withPinned(sanitizePinnedPages(obj.pinnedPages)),
+    ...withPagePins(sanitizePinnedPages(obj.pagePins)),
+    ...withOverview(sanitizeOverviewLayouts(obj.overview)),
   };
+}
+
+function withLayout(layout: StoredLayout | undefined): {
+  layout?: StoredLayout;
+} {
+  return layout ? { layout } : {};
+}
+
+function withPinned(pinned: string[] | undefined): { pinnedPages?: string[] } {
+  return pinned ? { pinnedPages: pinned } : {};
+}
+
+function withPagePins(pins: string[] | undefined): { pagePins?: string[] } {
+  return pins ? { pagePins: pins } : {};
+}
+
+function withOverview(overview: OverviewLayouts | undefined): {
+  overview?: OverviewLayouts;
+} {
+  return overview ? { overview } : {};
+}
+
+function withLook(look: UserLook | undefined): { look?: UserLook } {
+  return look ? { look } : {};
 }
 
 /**
@@ -458,8 +501,4 @@ export function resolvePluginArea(
     preferences.overrides as Record<string, Record<string, unknown>>
   )[`plugin:${pluginId}`];
   return override ? { ...base, ...override } : { ...base };
-}
-
-export function hasUiOverrides(preferences: UiPreferences): boolean {
-  return Object.keys(preferences.overrides).length > 0;
 }

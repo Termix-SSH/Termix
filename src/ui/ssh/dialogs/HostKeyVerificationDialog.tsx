@@ -1,3 +1,4 @@
+import { IconButton } from "@/components/button";
 import { useState } from "react";
 import { PanePrompt } from "@/components/surface/surface-scope";
 import {
@@ -5,7 +6,12 @@ import {
   PROMPT_DESTRUCTIVE_BUTTON,
   PROMPT_PRIMARY_BUTTON,
 } from "@/components/surface/prompt-styles";
-import { Shield, AlertTriangle, Copy, Check } from "lucide-react";
+import {
+  AlertIcon,
+  CheckIcon,
+  CopyIcon,
+  ShieldCheckIcon,
+} from "@/components/icons";
 import { useTranslation } from "react-i18next";
 import { copyToClipboard } from "@/lib/clipboard";
 import { hostKeyFingerprint } from "@/lib/host-key-fingerprint";
@@ -39,27 +45,13 @@ function FingerprintRow({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="flex flex-col gap-1.5">
-      <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-        {label}
-      </p>
+    <div className="flex flex-col gap-1">
+      <p className="text-small text-fg-dim">{label}</p>
       <div className="flex items-stretch gap-2">
-        <div className="flex-1 bg-muted/50 border border-border p-3 font-mono text-xs break-all">
-          {value}
-        </div>
-        <button
-          type="button"
-          onClick={onCopy}
-          title={t("common.copy")}
-          aria-label={t("common.copy")}
-          className="flex w-11 shrink-0 items-center justify-center border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
-        >
-          {copied ? (
-            <Check className="size-4 text-accent-brand" />
-          ) : (
-            <Copy className="size-4" />
-          )}
-        </button>
+        <div className="flex-1 font-mono text-small break-all">{value}</div>
+        <IconButton label={t("common.copy")} onClick={onCopy}>
+          {copied ? <CheckIcon className="text-ok" /> : <CopyIcon />}
+        </IconButton>
       </div>
     </div>
   );
@@ -106,9 +98,9 @@ export function HostKeyVerificationDialog({
       tone={changed ? "destructive" : "default"}
       icon={
         changed ? (
-          <AlertTriangle className="size-4" />
+          <AlertIcon className="size-icon" />
         ) : (
-          <Shield className="size-4" />
+          <ShieldCheckIcon className="size-icon" />
         )
       }
       title={
@@ -119,7 +111,6 @@ export function HostKeyVerificationDialog({
           {hostname || ip}:{port}
         </span>
       }
-      className="max-w-lg"
       actions={
         <>
           <button type="button" onClick={onReject} className={PROMPT_BUTTON}>
@@ -142,17 +133,9 @@ export function HostKeyVerificationDialog({
       <div className="flex flex-col gap-3">
         {changed ? (
           <>
-            <div className="flex items-start gap-3 p-3 border border-destructive/20 bg-destructive/10">
-              <AlertTriangle className="size-4 text-destructive shrink-0 mt-0.5" />
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-destructive">
-                  {t("hostKey.securityWarning")}
-                </p>
-                <p className="text-xs text-destructive/80 mt-1">
-                  {t("hostKey.keyChangedDescription")}
-                </p>
-              </div>
-            </div>
+            <p className="text-small text-error">
+              {t("hostKey.keyChangedDescription")}
+            </p>
             <FingerprintRow
               label={t("hostKey.previousKey")}
               value={oldPrint}
@@ -168,24 +151,16 @@ export function HostKeyVerificationDialog({
           </>
         ) : (
           <>
-            <div className="flex items-start gap-3 p-3 border border-border bg-muted/10">
-              <Shield className="size-4 text-accent-brand shrink-0 mt-0.5" />
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest">
-                  {t("hostKey.firstConnectionTitle")}
-                </p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  {t("hostKey.firstConnectionDescription")}
-                </p>
-              </div>
-            </div>
+            <p className="text-small text-fg-dim">
+              {t("hostKey.firstConnectionDescription")}
+            </p>
             <FingerprintRow
               label={t("hostKey.fingerprint")}
               value={newPrint}
               copied={copiedFingerprint}
               onCopy={() => copyFingerprint(newPrint)}
             />
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-small text-fg-dim">
               {t("hostKey.verifyInstructions")}
             </p>
           </>

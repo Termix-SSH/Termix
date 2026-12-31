@@ -1,0 +1,1 @@
+ALTER TABLE `api_keys` ADD `allowed_addresses` text;

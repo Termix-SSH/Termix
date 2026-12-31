@@ -11,7 +11,7 @@ export interface Finding {
   text: string;
 }
 
-export interface RuleInput {
+interface RuleInput {
   request?: RequestInfoResponse | null;
   server?: ServerPart | null;
   probes?: ProbeResult[];
@@ -183,7 +183,7 @@ export function findProblems(input: RuleInput): Finding[] {
 
   const capture = input.capture;
   if (capture) {
-    const csp = capture.errors.filter((e) => e.kind === "csp");
+    const csp = capture.errors.filter((e) => e.kind === "csp" && !e.reportOnly);
     const extensions = csp.filter((e) =>
       /^(chrome|moz|safari-web)-extension:/i.test(e.blocked ?? ""),
     );

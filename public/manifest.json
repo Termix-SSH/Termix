@@ -1,13 +1,48 @@
 {
   "name": "Termix",
   "short_name": "Termix",
-  "description": "Self-hosted, plugin-based server management.",
+  "description": "Connect to and manage your servers from web, desktop and phone.",
   "theme_color": "#09090b",
   "background_color": "#09090b",
   "display": "standalone",
   "orientation": "any",
   "scope": "./",
   "start_url": "./",
+  "shortcuts": [
+    {
+      "name": "Hosts",
+      "url": "./?open=hosts",
+      "icons": [
+        {
+          "src": "./icons/128x128.png",
+          "sizes": "128x128",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Quick Connect",
+      "url": "./?open=quick-connect",
+      "icons": [
+        {
+          "src": "./icons/128x128.png",
+          "sizes": "128x128",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Last host",
+      "url": "./?open=last-host",
+      "icons": [
+        {
+          "src": "./icons/128x128.png",
+          "sizes": "128x128",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
   "icons": [
     {
       "src": "./icons/48x48.png",

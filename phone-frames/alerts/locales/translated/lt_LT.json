@@ -1,0 +1,240 @@
+{
+  "nav": {
+    "alerts": "Įspėjimai"
+  },
+  "permissions": {
+    "use": {
+      "title": "Naudoti įspėjimus",
+      "description": "Gaukite įspėjimus pašto dėžutėje ir siųskite juos į savo kanalus."
+    }
+  },
+  "settings": {
+    "group": {
+      "general": "Bendra",
+      "email": "El. paštas",
+      "mobile": "Mobilioji programėlė"
+    },
+    "mobileHint": "Telefonas, susietas per „Termix“ programėlę. Išjunkite jį arba pakeiskite, kokius pranešimus jis gauna, programėlės nustatymuose.",
+    "admin": {
+      "announcements": {
+        "label": "Termix pranešimai",
+        "description": "Rodykite Termix komandos naujienas, pvz., saugumo pranešimus ir naujas versijas, visiems vartotojams pašto dėžutėje."
+      },
+      "retentionDays": {
+        "label": "Laikyti įspėjimus (dienomis)",
+        "description": "Senesni įspėjimai yra šalinami iš visų pašto dėžučių."
+      },
+      "smtpHost": {
+        "label": "SMTP serveris",
+        "description": "Reikalinga el. pašto kanalams. Palikite tuščią, kad išjungtumėte el. paštą.",
+        "placeholder": "smtp.example.com"
+      },
+      "smtpPort": {
+        "label": "SMTP prievadas",
+        "description": "Paprastai 587 su STARTTLS arba 465 su TLS."
+      },
+      "smtpSecure": {
+        "label": "Naudoti TLS nuo pat pradžių",
+        "description": "Įjunkite prievadui 465. Palikite išjungtą prievadui 587, kuris pats pereina prie TLS."
+      },
+      "smtpUser": {
+        "label": "SMTP vartotojo vardas",
+        "description": "Palikite tuščią, jei serveriui nereikia prisijungimo."
+      },
+      "smtpPassword": {
+        "label": "SMTP slaptažodis",
+        "description": "Saugoma su šifravimu."
+      },
+      "smtpFrom": {
+        "label": "Siuntėjo adresas",
+        "description": "Adresas, iš kurio siunčiami įspėjimai.",
+        "placeholder": "Termix <alerts@example.com>"
+      }
+    },
+    "user": {
+      "popups": {
+        "label": "Įspėjimų iššokantys langai",
+        "description": "Kokie nauji įspėjimai rodomi iššokančiuose languose naudojant Termix. Visi įspėjimai vis tiek patenka į pašto dėžutę.",
+        "all": "Visi įspėjimai",
+        "warning": "Įspėjimai ir kritiniai",
+        "critical": "Tik kritiniai",
+        "off": "Niekas"
+      },
+      "alwaysShowActions": {
+        "label": "Visada rodyti mygtukus",
+        "description": "Palikite mygtukus po kiekvienu įspėjimu, kanalu ir taisykle matomus. Išjunkite, kad jie būtų rodomi tik užvedus pelę."
+      }
+    }
+  },
+  "sections": {
+    "inbox": "Pašto dėžutė",
+    "channels": "Kanalai",
+    "rules": "Pristatymo taisyklės"
+  },
+  "severity": {
+    "info": "Informacija",
+    "success": "Sėkmė",
+    "warning": "Įspėjimas",
+    "critical": "Kritinis"
+  },
+  "inbox": {
+    "sourceTermix": "Termix",
+    "openLink": "Atidaryti",
+    "view": "Peržiūrėti",
+    "viewInInbox": "Peržiūrėti pašto dėžutėje",
+    "close": "Uždaryti",
+    "unread": "Neskaityti",
+    "deliveryFailed_one": "{{count}} kanalas nepavyko",
+    "deliveryFailed_few": "{{count}} kanalai nepavyko",
+    "deliveryFailed_many": "{{count}} kanalų nepavyko",
+    "deliveryFailed_other": "{{count}} kanalų nepavyko",
+    "markRead": "Pažymėti kaip perskaitytą",
+    "markUnread": "Pažymėti kaip neskaitytą",
+    "markAllRead": "Pažymėti visus kaip perskaitytus",
+    "delete": "Ištrinti",
+    "clearRead": "Ištrinti perskaitytus įspėjimus",
+    "cleared_one": "Ištrintas {{count}} įspėjimas",
+    "cleared_few": "Ištrinta {{count}} įspėjimai",
+    "cleared_many": "Ištrinta {{count}} įspėjimų",
+    "cleared_other": "Ištrinta {{count}} įspėjimų",
+    "filterAll": "Visi",
+    "filterUnread": "Neskaityti",
+    "anySeverity": "Bet koks sunkumas",
+    "anySource": "Bet koks šaltinis",
+    "openAll": "Atidaryti skirtuke",
+    "empty": "Dar nėra įspėjimų.",
+    "emptyUnread": "Viskas perskaityta.",
+    "loadMore": "Įkelti daugiau",
+    "deleteConfirm": "Ištrinti įspėjimą „{{title}}“?",
+    "clearReadConfirm": "Ištrinti visus perskaitytus pranešimus?",
+    "search": "Ieškoti pranešimų",
+    "noMatches": "Jokie pranešimai neatitinka jūsų paieškos."
+  },
+  "channels": {
+    "intro": "Kanalai yra vietos, kur pranešimai gali būti siunčiami už Termix ribų. Tiekimo taisyklės nustato, kurie pranešimai naudoja šiuos kanalus.",
+    "add": "Pridėti kanalą",
+    "edit": "Redaguoti kanalą",
+    "test": "Siųsti testą",
+    "testSent": "Testinis pranešimas išsiųstas",
+    "testFailed": "Testas nepavyko: {{error}}",
+    "deleteConfirm": "Ištrinti kanalą „{{name}}“?",
+    "deleted": "Kanalas ištrintas",
+    "empty": "Kol kas nėra kanalų.",
+    "enabled": "Įjungta",
+    "needsSave": "Šis kanalas turi būti atidarytas ir išsaugotas dar kartą, kad galėtų siųsti pranešimus.",
+    "name": "Pavadinimas",
+    "nameRequired": "Pavadinimas yra privalomas",
+    "type": "Tipas",
+    "types": {
+      "webhook": "Webhook",
+      "ntfy": "ntfy",
+      "discord": "Discord",
+      "telegram": "Telegram",
+      "slack": "Slack",
+      "teams": "Teams",
+      "gotify": "Gotify",
+      "pushover": "Pushover",
+      "matrix": "Matrix",
+      "email": "El. paštas"
+    },
+    "emailUnavailable": "El. pašto siuntimui reikia SMTP serverio, kurį administratorius sukonfigūruoja „Pranešimų“ nustatymuose.",
+    "webhookUrl": "URL",
+    "webhookHint": "Gaus JSON kūną kiekvienam pranešimui.",
+    "method": "Metodas",
+    "headers": "Antraštės",
+    "headersHint": "Po vieną eilutėje, pvz., Pavadinimas: reikšmė. Išsaugota reikšmė yra paslėpta, palikite tuščią, kad ją išlaikytumėte.",
+    "savedKeep": "Išsaugota. Palikite tuščią, kad išlaikytumėte",
+    "savedUrl": "Išsaugota „{{origin}}“. Palikite tuščią, kad išlaikytumėte",
+    "bodyTemplate": "Turinio šablonas (nebūtinas)",
+    "bodyTemplateHint": "Jūsų JSON turinys, skirtas tokioms paslaugoms kaip Mattermost. Reikšmes įdėkite į kabutes: {{title}}, {{message}}, {{severity}}, {{category}}, {{source}}, {{link}}, {{hostName}}, {{hostId}}, {{ruleName}}, {{value}}, {{threshold}}, {{timestamp}}. Jei paliksite tuščią, bus nusiųstas standartinis turinys.",
+    "telegramToken": "Roboto raktas",
+    "telegramTokenHint": "Sukurkite robotą per Telegram BotFather ir įklijuokite jam suteiktą raktą.",
+    "telegramChat": "Pokalbio ID",
+    "telegramChatHint": "Pokalbis, grupė arba kanalas, kuriame bus skelbiami pranešimai, pvz., -1001234567890 arba @mychannel. Pirmiausia pridėkite robotą į jį.",
+    "ntfyServer": "Serverio URL",
+    "ntfyTopic": "Tema",
+    "ntfyToken": "Prieigos raktas (nebūtina)",
+    "slackUrl": "Slack webhook URL",
+    "slackHint": "Pridėkite „Incoming Webhooks“ programą į savo Slack darbo aplinką ir pasirinkite kanalą.",
+    "teamsUrl": "Teams workflow URL",
+    "teamsHint": "Teams kanale pridėkite workflow „Post to a channel when a webhook request is received“ ir įklijuokite jo URL.",
+    "gotifyServer": "Serverio URL",
+    "gotifyToken": "Programos žetonas",
+    "gotifyTokenHint": "Sukurkite programą Gotify skiltyje „Apps“ ir įklijuokite jos žetoną.",
+    "pushoverToken": "Programos žetonas",
+    "pushoverTokenHint": "Sukurkite programą pushover.net ir įklijuokite jos API žetoną.",
+    "pushoverUser": "Naudotojo arba grupės raktas",
+    "pushoverUserHint": "Rodoma jūsų pushover.net valdymo skydelyje.",
+    "matrixServer": "Homeserver URL",
+    "matrixRoom": "Kambario ID",
+    "matrixRoomHint": "Kambario nustatymai, Išplėstiniai, pvz., !abcdef:matrix.org. Pirmiausia pakvieskite bot paskyrą į kambarį.",
+    "matrixToken": "Prieigos žetonas",
+    "matrixTokenHint": "Paskyros, kuri skelbia, prieigos žetonas. Naudokite atskirą bot paskyrą.",
+    "discordUrl": "Discord webhook URL",
+    "discordHint": "Iš kanalo nustatymų Discord programoje, skiltyje „Integracijos“.",
+    "discordUsername": "Rodomas vardas (nebūtina)",
+    "discordAvatar": "Avataro URL (nebūtina)",
+    "emailTo": "Siųsti į",
+    "emailHint": "Atskirkite kelis adresus kableliais.",
+    "privateNetwork": "Leisti privačiojo tinklo adresą",
+    "privateNetworkHint": "Veikia tik su tais hostais, kuriuos administratorius leidė privačių galinių taškų sąraše."
+  },
+  "rules": {
+    "intro": "Tiekimo taisyklė siunčia atitinkančius pranešimus į jūsų kanalus. Pranešimai vis tiek lieka ir įėjimo dėžutėje.",
+    "add": "Pridėti taisyklę",
+    "edit": "Redaguoti taisyklę",
+    "empty": "Kol kas nėra taisyklių, todėl pranešimai rodomi tik įėjimo dėžutėje.",
+    "needChannel": "Pirmiausia pridėkite kanalą.",
+    "enabled": "Įjungta",
+    "name": "Pavadinimas",
+    "nameRequired": "Pavadinimas yra privalomas",
+    "match": "Siųstini pranešimai",
+    "matchHint": "* viskam, automations.* viskam iš automatizacijų arba vieną tikslų tipą.",
+    "minSeverity": "Bent jau",
+    "channels": "Siųsti į",
+    "channelRequired": "Pasirinkite bent vieną kanalą",
+    "deleteConfirm": "Ištrinti taisyklę „{{name}}“?",
+    "everything": "Viskas",
+    "summary": "{{match}}, {{severity}} arba aukštesnio lygio, į {{channels}}"
+  },
+  "actions": {
+    "cancel": "Atšaukti",
+    "save": "Išsaugoti",
+    "delete": "Ištrinti"
+  },
+  "widget": {
+    "name": "Pranešimų srautas",
+    "description": "Jūsų naujausi pranešimai su greitu būdu pažymėti juos kaip perskaitytus",
+    "maxItems": "Maksimalus elementų skaičius",
+    "showRead": "Rodyti perskaitytus pranešimus",
+    "allClear": "Viskas tvarkoje",
+    "loading": "Įkeliamas..."
+  },
+  "plugin": {
+    "name": "Pranešimai",
+    "description": "Vienas pašto dėžutės langas visiems Termix įspėjimams, su pristatymu per webhookus, ntfy, Discord ir el. laišką."
+  },
+  "alertSettings": {
+    "title": "Pranešimų nustatymai",
+    "display": "Rodinys"
+  },
+  "card": {
+    "title": "Įspėjimai",
+    "denied": "Jūs nematote įspėjimų."
+  },
+  "operations": {
+    "unread": {
+      "title": "Neskaityti įspėjimai"
+    },
+    "send": {
+      "title": "Siųsti man įspėjimą",
+      "alertTitle": "Pavadinimas",
+      "body": "Žinutė",
+      "severity": "Svarba",
+      "info": "Informacija",
+      "success": "Sėkmė",
+      "warning": "Įspėjimas",
+      "critical": "Kritinė"
+    }
+  }
+}

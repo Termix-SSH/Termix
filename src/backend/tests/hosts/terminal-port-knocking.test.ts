@@ -40,6 +40,24 @@ describe("performPortKnocking", () => {
     expect(wait).toHaveBeenCalledWith(10);
   });
 
+  it("caps the number of knocks and the delay between them", async () => {
+    const wait = vi.fn().mockResolvedValue(undefined);
+    const createTcpSocket = vi.fn(() => {
+      const socket = new FakeTcpSocket();
+      socket.connect.mockImplementation(() => socket.emit("connect"));
+      return socket as never;
+    });
+    await performPortKnocking(
+      "192.0.2.10",
+      Array.from({ length: 100 }, () => ({ port: 1111, delay: 1e12 })),
+      { createTcpSocket, wait },
+    );
+    expect(createTcpSocket).toHaveBeenCalledTimes(32);
+    expect(Math.max(...wait.mock.calls.map(([ms]) => ms as number))).toBe(
+      10_000,
+    );
+  });
+
   it("times out TCP knocks that are silently dropped", async () => {
     const socket = new FakeTcpSocket();
     const wait = vi.fn().mockResolvedValue(undefined);

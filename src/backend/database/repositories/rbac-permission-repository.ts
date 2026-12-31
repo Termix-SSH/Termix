@@ -2,16 +2,15 @@ import { rbacKnownPermissions, rbacAppliedDefaults } from "../db/schema.js";
 import { insertReturning } from "./returning.js";
 import type { DatabaseContext } from "./database-context.js";
 
-export type RbacKnownPermissionRecord =
-  typeof rbacKnownPermissions.$inferSelect;
-export type RbacAppliedDefaultRecord = typeof rbacAppliedDefaults.$inferSelect;
+type RbacKnownPermissionRecord = typeof rbacKnownPermissions.$inferSelect;
+type RbacAppliedDefaultRecord = typeof rbacAppliedDefaults.$inferSelect;
 
-export interface KnownPermissionInput {
+interface KnownPermissionInput {
   permission: string;
   pluginId?: string | null;
 }
 
-export interface AppliedDefaultInput {
+interface AppliedDefaultInput {
   roleName: string;
   permission: string;
 }
@@ -25,10 +24,7 @@ export interface AppliedDefaultInput {
  * `plugins`, because both have to survive the plugin going away.
  */
 export class RbacPermissionRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async listKnown(): Promise<RbacKnownPermissionRecord[]> {
     return this.context.drizzle.select().from(rbacKnownPermissions);
@@ -64,7 +60,6 @@ export class RbacPermissionRepository {
       }
     }
 
-    if (written > 0) await this.afterWrite();
     return written;
   }
 
@@ -102,11 +97,6 @@ export class RbacPermissionRepository {
       }
     }
 
-    if (written > 0) await this.afterWrite();
     return written;
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

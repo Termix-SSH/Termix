@@ -4,16 +4,16 @@
  * turns into a placeholder. The real components stay on this side.
  */
 
+import type { FrameFit } from "@/plugin-host/frames/slot-fit";
 import type { ComponentType } from "react";
 import i18n from "@/i18n/i18n";
-import type { SlotContribution } from "@/shell/action-registry";
-import type { RegisteredExtension } from "../extension-registry";
+import type { SlotContribution } from "@/registry/action-registry";
+import type { RegisteredExtension } from "@/registry/extension-registry";
 import {
   iconToWire,
   isComponentObject,
   isReactElement,
 } from "@/plugin-frame/wire";
-import type { FrameFit } from "./PluginFrameView";
 import { extensionFit } from "./slot-fit";
 
 export interface PartEntry {
@@ -32,7 +32,7 @@ export interface BuiltList {
   strings: Record<string, string>;
 }
 
-export function marker(key: string) {
+function marker(key: string) {
   return { $foreign: key };
 }
 
@@ -43,7 +43,7 @@ function translated(key: unknown, out: Record<string, string>) {
 }
 
 /** Plain data: no functions, icons by name, no elements. */
-export function plainField(value: unknown, depth = 0): unknown {
+function plainField(value: unknown, depth = 0): unknown {
   if (value === null || value === undefined) return value;
   const kind = typeof value;
   if (kind === "string" || kind === "number" || kind === "boolean") {

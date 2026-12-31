@@ -1,3 +1,4 @@
+import { noteCopy } from "@/lib/clipboard-copies";
 import type {
   IClipboardProvider,
   ClipboardSelectionType,
@@ -46,6 +47,7 @@ export class RobustClipboardProvider implements IClipboardProvider {
     _selection: ClipboardSelectionType,
     text: string,
   ): Promise<void> {
+    noteCopy();
     try {
       if (window.electronClipboard) {
         await window.electronClipboard.writeText(text);

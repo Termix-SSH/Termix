@@ -2,25 +2,20 @@ import type {
   HostProtocolAuthSummary,
   HostProtocolAuthType,
   HostSshOptions,
-} from "@termix-ssh/plugin-sdk/frontend";
+} from "../ui/app-api/index.js";
 import type { Request } from "express";
-import type { RefObject } from "react";
 import type { HostAuthOverrides } from "./auth-protocols.js";
 import type { DefaultOverrides } from "./host-defaults.js";
-
-export type {
-  AuthOverrideProtocol,
-  HostAuthOverrideState,
-  HostAuthOverrides,
-} from "./auth-protocols.js";
 /**
  * Core's own SSH auth types, plus whatever a plugin registers through
  * ctx.auth (the owning plugin decides the name).
  */
+import type { CustomField } from "./custom-fields.js";
+
 export type SSHAuthType =
   "password" | "key" | "credential" | "none" | "agent" | (string & {});
 
-export type { HostProtocolAuthSummary, HostProtocolAuthType };
+export type { HostProtocolAuthSummary };
 
 /** One plugin protocol's login in a host write. */
 export interface HostProtocolAuthInput {
@@ -33,7 +28,7 @@ export interface HostProtocolAuthInput {
   fields?: Record<string, string | null>;
 }
 
-export interface JumpHost {
+interface JumpHost {
   hostId: number;
 }
 
@@ -44,6 +39,7 @@ export interface HostLock {
   note: string | null;
 }
 
+/** @public imported by the demo repo, which knip does not see */
 export type Host = {
   id: number;
   name: string;
@@ -72,6 +68,9 @@ export type Host = {
   terminalConfig?: HostTerminalConfig;
   sshOptions?: HostSshOptions;
   notes?: string;
+  /** The user's own name and value pairs (rack, owner, ticket link). */
+  customFields?: CustomField[];
+  careful?: boolean;
   /** Hex color, like #3b82f6. */
   color?: string | null;
   /** Lucide icon name. */
@@ -119,6 +118,13 @@ export type Host = {
   // tell a stored secret from an empty one without receiving it.
   hasPassword?: boolean;
   hasSudoPassword?: boolean;
+  /** Fields that hold a secret manager reference, for the owner only. */
+  secretRefs?: {
+    password?: string;
+    key?: string;
+    keyPassword?: string;
+    sudoPassword?: string;
+  };
 
   isShared?: boolean;
   authOverrides?: HostAuthOverrides;
@@ -138,7 +144,7 @@ export type Host = {
   defaultOverrides?: DefaultOverrides | null;
 };
 
-export interface JumpHostData {
+interface JumpHostData {
   hostId: number;
 }
 
@@ -154,7 +160,9 @@ export interface ProxyNode {
   password?: string;
 }
 
-export interface HostData {
+interface HostData {
+  /** The version the edit started from. A stale one gets a 409. */
+  editVersion?: unknown;
   /** Host default keys the host sets itself, per namespace. Every other key follows its defaults. */
   defaultOverrides?: DefaultOverrides | null;
   name?: string;
@@ -168,11 +176,12 @@ export interface HostData {
   pin?: boolean;
   authType: SSHAuthType;
   shareSshAuth?: boolean;
-  password?: string;
+  /** Null saves no password. */
+  password?: string | null;
   key?: File | string | null;
-  keyPassword?: string;
-  keyType?: string;
-  sudoPassword?: string;
+  keyPassword?: string | null;
+  keyType?: string | null;
+  sudoPassword?: string | null;
   credentialId?: number | null;
   connectionOrigin?: "local" | "remote" | null;
   overrideCredentialUsername?: boolean;
@@ -182,19 +191,22 @@ export interface HostData {
   /** Seconds between status checks; null follows the global setting. */
   statusCheckInterval?: number | null;
   terminalConfig?: HostTerminalConfig;
-  sshOptions?: HostSshOptions;
+  sshOptions?: HostSshOptions | null;
   notes?: string;
+  /** The user's own name and value pairs (rack, owner, ticket link). */
+  customFields?: CustomField[];
+  careful?: boolean;
   /** Hex color, like #3b82f6. */
   color?: string | null;
   /** Lucide icon name. */
   icon?: string | null;
 
   useSocks5?: boolean;
-  socks5Host?: string;
-  socks5Port?: number;
-  socks5Username?: string;
-  socks5Password?: string;
-  socks5ProxyChain?: ProxyNode[];
+  socks5Host?: string | null;
+  socks5Port?: number | null;
+  socks5Username?: string | null;
+  socks5Password?: string | null;
+  socks5ProxyChain?: ProxyNode[] | null;
 
   portKnockSequence?: Array<{
     port: number;
@@ -236,54 +248,6 @@ export interface SSHFolder {
 // ============================================================================
 // CREDENTIAL TYPES
 // ============================================================================
-
-export interface Credential {
-  id: number;
-  name: string;
-  description?: string;
-  folder?: string;
-  tags: string[];
-  authType: "password" | "key";
-  username?: string;
-  password?: string;
-  key?: string;
-  publicKey?: string;
-  /** CA-signed certificate file content (e.g. id_ed25519-cert.pub) */
-  certPublicKey?: string;
-  /** True when a cert is stored but certPublicKey content is redacted in list responses */
-  hasCertPublicKey?: boolean;
-  keyPassword?: string;
-  keyType?: string;
-  usageCount: number;
-  lastUsed?: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface CredentialBackend {
-  id: number;
-  userId: string;
-  name: string;
-  description: string | null;
-  folder: string | null;
-  tags: string;
-  authType: "password" | "key";
-  username: string | null;
-  password: string | null;
-  key: string;
-  privateKey?: string;
-  publicKey?: string;
-  /** CA-signed certificate file content (e.g. id_ed25519-cert.pub) */
-  certPublicKey?: string;
-  keyPassword: string | null;
-  keyType?: string;
-  detectedKeyType: string;
-  usageCount: number;
-  lastUsed: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
 // ============================================================================
 // TERMINAL CONFIGURATION TYPES
 // ============================================================================
@@ -295,35 +259,7 @@ export interface CredentialBackend {
  */
 export type HostTerminalConfig = Record<string, unknown>;
 
-export type { HostSshOptions } from "@termix-ssh/plugin-sdk/frontend";
-
-// ============================================================================
-// TAB TYPES
-// ============================================================================
-
-export interface TabContextTab {
-  id: number;
-  instanceId?: string;
-  /** A core tab type or one a plugin registered. */
-  type: string;
-  title: string;
-  hostConfig?: SSHHost;
-  terminalRef?: RefObject<TerminalRefHandle | null>;
-  initialTab?: string;
-  _updateTimestamp?: number;
-  connectionConfig?: Record<string, unknown>;
-}
-
-export interface TerminalRefHandle {
-  disconnect?: () => void;
-  reconnect?: () => void;
-  isConnected?: () => boolean;
-  fit?: () => void;
-  sendInput?: (data: string) => void;
-  subscribeOutput?: (listener: (data: string) => void) => () => void;
-  notifyResize?: () => void;
-  refresh?: () => void;
-}
+export type { HostSshOptions } from "../ui/app-api/index.js";
 
 // ============================================================================
 // EXPRESS REQUEST TYPES
@@ -347,7 +283,7 @@ export interface AuthenticatedRequest extends Request {
 // GITHUB API TYPES
 // ============================================================================
 
-export interface GitHubAsset {
+interface GitHubAsset {
   id: number;
   name: string;
   size: number;
@@ -372,14 +308,4 @@ export interface GitHubAPIResponse<T> {
   cached: boolean;
   cache_age?: number;
   timestamp?: number;
-}
-
-// ============================================================================
-// CACHE TYPES
-// ============================================================================
-
-export interface CacheEntry<T = unknown> {
-  data: T;
-  timestamp: number;
-  expiresAt: number;
 }

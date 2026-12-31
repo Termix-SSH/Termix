@@ -1,6 +1,4 @@
-/* eslint-disable react-refresh/only-export-components */
 import {
-  createContext,
   useCallback,
   useContext,
   useEffect,
@@ -13,16 +11,27 @@ import {
 import type React from "react";
 import { createPortal } from "react-dom";
 import { ForeignOccluder } from "@/components/foreign/ForeignSlot";
-import { getForeignRuntime } from "@/components/foreign/foreign-runtime";
+import { getForeignRuntime } from "@/registry/foreign-runtime";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
-import { BackButton, PanelShell } from "@/components/panel-layout";
-import { TileColumn } from "@/components/tile-grid/TileColumn";
+import { PanelShell } from "@/components/panel-layout";
+import { Pane } from "@/components/pane";
+import { SubPageHeader } from "@/components/sub-page";
+import { WarningLine } from "@/components/careful-mark";
+import { useBrowserBack } from "@/components/use-sub-page";
 import {
   PROMPT_BUTTON,
   PROMPT_DESTRUCTIVE_BUTTON,
   PROMPT_PRIMARY_BUTTON,
 } from "./prompt-styles";
+import {
+  type SurfaceKind,
+  type ConfirmOptions,
+  ScopeContext,
+  type ScopeValue,
+  questionAsked,
+} from "@/components/surface/surface-hooks";
+import { keepTabInside, usePromptFocus } from "./use-prompt-focus";
 
 /**
  * A surface is a sidebar panel, a tab or a split pane. Inline views and
@@ -30,61 +39,19 @@ import {
  */
 
 export type EditingWidth = boolean | "wide";
-export type SurfaceKind = "panel" | "tab" | "pane";
-
-export interface ConfirmOptions {
-  title: string;
-  description?: React.ReactNode;
-  confirmLabel?: string;
-  cancelLabel?: string;
-  /** Red confirm button. Defaults to true, since most confirms delete. */
-  destructive?: boolean;
-  /**
-   * A checkbox under the description, like "Delete permanently". onChange
-   * hears every change, so read its last value once the answer is yes.
-   * Termix 26.11.3; older versions draw no checkbox.
-   */
-  checkbox?: ConfirmCheckbox;
-}
-
-export interface ConfirmCheckbox {
-  label: string;
-  checked?: boolean;
-  onChange?: (checked: boolean) => void;
-  /** Used instead of the description while it is ticked. */
-  checkedDescription?: React.ReactNode;
-  /** Used instead of the confirm label while it is ticked. */
-  checkedConfirmLabel?: string;
-}
 
 interface PendingConfirm extends ConfirmOptions {
   id: number;
   resolve: (ok: boolean) => void;
 }
 
-interface ScopeValue {
-  kind: SurfaceKind;
-  overlay: HTMLElement | null;
-  openView: (id: string, width: EditingWidth) => void;
-  closeView: (id: string) => void;
-  topView: string | null;
-  confirm: (options: ConfirmOptions) => Promise<boolean>;
-  close: (() => void) | null;
-}
-
-const ScopeContext = createContext<ScopeValue | null>(null);
-
-function widest(widths: EditingWidth[]): EditingWidth {
-  if (widths.includes("wide")) return "wide";
-  return widths.some(Boolean);
-}
+const INERT_AFTER_MS = 300;
 
 // Only the most recently opened confirm, anywhere in the app, owns the keyboard.
 const keyOwners: number[] = [];
 
 export function SurfaceScope({
   kind = "panel",
-  onEditingChange,
   onClose,
   className,
   children,
@@ -92,17 +59,13 @@ export function SurfaceScope({
   kind?: SurfaceKind;
   /** Closes whatever this surface is, like the tab it fills. */
   onClose?: () => void;
-  /** Gets the widest open inline view, so a sidebar can widen for it. */
-  onEditingChange?: (editing: EditingWidth) => void;
   className?: string;
   children: React.ReactNode;
 }) {
   const [overlay, setOverlay] = useState<HTMLElement | null>(null);
-  const [views, setViews] = useState<{ id: string; width: EditingWidth }[]>([]);
+  const [views, setViews] = useState<string[]>([]);
   const [confirms, setConfirms] = useState<PendingConfirm[]>([]);
   const nextConfirm = useRef(0);
-  const editingRef = useRef(onEditingChange);
-  editingRef.current = onEditingChange;
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   const hasClose = !!onClose;
@@ -111,22 +74,17 @@ export function SurfaceScope({
     [hasClose],
   );
 
-  const openView = useCallback((id: string, width: EditingWidth) => {
-    setViews((prev) => [...prev.filter((v) => v.id !== id), { id, width }]);
+  const openView = useCallback((id: string) => {
+    setViews((prev) => [...prev.filter((view) => view !== id), id]);
   }, []);
   const closeView = useCallback((id: string) => {
-    setViews((prev) => prev.filter((v) => v.id !== id));
+    setViews((prev) => prev.filter((view) => view !== id));
   }, []);
-
-  const editing = widest(views.map((v) => v.width));
-  useEffect(() => {
-    editingRef.current?.(editing);
-  }, [editing]);
-  useEffect(() => () => editingRef.current?.(false), []);
 
   const confirm = useCallback(
     (options: ConfirmOptions) =>
       new Promise<boolean>((resolve) => {
+        questionAsked.emit();
         const id = ++nextConfirm.current;
         setConfirms((prev) => [...prev, { ...options, id, resolve }]);
       }),
@@ -154,12 +112,25 @@ export function SurfaceScope({
       overlay,
       openView,
       closeView,
-      topView: views.length ? views[views.length - 1].id : null,
+      topView: views.at(-1) ?? null,
       confirm,
       close,
     }),
     [kind, overlay, openView, closeView, views, confirm, close],
   );
+
+  // The page under a view goes inert, so a screen reader does not read it. Not
+  // at once: a closing menu first hands focus back to it, which the view undoes.
+  const covering = views.length > 0;
+  const [covered, setCovered] = useState(false);
+  useEffect(() => {
+    if (!covering) return;
+    const timer = setTimeout(() => setCovered(true), INERT_AFTER_MS);
+    return () => {
+      clearTimeout(timer);
+      setCovered(false);
+    };
+  }, [covering]);
 
   const current = confirms[0];
 
@@ -172,11 +143,13 @@ export function SurfaceScope({
           className,
         )}
       >
-        {children}
+        <div className="contents" inert={covering && covered}>
+          {children}
+        </div>
         <div
           ref={setOverlay}
           className={cn(
-            "absolute inset-0 z-40 flex flex-col bg-background",
+            "absolute inset-0 z-40 flex flex-col bg-content",
             views.length === 0 && "hidden",
           )}
         />
@@ -189,53 +162,6 @@ export function SurfaceScope({
         )}
       </div>
     </ScopeContext.Provider>
-  );
-}
-
-/** Which kind of surface this code renders in, or null outside any. */
-export function useSurfaceKind(): SurfaceKind | null {
-  return useContext(ScopeContext)?.kind ?? null;
-}
-
-/**
- * Opens a view on the surface without drawing into it, for a plugin frame
- * that grows over the surface itself. Null outside any surface.
- */
-export function useSurfaceCover(): {
-  overlay: HTMLElement | null;
-  openView: (id: string, width: EditingWidth) => void;
-  closeView: (id: string) => void;
-} | null {
-  const scope = useContext(ScopeContext);
-  const overlay = scope?.overlay ?? null;
-  const openView = scope?.openView;
-  const closeView = scope?.closeView;
-  return useMemo(
-    () => (openView && closeView ? { overlay, openView, closeView } : null),
-    [overlay, openView, closeView],
-  );
-}
-
-/** Closes the surface this code renders in, or null when it can't be closed. */
-export function useSurfaceClose(): (() => void) | null {
-  return useContext(ScopeContext)?.close ?? null;
-}
-
-/**
- * Asks a yes or no question over the surface that called it. Enter confirms
- * and Esc cancels, before a terminal can see the key.
- */
-export function useConfirm(): (options: ConfirmOptions) => Promise<boolean> {
-  const scope = useContext(ScopeContext);
-  return useCallback(
-    (options: ConfirmOptions) => {
-      if (scope) return scope.confirm(options);
-      const text = [options.title, options.description]
-        .filter((part) => typeof part === "string")
-        .join("\n\n");
-      return Promise.resolve(window.confirm(text));
-    },
-    [scope],
   );
 }
 
@@ -311,22 +237,23 @@ function ConfirmCard({
             {(checked && box?.checkedConfirmLabel) ||
               options.confirmLabel ||
               (destructive ? t("common.delete") : t("common.confirm"))}
-            <span aria-hidden className="ml-1.5 opacity-60">
+            <span aria-hidden className="ms-1">
               ↵
             </span>
           </button>
         </>
       }
     >
+      {options.warning && <WarningLine>{options.warning}</WarningLine>}
       {box && (
         <label
           htmlFor={boxId}
-          className="flex cursor-pointer items-center gap-2 text-sm"
+          className="flex cursor-pointer items-center gap-2 text-normal text-fg"
         >
           <input
             id={boxId}
             type="checkbox"
-            className="size-4"
+            className="size-icon accent-accent"
             checked={checked}
             onChange={(e) => {
               setChecked(e.target.checked);
@@ -356,6 +283,7 @@ export function PanePrompt({
   role = "dialog",
   labelledBy,
   layer = "pane",
+  quiet = false,
   backgroundColor,
   className,
   children,
@@ -376,19 +304,23 @@ export function PanePrompt({
    * with an opaque backdrop, above everything the surface draws.
    */
   layer?: "pane" | "connection";
+  /** Never takes the focus, only says it is there, for one nobody asked for. */
+  quiet?: boolean;
   /** Backdrop color for the connection layer, usually the terminal theme. */
   backgroundColor?: string;
   className?: string;
   children?: React.ReactNode;
 }) {
   const fallbackId = useId();
+  const boxRef = useRef<HTMLDivElement>(null);
+  usePromptFocus(boxRef, open && !quiet);
   if (!open) return null;
   const headingId = titleId ?? fallbackId;
   return (
     <ForeignOccluder
       className={cn(
-        "motion-fade-enter absolute inset-0 flex items-center justify-center overflow-y-auto p-4",
-        layer === "connection" ? "z-500 bg-canvas" : "z-50 bg-background/85",
+        "absolute inset-0 flex items-center justify-center overflow-y-auto p-4",
+        layer === "connection" ? "z-500 bg-content" : "z-50 bg-overlay",
       )}
       style={
         layer === "connection" && backgroundColor
@@ -400,45 +332,54 @@ export function PanePrompt({
       }}
     >
       <div
+        ref={boxRef}
+        tabIndex={-1}
+        onKeyDown={(event) => {
+          keepTabInside(event);
+          if (event.key !== "Escape" || !onCancel || event.defaultPrevented)
+            return;
+          event.preventDefault();
+          event.stopPropagation();
+          onCancel();
+        }}
         role={role}
+        data-area="float"
         aria-modal="true"
         aria-labelledby={labelledBy ?? headingId}
         className={cn(
-          "motion-context-enter my-auto flex w-full max-w-sm flex-col border bg-popover shadow-xl",
-          tone === "destructive" ? "border-destructive/40" : "border-border",
+          "my-auto flex w-dialog max-w-full flex-col rounded-card line-box bg-frame shadow-dialog outline-none",
+          tone === "destructive" && "border-error",
           className,
         )}
       >
-        <div className="flex items-start gap-2.5 px-4 pt-4">
+        <div className="flex items-start gap-2 px-4 pt-4">
           {icon && (
             <span
               className={cn(
-                "mt-0.5 shrink-0",
-                tone === "destructive"
-                  ? "text-destructive"
-                  : "text-accent-brand",
+                "shrink-0 [&_svg]:size-icon",
+                tone === "destructive" ? "text-error" : "text-link",
               )}
             >
               {icon}
             </span>
           )}
           <div className="flex min-w-0 flex-col gap-1">
-            <p
-              id={headingId}
-              className="text-sm font-semibold tracking-tight text-foreground"
-            >
+            <h2 id={headingId} className="text-medium font-strong text-fg">
               {title}
-            </p>
+            </h2>
+            {quiet && (
+              <span role="alert" className="sr-only">
+                {title}
+              </span>
+            )}
             {description && (
-              <div className="text-xs leading-snug text-muted-foreground">
-                {description}
-              </div>
+              <div className="text-normal text-fg-dim">{description}</div>
             )}
           </div>
         </div>
         {children && <div className="px-4 pt-3">{children}</div>}
         {actions && (
-          <div className="flex justify-end gap-2 px-4 py-3">{actions}</div>
+          <div className="flex flex-wrap justify-end gap-2 p-4">{actions}</div>
         )}
         {!actions && <div className="h-4" />}
       </div>
@@ -448,7 +389,7 @@ export function PanePrompt({
 
 /**
  * What used to be a modal: a view that takes over the surface it was opened
- * from, with a Back button. Opened from a sidebar it widens the sidebar.
+ * from, with a Back button.
  */
 export function InlineView({
   open,
@@ -457,13 +398,11 @@ export function InlineView({
   icon,
   status,
   actions,
-  toolbar,
+  header,
   footer,
-  width = true,
   onBeforeClose,
   scroll = true,
   bare = false,
-  stacked = false,
   className,
   children,
 }: {
@@ -473,21 +412,15 @@ export function InlineView({
   icon?: React.ReactNode;
   status?: React.ReactNode;
   actions?: React.ReactNode;
-  toolbar?: React.ReactNode;
+  /** Replaces the Back row, like a form's action row. */
+  header?: React.ReactNode;
   /** Pinned under the body, usually Cancel and Save. */
   footer?: React.ReactNode;
-  /** How far a sidebar widens while this is open. */
-  width?: EditingWidth;
   /** Return false to stay open, for an unsaved changes guard. */
   onBeforeClose?: () => boolean | Promise<boolean>;
   scroll?: boolean;
   /** Draw children edge to edge, for views with their own bands. */
   bare?: boolean;
-  /**
-   * Cards stacked in one column with a line between them and no padding,
-   * like a settings page. For forms built from SectionCards.
-   */
-  stacked?: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -497,9 +430,9 @@ export function InlineView({
 
   useLayoutEffect(() => {
     if (!open || !openView || !closeView) return;
-    openView(id, width);
+    openView(id);
     return () => closeView(id);
-  }, [open, id, width, openView, closeView]);
+  }, [open, id, openView, closeView]);
 
   // The view covers the surface: other plugins' views under it hide.
   const overlay = scope?.overlay;
@@ -513,6 +446,45 @@ export function InlineView({
     if (onBeforeClose && !(await onBeforeClose())) return;
     onOpenChange(false);
   }, [onBeforeClose, onOpenChange]);
+  useBrowserBack(open, () => void requestClose());
+
+  // Focus moves into the view so Escape works at once. It is hidden until
+  // the scope makes it the top view, and a hidden box can't take focus.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const top = !scope || scope.topView === id;
+  useEffect(() => {
+    const root = rootRef.current;
+    if (open && top && root && !root.contains(document.activeElement))
+      root.focus({ preventScroll: true });
+  }, [open, top]);
+  // The page under it never keeps focus, even when a closing menu hands it
+  // back to the button that opened this view.
+  useEffect(() => {
+    const surface = overlay?.parentElement;
+    if (!open || !top || !overlay || !surface) return;
+    // The covered page sits before the overlay; prompts come after it.
+    const covered = (node: Node | null) =>
+      !!node &&
+      !!(
+        overlay.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_PRECEDING
+      );
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onFocusIn = (event: FocusEvent) => {
+      if (!covered(event.target as Node | null)) return;
+      // Wait a tick, so the page's own focus handlers (like a tooltip) run
+      // first and then see the blur.
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (covered(document.activeElement))
+          rootRef.current?.focus({ preventScroll: true });
+      }, 0);
+    };
+    surface.addEventListener("focusin", onFocusIn);
+    return () => {
+      clearTimeout(timer);
+      surface.removeEventListener("focusin", onFocusIn);
+    };
+  }, [open, top, overlay]);
 
   if (!open) return null;
 
@@ -520,9 +492,12 @@ export function InlineView({
   // showing something, so the shell draws that frame over the page.
   const view = (
     <div
+      ref={rootRef}
+      tabIndex={-1}
       data-overlay=""
+      data-slot="sub-page"
       className={cn(
-        "absolute inset-0 flex flex-col",
+        "absolute inset-0 flex flex-col bg-content outline-none",
         scope && scope.topView !== id && "hidden",
       )}
       onKeyDown={(e) => {
@@ -532,41 +507,39 @@ export function InlineView({
         }
       }}
     >
-      <PanelShell
-        leading={<BackButton onClick={() => void requestClose()} />}
-        icon={icon}
-        title={title}
-        status={status}
-        actions={actions}
-        toolbar={toolbar}
-        footer={footer}
-        scroll={scroll}
-      >
-        {bare ? (
-          children
-        ) : stacked ? (
-          <TileColumn className={cn("w-full", className)}>
-            {children}
-          </TileColumn>
-        ) : (
-          <div
-            className={cn(
-              "flex w-full flex-col gap-3 p-3",
-              !scroll && "min-h-0 flex-1",
-              className,
-            )}
-          >
-            {children}
-          </div>
-        )}
-      </PanelShell>
+      {header ?? (
+        <SubPageHeader
+          onBack={() => void requestClose()}
+          icon={icon}
+          title={title}
+          status={status}
+          actions={actions}
+        />
+      )}
+      <Pane edge="top" className="flex min-h-0 flex-1 flex-col">
+        <PanelShell chrome={false} footer={footer} scroll={scroll}>
+          {bare ? (
+            children
+          ) : (
+            <div
+              className={cn(
+                "flex w-full flex-col gap-3 p-3",
+                !scroll && "min-h-0 flex-1",
+                className,
+              )}
+            >
+              {children}
+            </div>
+          )}
+        </PanelShell>
+      </Pane>
     </div>
   );
 
   if (scope?.overlay) return createPortal(view, scope.overlay);
   if (scope) return null;
   return createPortal(
-    <ForeignOccluder className="fixed inset-0 z-50 bg-background">
+    <ForeignOccluder className="fixed inset-0 z-50 bg-content">
       {view}
     </ForeignOccluder>,
     document.body,

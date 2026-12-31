@@ -1,4 +1,4 @@
-import type { SSHHostWithStatus } from "@/main-axios";
+import type { SSHHostWithStatus } from "@/api/types";
 import type { HostFolder } from "@/types/ui-types";
 import { sshHostToHost } from "./HostManagerData";
 
@@ -50,6 +50,7 @@ export function buildHostTree(
           credentialId: meta?.credentialId ?? null,
           sortOrder: meta?.sortOrder ?? null,
           localOnly: !!meta?.localOnly,
+          saved: !!meta,
           children: [],
         };
         folderMap.set(accumulated, folder);

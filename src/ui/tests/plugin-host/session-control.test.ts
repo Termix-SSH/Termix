@@ -1,10 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PluginSummary } from "@/api/plugins-api";
 
-vi.mock("@/auth/StepUpPrompt", () => ({ requestStepUp: vi.fn() }));
+vi.mock("@/auth/step-up", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  requestStepUp: vi.fn(),
+}));
 const axios = vi.hoisted(() => ({ logoutUser: vi.fn(async () => ({})) }));
-vi.mock("@/main-axios", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/main-axios")>()),
+vi.mock("@/api/auth-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/auth-api")>()),
   logoutUser: axios.logoutUser,
 }));
 
@@ -13,10 +16,7 @@ import {
   resetFrameConnections,
 } from "@/plugin-host/frames/frame-connection";
 import { resetSessionControl } from "@/plugin-host/session-control";
-import {
-  resetPluginStore,
-  setPluginSummaries,
-} from "@/plugin-host/plugin-store";
+import { resetPluginStore, setPluginSummaries } from "@/registry/plugin-store";
 import { FRAME_CHANNEL } from "@/plugin-frame/protocol";
 
 const summary = (id: string, capabilities: string[]): PluginSummary =>
