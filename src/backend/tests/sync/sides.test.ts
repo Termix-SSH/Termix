@@ -553,6 +553,24 @@ describe("a host kept on this device only", () => {
     expect(await conflictsOf(laptop)).toMatchObject([{ notes: "only here" }]);
   });
 
+  it("takes back an earlier version from its conflict", async () => {
+    const syncId = await addHost(server);
+    await laptop.sync();
+    await edit(laptop, syncId, { notes: "mine" });
+    await edit(server, syncId, { notes: "theirs" });
+    await laptop.sync();
+    await edit(laptop, syncId, { localOnly: true });
+    const [mine] = await conflictsOf(laptop);
+    await laptop.run(() =>
+      laptop.host.keepMine("hosts", TEST_USER, { ...mine, syncId }),
+    );
+    await laptop.sync();
+    expect(laptop.rows("SELECT notes, local_only FROM ssh_data")).toEqual([
+      { notes: "mine", local_only: 1 },
+    ]);
+    expect(await hostOn(server, syncId)).toBeUndefined();
+  });
+
   it("stays when another device deletes it for good", async () => {
     const syncId = await addHost(server);
     await laptop.sync();

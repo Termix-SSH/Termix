@@ -232,7 +232,7 @@ function middlewareFor(side: Side) {
 export function createHost(
   side: Side,
   serverSide?: () => Side,
-): PluginSyncHost & Pick<SyncHostExtras, "claimData"> {
+): PluginSyncHost & Pick<SyncHostExtras, "claimData" | "keepMine"> {
   const remote = () => side.options.serverUrl!();
   const userKey = (userId?: string) => userId ?? side.activeUser;
   const links = {
@@ -556,6 +556,10 @@ export function createHost(
     },
   };
   void serverSide;
-  return { ...host, claimData: async () => {} } as PluginSyncHost &
-    Pick<SyncHostExtras, "claimData">;
+  return {
+    ...host,
+    claimData: async () => {},
+    keepMine: (type: string, userId: string, wire: SyncRow) =>
+      host.replica.writeRow(type, userId, wire, null),
+  } as PluginSyncHost & Pick<SyncHostExtras, "claimData" | "keepMine">;
 }

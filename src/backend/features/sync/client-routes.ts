@@ -24,7 +24,7 @@ import {
 import { getErrorMessage } from "../../utils/error-message.js";
 
 export function createClientRouter(
-  host: PluginSyncHost & Pick<SyncHostExtras, "claimData">,
+  host: PluginSyncHost & Pick<SyncHostExtras, "claimData" | "keepMine">,
   manager: EngineManager,
   deviceId: () => Promise<string | null>,
   log: {
@@ -528,12 +528,10 @@ export function createClientRouter(
       const entity = host.entities.get(conflict.entityType);
       if (entity && !entity.readOnly) {
         const row = JSON.parse(conflict.localRow) as SyncRow;
-        await host.replica.writeRow(
-          conflict.entityType,
-          userId,
-          { ...row, syncId: conflict.syncId },
-          host.replica.resolvers(userId),
-        );
+        await host.keepMine(conflict.entityType, userId, {
+          ...row,
+          syncId: conflict.syncId,
+        });
       }
     }
     await host.replica.conflicts.delete(userId, conflict.id);

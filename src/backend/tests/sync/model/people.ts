@@ -729,7 +729,7 @@ export class People {
   /** What the Sync page does with a conflict. */
   async settle(desktop: Desktop): Promise<void> {
     await desktop.run(async () => {
-      const { conflicts, writeRow, resolvers, loadRow } = desktop.host.replica;
+      const { conflicts, resolvers, loadRow } = desktop.host.replica;
       const all = await conflicts.list(TEST_USER);
       if (all.length === 0) return;
       const conflict = this.rng.pick(all);
@@ -747,14 +747,16 @@ export class People {
         find,
       );
       if (mine) {
-        this.forget(live?.wire, row);
-        this.forgetTrashOf(conflict.syncId, row);
-        await writeRow(
-          conflict.entityType,
-          TEST_USER,
-          { ...row, syncId: conflict.syncId },
-          find,
+        const [onlyHere] = desktop.rows(
+          "SELECT * FROM ssh_data WHERE sync_id = ? AND local_only = 1",
+          conflict.syncId,
         );
+        this.forget(live?.wire ?? (onlyHere && this.plain(onlyHere)), row);
+        this.forgetTrashOf(conflict.syncId, row);
+        await desktop.host.keepMine(conflict.entityType, TEST_USER, {
+          ...row,
+          syncId: conflict.syncId,
+        });
       } else {
         this.forget(row, live?.wire);
       }

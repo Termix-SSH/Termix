@@ -338,12 +338,34 @@ async function keepRevived(
   }
 }
 
+/** Writes a row, and keeps what it takes the place of when that says more. */
+async function putRow(
+  entity: RegisteredSyncEntity,
+  userId: string,
+  wire: SyncRow,
+  resolvers: Resolvers,
+): Promise<void> {
+  const { replaced, revived } = await writeWireRow(
+    entity,
+    userId,
+    wire,
+    resolvers,
+  );
+  if (replaced && losesOurs(entity, replaced, wire, "first")) {
+    await saveConflict(userId, entity.type, String(wire.syncId), replaced, 0);
+  }
+  if (revived) await keepRevived(entity, userId, revived, wire);
+  await noteKept(entity, userId, wire);
+}
+
 /** What only the built in sync feature uses, next to the published host. */
 export interface SyncHostExtras {
   trash: SyncTrash;
   restoredTo: typeof restoredTo;
   relink: typeof relink;
   claimData: typeof claimData;
+  /** Puts this device's version back, also of a host kept on it only. */
+  keepMine: (type: string, userId: string, wire: SyncRow) => Promise<void>;
   /** Whether the server's row takes away something this device's one says. */
   losesOurs: (
     type: string,
@@ -404,6 +426,15 @@ export function createSyncHost(): PluginSyncHost & SyncHostExtras {
     restoredTo,
     relink,
     claimData,
+    keepMine: async (type, userId, wire) => {
+      const entity = entityOf(type);
+      const syncId = String(wire.syncId);
+      await putRow(entity, userId, wire, createResolvers(userId));
+      // It is all here, and nothing of it goes to the server.
+      if (await staysHere(entity, userId, syncId)) {
+        await setKept(userId, type, syncId, null);
+      }
+    },
     losesOurs: (type, ours, theirs, meeting) =>
       losesOurs(entityOf(type), ours, theirs, meeting),
     mergeAfterUpdate: (type, ours, theirs, record) =>
@@ -437,17 +468,7 @@ export function createSyncHost(): PluginSyncHost & SyncHostExtras {
         if (await staysHere(entity, userId, String(wire.syncId))) {
           return setKept(userId, type, String(wire.syncId), null);
         }
-        const { replaced, revived } = await writeWireRow(
-          entity,
-          userId,
-          wire,
-          resolvers as Resolvers,
-        );
-        if (replaced && losesOurs(entity, replaced, wire, "first")) {
-          await saveConflict(userId, type, String(wire.syncId), replaced, 0);
-        }
-        if (revived) await keepRevived(entity, userId, revived, wire);
-        await noteKept(entity, userId, wire);
+        await putRow(entity, userId, wire, resolvers as Resolvers);
       },
       deleteRow: async (type, userId, syncId) => {
         const entity = entityOf(type);

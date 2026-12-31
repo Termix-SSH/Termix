@@ -252,6 +252,10 @@ export async function openSides(seed: number): Promise<Sides> {
   const open = (copy: Buffer) => {
     const sqlite = new Database(copy);
     sqlite.exec("PRAGMA foreign_keys = ON");
+    // SQLite reads the real clock on its own, and no two runs would be alike.
+    sqlite.function("current_timestamp", () =>
+      new Date().toISOString().slice(0, 19).replace("T", " "),
+    );
     return { sqlite, db: drizzle({ client: sqlite }) };
   };
   const makeSide = (name: string, desktop: boolean, copy: Buffer): Side => {
