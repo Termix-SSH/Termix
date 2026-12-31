@@ -70,8 +70,11 @@ async function indexFrames(
     }
     return buffer.subarray(at - bufferAt, at - bufferAt + count);
   };
-  const magic = await bytes(0, MAGIC.length);
-  if (!magic?.equals(MAGIC)) throw new Error("Not an encrypted recording");
+  // A crash right at the start leaves only part of the magic.
+  const head = Math.min(MAGIC.length, fileSize);
+  if (!(await bytes(0, head))?.equals(MAGIC.subarray(0, head))) {
+    throw new Error("Not an encrypted recording");
+  }
 
   const index: FrameIndex = { frames: [], size: 0 };
   let at = MAGIC.length;

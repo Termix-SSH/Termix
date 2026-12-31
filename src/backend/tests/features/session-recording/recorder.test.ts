@@ -27,6 +27,8 @@ const { createRecorder, setRunningRecorder, startRecording, unwrapKey } =
   await import("../../../features/session-recording/recorder.js");
 const { openPlain } =
   await import("../../../features/session-recording/crypto.js");
+const { castToText } =
+  await import("../../../features/session-recording/text.js");
 
 type Recorder = ReturnType<typeof createRecorder>;
 type Repository = ReturnType<typeof createRepository>;
@@ -244,6 +246,41 @@ describe("when Termix stops", () => {
     expect(saved.endedAt).not.toBeNull();
     expect(saved.sizeBytes).toBeGreaterThan(0);
     expect(await read(live.id)).toBe("before the crash");
+    await live.finish();
+  });
+
+  it("plays up to where a killed server stopped writing", async () => {
+    const live = await recorder.open(SSH, () => {});
+    const line = (at: number, text: string) =>
+      `${JSON.stringify([at, "o", `${text}\r\n`])}\n`;
+    live.write(line(1, "kept"));
+    await live.settled();
+    const file = (await row(live.id)).recordingPath!;
+    const whole = fs.statSync(file).size;
+    live.write(line(2, "half written"));
+    await live.settled();
+    // What a kill in the middle of a write leaves.
+    fs.truncateSync(file, whole + 30);
+
+    await createRecorder({ log, repository }).recover();
+
+    const { recordingPath, wrappedKey } = await row(live.id);
+    const plain = await openPlain(recordingPath!, await unwrapKey(wrappedKey));
+    let text = "";
+    for await (const piece of castToText(plain.read(), null)) text += piece;
+    expect(text).toBe("kept\n");
+    await live.finish();
+  });
+
+  it("reads one that was killed before anything was in it", async () => {
+    const live = await recorder.open(SSH, () => {});
+    const file = (await row(live.id)).recordingPath!;
+    for (const size of [3, 0]) {
+      fs.truncateSync(file, size);
+      expect(await read(live.id)).toBe("");
+    }
+    fs.writeFileSync(file, "no");
+    await expect(read(live.id)).rejects.toThrow("Not an encrypted recording");
     await live.finish();
   });
 
