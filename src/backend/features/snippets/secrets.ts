@@ -59,6 +59,19 @@ export function createSecretStore(
 
     findByName,
 
+    /** Every value of the user's that can be read. */
+    async values(userId: string): Promise<string[]> {
+      const rows = await ctx.db
+        .client()
+        .select({ value: table.value })
+        .from(table)
+        .where(eq(table.userId, userId));
+      const values = await Promise.all(
+        rows.map((row) => ctx.secrets.unseal(row.value)),
+      );
+      return values.filter((value) => value !== null);
+    },
+
     async create(
       userId: string,
       input: { name: string; value: string; description?: string | null },

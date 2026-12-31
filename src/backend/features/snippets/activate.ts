@@ -24,6 +24,7 @@ import {
 import { forgetWhoItWas } from "../shared/forget-account.js";
 import { registerOperations } from "./operations.js";
 import { registerSnippetRoutes } from "./routes.js";
+import { containsValue, setSecretGuard } from "./secret-guard.js";
 import {
   createSecretStore,
   registerSecretRoutes,
@@ -92,6 +93,10 @@ export async function activate(ctx: FeatureContext) {
   const accessTable = ctx.db.define<SnippetAccessRow>(snippetAccess);
   const secretsTable = ctx.db.define<SnippetSecretRow>(snippetSecrets);
   const secretStore = createSecretStore(ctx, secretsTable);
+  setSecretGuard(async (userId, text) =>
+    containsValue(text, await secretStore.values(userId)),
+  );
+  ctx.disposables.add(() => setSecretGuard(null), "secret guard");
 
   const history = createSnippetHistory(
     ctx,

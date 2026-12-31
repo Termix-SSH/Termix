@@ -3,6 +3,7 @@ import type { TerminalRouteDeps } from "./route-deps.js";
 import { type RequestHandler, type Router } from "express";
 import { historySkipReason } from "../../../types/command-secrets.js";
 import { ADMIN_KEYS, HOST_KEYS, USER_KEYS } from "./settings.js";
+import { holdsSecret } from "../snippets/secret-guard.js";
 
 export function registerHistoryRoutes(
   router: Router,
@@ -14,7 +15,7 @@ export function registerHistoryRoutes(
    * /plugin-api/ssh-terminal/command-history:
    *   post:
    *     summary: Save command to history
-   *     description: Saves a command to the caller's history for a host. A line that starts with a space, a line that looks like it carries a secret, and anything while command history is off globally, for the host or paused by the caller, is acknowledged with saved false but not stored.
+   *     description: Saves a command to the caller's history for a host. A line that starts with a space, a line that looks like it carries a secret or holds one of the caller's saved snippet secrets, and anything while command history is off globally, for the host or paused by the caller, is acknowledged with saved false but not stored.
    *     tags:
    *       - Terminal
    *     requestBody:
@@ -83,6 +84,10 @@ export function registerHistoryRoutes(
     }
 
     try {
+      // A snippet typed it with a saved secret filled in.
+      if (await holdsSecret(userId, trimmedCommand)) {
+        return res.status(201).json(skipped);
+      }
       const access = await ctx.hosts.checkAccess(hostIdNum, "connect");
       if (!access.hasAccess) {
         return res.status(404).json({ error: "Host not found" });

@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { startServer, type TestServer } from "./helpers";
+import {
+  containsValue,
+  setSecretGuard,
+} from "../../../features/snippets/secret-guard.js";
 
 let server: TestServer | null = null;
 
@@ -66,6 +70,32 @@ const search = async (s: TestServer, query = "") => {
 };
 
 describe("saving", () => {
+  afterEach(() => setSecretGuard(null));
+
+  it("keeps a line with a saved snippet secret in it out", async () => {
+    server = await startServer({ hosts: [host(1)] });
+    setSecretGuard(async (_user, text) =>
+      containsValue(text, [
+        "Zq81-made-up",
+        "pässword-made-up",
+        "a b\nKEYLINE-ONE",
+      ]),
+    );
+    const save = async (command: string) =>
+      (
+        await server!.request("POST", "/command-history", {
+          body: { hostId: 1, command },
+        })
+      ).body.saved;
+
+    expect(await save("deploy Zq81-made-up now")).toBe(false);
+    // The terminal keeps only the plain letters of a line.
+    expect(await save("deploy pssword-made-up")).toBe(false);
+    expect(await save("echo KEYLINE-ONE")).toBe(false);
+    expect(await save("deploy now")).toBe(true);
+    expect(left(server)).toEqual(["deploy now"]);
+  });
+
   it("keeps ordinary lines and skips spaces and secrets, and says so", async () => {
     server = await startServer({ hosts: [host(1)] });
     const save = async (command: string) =>
