@@ -653,6 +653,45 @@ export function validateOperations(
   }
 }
 
+interface KnownParts {
+  actions: ReadonlyMap<string, OperationAction>;
+  resources: ReadonlySet<string>;
+  /** Reports an id that is not a declared read action. */
+  readAction: (id: string, where: string) => void;
+  hasPermission: (name: string) => boolean;
+}
+
+function checkActionReferences(
+  action: OperationAction,
+  known: KnownParts,
+  errors: string[],
+): void {
+  const at = `contributes.operations.actions["${action.id}"]`;
+  if (!known.hasPermission(action.permission)) {
+    errors.push(
+      `${at}.permission "${action.permission}" is not declared in contributes.permissions`,
+    );
+  }
+  if (action.resource && !known.resources.has(action.resource)) {
+    errors.push(`${at}.resource "${action.resource}" is not declared`);
+  }
+  if (action.check) known.readAction(action.check, `${at}.check`);
+  if (action.undo && !known.actions.has(action.undo)) {
+    errors.push(`${at}.undo "${action.undo}" is not a declared action`);
+  }
+  for (const field of action.inputs ?? []) {
+    if (field.optionsFrom) {
+      known.readAction(
+        field.optionsFrom,
+        `${at} input "${field.key}" optionsFrom`,
+      );
+    }
+    if (field.resource && !known.resources.has(field.resource)) {
+      errors.push(`${at} input "${field.key}" names an unknown resource`);
+    }
+  }
+}
+
 /**
  * The cross-field rules: every id one declaration names must exist in this
  * plugin, or a surface would offer a button that goes nowhere.
@@ -692,29 +731,10 @@ export function checkOperationReferences(
       errors.push(`${where} "${id}" must be a read action`);
     }
   };
+  const known = { actions, resources, readAction, hasPermission };
 
   for (const action of actions.values()) {
-    const at = `${root}.actions["${action.id}"]`;
-    if (!hasPermission(action.permission)) {
-      errors.push(
-        `${at}.permission "${action.permission}" is not declared in contributes.permissions`,
-      );
-    }
-    if (action.resource && !resources.has(action.resource)) {
-      errors.push(`${at}.resource "${action.resource}" is not declared`);
-    }
-    if (action.check) readAction(action.check, `${at}.check`);
-    if (action.undo && !actions.has(action.undo)) {
-      errors.push(`${at}.undo "${action.undo}" is not a declared action`);
-    }
-    for (const field of action.inputs ?? []) {
-      if (field.optionsFrom) {
-        readAction(field.optionsFrom, `${at} input "${field.key}" optionsFrom`);
-      }
-      if (field.resource && !resources.has(field.resource)) {
-        errors.push(`${at} input "${field.key}" names an unknown resource`);
-      }
-    }
+    checkActionReferences(action, known, errors);
   }
   for (const resource of operations.resources ?? []) {
     readAction(resource.list, `${root}.resources["${resource.id}"].list`);
@@ -786,6 +806,52 @@ function isEmpty(value: unknown): boolean {
   return value === undefined || value === null || value === "";
 }
 
+/** What is wrong with a value, if anything. */
+function fieldProblem(
+  field: OperationField,
+  settingsField: PluginSettingsField,
+  value: unknown,
+): string | null {
+  // A list known only at run time is checked by the handler.
+  if (field.optionsFrom && field.type === "select") {
+    return typeof value === "string" ? null : `"${field.key}" must be a string`;
+  }
+  if (field.optionsFrom && field.type === "multiselect") {
+    return Array.isArray(value) ? null : `"${field.key}" must be an array`;
+  }
+  return validateSettingValue(settingsField, value);
+}
+
+/** One filled input as the type its field declares, or what is wrong with it. */
+function readField(
+  field: OperationField,
+  raw: unknown,
+): { value: unknown } | { problem: string } {
+  const settingsField = asSettingsField(field);
+  let value = coerceSettingValue(settingsField, raw);
+
+  if (field.type === "secret" && typeof value !== "string") {
+    return { problem: `"${field.key}" must be a string` };
+  }
+  if (field.type === "json" && typeof value === "string") {
+    try {
+      value = JSON.parse(value);
+    } catch {
+      return { problem: `"${field.key}" must be valid JSON` };
+    }
+  }
+  const problem = fieldProblem(field, settingsField, value);
+  if (problem) return { problem };
+  if (
+    field.pattern &&
+    typeof value === "string" &&
+    !new RegExp(`^(?:${field.pattern})$`).test(value)
+  ) {
+    return { problem: `"${field.key}" has the wrong format` };
+  }
+  return { value };
+}
+
 export interface OperationInputResult {
   values: Record<string, unknown>;
   errors: string[];
@@ -816,7 +882,7 @@ export function parseOperationInput(
   for (const field of list) {
     if (field.requires && input[field.requires] !== true) continue;
 
-    let value = input[field.key];
+    const value = input[field.key];
     if (isEmpty(value)) {
       if (field.default !== undefined) {
         values[field.key] = field.default;
@@ -826,49 +892,9 @@ export function parseOperationInput(
       continue;
     }
 
-    const settingsField = asSettingsField(field);
-    value = coerceSettingValue(settingsField, value);
-
-    if (field.type === "secret" && typeof value !== "string") {
-      errors.push(`"${field.key}" must be a string`);
-      continue;
-    }
-    if (field.type === "json" && typeof value === "string") {
-      try {
-        value = JSON.parse(value);
-      } catch {
-        errors.push(`"${field.key}" must be valid JSON`);
-        continue;
-      }
-    }
-
-    // A list known only at run time is checked by the handler.
-    const skipChoices =
-      field.optionsFrom &&
-      (field.type === "select" || field.type === "multiselect");
-    const problem = skipChoices
-      ? field.type === "select"
-        ? typeof value === "string"
-          ? null
-          : `"${field.key}" must be a string`
-        : Array.isArray(value)
-          ? null
-          : `"${field.key}" must be an array`
-      : validateSettingValue(settingsField, value);
-    if (problem) {
-      errors.push(problem);
-      continue;
-    }
-
-    if (
-      field.pattern &&
-      typeof value === "string" &&
-      !new RegExp(`^(?:${field.pattern})$`).test(value)
-    ) {
-      errors.push(`"${field.key}" has the wrong format`);
-      continue;
-    }
-    values[field.key] = value;
+    const read = readField(field, value);
+    if ("problem" in read) errors.push(read.problem);
+    else values[field.key] = read.value;
   }
 
   return { values, errors };

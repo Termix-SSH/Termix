@@ -95,6 +95,93 @@ export function coerceListValue(value: unknown): unknown {
     .filter((entry) => entry !== "");
 }
 
+function numberProblem(
+  field: PluginSettingsField,
+  value: unknown,
+): string | null {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    return `"${field.key}" must be a number`;
+  }
+  if (field.min !== undefined && value < field.min) {
+    return `"${field.key}" must be at least ${field.min}`;
+  }
+  if (field.max !== undefined && value > field.max) {
+    return `"${field.key}" must be at most ${field.max}`;
+  }
+  return null;
+}
+
+function selectProblem(
+  field: PluginSettingsField,
+  value: unknown,
+): string | null {
+  if (typeof value !== "string") {
+    return `"${field.key}" must be a string`;
+  }
+  const allowed = (field.options ?? []).map((option) => option.value);
+  return allowed.includes(value)
+    ? null
+    : `"${field.key}" must be one of: ${allowed.join(", ")}`;
+}
+
+function multiselectProblem(
+  field: PluginSettingsField,
+  value: unknown,
+): string | null {
+  if (!Array.isArray(value)) {
+    return `"${field.key}" must be an array`;
+  }
+  const allowed = (field.options ?? []).map((option) => option.value);
+  for (const entry of value) {
+    if (typeof entry !== "string" || !allowed.includes(entry)) {
+      return `"${field.key}" may only contain: ${allowed.join(", ")}`;
+    }
+  }
+  return null;
+}
+
+function listProblem(
+  field: PluginSettingsField,
+  value: unknown,
+): string | null {
+  if (!Array.isArray(value)) {
+    return `"${field.key}" must be a list of strings`;
+  }
+  if (field.maxItems !== undefined && value.length > field.maxItems) {
+    return `"${field.key}" may hold at most ${field.maxItems} entries`;
+  }
+  for (const [index, entry] of value.entries()) {
+    if (typeof entry !== "string") {
+      return `"${field.key}" entry ${index + 1} must be a string`;
+    }
+    if (/[\r\n]/.test(entry)) {
+      return `"${field.key}" entry ${index + 1} must be one line`;
+    }
+  }
+  return null;
+}
+
+function jsonProblem(
+  field: PluginSettingsField,
+  value: unknown,
+): string | null {
+  if (typeof value === "string") {
+    try {
+      JSON.parse(value);
+      return null;
+    } catch {
+      return `"${field.key}" must be valid JSON`;
+    }
+  }
+  // Already-parsed JSON is fine as long as it survives a round trip.
+  try {
+    JSON.stringify(value);
+    return null;
+  } catch {
+    return `"${field.key}" must be valid JSON`;
+  }
+}
+
 /**
  * Returns an error message, or null when the value is acceptable.
  *
@@ -114,77 +201,20 @@ export function validateSettingValue(
         ? null
         : `"${field.key}" must be true or false`;
 
-    case "number": {
-      if (typeof value !== "number" || !Number.isFinite(value)) {
-        return `"${field.key}" must be a number`;
-      }
-      if (field.min !== undefined && value < field.min) {
-        return `"${field.key}" must be at least ${field.min}`;
-      }
-      if (field.max !== undefined && value > field.max) {
-        return `"${field.key}" must be at most ${field.max}`;
-      }
-      return null;
-    }
+    case "number":
+      return numberProblem(field, value);
 
-    case "select": {
-      if (typeof value !== "string") {
-        return `"${field.key}" must be a string`;
-      }
-      const allowed = (field.options ?? []).map((option) => option.value);
-      return allowed.includes(value)
-        ? null
-        : `"${field.key}" must be one of: ${allowed.join(", ")}`;
-    }
+    case "select":
+      return selectProblem(field, value);
 
-    case "multiselect": {
-      if (!Array.isArray(value)) {
-        return `"${field.key}" must be an array`;
-      }
-      const allowed = (field.options ?? []).map((option) => option.value);
-      for (const entry of value) {
-        if (typeof entry !== "string" || !allowed.includes(entry)) {
-          return `"${field.key}" may only contain: ${allowed.join(", ")}`;
-        }
-      }
-      return null;
-    }
+    case "multiselect":
+      return multiselectProblem(field, value);
 
-    case "list": {
-      if (!Array.isArray(value)) {
-        return `"${field.key}" must be a list of strings`;
-      }
-      if (field.maxItems !== undefined && value.length > field.maxItems) {
-        return `"${field.key}" may hold at most ${field.maxItems} entries`;
-      }
-      for (const [index, entry] of value.entries()) {
-        if (typeof entry !== "string") {
-          return `"${field.key}" entry ${index + 1} must be a string`;
-        }
-        if (/[\r\n]/.test(entry)) {
-          return `"${field.key}" entry ${index + 1} must be one line`;
-        }
-      }
-      return null;
-    }
+    case "list":
+      return listProblem(field, value);
 
-    case "json": {
-      if (typeof value === "string") {
-        try {
-          JSON.parse(value);
-          return null;
-        } catch {
-          return `"${field.key}" must be valid JSON`;
-        }
-      }
-      // Already-parsed JSON is fine as long as it survives a round trip.
-      try {
-        JSON.stringify(value);
-        return null;
-      } catch {
-        return `"${field.key}" must be valid JSON`;
-      }
-    }
+    case "json":
+      return jsonProblem(field, value);
 
     case "secret":
       // A redacted echo is a no-op rather than a value, handled by the caller.

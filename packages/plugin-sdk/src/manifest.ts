@@ -49,6 +49,9 @@ export {
  */
 export const PLUGIN_API_VERSION = "2.9.0";
 
+/** @deprecated Termix 27.1.0 runs no API 1 plugins. Kept so old imports still build. */
+export const LEGACY_PLUGIN_API_VERSION = "1.17.0";
+
 /**
  * Data slots in core and the official plugins. A component in one of these
  * gets a warning from validate: give `kind: "data"` and `useValue` instead.
@@ -899,6 +902,47 @@ export function validateManifest(manifest: unknown): string[] {
     if (!(field in m)) errors.push(`Missing required field: "${field}"`);
   }
 
+  validateIdentity(m, errors);
+  validateFeatures(m.features, errors);
+  validateEnv(m.env, errors);
+  for (const field of ["backend", "frontend", "locales"] as const) {
+    if (field in m && requireString(m[field], field, errors)) {
+      requireRelativePath(m[field] as string, field, errors);
+    }
+  }
+
+  validateAuthor(m.author, errors);
+  validateEngine(m.engine, errors);
+  validateCategory(m.category, errors);
+  validateCapabilities(m.capabilities, errors);
+  validatePlatforms(m.platforms, errors);
+  validateNativeDependencies(m.nativeDependencies, errors);
+  validateWhereItRuns(m, errors);
+  validateSandbox(m.sandbox, errors);
+  validateDependencyMap(m.dependencies, "dependencies", errors);
+  validateDependencyMap(m.optionalDependencies, "optionalDependencies", errors);
+  validateProvides(m.provides, errors);
+  validateRequires(m.requires, errors);
+  validateProvidesSecret(m.providesSecret, errors);
+  validateRequiresSecret(m.requiresSecret, errors);
+  validateContributes(
+    m.contributes,
+    typeof m.id === "string" ? m.id : undefined,
+    errors,
+  );
+  if (isPlainObject(m.contributes)) {
+    validateMobile(
+      m.contributes,
+      typeof m.frontend === "string" ? m.frontend : DEFAULT_FRONTEND_ENTRY,
+      errors,
+    );
+  }
+
+  return errors;
+}
+
+/** The fields a person reads: what it is called, says about itself and links to. */
+function validateIdentity(m: Record<string, unknown>, errors: string[]): void {
   if ("id" in m) {
     if (typeof m.id !== "string" || !ID_PATTERN.test(m.id)) {
       errors.push(
@@ -928,25 +972,17 @@ export function validateManifest(manifest: unknown): string[] {
       `Field "video" must be a YouTube link such as https://www.youtube.com/watch?v=..., got: ${JSON.stringify(m.video)}`,
     );
   }
-  validateFeatures(m.features, errors);
   if ("docs" in m && pluginDocsUrl(m.docs) === null) {
     errors.push(
       `Field "docs" must be an https URL, got: ${JSON.stringify(m.docs)}`,
     );
   }
-  validateEnv(m.env, errors);
-  for (const field of ["backend", "frontend", "locales"] as const) {
-    if (field in m && requireString(m[field], field, errors)) {
-      requireRelativePath(m[field] as string, field, errors);
-    }
-  }
+}
 
-  validateAuthor(m.author, errors);
-  validateEngine(m.engine, errors);
-  validateCategory(m.category, errors);
-  validateCapabilities(m.capabilities, errors);
-  validatePlatforms(m.platforms, errors);
-  validateNativeDependencies(m.nativeDependencies, errors);
+function validateWhereItRuns(
+  m: Record<string, unknown>,
+  errors: string[],
+): void {
   if (
     m.desktop !== undefined &&
     !PLUGIN_DESKTOP_MODES.includes(m.desktop as PluginDesktopMode)
@@ -970,27 +1006,6 @@ export function validateManifest(manifest: unknown): string[] {
   ) {
     errors.push(`A "desktop" runtime plugin must use desktop "local"`);
   }
-  validateSandbox(m.sandbox, errors);
-  validateDependencyMap(m.dependencies, "dependencies", errors);
-  validateDependencyMap(m.optionalDependencies, "optionalDependencies", errors);
-  validateProvides(m.provides, errors);
-  validateRequires(m.requires, errors);
-  validateProvidesSecret(m.providesSecret, errors);
-  validateRequiresSecret(m.requiresSecret, errors);
-  validateContributes(
-    m.contributes,
-    typeof m.id === "string" ? m.id : undefined,
-    errors,
-  );
-  if (isPlainObject(m.contributes)) {
-    validateMobile(
-      m.contributes,
-      typeof m.frontend === "string" ? m.frontend : DEFAULT_FRONTEND_ENTRY,
-      errors,
-    );
-  }
-
-  return errors;
 }
 
 const SANDBOX_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
@@ -1081,6 +1096,64 @@ function folderOf(file: string): string {
   return parts.slice(0, -1).join("/");
 }
 
+function validateMobileEntry(
+  entry: unknown,
+  where: string,
+  frontend: string,
+  errors: string[],
+): void {
+  if (entry === undefined || !requireString(entry, where, errors)) return;
+  const before = errors.length;
+  requireRelativePath(entry, where, errors);
+  if (!entry.endsWith(".js")) {
+    errors.push(`${where} must be a .js file`);
+  } else if (
+    errors.length === before &&
+    folderOf(entry) !== folderOf(frontend)
+  ) {
+    // Core only serves the folder the frontend bundle sits in.
+    errors.push(
+      `${where} must sit in the same folder as the frontend bundle (${frontend})`,
+    );
+  }
+}
+
+/** A filled list with no entry twice. `problem` says what is wrong with one. */
+function validateDistinct(
+  list: unknown,
+  where: string,
+  problem: (entry: unknown) => string | null,
+  errors: string[],
+): void {
+  if (list === undefined) return;
+  if (!Array.isArray(list) || list.length === 0) {
+    errors.push(`${where} must be a non-empty array`);
+    return;
+  }
+  const seen = new Set<unknown>();
+  for (const entry of list) {
+    const wrong = problem(entry);
+    if (wrong) errors.push(`${where} entries ${wrong}`);
+    else if (seen.has(entry)) {
+      errors.push(`${where} duplicates "${String(entry)}"`);
+    }
+    seen.add(entry);
+  }
+}
+
+/** Ids of the views a phone can show. */
+function viewIds(contributes: Record<string, unknown>): Set<unknown> {
+  const ids = new Set<unknown>();
+  for (const field of ["tabs", "panels", "dashboardCards"]) {
+    const list = contributes[field];
+    if (!Array.isArray(list)) continue;
+    for (const view of list) {
+      if (isPlainObject(view) && typeof view.id === "string") ids.add(view.id);
+    }
+  }
+  return ids;
+}
+
 function validateMobile(
   contributes: Record<string, unknown>,
   frontend: string,
@@ -1113,72 +1186,26 @@ function validateMobile(
     errors.push(`${where}.feature is only for mode "native"`);
   }
 
-  if (
-    mobile.entry !== undefined &&
-    requireString(mobile.entry, `${where}.entry`, errors)
-  ) {
-    const before = errors.length;
-    requireRelativePath(mobile.entry, `${where}.entry`, errors);
-    if (!mobile.entry.endsWith(".js")) {
-      errors.push(`${where}.entry must be a .js file`);
-    } else if (
-      errors.length === before &&
-      folderOf(mobile.entry) !== folderOf(frontend)
-    ) {
-      // Core only serves the folder the frontend bundle sits in.
-      errors.push(
-        `${where}.entry must sit in the same folder as the frontend bundle (${frontend})`,
-      );
-    }
-  }
-
-  if (mobile.sizes !== undefined) {
-    const sizes = mobile.sizes;
-    if (!Array.isArray(sizes) || sizes.length === 0) {
-      errors.push(`${where}.sizes must be a non-empty array`);
-    } else {
-      const seen = new Set<unknown>();
-      for (const size of sizes) {
-        if (!(MOBILE_SIZES as readonly unknown[]).includes(size)) {
-          errors.push(
-            `${where}.sizes entries must be one of: ${MOBILE_SIZES.join(", ")}`,
-          );
-        } else if (seen.has(size)) {
-          errors.push(`${where}.sizes duplicates "${String(size)}"`);
-        }
-        seen.add(size);
-      }
-    }
-  }
-
-  if (mobile.views !== undefined) {
-    const views = mobile.views;
-    if (!Array.isArray(views) || views.length === 0) {
-      errors.push(`${where}.views must be a non-empty array`);
-    } else {
-      const declared = new Set<string>();
-      for (const field of ["tabs", "panels", "dashboardCards"]) {
-        const list = contributes[field];
-        if (!Array.isArray(list)) continue;
-        for (const view of list) {
-          if (isPlainObject(view) && typeof view.id === "string") {
-            declared.add(view.id);
-          }
-        }
-      }
-      const seen = new Set<unknown>();
-      for (const view of views) {
-        if (typeof view !== "string" || !declared.has(view)) {
-          errors.push(
-            `${where}.views entries must be ids from contributes.tabs, panels or dashboardCards, got: ${JSON.stringify(view)}`,
-          );
-        } else if (seen.has(view)) {
-          errors.push(`${where}.views duplicates "${view}"`);
-        }
-        seen.add(view);
-      }
-    }
-  }
+  validateMobileEntry(mobile.entry, `${where}.entry`, frontend, errors);
+  validateDistinct(
+    mobile.sizes,
+    `${where}.sizes`,
+    (size) =>
+      (MOBILE_SIZES as readonly unknown[]).includes(size)
+        ? null
+        : `must be one of: ${MOBILE_SIZES.join(", ")}`,
+    errors,
+  );
+  const declared = viewIds(contributes);
+  validateDistinct(
+    mobile.views,
+    `${where}.views`,
+    (view) =>
+      declared.has(view)
+        ? null
+        : `must be ids from contributes.tabs, panels or dashboardCards, got: ${JSON.stringify(view)}`,
+    errors,
+  );
 
   if (
     mobile.feature !== undefined &&
@@ -2279,6 +2306,73 @@ function validateSettings(settings: unknown, errors: string[]): void {
  * host scope's enableKey, because a field pointing at a key that does not
  * exist would simply never render.
  */
+function validateNumberLimits(
+  raw: Record<string, unknown>,
+  at: string,
+  errors: string[],
+): void {
+  for (const bound of ["min", "max"] as const) {
+    if (bound in raw && typeof raw[bound] !== "number") {
+      errors.push(`${at}.${bound} must be a number`);
+    }
+  }
+  if (
+    typeof raw.min === "number" &&
+    typeof raw.max === "number" &&
+    raw.min > raw.max
+  ) {
+    errors.push(`${at}.min must not be greater than ${at}.max`);
+  }
+}
+
+function validateListLimits(
+  raw: Record<string, unknown>,
+  at: string,
+  errors: string[],
+): void {
+  if ("addLabelKey" in raw) {
+    requireString(raw.addLabelKey, `${at}.addLabelKey`, errors);
+  }
+  if (
+    "maxItems" in raw &&
+    (!Number.isInteger(raw.maxItems) || (raw.maxItems as number) < 1)
+  ) {
+    errors.push(`${at}.maxItems must be a positive integer`);
+  }
+  if (
+    "default" in raw &&
+    (!Array.isArray(raw.default) ||
+      raw.default.some((entry) => typeof entry !== "string"))
+  ) {
+    errors.push(`${at}.default must be an array of strings`);
+  }
+}
+
+/** What only one kind of field may say: its options, bounds or list limits. */
+function validateFieldLimits(
+  raw: Record<string, unknown>,
+  at: string,
+  errors: string[],
+): void {
+  if (raw.type === "select" || raw.type === "multiselect") {
+    validateSettingsOptions(raw.options, at, errors);
+  } else if ("options" in raw) {
+    errors.push(`${at}.options is only valid for select and multiselect`);
+  }
+
+  if (raw.type === "number") validateNumberLimits(raw, at, errors);
+  else if ("min" in raw || "max" in raw) {
+    errors.push(`${at}.min and ${at}.max are only valid for number fields`);
+  }
+
+  if (raw.type === "list") validateListLimits(raw, at, errors);
+  else if ("addLabelKey" in raw || "maxItems" in raw) {
+    errors.push(
+      `${at}.addLabelKey and ${at}.maxItems are only valid for list fields`,
+    );
+  }
+}
+
 function validateSettingsFields(
   fields: unknown[],
   where: string,
@@ -2342,51 +2436,7 @@ function validateSettingsFields(
       errors.push(`${at}.hidden must be a boolean`);
     }
 
-    if (raw.type === "select" || raw.type === "multiselect") {
-      validateSettingsOptions(raw.options, at, errors);
-    } else if ("options" in raw) {
-      errors.push(`${at}.options is only valid for select and multiselect`);
-    }
-
-    if (raw.type === "number") {
-      for (const bound of ["min", "max"] as const) {
-        if (bound in raw && typeof raw[bound] !== "number") {
-          errors.push(`${at}.${bound} must be a number`);
-        }
-      }
-      if (
-        typeof raw.min === "number" &&
-        typeof raw.max === "number" &&
-        raw.min > raw.max
-      ) {
-        errors.push(`${at}.min must not be greater than ${at}.max`);
-      }
-    } else if ("min" in raw || "max" in raw) {
-      errors.push(`${at}.min and ${at}.max are only valid for number fields`);
-    }
-
-    if (raw.type === "list") {
-      if ("addLabelKey" in raw) {
-        requireString(raw.addLabelKey, `${at}.addLabelKey`, errors);
-      }
-      if (
-        "maxItems" in raw &&
-        (!Number.isInteger(raw.maxItems) || (raw.maxItems as number) < 1)
-      ) {
-        errors.push(`${at}.maxItems must be a positive integer`);
-      }
-      if (
-        "default" in raw &&
-        (!Array.isArray(raw.default) ||
-          raw.default.some((entry) => typeof entry !== "string"))
-      ) {
-        errors.push(`${at}.default must be an array of strings`);
-      }
-    } else if ("addLabelKey" in raw || "maxItems" in raw) {
-      errors.push(
-        `${at}.addLabelKey and ${at}.maxItems are only valid for list fields`,
-      );
-    }
+    validateFieldLimits(raw, at, errors);
   });
 
   // Second pass: every key is known by now, so forward references are fine.
@@ -2690,6 +2740,113 @@ export interface ParsedManifest {
   errors: string[];
 }
 
+/** Every permission a manifest names has to be one it declares. */
+function checkPermissionReferences(
+  manifest: PluginManifest,
+  declared: ReadonlySet<string>,
+  errors: string[],
+): void {
+  // A permission the catalog never sees is one no admin can grant, so the
+  // service or action would be invisible rather than denied.
+  for (const provide of manifest.provides ?? []) {
+    if (!declared.has(provide.permission)) {
+      errors.push(
+        `provides["${provide.service}"].permission "${provide.permission}" is not declared in contributes.permissions`,
+      );
+    }
+  }
+  for (const secret of manifest.providesSecret ?? []) {
+    if (!declared.has(secret.permission)) {
+      errors.push(
+        `providesSecret["${secret.key}"].permission "${secret.permission}" is not declared in contributes.permissions`,
+      );
+    }
+  }
+  for (const action of manifest.contributes?.actions ?? []) {
+    if (action.permission && !declared.has(action.permission)) {
+      errors.push(
+        `contributes.actions["${action.id}"].permission "${action.permission}" is not declared in contributes.permissions`,
+      );
+    }
+  }
+
+  // A settings field may gate on one of this plugin's own permissions, or on
+  // a core/other-plugin id used as given. Only the first form is checkable
+  // here, and an undeclared one would hide the field from every admin.
+  const settings = manifest.contributes?.settings;
+  const settingsScopes: [string, PluginSettingsField[]][] = [
+    ["admin", settings?.admin ?? []],
+    ["user", settings?.user ?? []],
+    ["host", settings?.host?.fields ?? []],
+  ];
+  for (const [scope, fields] of settingsScopes) {
+    for (const field of fields) {
+      if (!field.permission) continue;
+      if (field.permission.includes(".")) continue;
+      if (!declared.has(qualifyPermission(manifest.id, field.permission))) {
+        errors.push(
+          `contributes.settings.${scope} field "${field.key}" requires permission "${field.permission}", which is not declared in contributes.permissions`,
+        );
+      }
+    }
+  }
+}
+
+/** Parts that need a capability of their own, so an admin sees them. */
+function checkUiCapabilities(manifest: PluginManifest, errors: string[]): void {
+  const { auth, layouts, themes } = manifest.contributes ?? {};
+  const needs: [string, string, unknown[]][] = [
+    [
+      "auth",
+      "auth:provide",
+      [
+        auth?.sshAuthTypes,
+        auth?.loginMethods,
+        auth?.secondFactors,
+        auth?.secretSchemes,
+        auth?.keyboardInteractive,
+      ].flatMap((list): unknown[] => list ?? []),
+    ],
+    ["layouts", "ui:layout", layouts ?? []],
+    ["themes", "ui:theme", themes ?? []],
+  ];
+  for (const [field, capability, parts] of needs) {
+    if (parts.length > 0 && !manifest.capabilities.includes(capability)) {
+      errors.push(
+        `contributes.${field} needs the "${capability}" capability in the capabilities array`,
+      );
+    }
+  }
+}
+
+/** Names of other plugins that point back at this one, or are listed twice. */
+function checkOwnReferences(manifest: PluginManifest, errors: string[]): void {
+  for (const secret of manifest.requiresSecret ?? []) {
+    if (secret.plugin === manifest.id) {
+      errors.push(
+        `requiresSecret["${secret.key}"] points at this plugin; use ctx.secrets.get instead`,
+      );
+    }
+  }
+  for (const dependency of Object.keys(manifest.dependencies ?? {})) {
+    if (dependency === manifest.id) {
+      errors.push(`dependencies["${dependency}"] points at this plugin`);
+    }
+    if (manifest.optionalDependencies?.[dependency]) {
+      errors.push(
+        `"${dependency}" is listed in both dependencies and optionalDependencies`,
+      );
+    }
+  }
+  for (const dependency of Object.keys(manifest.optionalDependencies ?? {})) {
+    if (dependency === manifest.id) {
+      errors.push(
+        `optionalDependencies["${dependency}"] points at this plugin`,
+      );
+    }
+  }
+}
+
 /**
  * Validates, then applies the cross-field rules a JSON schema cannot express
  * and fills in the entry-point defaults.
@@ -2719,111 +2876,15 @@ export function parseManifest(raw: unknown): ParsedManifest {
     ),
   );
 
-  // A permission the catalog never sees is one no admin can grant, so the
-  // service or action would be invisible rather than denied.
-  for (const provide of manifest.provides ?? []) {
-    if (!declared.has(provide.permission)) {
-      errors.push(
-        `provides["${provide.service}"].permission "${provide.permission}" is not declared in contributes.permissions`,
-      );
-    }
-  }
-  for (const secret of manifest.providesSecret ?? []) {
-    if (!declared.has(secret.permission)) {
-      errors.push(
-        `providesSecret["${secret.key}"].permission "${secret.permission}" is not declared in contributes.permissions`,
-      );
-    }
-  }
-  for (const action of manifest.contributes?.actions ?? []) {
-    if (action.permission && !declared.has(action.permission)) {
-      errors.push(
-        `contributes.actions["${action.id}"].permission "${action.permission}" is not declared in contributes.permissions`,
-      );
-    }
-  }
   checkOperationReferences(
     manifest.contributes?.operations,
     manifest.capabilities,
     (name) => declared.has(qualifyPermission(manifest.id, name)),
     errors,
   );
-  // A settings field may gate on one of this plugin's own permissions, or on
-  // a core/other-plugin id used as given. Only the first form is checkable
-  // here, and an undeclared one would hide the field from every admin.
-  const settings = manifest.contributes?.settings;
-  const settingsScopes: [string, PluginSettingsField[]][] = [
-    ["admin", settings?.admin ?? []],
-    ["user", settings?.user ?? []],
-    ["host", settings?.host?.fields ?? []],
-  ];
-  for (const [scope, fields] of settingsScopes) {
-    for (const field of fields) {
-      if (!field.permission) continue;
-      if (field.permission.includes(".")) continue;
-      if (!declared.has(qualifyPermission(manifest.id, field.permission))) {
-        errors.push(
-          `contributes.settings.${scope} field "${field.key}" requires permission "${field.permission}", which is not declared in contributes.permissions`,
-        );
-      }
-    }
-  }
-
-  const auth = manifest.contributes?.auth;
-  const contributesAuth =
-    (auth?.sshAuthTypes?.length ?? 0) +
-      (auth?.loginMethods?.length ?? 0) +
-      (auth?.secondFactors?.length ?? 0) +
-      (auth?.secretSchemes?.length ?? 0) +
-      (auth?.keyboardInteractive?.length ?? 0) >
-    0;
-  if (contributesAuth && !manifest.capabilities.includes("auth:provide")) {
-    errors.push(
-      'contributes.auth needs the "auth:provide" capability in the capabilities array',
-    );
-  }
-
-  if (
-    (manifest.contributes?.layouts?.length ?? 0) > 0 &&
-    !manifest.capabilities.includes("ui:layout")
-  ) {
-    errors.push(
-      'contributes.layouts needs the "ui:layout" capability in the capabilities array',
-    );
-  }
-  if (
-    (manifest.contributes?.themes?.length ?? 0) > 0 &&
-    !manifest.capabilities.includes("ui:theme")
-  ) {
-    errors.push(
-      'contributes.themes needs the "ui:theme" capability in the capabilities array',
-    );
-  }
-
-  for (const secret of manifest.requiresSecret ?? []) {
-    if (secret.plugin === manifest.id) {
-      errors.push(
-        `requiresSecret["${secret.key}"] points at this plugin; use ctx.secrets.get instead`,
-      );
-    }
-  }
-  for (const dependency of Object.keys(manifest.dependencies ?? {})) {
-    if (dependency === manifest.id) {
-      errors.push(`dependencies["${dependency}"] points at this plugin`);
-    }
-    if (manifest.optionalDependencies?.[dependency]) {
-      errors.push(
-        `"${dependency}" is listed in both dependencies and optionalDependencies`,
-      );
-    }
-  }
-  for (const dependency of Object.keys(manifest.optionalDependencies ?? {})) {
-    if (dependency === manifest.id) {
-      errors.push(
-        `optionalDependencies["${dependency}"] points at this plugin`,
-      );
-    }
-  }
+  checkPermissionReferences(manifest, declared, errors);
+  checkUiCapabilities(manifest, errors);
+  checkOwnReferences(manifest, errors);
 
   if (errors.length > 0) return { errors };
 

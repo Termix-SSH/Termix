@@ -8,8 +8,6 @@
  *     instance throws SANDBOX_VALUE;
  *   - schedules, event topics and registry keys must be listed in the
  *     manifest's sandbox block, else SANDBOX_UNDECLARED;
- *   - the methods core can't serve to a plugin process throw
- *     SANDBOX_UNSUPPORTED;
  *   - a host lock provider needs lockedHosts();
  *   - db.client() has no transaction(): use ctx.db.batch();
  *   - routes need string paths;
@@ -17,9 +15,6 @@
  */
 import type { PluginContext } from "../backend.js";
 import type { PluginManifest } from "../manifest.js";
-
-const REFUSED: Record<string, string> = {};
-const REFUSED_PREFIXES: string[] = [];
 
 export class SandboxRuleError extends Error {
   constructor(
@@ -100,8 +95,6 @@ function isPlain(value: unknown): value is Record<string, unknown> {
   const proto = Object.getPrototypeOf(value);
   return proto === Object.prototype || proto === null;
 }
-
-const ANSWERED_IN_PROCESS = new Set(["http.baseUrl", "currentActor"]);
 
 const ASYNC_CHECKED = new Set(["ssh.prepare", "ssh.openTransport", "db.batch"]);
 
@@ -292,52 +285,74 @@ function withoutFunctions(
   return out;
 }
 
-/** The fake ctx with a plugin process's rules on top. */
-export function sandboxContext<T extends PluginContext>(
-  ctx: T,
-  manifest: Partial<PluginManifest>,
-): T {
-  const sandbox = manifest.sandbox ?? {};
-  const schedules = new Set((sandbox.schedules ?? []).map((s) => s.id));
-  const events = new Set(sandbox.events ?? []);
-  const registry = new Set(sandbox.registry ?? []);
+/** The runtime sends only the address and agent of a request. */
+function plainAuditEntry(entry: unknown): unknown {
+  if (!isPlain(entry) || entry.request === undefined) return entry;
+  const req = entry.request as {
+    ip?: string;
+    headers?: Record<string, unknown>;
+  };
+  return {
+    ...entry,
+    request: {
+      ip: req?.ip,
+      headers: { "user-agent": req?.headers?.["user-agent"] },
+    },
+  };
+}
 
-  const check = (dotted: string, args: unknown[]) => {
-    if (dotted === "audit.record" && isPlain(args[0])) {
-      // The runtime sends only the address and agent of a request.
-      const entry = args[0] as Record<string, unknown>;
-      if (entry.request !== undefined) {
-        const req = entry.request as {
-          ip?: string;
-          headers?: Record<string, unknown>;
-        };
-        args[0] = {
-          ...entry,
-          request: {
-            ip: req?.ip,
-            headers: { "user-agent": req?.headers?.["user-agent"] },
-          },
-        };
-      }
+/** What the manifest's sandbox section lists. */
+interface Declared {
+  schedules: ReadonlySet<string>;
+  events: ReadonlySet<string>;
+  registry: ReadonlySet<string>;
+}
+
+function checkDeclared(
+  dotted: string,
+  args: unknown[],
+  declared: Declared,
+): void {
+  let problem: string | null = null;
+  if (dotted === "schedule.every") {
+    const id = (args[2] as { id?: string } | undefined)?.id;
+    if (!id || !declared.schedules.has(id)) {
+      problem = `ctx.schedule.every needs an id listed in the manifest's sandbox.schedules (got "${id ?? ""}")`;
     }
-    const reason =
-      REFUSED[dotted] ??
-      (REFUSED_PREFIXES.some((p) => dotted.startsWith(p))
-        ? "not available to plugin processes yet"
-        : null);
-    if (reason) {
-      throw new SandboxRuleError(
-        `ctx.${dotted} is not available to sandboxed plugins: ${reason}`,
-        "SANDBOX_UNSUPPORTED",
-      );
+  }
+  const name = String(args[0]);
+  if (dotted === "events.on" && !declared.events.has(name)) {
+    problem = `ctx.events.on("${name}") needs the topic listed in the manifest's sandbox.events`;
+  }
+  if (dotted === "registry.provide" && !declared.registry.has(name)) {
+    problem = `ctx.registry.provide("${name}") needs the key listed in the manifest's sandbox.registry`;
+  }
+  if (problem) throw new SandboxRuleError(problem, "SANDBOX_UNDECLARED");
+}
+
+/** Checks the first two arguments; the process keeps `kept` of the second itself. */
+function checkWithout(kept: string) {
+  return (args: unknown[], dotted: string) => {
+    assertCrossable(args[0], `ctx.${dotted} argument 1`);
+    if (isPlain(args[1])) {
+      const { [kept]: _kept, ...rest } = args[1];
+      assertCrossable(rest, `ctx.${dotted} argument 2`);
+    } else if (typeof args[1] !== "function") {
+      assertCrossable(args[1], `ctx.${dotted} argument 2`);
     }
-    if (dotted === "auth.registerLoginMethod" && isPlain(args[0])) {
-      args[0] = ownCookiesOnly(
-        args[0] as Record<string, unknown>,
-        cookiePrefix(manifest.id ?? ""),
-      );
-    }
-    if (dotted === "hosts.locks.provide") {
+  };
+}
+
+const stayInProcess = () => {};
+
+/** Calls whose arguments don't all cross to core as they are. */
+const OWN_ARGUMENTS: Record<string, (args: unknown[], dotted: string) => void> =
+  {
+    "http.baseUrl": stayInProcess,
+    currentActor: stayInProcess,
+    // The process hands core the provider's methods, not the object.
+    "hosts.status.provide": stayInProcess,
+    "hosts.locks.provide": (args) => {
       const provider = args[0] as { lockedHosts?: unknown } | undefined;
       if (typeof provider?.lockedHosts !== "function") {
         throw new SandboxRuleError(
@@ -345,40 +360,12 @@ export function sandboxContext<T extends PluginContext>(
           "SANDBOX_VALUE",
         );
       }
-      return;
-    }
-    // The process hands core the provider's methods, not the object.
-    if (dotted === "hosts.status.provide") return;
+    },
     // Only the method id crosses; core answers on the live request itself.
-    if (dotted === "auth.completeRedirectLogin") {
-      assertCrossable(args[0], "ctx.auth.completeRedirectLogin argument 1");
-      return;
-    }
-    if (dotted === "schedule.every") {
-      const id = (args[2] as { id?: string } | undefined)?.id;
-      if (!id || !schedules.has(id)) {
-        throw new SandboxRuleError(
-          `ctx.schedule.every needs an id listed in the manifest's sandbox.schedules (got "${id ?? ""}")`,
-          "SANDBOX_UNDECLARED",
-        );
-      }
-    }
-    if (dotted === "events.on" && !events.has(String(args[0]))) {
-      throw new SandboxRuleError(
-        `ctx.events.on("${String(args[0])}") needs the topic listed in the manifest's sandbox.events`,
-        "SANDBOX_UNDECLARED",
-      );
-    }
-    if (dotted === "registry.provide" && !registry.has(String(args[0]))) {
-      throw new SandboxRuleError(
-        `ctx.registry.provide("${String(args[0])}") needs the key listed in the manifest's sandbox.registry`,
-        "SANDBOX_UNDECLARED",
-      );
-    }
-    // Answered inside the plugin process, so its arguments never cross.
-    if (ANSWERED_IN_PROCESS.has(dotted)) return;
+    "auth.completeRedirectLogin": (args, dotted) =>
+      assertCrossable(args[0], `ctx.${dotted} argument 1`),
     // The process turns each query into SQL before it crosses.
-    if (dotted === "db.batch") {
+    "db.batch": (args) => {
       const list = args[0];
       if (
         !Array.isArray(list) ||
@@ -393,24 +380,35 @@ export function sandboxContext<T extends PluginContext>(
           "SANDBOX_VALUE",
         );
       }
-      return;
-    }
+    },
     // The process keeps a fetch signal and stops waiting itself.
-    if (dotted === "fetch" && isPlain(args[1])) {
-      const { signal: _signal, ...rest } = args[1] as Record<string, unknown>;
-      assertCrossable(args[0], `ctx.${dotted} argument 1`);
-      assertCrossable(rest, `ctx.${dotted} argument 2`);
-      return;
-    }
+    fetch: checkWithout("signal"),
     // A sock the plugin passes stays a stream: the process sends it as one.
-    if (dotted === "ssh.connect" && isPlain(args[1])) {
-      const { sock: _sock, ...rest } = args[1] as Record<string, unknown>;
-      assertCrossable(args[0], `ctx.${dotted} argument 1`);
-      assertCrossable(rest, `ctx.${dotted} argument 2`);
-      return;
+    "ssh.connect": checkWithout("sock"),
+    "ssh.prepare": (args, dotted) => checkOwnClientCall(dotted, args),
+    "ssh.openTransport": (args, dotted) => checkOwnClientCall(dotted, args),
+  };
+
+/** The fake ctx with a plugin process's rules on top. */
+export function sandboxContext<T extends PluginContext>(
+  ctx: T,
+  manifest: Partial<PluginManifest>,
+): T {
+  const sandbox = manifest.sandbox ?? {};
+  const declared: Declared = {
+    schedules: new Set((sandbox.schedules ?? []).map((s) => s.id)),
+    events: new Set(sandbox.events ?? []),
+    registry: new Set(sandbox.registry ?? []),
+  };
+
+  const check = (dotted: string, args: unknown[]) => {
+    if (dotted === "audit.record") args[0] = plainAuditEntry(args[0]);
+    if (dotted === "auth.registerLoginMethod" && isPlain(args[0])) {
+      args[0] = ownCookiesOnly(args[0], cookiePrefix(manifest.id ?? ""));
     }
-    if (dotted === "ssh.prepare" || dotted === "ssh.openTransport") {
-      checkOwnClientCall(dotted, args);
+    checkDeclared(dotted, args, declared);
+    if (Object.hasOwn(OWN_ARGUMENTS, dotted)) {
+      OWN_ARGUMENTS[dotted](args, dotted);
       return;
     }
     args.forEach((arg, index) => {

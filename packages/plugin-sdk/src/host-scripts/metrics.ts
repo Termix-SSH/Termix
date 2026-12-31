@@ -81,6 +81,130 @@ export function parseCpuLine(
 
 const TOP_N = 60;
 
+type CpuTicks = Map<string, { total: number; idle: number }>;
+type NetBytes = LivePrev["net"];
+
+function readCpu(section: string): { cpu: CpuTicks; raw?: number[] } {
+  const cpu: CpuTicks = new Map();
+  let raw: number[] | undefined;
+  for (const line of section.split("\n")) {
+    // Only the first 8 fields: guest and guest_nice are already inside user and nice.
+    const [name, ...fields] = line.split(/\s+/).slice(0, 9);
+    if (!name.startsWith("cpu")) continue;
+    if (name === "cpu") raw = fields.map(Number);
+    const ticks = parseCpuLine(["cpu", ...fields].join(" "));
+    if (ticks) cpu.set(name, ticks);
+  }
+  return { cpu, raw };
+}
+
+/** Where the busy time went since the last sample, as percent of all ticks. */
+function cpuMix(
+  now: number[] | undefined,
+  before: number[] | undefined,
+): LiveSample["cpuMix"] {
+  if (!now || !before || now.length !== 8) return undefined;
+  const spent = now.map((ticks, i) => ticks - (before[i] ?? 0));
+  const total = spent.reduce((a, b) => a + b, 0);
+  if (!(total > 0) || !spent.every((ticks) => ticks >= 0)) return undefined;
+  const percent = (ticks: number) => (ticks / total) * 100;
+  return {
+    user: percent(spent[0] + spent[1]),
+    system: percent(spent[2] + spent[5] + spent[6]),
+    iowait: percent(spent[4]),
+    steal: percent(spent[7]),
+  };
+}
+
+function readMemory(section: string): Record<string, number> {
+  const mem: Record<string, number> = {};
+  for (const line of section.split("\n")) {
+    const m = line.match(/^(\w+):\s+(\d+)/);
+    if (m) mem[m[1]] = Number(m[2]);
+  }
+  return mem;
+}
+
+function memoryOf(mem: Record<string, number>) {
+  const memTotalKb = mem.MemTotal;
+  const swapTotalKb = mem.SwapTotal ?? 0;
+  return {
+    memTotalKb,
+    memCachedKb: (mem.Buffers ?? 0) + (mem.Cached ?? 0),
+    memFreeKb: mem.MemFree ?? 0,
+    memUsedKb: memTotalKb - (mem.MemAvailable ?? 0),
+    swapTotalKb,
+    swapUsedKb: swapTotalKb - (mem.SwapFree ?? 0),
+  };
+}
+
+function readNet(section: string): NetBytes {
+  const net: NetBytes = new Map();
+  for (const line of section.split("\n")) {
+    const [name, rest] = line.split(":");
+    if (!rest || name.trim() === "lo") continue;
+    const f = rest.trim().split(/\s+/);
+    net.set(name.trim(), { rx: Number(f[0]) || 0, tx: Number(f[8]) || 0 });
+  }
+  return net;
+}
+
+function netOf(
+  net: NetBytes,
+  uptime: number,
+  prev: LivePrev | undefined,
+): Pick<LiveSample, "net" | "netTotals"> {
+  // A reboot makes uptime go backwards, so rates start again.
+  const seconds = prev && uptime > prev.uptime ? uptime - prev.uptime : 0;
+  const rate = (now: number, before: number | undefined) =>
+    seconds > 0 && before !== undefined && now >= before
+      ? (now - before) / seconds
+      : null;
+  const all = [...net];
+  return {
+    net: all.map(([name, bytes]) => ({
+      name,
+      rxBps: rate(bytes.rx, prev?.net.get(name)?.rx),
+      txBps: rate(bytes.tx, prev?.net.get(name)?.tx),
+    })),
+    netTotals: {
+      rx: all.reduce((sum, [, bytes]) => sum + bytes.rx, 0),
+      tx: all.reduce((sum, [, bytes]) => sum + bytes.tx, 0),
+    },
+  };
+}
+
+/** Every process, busiest first. `percentPerTick` is 0 without an earlier sample. */
+function readProcs(
+  section: string,
+  pageKb: number,
+  percentPerTick: number,
+  before: LivePrev["ticks"] | undefined,
+): { procs: LiveSample["procs"]; ticks: LivePrev["ticks"] } {
+  const ticks: LivePrev["ticks"] = new Map();
+  const procs: LiveSample["procs"] = [];
+  for (const line of section.split("\n")) {
+    const [pid, t, rss, start, state, ppid, ...rest] = line.split("\t");
+    const name = rest.join("\t");
+    if (!name) continue;
+    const key = pid + ":" + start;
+    const now = Number(t) || 0;
+    ticks.set(key, now);
+    const last = before?.get(key);
+    procs.push({
+      pid: Number(pid),
+      name,
+      cpu:
+        last !== undefined && now >= last ? (now - last) * percentPerTick : 0,
+      memKb: (Number(rss) || 0) * pageKb,
+      state: state || "?",
+      ppid: Number(ppid) || 0,
+    });
+  }
+  procs.sort((a, b) => b.cpu - a.cpu || b.memKb - a.memKb);
+  return { procs, ticks };
+}
+
 /** Parses `liveCmd()` output. Rates need the `next` of the previous call. */
 export function parseLive(
   output: string,
@@ -90,22 +214,17 @@ export function parseLive(
   const [cpuS = "", memS = "", loadS = "", netS = "", pageS = "", procS = ""] =
     output.split("@@\n");
 
-  // Only the first 8 fields: guest and guest_nice are already inside user and nice.
-  const cpu = new Map<string, { total: number; idle: number }>();
-  let cpuRaw: number[] | undefined;
-  for (const l of cpuS.split("\n")) {
-    const name = l.split(/\s+/)[0];
-    if (!name.startsWith("cpu")) continue;
-    if (name === "cpu") cpuRaw = l.split(/\s+/).slice(1, 9).map(Number);
-    const c = parseCpuLine(
-      l
-        .replace(/^cpu\d*/, "cpu")
-        .split(/\s+/)
-        .slice(0, 9)
-        .join(" "),
-    );
-    if (c) cpu.set(name, c);
+  const { cpu, raw: cpuRaw } = readCpu(cpuS);
+  const all = cpu.get("cpu");
+  const mem = readMemory(memS);
+  const [la = "", up = ""] = loadS.trim().split("\n");
+  const load = la.split(/\s+/).map(Number);
+  const uptime = Number(up.split(/\s+/)[0]) || 0;
+  // Awk exits 0 when /proc is missing (macOS, restricted containers); that is not a sample.
+  if (!all || !mem.MemTotal || !uptime) {
+    throw new Error("live sample unavailable: /proc data missing");
   }
+
   // Matched by name, so an offline core does not shift the ones after it.
   const pct = (name: string) => {
     const p = prev?.cpu.get(name);
@@ -114,116 +233,33 @@ export function parseLive(
     const used = c.total - p.total - (c.idle - p.idle);
     return Math.max(0, Math.min(100, (used / (c.total - p.total)) * 100));
   };
-
-  // Where the busy time went since the last sample, as percent of all ticks.
-  let cpuMix: LiveSample["cpuMix"];
-  if (prev?.cpuRaw && cpuRaw && cpuRaw.length === 8) {
-    const d = cpuRaw.map((v, i) => v - (prev.cpuRaw?.[i] ?? 0));
-    const total = d.reduce((a, b) => a + b, 0);
-    if (total > 0 && d.every((v) => v >= 0)) {
-      const p = (n: number) => (n / total) * 100;
-      cpuMix = {
-        user: p(d[0] + d[1]),
-        system: p(d[2] + d[5] + d[6]),
-        iowait: p(d[4]),
-        steal: p(d[7]),
-      };
-    }
-  }
-
-  const mem: Record<string, number> = {};
-  for (const l of memS.split("\n")) {
-    const m = l.match(/^(\w+):\s+(\d+)/);
-    if (m) mem[m[1]] = Number(m[2]);
-  }
-
-  const [la = "", up = ""] = loadS.trim().split("\n");
-  const laParts = la.split(/\s+/).map(Number);
-  const uptime = Number(up.split(/\s+/)[0]) || 0;
-
-  const nets = new Map<string, { rx: number; tx: number }>();
-  for (const l of netS.split("\n")) {
-    const [name, rest] = l.split(":");
-    if (!rest || name.trim() === "lo") continue;
-    const f = rest.trim().split(/\s+/);
-    nets.set(name.trim(), { rx: Number(f[0]) || 0, tx: Number(f[8]) || 0 });
-  }
-  // A reboot makes uptime go backwards, so rates start again.
-  const dt = prev && uptime > prev.uptime ? uptime - prev.uptime : 0;
-  const rate = (now: number, before: number | undefined) =>
-    dt > 0 && before !== undefined && now >= before
-      ? (now - before) / dt
-      : null;
+  const cores = [...cpu.keys()].filter((name) => name !== "cpu");
 
   const pageBytes = Number(pageS.trim()) || prev?.pageBytes || 4096;
-  const pageKb = pageBytes / 1024;
-  const aggDelta =
-    prev && cpu.has("cpu") && prev.cpu.has("cpu")
-      ? cpu.get("cpu")!.total - prev.cpu.get("cpu")!.total
-      : 0;
-  const cores = [...cpu.keys()].filter((k) => k !== "cpu");
-  const ncpu = Math.max(1, cores.length);
-  const ticks = new Map<string, number>();
-  const procs: LiveSample["procs"] = [];
-  for (const l of procS.split("\n")) {
-    const [pid, t, rss, start, state, ppid, ...rest] = l.split("\t");
-    const name = rest.join("\t");
-    if (!name) continue;
-    const key = pid + ":" + start;
-    const tk = Number(t) || 0;
-    ticks.set(key, tk);
-    const before = prev?.ticks.get(key);
-    procs.push({
-      pid: Number(pid),
-      name,
-      cpu:
-        before !== undefined && aggDelta > 0 && tk >= before
-          ? ((tk - before) / aggDelta) * ncpu * 100
-          : 0,
-      memKb: (Number(rss) || 0) * pageKb,
-      state: state || "?",
-      ppid: Number(ppid) || 0,
-    });
-  }
-  procs.sort((a, b) => b.cpu - a.cpu || b.memKb - a.memKb);
-
-  // Awk exits 0 when /proc is missing (macOS, restricted containers); that is not a sample.
-  if (!cpu.has("cpu") || !mem.MemTotal || !uptime) {
-    throw new Error("live sample unavailable: /proc data missing");
-  }
-  const memTotalKb = mem.MemTotal;
-  const swapTotalKb = mem.SwapTotal ?? 0;
-  let rxTotal = 0;
-  let txTotal = 0;
-  for (const c of nets.values()) {
-    rxTotal += c.rx;
-    txTotal += c.tx;
-  }
+  const allBefore = prev?.cpu.get("cpu");
+  const spent = allBefore ? all.total - allBefore.total : 0;
+  const { procs, ticks } = readProcs(
+    procS,
+    pageBytes / 1024,
+    spent > 0 ? (Math.max(1, cores.length) * 100) / spent : 0,
+    prev?.ticks,
+  );
+  const net = readNet(netS);
   return {
     sample: {
       cpu: pct("cpu"),
       cores: cores.map(pct),
-      coreIds: cores.map((k) => k.slice(3)),
-      cpuMix,
-      memTotalKb,
-      memCachedKb: (mem.Buffers ?? 0) + (mem.Cached ?? 0),
-      memFreeKb: mem.MemFree ?? 0,
-      memUsedKb: memTotalKb - (mem.MemAvailable ?? 0),
-      swapTotalKb,
-      swapUsedKb: swapTotalKb - (mem.SwapFree ?? 0),
-      load: [laParts[0] || 0, laParts[1] || 0, laParts[2] || 0],
-      net: [...nets].map(([name, c]) => ({
-        name,
-        rxBps: rate(c.rx, prev?.net.get(name)?.rx),
-        txBps: rate(c.tx, prev?.net.get(name)?.tx),
-      })),
+      coreIds: cores.map((name) => name.slice(3)),
+      cpuMix: cpuMix(cpuRaw, prev?.cpuRaw),
+      ...memoryOf(mem),
+      load: [load[0] || 0, load[1] || 0, load[2] || 0],
+      ...netOf(net, uptime, prev),
       count: procs.length,
       running: procs.filter((p) => p.state === "R").length,
       procs: procs.slice(0, TOP_N),
       uptime,
-      netTotals: { rx: rxTotal, tx: txTotal },
     },
-    next: { at, uptime, pageBytes, cpu, cpuRaw, ticks, net: nets },
+    next: { at, uptime, pageBytes, cpu, cpuRaw, ticks, net },
   };
 }
 

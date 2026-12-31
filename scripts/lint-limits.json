@@ -1,13 +1,4 @@
 [
-  "packages/plugin-sdk/src/host-scripts/metrics.ts > parseLive: 59",
-  "packages/plugin-sdk/src/manifest.ts > parseManifest: 74",
-  "packages/plugin-sdk/src/manifest.ts > validateManifest: 33",
-  "packages/plugin-sdk/src/manifest.ts > validateMobile: 36",
-  "packages/plugin-sdk/src/manifest.ts > validateSettingsFields > fields.forEach callback: 39",
-  "packages/plugin-sdk/src/operations.ts > checkOperationReferences: 34",
-  "packages/plugin-sdk/src/operations.ts > parseOperationInput: 29",
-  "packages/plugin-sdk/src/settings.ts > validateSettingValue: 40",
-  "packages/plugin-sdk/src/testing/sandbox.ts > sandboxContext > check: 37",
   "scripts/authz/lib/client.mjs > call: 31",
   "scripts/authz/lib/inventory.mjs > scanCore > visit: 36",
   "scripts/authz/lib/matrix.mjs > runMatrix > runCell: 42",
