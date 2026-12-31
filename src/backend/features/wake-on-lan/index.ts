@@ -4,6 +4,7 @@ import {
 } from "../../../types/wake-on-lan/host-settings.js";
 import type { ExecClient } from "../../hosts/connect/run-exec.js";
 import type { FeatureContext } from "../types.js";
+import { forgetWhoItWas } from "../shared/forget-account.js";
 import { hostImportNormalizer, mergeOldSettings } from "./adopt.js";
 import { createMacLearner, type LearnMac } from "./learn-mac.js";
 import { createWakeJobs, registerRoutes } from "./routes.js";
@@ -22,6 +23,9 @@ export async function learnMacAddress(
 
 export async function start(ctx: FeatureContext): Promise<void> {
   const waker = createWaker(ctx);
+  forgetWhoItWas(ctx, [
+    { table: "p_wake_on_lan_devices", column: "updated_by", nobody: null },
+  ]);
 
   ctx.settings.onValidate("host", (values) => {
     const errors: Record<string, string> = {};

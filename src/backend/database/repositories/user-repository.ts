@@ -11,7 +11,15 @@ import {
   or,
   sql,
 } from "drizzle-orm";
-import { pluginSettings, users } from "../db/schema.js";
+import {
+  adminHolds,
+  hostDefaults,
+  hosts,
+  operationApprovals,
+  pluginSettings,
+  trashItems,
+  users,
+} from "../db/schema.js";
 import { isRestoring } from "../../server-backup/restoring.js";
 import type { DatabaseContext } from "./database-context.js";
 import {
@@ -302,10 +310,41 @@ export class UserRepository {
         ),
       );
 
+    await this.forgetWhoItWas(id);
+
     const result = await this.context.drizzle
       .delete(users)
       .where(eq(users.id, id));
     return rowsAffected(result) > 0;
+  }
+
+  /** Columns that only say who did something carry no foreign key either. */
+  private async forgetWhoItWas(id: string): Promise<void> {
+    const db = this.context.drizzle;
+    await db
+      .update(hosts)
+      .set({ hostKeyTrustedBy: null })
+      .where(eq(hosts.hostKeyTrustedBy, id));
+    await db
+      .update(hostDefaults)
+      .set({ updatedBy: null })
+      .where(eq(hostDefaults.updatedBy, id));
+    await db
+      .update(operationApprovals)
+      .set({ requestedBy: null })
+      .where(eq(operationApprovals.requestedBy, id));
+    await db
+      .update(operationApprovals)
+      .set({ decidedBy: null })
+      .where(eq(operationApprovals.decidedBy, id));
+    await db
+      .update(adminHolds)
+      .set({ decidedBy: null })
+      .where(eq(adminHolds.decidedBy, id));
+    await db
+      .update(trashItems)
+      .set({ deletedBy: null })
+      .where(eq(trashItems.deletedBy, id));
   }
 
   async countAdmins(): Promise<number> {

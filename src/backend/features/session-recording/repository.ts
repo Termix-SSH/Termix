@@ -263,20 +263,6 @@ export function createRepository(ctx: Pick<FeatureContext, "db">) {
       await db.client().delete(table).where(eq(table.id, id));
     },
 
-    /** A recording outlives the account; username keeps saying whose it was. */
-    async forgetUser(userId: string): Promise<void> {
-      await db
-        .client()
-        .update(table)
-        .set({ userId: null })
-        .where(eq(table.userId, userId));
-      await db
-        .client()
-        .update(notes)
-        .set({ userId: null })
-        .where(eq(notes.userId, userId));
-    },
-
     async listNotes(recordingId: number): Promise<NoteRow[]> {
       return db
         .client()

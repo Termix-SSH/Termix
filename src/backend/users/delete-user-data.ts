@@ -1,4 +1,5 @@
 import { authLogger } from "../logging/logger.js";
+import { PermissionManager } from "../rbac/permission-manager.js";
 import { recentActivity } from "../plugins/activity-provider.js";
 import { clearTrash } from "../trash/trash.js";
 import { clearPasswordReset } from "./password-reset.js";
@@ -9,6 +10,7 @@ import {
   createCurrentCredentialRepository,
   createCurrentHostFolderRepository,
   createCurrentHostRepository,
+  createCurrentHostResolutionRepository,
   createCurrentHostSidebarPreferenceRepository,
   createCurrentHostTemplateRepository,
   createCurrentSmartFolderRepository,
@@ -46,6 +48,11 @@ export async function deleteUserAndRelatedData(
       await transferOwnership(userId, options.successorUserId);
     }
 
+    // Signed out first, so nothing new is written while the rest goes.
+    await createCurrentSessionRepository().revokeAllForUser(userId);
+    await createCurrentApiKeyRepository().deleteByUserId(userId);
+    await createCurrentTrustedDeviceRepository().deleteByUserId(userId);
+
     await createCurrentSharedHostSecretsRepository().deleteByTargetUserId(
       userId,
     );
@@ -56,18 +63,10 @@ export async function deleteUserAndRelatedData(
       userId,
     );
 
-    // Plugins drop or anonymize their own rows on user.deleted, or rely on
-    // their refUser() foreign keys cascading.
-    const { pluginEvents, TOPICS } = await import("../plugins/events.js");
-    pluginEvents.emit(TOPICS.userDeleted, { userId });
-
     await createCurrentRbacAccessRepository().deleteHostAccessForUserReferences(
       userId,
     );
 
-    await createCurrentSessionRepository().revokeAllForUser(userId);
-    await createCurrentApiKeyRepository().deleteByUserId(userId);
-    await createCurrentTrustedDeviceRepository().deleteByUserId(userId);
     await createCurrentLoginHistoryRepository().deleteByUserId(userId);
 
     await createCurrentRoleRepository().removeAllRolesFromUser(userId);
@@ -88,6 +87,8 @@ export async function deleteUserAndRelatedData(
     );
     await createCurrentUiPreferenceRepository().deleteByUserId(userId);
     await createCurrentFrameRegistrationRepository().deleteByUserId(userId);
+    const hostIds =
+      await createCurrentHostResolutionRepository().listOwnedHostIds(userId);
     await createCurrentHostRepository().deleteByUserId(userId);
     await createCurrentCredentialRepository().deleteByUserId(userId);
 
@@ -101,6 +102,15 @@ export async function deleteUserAndRelatedData(
     await clearPasswordReset(userId);
 
     await createCurrentUserRepository().delete(userId);
+
+    PermissionManager.getInstance().invalidateUserPermissionCache(userId);
+    // Plugins drop or anonymize their own rows on user.deleted, or rely on
+    // their refUser() foreign keys cascading.
+    const { pluginEvents, TOPICS } = await import("../plugins/events.js");
+    pluginEvents.emit(TOPICS.userDeleted, { userId });
+    for (const hostId of hostIds) {
+      pluginEvents.emit(TOPICS.hostDeleted, { hostId, userId });
+    }
 
     authLogger.success("User and all related data deleted successfully", {
       operation: "delete_user_and_related_data_complete",

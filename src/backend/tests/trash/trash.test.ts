@@ -579,6 +579,7 @@ describe("the trash table", () => {
       "database/db/sqlite-tables.ts",
       "database/repositories/factory.ts",
       "database/repositories/trash-repository.ts",
+      "database/repositories/user-repository.ts",
       "hosts/delete-folder.ts",
       "trash/snapshot.ts",
       "trash/sync.ts",

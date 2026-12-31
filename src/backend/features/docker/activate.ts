@@ -11,6 +11,7 @@ import {
   registerTree,
 } from "./summary.js";
 import { startHostAlerts } from "../shared/host-alerts.js";
+import { forgetWhoItWas } from "../shared/forget-account.js";
 import { registerOperations } from "./operations.js";
 import { normalizeImportedHost } from "./host-settings.js";
 import type { FeatureContext } from "../types.js";
@@ -48,6 +49,11 @@ export async function activate(ctx: FeatureContext) {
       })),
   });
   ctx.registry.provide("docker.hostImportNormalizer", normalizeImportedHost);
+
+  forgetWhoItWas(ctx, [
+    { table: "p_docker_file_versions", column: "saved_by", nobody: null },
+    { table: "p_docker_git_stacks", column: "user_id", nobody: "" },
+  ]);
 
   ctx.log.info(
     "Docker mounted at /plugin-api/docker and /plugin-ws/docker/console",

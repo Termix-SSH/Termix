@@ -1,5 +1,5 @@
-import { TOPICS, pluginEvents } from "../../plugins/events.js";
 import { onSettingsValidate } from "../../plugins/settings.js";
+import { forgetWhoItWas } from "../shared/forget-account.js";
 import type { FeatureContext } from "../types.js";
 import { createAccessLog } from "./access.js";
 import { forgetSavedSwitches } from "./policy.js";
@@ -50,13 +50,17 @@ export async function start(ctx: FeatureContext): Promise<void> {
   for (const key of ["retentionDays", "maxTotalSizeMb"]) {
     ctx.settings.onChange(key, () => void recorder.sweep());
   }
-  ctx.disposables.add(
-    pluginEvents.on(TOPICS.userDeleted, async (payload) => {
-      const userId = (payload as { userId?: unknown } | null)?.userId;
-      if (typeof userId === "string") await repository.forgetUser(userId);
-    }),
-    "deleted accounts",
-  );
+  // A recording outlives the account. username keeps saying whose it was.
+  forgetWhoItWas(ctx, [
+    {
+      table: "p_session_recording_session_recordings",
+      column: "user_id",
+      nobody: null,
+    },
+    { table: "p_session_recording_notes", column: "user_id", nobody: null },
+    { table: "p_session_recording_access", column: "user_id", nobody: null },
+    { table: "p_session_recording_rules", column: "created_by", nobody: null },
+  ]);
 
   const uploads = createUploads();
   ctx.ws.route("/upload", uploads.handleConnection);

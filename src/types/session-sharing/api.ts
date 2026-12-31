@@ -26,6 +26,8 @@ export interface ActiveShare {
   expiresAt: string;
   /** How many people are in it right now. */
   watching: number;
+  /** Their user names, or the address of someone with the link. */
+  viewers: string[];
 }
 
 export interface CreatedShare {

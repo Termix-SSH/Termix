@@ -54,6 +54,61 @@ export function expiryFrom(hours: unknown, now = Date.now()): string | null {
   return new Date(now + kept * HOUR_MS).toISOString();
 }
 
+interface ShareRequest {
+  protocol: ShareProtocol;
+  hostId: number;
+  sessionId: string;
+  tabInstanceId: string | null;
+  shareType: ActiveShare["shareType"];
+  targetUserId: string | null;
+  permissionLevel: ActiveShare["permissionLevel"];
+  expiresAt: string;
+  password: string | null;
+}
+
+/** What a new share should be, or why that can't be read. */
+function readShareRequest(raw: unknown): ShareRequest | string {
+  const body = (raw ?? {}) as Record<string, unknown>;
+  const protocol = body.protocol as ShareProtocol;
+  const hostId = Number(body.hostId);
+  const { shareType, sessionId, tabInstanceId } = body;
+  const permissionLevel = body.permissionLevel ?? "read-only";
+  const password = body.password ?? null;
+  const expiresAt = expiryFrom(body.expiryHours);
+  if (!SHARE_PROTOCOLS.includes(protocol)) return "Invalid protocol";
+  if (!Number.isSafeInteger(hostId)) return "Invalid hostId";
+  if (typeof sessionId !== "string" || !sessionId) return "Invalid sessionId";
+  if (shareType !== "link" && shareType !== "user") return "Invalid shareType";
+  if (permissionLevel !== "read-only" && permissionLevel !== "read-write") {
+    return "Invalid permissionLevel";
+  }
+  if (!expiresAt) return "Invalid expiryHours";
+  if (password !== null && !isSharePassword(password, shareType)) {
+    return "Invalid password";
+  }
+  return {
+    protocol,
+    hostId,
+    sessionId,
+    tabInstanceId: typeof tabInstanceId === "string" ? tabInstanceId : null,
+    shareType,
+    targetUserId: shareType === "user" ? String(body.targetUserId ?? "") : null,
+    permissionLevel,
+    expiresAt,
+    password,
+  };
+}
+
+/** Only a link has a password. */
+function isSharePassword(value: unknown, shareType: string): value is string {
+  return (
+    shareType === "link" &&
+    typeof value === "string" &&
+    value.length >= MIN_PASSWORD &&
+    value.length <= MAX_PASSWORD
+  );
+}
+
 export function registerRoutes(
   router: Router,
   ctx: Pick<FeatureContext, "log" | "permissions" | "settings">,
@@ -228,35 +283,10 @@ export function registerRoutes(
     "/create",
     handle("share the session", async (req, res) => {
       const userId = userIdOf(req);
-      const body = (req.body ?? {}) as Record<string, unknown>;
       const bad = (error: string) => res.status(400).json({ error });
-
-      const protocol = body.protocol as ShareProtocol;
-      const hostId = Number(body.hostId);
-      const { shareType, sessionId, password } = body;
-      const permissionLevel = body.permissionLevel ?? "read-only";
-      const expiresAt = expiryFrom(body.expiryHours);
-      if (!SHARE_PROTOCOLS.includes(protocol)) return bad("Invalid protocol");
-      if (!Number.isSafeInteger(hostId)) return bad("Invalid hostId");
-      if (typeof sessionId !== "string" || !sessionId) {
-        return bad("Invalid sessionId");
-      }
-      if (shareType !== "link" && shareType !== "user") {
-        return bad("Invalid shareType");
-      }
-      if (permissionLevel !== "read-only" && permissionLevel !== "read-write") {
-        return bad("Invalid permissionLevel");
-      }
-      if (!expiresAt) return bad("Invalid expiryHours");
-      if (
-        password !== undefined &&
-        (shareType !== "link" ||
-          typeof password !== "string" ||
-          password.length < MIN_PASSWORD ||
-          password.length > MAX_PASSWORD)
-      ) {
-        return bad("Invalid password");
-      }
+      const wanted = readShareRequest(req.body);
+      if (typeof wanted === "string") return bad(wanted);
+      const { protocol, hostId, sessionId, password, targetUserId } = wanted;
 
       const session = liveSession(protocol, sessionId);
       // The host too, or its own sharing switch could be stepped around.
@@ -269,8 +299,6 @@ export function registerRoutes(
           .json({ error: "Sharing is off for this host", code: "SHARING_OFF" });
       }
 
-      const targetUserId =
-        shareType === "user" ? String(body.targetUserId ?? "") : null;
       if (
         targetUserId !== null &&
         (targetUserId === userId ||
@@ -279,27 +307,19 @@ export function registerRoutes(
         return bad("Can't share with this user");
       }
 
-      const linkToken = shareType === "link" ? newToken() : null;
+      const { password: _password, ...share } = wanted;
+      const linkToken = wanted.shareType === "link" ? newToken() : null;
       const id = randomUUID();
       await repository.create({
+        ...share,
         id,
-        hostId,
         ownerUserId: userId,
-        protocol,
-        sessionId,
-        tabInstanceId:
-          typeof body.tabInstanceId === "string" ? body.tabInstanceId : null,
-        shareType,
-        targetUserId,
         linkToken,
-        permissionLevel,
-        expiresAt,
-        passwordHash:
-          typeof password === "string" ? await hashPassword(password) : null,
+        passwordHash: password === null ? null : await hashPassword(password),
       });
-      const share = await repository.findById(id);
-      if (share) audit("created", share, viewerOf(req));
-      res.json({ shareId: id, linkToken, expiresAt });
+      const created = await repository.findById(id);
+      if (created) audit("created", created, viewerOf(req));
+      res.json({ shareId: id, linkToken, expiresAt: wanted.expiresAt });
     }),
   );
 
@@ -311,22 +331,28 @@ export function registerRoutes(
         liveSession(row.protocol, row.sessionId),
     );
     return Promise.all(
-      rows.map(async (row): Promise<ActiveShare> => ({
-        id: row.id,
-        hostId: row.hostId,
-        sessionId: row.sessionId,
-        protocol: row.protocol,
-        shareType: row.shareType as ActiveShare["shareType"],
-        targetUserId: row.targetUserId,
-        targetUsername: row.targetUserId
-          ? await getAuditUsername(row.targetUserId)
-          : null,
-        permissionLevel: row.permissionLevel,
-        hasPassword: !!row.passwordHash,
-        createdAt: row.createdAt,
-        expiresAt: row.expiresAt,
-        watching: visits.count(row.id),
-      })),
+      rows.map(async (row): Promise<ActiveShare> => {
+        const viewers = visits.viewers(row.id);
+        return {
+          id: row.id,
+          hostId: row.hostId,
+          sessionId: row.sessionId,
+          protocol: row.protocol,
+          shareType: row.shareType as ActiveShare["shareType"],
+          targetUserId: row.targetUserId,
+          targetUsername: row.targetUserId
+            ? await getAuditUsername(row.targetUserId)
+            : null,
+          permissionLevel: row.permissionLevel,
+          hasPassword: !!row.passwordHash,
+          createdAt: row.createdAt,
+          expiresAt: row.expiresAt,
+          watching: viewers.length,
+          viewers: viewers.map(({ userId, label, ipAddress }) =>
+            userId ? label : ipAddress || label,
+          ),
+        };
+      }),
     );
   };
 

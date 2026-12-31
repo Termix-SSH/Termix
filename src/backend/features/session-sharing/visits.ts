@@ -65,11 +65,8 @@ export function createVisits(deps: {
   let timer: NodeJS.Timeout | undefined;
   let ticks = 0;
 
-  const count = (shareId: string) => {
-    let n = 0;
-    for (const visit of open) if (visit.share.id === shareId) n++;
-    return n;
-  };
+  const on = (shareId: string) =>
+    [...open].filter((visit) => visit.share.id === shareId);
 
   const remove = (visit: OpenVisit) => {
     open.delete(visit);
@@ -105,15 +102,24 @@ export function createVisits(deps: {
       if (expired(visit.share)) cut(visit);
       else if (!visit.close && now - visit.startedAt > CONNECT_MS) cut(visit);
     }
-    if (++ticks % RECHECK_TICKS === 0) {
-      recheck().catch((error) =>
-        deps.log.error("Could not check the shared sessions", error),
-      );
-    }
+    if (++ticks % RECHECK_TICKS === 0) checkNow();
+  }
+
+  function checkNow(): void {
+    recheck().catch((error) =>
+      deps.log.error("Could not check the shared sessions", error),
+    );
   }
 
   return {
-    count,
+    /** Everyone let in on a share, in the order they came. */
+    viewers: (shareId: string): Viewer[] =>
+      on(shareId).map((visit) => visit.viewer),
+
+    /** Cuts off whoever may not be there any more, without waiting for the timer. */
+    recheck: () => {
+      if (open.size > 0) checkNow();
+    },
 
     /** A one time pass for the session's socket. */
     issue(shareId: string, viewer: Viewer): string {
@@ -129,7 +135,7 @@ export function createVisits(deps: {
       if (!share || !(await deps.allowed(share, pass.viewer))) return null;
       // Nothing below waits, so a share can't end in between.
       if (ended.has(share.id) || expired(share)) return null;
-      if (count(share.id) >= MAX_VIEWERS) return null;
+      if (on(share.id).length >= MAX_VIEWERS) return null;
 
       const { viewer } = pass;
       const visit: OpenVisit = {
@@ -168,9 +174,7 @@ export function createVisits(deps: {
     /** Cuts off everyone on a share and lets nobody else in. */
     end(shareId: string): void {
       ended.add(shareId);
-      for (const visit of [...open]) {
-        if (visit.share.id === shareId) cut(visit);
-      }
+      for (const visit of on(shareId)) cut(visit);
     },
 
     closeAll(): void {

@@ -120,6 +120,26 @@ function encryptProtocolLogin(
   };
 }
 
+/** The secret columns of a login, sealed again for a new owner of its host. */
+export function resealProtocolLogin(
+  row: HostProtocolAuthRecord,
+  fromDek: Buffer,
+  toDek: Buffer,
+): Pick<HostProtocolAuthRecord, "password" | "secretFields"> {
+  const recordId = protocolAuthRecordId(row.hostId, row.protocol);
+  const reseal = (value: string | null, field: string) =>
+    sealField(
+      openField(value, fromDek, recordId, field),
+      toDek,
+      recordId,
+      field,
+    );
+  return {
+    password: reseal(row.password, "password"),
+    secretFields: reseal(row.secretFields, "secretFields"),
+  };
+}
+
 /**
  * host_protocol_auth: one login per host and plugin protocol, encrypted with
  * the host owner's data key.

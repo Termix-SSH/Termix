@@ -52,7 +52,7 @@ describe("visits", () => {
     expect(close).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(2000);
     expect(close).toHaveBeenCalledOnce();
-    expect(visits.count("a")).toBe(0);
+    expect(visits.viewers("a").length).toBe(0);
     expect((await enter()).visit).toBeNull();
   });
 
@@ -66,6 +66,26 @@ describe("visits", () => {
     }
   });
 
+  it("cuts someone off at once when their access changed", async () => {
+    const { enter, state, visits } = setup();
+    const { close } = await enter();
+    visits.recheck();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(close).not.toHaveBeenCalled();
+    state.allowed = false;
+    visits.recheck();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(close).toHaveBeenCalledOnce();
+  });
+
+  it("knows who is there", async () => {
+    const { visits, enter } = setup();
+    const { visit } = await enter();
+    expect(visits.viewers("a")).toEqual([guest]);
+    visit!.left();
+    expect(visits.viewers("a")).toEqual([]);
+  });
+
   it("lets a ticket go stale", async () => {
     const { visits } = setup();
     const ticket = visits.issue("a", guest);
@@ -76,9 +96,9 @@ describe("visits", () => {
   it("frees the place of someone who never finishes connecting", async () => {
     const { visits, joined } = setup();
     const visit = await visits.admit(visits.issue("a", guest));
-    expect(visits.count("a")).toBe(1);
+    expect(visits.viewers("a").length).toBe(1);
     await vi.advanceTimersByTimeAsync(32_000);
-    expect(visits.count("a")).toBe(0);
+    expect(visits.viewers("a").length).toBe(0);
     const close = vi.fn();
     visit!.entered(close);
     expect(close).toHaveBeenCalledOnce();
@@ -120,7 +140,7 @@ describe("visits", () => {
     const { close } = await enter();
     visits.closeAll();
     expect(close).toHaveBeenCalledOnce();
-    expect(visits.count("a")).toBe(0);
+    expect(visits.viewers("a").length).toBe(0);
   });
 
   it("lets nobody in while the feature is not running", async () => {

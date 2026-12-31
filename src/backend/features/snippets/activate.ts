@@ -21,6 +21,7 @@ import {
   type SnippetFolderRecord,
   type SnippetRecord,
 } from "./repository.js";
+import { forgetWhoItWas } from "../shared/forget-account.js";
 import { registerOperations } from "./operations.js";
 import { registerSnippetRoutes } from "./routes.js";
 import {
@@ -96,6 +97,10 @@ export async function activate(ctx: FeatureContext) {
     ctx,
     ctx.db.define<SnippetVersionRow>(snippetVersions),
   );
+
+  forgetWhoItWas(ctx, [
+    { table: "p_snippets_versions", column: "changed_by", nobody: "" },
+  ]);
 
   const repo = createSnippetRepository(
     ctx.db,

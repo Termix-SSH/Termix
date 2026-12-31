@@ -1,4 +1,14 @@
-import { and, desc, eq, gt, isNotNull, isNull, sql } from "drizzle-orm";
+import {
+  and,
+  desc,
+  eq,
+  gt,
+  isNotNull,
+  isNull,
+  lt,
+  notInArray,
+  sql,
+} from "drizzle-orm";
 import type {
   SharePermission,
   ShareProtocol,
@@ -7,6 +17,8 @@ import { hosts } from "../../database/db/schema.js";
 import type { FeatureContext } from "../types.js";
 import { hashToken, isHashedToken } from "./secrets.js";
 import { shareParticipants, shares } from "./tables.js";
+
+const KEEP_MS = 30 * 24 * 60 * 60 * 1000;
 
 export interface ShareRow {
   id: string;
@@ -167,6 +179,30 @@ export function createRepository(ctx: Pick<FeatureContext, "db">) {
         .update(table)
         .set({ revokedAt: new Date().toISOString() })
         .where(and(eq(table.id, id), isNull(table.revokedAt)));
+    },
+
+    /** Shares are kept a month after they ran out, with who joined them. */
+    async dropOld(now = Date.now()): Promise<void> {
+      const before = new Date(now - KEEP_MS).toISOString();
+      await db.client().delete(table).where(lt(table.expiresAt, before));
+      await db
+        .client()
+        .delete(participants)
+        .where(
+          notInArray(
+            participants.shareId,
+            db.client().select({ id: table.id }).from(table),
+          ),
+        );
+    },
+
+    /** What no foreign key takes along when an account goes. */
+    async forgetUser(userId: string): Promise<void> {
+      await db.client().delete(table).where(eq(table.targetUserId, userId));
+      await db
+        .client()
+        .delete(participants)
+        .where(eq(participants.userId, userId));
     },
 
     async recordJoin(
