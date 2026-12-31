@@ -18,6 +18,7 @@ import type {
   PublicJob,
   StartJobInput,
 } from "./types.js";
+import { oneAtATime } from "../utils/limiter.js";
 import { ExpiringMap } from "../utils/expiring-map.js";
 
 export const JOBS_TOPIC = "jobs";
@@ -65,6 +66,9 @@ export function createJobs(
     end: writeJobEnd,
     reopen: writeJobReopen,
   };
+  // The end of a very short job must not reach the database before its start.
+  const record = (id: string, write: () => Promise<void>) =>
+    void oneAtATime(`job-history:${id}`, write);
   const canAccessHost: AccessCheck =
     deps.canAccessHost ??
     (async (userId, hostId) =>
@@ -186,7 +190,10 @@ export function createJobs(
       retry: (options.canRetry ?? false) && entry.retry !== undefined,
       cleanup: (options.canCleanup ?? false) && entry.cleanup !== undefined,
     };
-    if (entry.persist) void history.end(job.id, state, job.endedAt);
+    if (entry.persist) {
+      const { endedAt } = job;
+      record(job.id, () => history.end(job.id, state, endedAt));
+    }
     changed(entry.ownerId, job.id);
     trim(entry.ownerId);
   }
@@ -279,15 +286,17 @@ export function createJobs(
       };
       entries.set(id, entry);
       if (entry.persist && !existing) {
-        void history.start({
-          id,
-          kind: input.kind,
-          featureId: input.featureId,
-          ownerId: input.ownerId,
-          hostId: job.hostIds[0] ?? null,
-          title: input.title,
-          startedAt: job.startedAt,
-        });
+        record(id, () =>
+          history.start({
+            id,
+            kind: input.kind,
+            featureId: input.featureId,
+            ownerId: input.ownerId,
+            hostId: job.hostIds[0] ?? null,
+            title: input.title,
+            startedAt: job.startedAt,
+          }),
+        );
       }
       changed(input.ownerId, id);
       return handleFor(entry);
@@ -374,9 +383,17 @@ export function createJobs(
       const entry = entries.get(id);
       if (!entry || entry.ownerId !== ownerId) return null;
       const shown = await visible(entry);
-      if (!shown.can.retry || !entry.retry) return false;
-      if (!(await entry.retry())) return false;
       const { job } = entry;
+      if (!shown.can.retry || !job.can.retry || !entry.retry) return false;
+      // Off while it starts, so a second click does not run it twice.
+      job.can = { ...job.can, retry: false };
+      let started = false;
+      try {
+        started = await entry.retry();
+      } finally {
+        if (!started) job.can = { ...job.can, retry: true };
+      }
+      if (!started) return false;
       job.state = "running";
       job.endedAt = null;
       job.detail = null;
@@ -386,7 +403,7 @@ export function createJobs(
         retry: false,
         cleanup: false,
       };
-      if (entry.persist) void history.reopen(id);
+      if (entry.persist) record(id, () => history.reopen(id));
       changed(ownerId, id);
       return true;
     },
@@ -460,6 +477,19 @@ export function createJobs(
     /** Sends a window everything it should show, right after it connects. */
     async snapshot(ownerId: string) {
       return [{ event: "jobs-snapshot", data: await this.list(ownerId) }];
+    },
+
+    /** Stops and forgets everything of an account that goes away. */
+    dropOwner(ownerId: string): void {
+      for (const [id, entry] of entries) {
+        if (entry.ownerId !== ownerId) continue;
+        entries.delete(id);
+        if (FINISHED.has(entry.job.state) || !entry.stop) continue;
+        void Promise.resolve()
+          .then(entry.stop)
+          .catch(() => {});
+      }
+      lastFlush.delete(ownerId);
     },
 
     clear(): void {

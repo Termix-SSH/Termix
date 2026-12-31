@@ -66,6 +66,35 @@ describe("jobs", () => {
     expect(stop).toHaveBeenCalledOnce();
   });
 
+  it("stops and forgets the jobs of a deleted account", async () => {
+    const { jobs } = setup();
+    const stop = vi.fn();
+    const other = vi.fn();
+    jobs.start({ ...base, ownerId: "alice", stop });
+    jobs.start({ ...base, ownerId: "bob", stop: other });
+    jobs.dropOwner("alice");
+    await Promise.resolve();
+    expect(stop).toHaveBeenCalledOnce();
+    expect(other).not.toHaveBeenCalled();
+    expect(await jobs.list("alice")).toEqual([]);
+    expect(await jobs.list("bob")).toHaveLength(1);
+  });
+
+  it("starts a retry once when it is asked for twice", async () => {
+    const { jobs } = setup();
+    let begin = (_started: boolean) => {};
+    const retry = vi.fn(
+      () => new Promise<boolean>((resolve) => (begin = resolve)),
+    );
+    const handle = jobs.start({ ...base, ownerId: "alice", retry });
+    handle.fail(null, { canRetry: true });
+    const first = jobs.retry("alice", handle.id);
+    expect(await jobs.retry("alice", handle.id)).toBe(false);
+    begin(true);
+    expect(await first).toBe(true);
+    expect(retry).toHaveBeenCalledOnce();
+  });
+
   it("sends progress at most 4 times a second, only to the owner", async () => {
     const { jobs, sent } = setup();
     const handle = jobs.start({ ...base, ownerId: "alice" });
@@ -97,13 +126,27 @@ describe("jobs", () => {
     const handle = jobs.start({ ...base, ownerId: "alice", persist: true });
     for (let i = 0; i < 50; i++) handle.update({ percent: i });
     handle.done();
+    await vi.waitFor(() => expect(history.end).toHaveBeenCalledOnce());
     expect(history.start).toHaveBeenCalledOnce();
-    expect(history.end).toHaveBeenCalledOnce();
     expect(history.end).toHaveBeenCalledWith(
       handle.id,
       "done",
       expect.any(String),
     );
+  });
+
+  it("writes the start of a short job before its end", async () => {
+    const { jobs, history } = setup();
+    const order: string[] = [];
+    history.start.mockImplementation(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      order.push("start");
+    });
+    history.end.mockImplementation(async () => {
+      order.push("end");
+    });
+    jobs.start({ ...base, ownerId: "alice", persist: true }).done();
+    await vi.waitFor(() => expect(order).toEqual(["start", "end"]));
   });
 
   it("keeps a failed job until its owner has seen it", async () => {
@@ -164,7 +207,9 @@ describe("jobs", () => {
     expect((await jobs.get("alice", handle.id))?.can.retry).toBe(true);
     expect(await jobs.retry("alice", handle.id)).toBe(true);
     expect((await jobs.get("alice", handle.id))?.state).toBe("running");
-    expect(history.reopen).toHaveBeenCalledWith(handle.id);
+    await vi.waitFor(() =>
+      expect(history.reopen).toHaveBeenCalledWith(handle.id),
+    );
   });
 
   it("cleans up after a stop only when offered", async () => {

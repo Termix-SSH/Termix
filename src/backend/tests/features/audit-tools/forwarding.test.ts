@@ -10,6 +10,7 @@ vi.mock("../../../crypto/system-crypto.js", () =>
   import("../../fixtures/feature-harness.js").then((m) => m.mockSystemCrypto),
 );
 
+import { createCurrentAuditLogRepository } from "../../../database/repositories/factory.js";
 import { logAudit } from "../../../audit/audit-logger.js";
 import { emitAuditEntry } from "../../../audit/audit-hooks.js";
 import {
@@ -189,6 +190,25 @@ describe("audit forwarding", () => {
       "audit-tools.forward-recovered",
     );
     expect((await status()).state).toBe("ok");
+  }, 20_000);
+
+  it("says when the audit log dropped entries that were waiting", async () => {
+    await store({ url: collector.url, allowPrivate: true });
+    await restart();
+    await eventually(async () => expect(await saved()).not.toBeNull());
+    collector.status = 503;
+    for (const name of ["a", "b", "c"]) await act(name);
+    await eventually(() => expect(app!.notifications).toHaveLength(1));
+    await app!.stop();
+    vi.stubEnv("AUDIT_LOG_MAX_ENTRIES", "3");
+    await createCurrentAuditLogRepository().pruneNow();
+
+    collector.status = 200;
+    await restart();
+    await eventually(() => expect(got()).toEqual(["b", "c"]));
+    await eventually(() => expect(app!.notifications).toHaveLength(1));
+    expect(app!.notifications[0].body).toContain("already dropped");
+    expect((await saved()).lostSome).toBeUndefined();
   }, 20_000);
 
   it("sends no alert when alerts are off", async () => {

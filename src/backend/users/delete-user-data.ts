@@ -1,3 +1,4 @@
+import { jobs } from "../jobs/jobs.js";
 import { authLogger } from "../logging/logger.js";
 import { PermissionManager } from "../rbac/permission-manager.js";
 import { recentActivity } from "../plugins/activity-provider.js";
@@ -52,6 +53,7 @@ export async function deleteUserAndRelatedData(
     await createCurrentSessionRepository().revokeAllForUser(userId);
     await createCurrentApiKeyRepository().deleteByUserId(userId);
     await createCurrentTrustedDeviceRepository().deleteByUserId(userId);
+    jobs.dropOwner(userId);
 
     await createCurrentSharedHostSecretsRepository().deleteByTargetUserId(
       userId,

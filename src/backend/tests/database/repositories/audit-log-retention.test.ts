@@ -158,4 +158,25 @@ describe("audit retention pruning", () => {
 
     expect(logs.warn).not.toHaveBeenCalled();
   });
+
+  it("never prunes twice for writes that come in together", async () => {
+    process.env[AUDIT_MAX_ENTRIES_ENV] = "10";
+    const repo = await createRepository();
+    await Promise.all(
+      Array.from({ length: 12 }, (_, i) => seed(repo, daysAgo(1), `a${i}`)),
+    );
+    const { logs: left, total } = await repo.listPage({
+      filters: {},
+      limit: 50,
+      offset: 0,
+    });
+    // At 10 it goes down to 9, then grows again: 10 to 9, 10 to 9, 10 to 9.
+    expect(total).toBe(9);
+    expect(logs.warn).toHaveBeenCalledTimes(3);
+    // Same time, so the newest id comes first.
+    expect(left.map((row) => row.id)).toEqual(
+      [...left.map((row) => row.id)].sort((a, b) => b - a),
+    );
+    expect(left[0].action).toBe("a11");
+  });
 });

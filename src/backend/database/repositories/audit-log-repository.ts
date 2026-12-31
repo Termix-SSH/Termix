@@ -83,7 +83,10 @@ export class AuditLogRepository {
    */
   private static cachedCount: number | null = null;
 
-  /** Writes in this process run one at a time so each sees the last hash. */
+  /**
+   * Writes and prunes in this process run one at a time, so each write sees
+   * the last hash and two prunes never drop the same rows twice.
+   */
   private static writeQueue: Promise<unknown> = Promise.resolve();
 
   /** Drops the cached count so a test starts from a known state. */
@@ -100,13 +103,17 @@ export class AuditLogRepository {
       ...entry,
       timestamp: entry.timestamp ?? formatSqlTimestamp(new Date()),
     };
-    const run = AuditLogRepository.writeQueue.then(() =>
-      this.insertChained(row),
-    );
+    return this.inWriteQueue(async () => {
+      const stored = await this.insertChained(row);
+      await this.pruneIfDue();
+      return stored;
+    });
+  }
+
+  private inWriteQueue<T>(job: () => Promise<T>): Promise<T> {
+    const run = AuditLogRepository.writeQueue.then(job);
     AuditLogRepository.writeQueue = run.catch(() => undefined);
-    const stored = await run;
-    await this.pruneIfDue();
-    return stored;
+    return run;
   }
 
   /**
@@ -252,7 +259,7 @@ export class AuditLogRepository {
         .select()
         .from(auditLogs)
         .where(whereClause)
-        .orderBy(desc(auditLogs.timestamp))
+        .orderBy(desc(auditLogs.timestamp), desc(auditLogs.id))
         .limit(input.limit)
         .offset(input.offset),
       this.context.drizzle
@@ -404,9 +411,11 @@ export class AuditLogRepository {
 
   /** Runs the prune regardless of the interval. Exposed for tests and startup. */
   async pruneNow(): Promise<void> {
-    await this.pruneExpired();
-    await this.pruneOverflow();
-    AuditLogRepository.cachedCount = null;
+    await this.inWriteQueue(async () => {
+      await this.pruneExpired();
+      await this.pruneOverflow();
+      AuditLogRepository.cachedCount = null;
+    });
   }
 
   /** Drops entries past the configured retention window. */

@@ -54,6 +54,8 @@ interface ForwardState {
   id: number;
   sentAt: string | null;
   failure: Failure | null;
+  /** Entries were dropped before the collector had them, not told yet. */
+  lostSome?: boolean;
 }
 
 export interface ForwardStatus {
@@ -183,13 +185,27 @@ export function createForwarder(
       state.failure.alerted = await alert(
         "forward-failed",
         "Audit log forwarding failed",
-        `New audit entries are not reaching the collector: ${reason}. They are kept and sent when it works again.`,
+        `New audit entries are not reaching the collector: ${reason}. They are sent when it works again, as long as the audit log keeps them.`,
         "warning",
       );
     }
   }
 
-  async function noteSuccess(state: ForwardState): Promise<void> {
+  /** Moves over entries the log dropped while they waited, and says so. */
+  async function skipPruned(state: ForwardState): Promise<boolean> {
+    const { anchor } = await auditLog().readChainPoints();
+    if (!anchor || anchor.id <= state.id) return false;
+    ctx.log.warn(
+      `Audit entries ${state.id + 1} to ${anchor.id} never reached the collector: the audit log was full or past its retention and dropped them first`,
+    );
+    state.id = anchor.id;
+    return true;
+  }
+
+  async function noteSuccess(
+    state: ForwardState,
+    lostSome: boolean,
+  ): Promise<void> {
     const before = state.failure;
     state.failure = null;
     if (!before) return;
@@ -199,7 +215,9 @@ export function createForwarder(
       await alert(
         "forward-recovered",
         "Audit log forwarding recovered",
-        "The collector accepts audit entries again. The ones it missed are being sent.",
+        lostSome
+          ? "The collector accepts audit entries again. The ones it missed are being sent, but the oldest were already dropped from the audit log."
+          : "The collector accepts audit entries again. The ones it missed are being sent.",
         "info",
       );
     }
@@ -220,7 +238,8 @@ export function createForwarder(
     if (fresh && state.failure) state.failure.attempts = 0;
     fresh = false;
     let sent = 0;
-    let dirty = false;
+    let dirty = await skipPruned(state);
+    if (dirty) state.lostSome = true;
     try {
       for (;;) {
         const rows = await auditLog().listChainBatch(state.id, BATCH);
@@ -246,7 +265,8 @@ export function createForwarder(
           state.id = row.id;
           state.sentAt = new Date().toISOString();
           dirty = true;
-          await noteSuccess(state);
+          await noteSuccess(state, state.lostSome ?? false);
+          delete state.lostSome;
           sent += 1;
         }
         await writeState(state);
