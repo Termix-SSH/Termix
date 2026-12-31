@@ -101,6 +101,7 @@ vi.mock("../../../database/repositories/factory.js", () => ({
   }),
   createCurrentCredentialChangeRepository: () => ({
     findOpenFor: async () => null,
+    listHostsUsing: async () => [],
   }),
   createCurrentUserRepository: () => ({}),
   createCurrentCredentialAccessRepository: () => ({}),

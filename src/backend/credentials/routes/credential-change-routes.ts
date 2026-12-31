@@ -49,6 +49,7 @@ import {
   requireDataAccess,
 } from "./guards.js";
 import { changesLogin, refusedWhileChanging } from "../change/busy.js";
+import { credentialLoginChanged } from "../login-changed.js";
 
 type Body = Record<string, unknown>;
 type EditedColumns = Partial<Omit<NewCredentialRecord, "id" | "userId">>;
@@ -233,10 +234,8 @@ export function registerCredentialChangeRoutes(router: Router) {
           };
         };
         if (Object.keys(columns).length === 0) return res.json(await answer());
-        if (
-          changesLogin(existingCredential, columns) &&
-          (await refusedWhileChanging(credentialId, res))
-        ) {
+        const newLogin = changesLogin(existingCredential, columns);
+        if (newLogin && (await refusedWhileChanging(credentialId, res))) {
           return;
         }
 
@@ -257,6 +256,7 @@ export function registerCredentialChangeRoutes(router: Router) {
           },
         );
         if (updated) await refreshCopies(credentialId, ownerId);
+        if (updated && newLogin) await credentialLoginChanged(credentialId);
         const current = await answer();
         if (!current || (!changed && !updated)) {
           return res.status(404).json({ error: "Credential not found" });

@@ -37,6 +37,7 @@ import {
   parseDefaultOverrides,
 } from "../../../types/host-defaults.js";
 import { publicKeyFromPrivate } from "../../plugins/sdk/ssh-keys.js";
+import { hostLoginChanged } from "../login-changed.js";
 import type { Login } from "./types.js";
 
 type Side = "new" | "old";
@@ -282,6 +283,7 @@ async function setHostLogin(
   const { SharedHostSecretsManager } =
     await import("../../rbac/shared-host-secrets-manager.js");
   await SharedHostSecretsManager.getInstance().resyncHost(hostId);
+  hostLoginChanged(hostId, userId);
 }
 
 async function userNameOf(

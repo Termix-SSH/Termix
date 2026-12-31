@@ -491,6 +491,16 @@ describe("MetricsPoller", () => {
     expect(poller.isPolling(7)).toBe(true);
   });
 
+  it("tries again with a new login after the old one was refused", async () => {
+    collectMetrics.mockResolvedValue(sample);
+    const { poller, state } = setup();
+    for (let i = 0; i < 3; i++) state.authFailures.recordFailure(7, "AUTH");
+    expect(state.authFailures.shouldSkip(7)).toBe(true);
+
+    await poller.hostUpdated(7);
+    expect(state.authFailures.shouldSkip(7)).toBe(false);
+  });
+
   it("forgets a deleted host", async () => {
     collectMetrics.mockResolvedValue(sample);
     const { poller } = setup();

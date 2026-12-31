@@ -226,6 +226,8 @@ export class MetricsPoller {
   /** A host's details changed: drop what was cached and start over. */
   async hostUpdated(hostId: number): Promise<void> {
     this.state.hostCache.invalidate(hostId);
+    // A new login deserves a new try.
+    this.state.authFailures.reset(hostId);
     // It can be another machine now.
     this.state.facts.delete(hostId);
     await this.deps.updates.delete(hostId);

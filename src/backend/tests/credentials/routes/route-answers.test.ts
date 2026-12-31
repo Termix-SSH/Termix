@@ -304,3 +304,20 @@ it("answers 400 for a bad id and 404 for one that is gone", async () => {
   }
   expect((await call("put", "/99999", { name: "n" })).status).toBe(404);
 });
+
+it("tells pollers when a credential gets another login, not another name", async () => {
+  const id = await w.credential(passwordLogin(PASSWORD));
+  const host = await w.host("web", id, passwordLogin(PASSWORD));
+  // The world loads its own copy of every module.
+  const { pluginEvents, TOPICS } = await import("../../../plugins/events.js");
+  const told: unknown[] = [];
+  const stop = pluginEvents.on(TOPICS.hostUpdated, (payload) =>
+    told.push(payload),
+  );
+  expect((await call("put", `/${id}`, { name: "Renamed" })).status).toBe(200);
+  expect(told).toEqual([]);
+  const saved = await call("put", `/${id}`, { password: NEW_PASSWORD });
+  stop();
+  expect(saved.status).toBe(200);
+  expect(told).toEqual([{ hostId: host, userId: TEST_USER }]);
+});

@@ -230,6 +230,16 @@ export class CredentialChangeRepository {
     return row?.id ?? null;
   }
 
+  /** Every host that signs in with a credential, whoever owns it. */
+  listHostsUsing(
+    credentialId: number,
+  ): Promise<Array<{ hostId: number; userId: string }>> {
+    return this.context.drizzle
+      .select({ hostId: hosts.id, userId: hosts.userId })
+      .from(hosts)
+      .where(eq(hosts.credentialId, credentialId));
+  }
+
   /** Hosts that sign in with a credential, by who owns the host. */
   async countUses(
     credentialId: number,

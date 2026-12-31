@@ -532,3 +532,20 @@ it("can go on after a run that broke off", async () => {
   expect((await w.read(first.id)).byHost.web).toBe("done");
   expect(await w.opens(web)).toBe(true);
 });
+
+it("tells pollers to read the login of a changed host again", async () => {
+  const credential = await w.credential(old);
+  const web = await w.host("web", credential, old);
+  // The world loads its own copy of every module.
+  const { pluginEvents, TOPICS } = await import("../../../plugins/events.js");
+  const opened: Array<Promise<boolean>> = [];
+  const stop = pluginEvents.on(TOPICS.hostUpdated, (payload) => {
+    const { hostId } = payload as { hostId: number };
+    if (hostId === web) opened.push(w.opens(web));
+  });
+  const change = await w.change(credential, next, [web]);
+  stop();
+  expect(change.byHost).toEqual({ web: "done" });
+  expect(opened.length).toBeGreaterThan(0);
+  expect(await opened.at(-1)).toBe(true);
+});

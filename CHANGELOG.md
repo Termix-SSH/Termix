@@ -780,6 +780,7 @@
 - A host shared with a certificate login signs in with the certificate for the people it is shared with, and so does Quick Connect with a saved certificate login
 - Files, Docker and other features use a new password or key right away instead of a connection that is still open with the old one
 - Several features at once on a server that allows few sessions per connection wait for their turn instead of failing with "Channel open failure"
+- Host stats and Docker use a changed credential right away instead of signing in with the old password until they are opened again
 - A dashboard feed or API card on a private address says so and how to allow it, instead of only failing
 - Saving a key with a wrong passphrase, or the file of a security key, says so right away instead of failing at the next connection
 - A copy of a credential that is kept only on this device is kept only there too
