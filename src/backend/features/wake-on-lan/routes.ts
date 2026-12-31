@@ -1,4 +1,5 @@
 import type { Request, Response, Router } from "express";
+import { inContainer } from "../../hosts/scan/targets.js";
 import { jobs } from "../../jobs/jobs.js";
 import type { JobHandle } from "../../jobs/types.js";
 import { hostStatus } from "../../plugins/host-status-provider.js";
@@ -14,7 +15,11 @@ const CHECK_MS = 4_000;
 export function createWakeJobs(
   ctx: FeatureContext,
   waker: Waker,
-  { checkMs = CHECK_MS, waitMs = WAIT_MS } = {},
+  {
+    checkMs = CHECK_MS,
+    waitMs = WAIT_MS,
+    container = inContainer as () => boolean,
+  } = {},
 ) {
   const running = new Set<string>();
 
@@ -39,6 +44,7 @@ export function createWakeJobs(
     hostId: number,
     name: string,
     stopped: () => boolean,
+    fromHere: boolean,
   ): Promise<void> {
     try {
       await send(hostId, name);
@@ -52,7 +58,11 @@ export function createWakeJobs(
         return;
       }
       if (!stopped()) {
-        job.fail({ key: "features.wake-on-lan.job.notUp" });
+        // A container's own network often keeps the broadcast in.
+        const kept = fromHere && container();
+        job.fail({
+          key: `features.wake-on-lan.job.${kept ? "notUpContainer" : "notUp"}`,
+        });
       }
     } catch (error) {
       if (!(error instanceof WakeError)) {
@@ -69,7 +79,7 @@ export function createWakeJobs(
 
   return {
     async start(hostId: number): Promise<void> {
-      await waker.check(hostId);
+      const { wakeThrough } = await waker.check(hostId);
       const ownerId = ctx.currentActor()!;
       const host = await ctx.hosts.get(hostId);
       const name = host?.name || host?.ip || String(hostId);
@@ -92,7 +102,7 @@ export function createWakeJobs(
           job.stopped();
         },
       });
-      void watch(job, hostId, name, () => stop).finally(() => {
+      void watch(job, hostId, name, () => stop, !wakeThrough).finally(() => {
         if (!stop) running.delete(key);
       });
     },

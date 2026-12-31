@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   broadcastFor,
+  localBroadcasts,
   buildMagicPacket,
   parseSecureOn,
   sendPacket,
@@ -85,6 +86,26 @@ describe("the magic packet", () => {
   it("knows a subnet's broadcast address", () => {
     expect(broadcastFor("192.168.4.20", "255.255.252.0")).toBe("192.168.7.255");
     expect(broadcastFor("192.168.4.20", "")).toBeNull();
+  });
+
+  it("lists the broadcast address of every real network", () => {
+    const card = (address: string, netmask: string, internal = false) => ({
+      address,
+      netmask,
+      internal,
+      family: "IPv4" as const,
+      mac: "00:00:00:00:00:00",
+      cidr: null,
+    });
+    expect(
+      localBroadcasts({
+        lo: [card("127.0.0.1", "255.0.0.0", true)],
+        eth0: [card("192.168.1.10", "255.255.255.0")],
+        eth1: [card("10.0.0.5", "255.255.0.0")],
+        alias: [card("192.168.1.11", "255.255.255.0")],
+        vpn: [card("100.64.0.1", "255.255.255.255")],
+      }),
+    ).toEqual(["192.168.1.255", "10.0.255.255"]);
   });
 
   it("goes out over UDP", async () => {

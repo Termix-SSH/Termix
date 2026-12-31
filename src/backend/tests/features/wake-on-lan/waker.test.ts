@@ -28,13 +28,20 @@ let now: number;
 let up: boolean;
 const send = vi.fn(async () => {});
 const probe = vi.fn(async () => up);
+let networks: string[];
 const waker = () =>
-  createWaker(t.ctx, { sendPacket: send, probe, now: () => now });
+  createWaker(t.ctx, {
+    sendPacket: send,
+    probe,
+    now: () => now,
+    broadcasts: () => networks,
+  });
 
 beforeEach(() => {
   t = fakeContext();
   now = 1_000_000;
   up = false;
+  networks = [];
   mocks.policy.refuse = false;
   send.mockReset().mockResolvedValue(undefined);
   probe.mockClear();
@@ -66,6 +73,30 @@ describe("sending from the Termix server", () => {
       7,
     );
     expect(t.exec).not.toHaveBeenCalled();
+  });
+
+  it("goes out of every network card when no address is set", async () => {
+    networks = ["192.168.1.255", "10.0.3.255"];
+    send.mockRejectedValueOnce(new Error("no route"));
+    await waker().send(HOST);
+    expect(send.mock.calls.map((call) => call.slice(1))).toEqual([
+      ["255.255.255.255", 9],
+      ["192.168.1.255", 9],
+      ["10.0.3.255", 9],
+    ]);
+  });
+
+  it("only uses the address set on the host", async () => {
+    networks = ["192.168.1.255"];
+    t.settings.set(HOST, { macAddress: MAC, broadcastAddress: "10.0.0.255" });
+    await waker().send(HOST);
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it("fails when no card could send it", async () => {
+    networks = ["192.168.1.255"];
+    send.mockRejectedValue(new Error("no route"));
+    await fails(waker().send(HOST), "failed");
   });
 
   it("keeps the SecureON password saved in the old plugin", async () => {

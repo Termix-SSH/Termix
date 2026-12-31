@@ -1,4 +1,5 @@
 import dgram from "node:dgram";
+import { networkInterfaces } from "node:os";
 import {
   isIpv4,
   normalizeMac,
@@ -41,6 +42,21 @@ export function broadcastFor(ip: string, netmask: string): string | null {
     .split(".")
     .map((octet, i) => (Number(octet) | (~mask[i]! & 255)) & 255)
     .join(".");
+}
+
+/**
+ * The broadcast address of every network this machine is on. A packet to
+ * everyone only leaves through one network card.
+ */
+export function localBroadcasts(interfaces = networkInterfaces()): string[] {
+  const found = new Set<string>();
+  for (const entry of Object.values(interfaces).flat()) {
+    if (!entry || entry.internal || entry.family !== "IPv4") continue;
+    const address = broadcastFor(entry.address, entry.netmask);
+    // A lone address, like a VPN's, has nobody to broadcast to.
+    if (address && address !== entry.address) found.add(address);
+  }
+  return [...found];
 }
 
 /** Sends the packet from this server. */

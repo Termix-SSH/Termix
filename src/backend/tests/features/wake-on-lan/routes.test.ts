@@ -26,6 +26,7 @@ const KEY = "features.wake-on-lan";
 let t: ReturnType<typeof fakeContext>;
 let server: http.Server;
 let up = false;
+let container = false;
 const waker = {
   settings: vi.fn(),
   check: vi.fn(),
@@ -37,7 +38,8 @@ const waker = {
 beforeEach(async () => {
   vi.clearAllMocks();
   up = false;
-  waker.check.mockReset();
+  container = false;
+  waker.check.mockReset().mockResolvedValue({ wakeThrough: "" });
   waker.send.mockReset().mockResolvedValue(undefined);
   mocks.start.mockReturnValue(mocks.job);
   t = fakeContext();
@@ -46,7 +48,11 @@ beforeEach(async () => {
   registerRoutes(
     router,
     t.ctx,
-    createWakeJobs(t.ctx, waker as never, { checkMs: 5, waitMs: 60 }),
+    createWakeJobs(t.ctx, waker as never, {
+      checkMs: 5,
+      waitMs: 60,
+      container: () => container,
+    }),
   );
   app.use(router);
   server = app.listen(0);
@@ -92,6 +98,25 @@ describe("POST /host/:hostId/wake", () => {
       expect(mocks.job.fail).toHaveBeenCalledWith({ key: `${KEY}.job.notUp` }),
     );
     expect(mocks.reportLogin).not.toHaveBeenCalled();
+  });
+
+  it("points at the container network when it could be the reason", async () => {
+    container = true;
+    await wake();
+    await vi.waitFor(() =>
+      expect(mocks.job.fail).toHaveBeenCalledWith({
+        key: `${KEY}.job.notUpContainer`,
+      }),
+    );
+  });
+
+  it("does not blame the container when another host sends", async () => {
+    container = true;
+    waker.check.mockResolvedValue({ wakeThrough: "sync-relay" });
+    await wake();
+    await vi.waitFor(() =>
+      expect(mocks.job.fail).toHaveBeenCalledWith({ key: `${KEY}.job.notUp` }),
+    );
   });
 
   it("says why the packet could not be sent", async () => {

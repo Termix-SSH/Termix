@@ -11591,7 +11591,8 @@
         "title": "Wake {{name}}",
         "waiting": "Waiting for it to come up",
         "up": "It is up",
-        "notUp": "It did not come up. Check that Wake-on-LAN is on in its BIOS and that the packet can reach its network."
+        "notUp": "It did not come up. Check its MAC address, that Wake-on-LAN is on in its BIOS and that the packet can reach its network.",
+        "notUpContainer": "It did not come up. Termix runs in a container, where a broadcast often stays inside. In the host's settings, pick Wake through, or give the container host networking. Also check the MAC address and the BIOS."
       },
       "errors": {
         "noMac": "This host has no MAC address",

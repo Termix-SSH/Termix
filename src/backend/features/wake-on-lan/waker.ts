@@ -13,7 +13,12 @@ import { probeAllowedHostIds } from "../../hosts/connect-policy.js";
 import { probeHost } from "../../plugins/ctx-probe.js";
 import { hostStatusPort } from "../../plugins/host-status-provider.js";
 import type { FeatureContext } from "../types.js";
-import { buildMagicPacket, EVERYONE, sendPacket } from "./magic-packet.js";
+import {
+  buildMagicPacket,
+  EVERYONE,
+  localBroadcasts,
+  sendPacket,
+} from "./magic-packet.js";
 import { NO_SENDER, relayScript } from "./relay.js";
 import { devices } from "./tables.js";
 import { getErrorMessage } from "../../utils/error-message.js";
@@ -84,11 +89,13 @@ export function createWaker(
     sendPacket?: typeof sendPacket;
     probe?: typeof probeHost;
     now?: () => number;
+    broadcasts?: () => string[];
   } = {},
 ): Waker {
   const send = deps.sendPacket ?? sendPacket;
   const probe = deps.probe ?? probeHost;
   const now = deps.now ?? Date.now;
+  const broadcasts = deps.broadcasts ?? localBroadcasts;
   const table = ctx.db.define<{
     hostId: number;
     secureOnSealed: string | null;
@@ -138,6 +145,23 @@ export function createWaker(
     return id;
   }
 
+  /** To the address set, or else out of every network card. */
+  async function sendFromHere(
+    packet: Buffer,
+    { broadcastAddress, port }: WakeHostSettings,
+  ): Promise<void> {
+    const targets = broadcastAddress
+      ? [broadcastAddress]
+      : [...new Set([EVERYONE, ...broadcasts()])];
+    const sent = await Promise.allSettled(
+      targets.map((address) => send(packet, address, port)),
+    );
+    const failed = sent.filter((result) => result.status === "rejected");
+    if (failed.length < sent.length) return;
+    ctx.log.warn(`Could not send a wake packet: ${String(failed[0]?.reason)}`);
+    throw new WakeError("failed");
+  }
+
   async function sendWake(hostId: number): Promise<void> {
     const values = await check(hostId);
     const { port } = values;
@@ -145,16 +169,8 @@ export function createWaker(
       values.macAddress,
       await passwordFor(hostId),
     );
+    if (!values.wakeThrough) return sendFromHere(packet, values);
     const address = values.broadcastAddress || EVERYONE;
-    if (!values.wakeThrough) {
-      try {
-        await send(packet, address, port);
-      } catch (error) {
-        ctx.log.warn(`Could not send a wake packet: ${String(error)}`);
-        throw new WakeError("failed");
-      }
-      return;
-    }
     const relay = await relayFor(values.wakeThrough);
     const result = await ctx.ssh
       .exec(relay, "sh -s", {
