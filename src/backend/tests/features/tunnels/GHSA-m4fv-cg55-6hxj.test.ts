@@ -99,6 +99,10 @@ describe("where an ordinary user's tunnel may end", () => {
 
   it("is checked again by what a name resolves to when dialed", async () => {
     const client = setup();
+    const reached = vi.fn();
+    server = net.createServer(reached);
+    // Before the fake lookup, which listen would use up on some Node versions.
+    await new Promise<void>((done) => server!.listen(0, "127.0.0.1", done));
     const dns = await import("node:dns");
     const answers = vi
       .spyOn(dns.default, "lookup")
@@ -112,10 +116,6 @@ describe("where an ordinary user's tunnel may end", () => {
         _o: unknown,
         done: (...args: unknown[]) => void,
       ) => done(null, [{ address: "127.0.0.1", family: 4 }])) as never);
-    const reached = vi.fn();
-    server = net.createServer(reached);
-    await new Promise<void>((done) => server!.listen(0, "127.0.0.1", done));
-
     await connect("rebind.test", (server.address() as AddressInfo).port);
     const channel = new PassThrough();
     client.emit("tcp connection", { destPort: 9000 }, () => channel, vi.fn());
