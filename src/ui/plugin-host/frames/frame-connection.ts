@@ -3,119 +3,35 @@
  *
  * Frames all have the origin "null", so a message is matched to its frame by
  * the window that sent it, never by origin. A frame that says hello gets a
- * port; every call it makes is checked here before anything happens.
+ * port; every call it makes is checked in frame-calls before anything happens.
  */
 
 import type {
   FrameEvents,
   FrameConnection,
 } from "@/plugin-host/frames/frame-connection-types";
-import { frameBaseUrl } from "@/plugin-host/frames/frame-url";
-import { hostsChanged } from "@/lib/change-events";
-import { isHttpUrl } from "@/lib/values";
-import {
-  handleForFrame,
-  hasCapability,
-  recentlyUsed,
-  summaryOf,
-  mayInvokeAction,
-} from "./frame-grants";
-import { logEmptyRead, coreRequest } from "./frame-core-requests";
 import { receiveFrameDiag } from "@/diagnostics/frame-diag";
-import { openDiagnostics } from "@/diagnostics/open-diagnostics";
-import { toast } from "sonner";
-import { onDeepLink } from "@/lib/deep-links";
-import { copyToClipboard, readFromClipboard } from "@/lib/clipboard";
 import { PLUGIN_SETTINGS_CHANGED_EVENT } from "@/api/plugins-api";
-import i18n from "@/i18n/i18n";
 import {
   isFrameMessage,
-  type FrameInit,
   type FrameRole,
   type WireComponent,
 } from "@/plugin-frame/protocol";
 import { FramePort } from "@/plugin-frame/rpc";
+import { handleForFrame } from "./frame-grants";
+import { handleCall, releaseFrame, resetFrameCalls } from "./frame-calls";
 import { decodeHostIconValue } from "./host-icons";
-import { answersPending } from "./answer-pending";
-import { knownPluginIds, noteMissingCall } from "@/registry/plugin-store";
-import { shell, shellHost } from "@/registry/shell-bridge";
-import { getTabType } from "@/registry/tab-registry";
-import { toggleCompanion } from "@/registry/companion-registry";
-import {
-  hostActionsFor,
-  listHostActions,
-  runHostAction,
-} from "@/registry/host-contributions";
-import { invokeAction, isActionPrivate } from "@/registry/action-registry";
-import { runKeybindingAction } from "@/registry/keybinding-registry";
-import { patchOpenTab } from "@/api/open-tabs-api";
-import { getSSHHosts } from "@/api/ssh-host-management-api";
-import type { Tab } from "@/types/ui-types";
-import {
-  activateTab,
-  frameChangeFor,
-  frameStateFor,
-  getSharedState,
-  hostsFor,
-  onSharedStateChange,
-} from "./frame-state";
-import { frameToken, remoteFrameSocket } from "./frame-token";
-import {
-  remoteFrameRequest,
-  type RemoteFrameRequest,
-} from "./frame-remote-api";
-import { resolveConnectionOrigin } from "@/api/connection-origin";
-import { resolveRemoteHostId } from "@/api/remote-server-api";
-import { remoteServerUrl } from "../desktop";
+import { frameChangeFor, onSharedStateChange } from "./frame-state";
 import { dataRowsFor, onDataRowsChange } from "./data-rows";
+import { writeFrameStorage } from "./frame-storage";
 import {
-  addDataWatch,
-  removeDataWatch,
-  removeDataWatches,
-  runWatchAction,
-} from "./data-watches";
-import { readFrameStorage, writeFrameStorage } from "./frame-storage";
-import { setUiPreferenceFromFrame } from "./frame-ui-preferences";
-import { requestStepUp } from "@/auth/step-up";
-import { requestSettingsChange } from "../settings-request";
-import {
-  mayControlSession,
-  reloadShell,
-  signOutShell,
-} from "../session-control";
-import {
-  readCeremonyExtra,
-  readCeremonyId,
-  runPluginCeremony,
-} from "./webauthn-bridge";
-import {
-  closeSerial,
-  closeSerialFor,
-  parseSerialOptions,
-  requestSerialPort,
-  writeSerial,
-} from "./serial-bridge";
-import { isGuestRuntime } from "../guest-runtime";
-import {
-  addForeignList,
   disposeForeignView,
-  dropForeignConsumer,
-  ensureForeignConsumer,
-  focusForeignView,
-  foreignAllowsAction,
-  mountForeignView,
   placeForeignViews,
-  removeForeignList,
   setForeignProps,
 } from "./foreign-views";
 
 const connections = new Set<FrameConnection>();
 let listening = false;
-
-/** A tab a plugin may close or patch: one of its own tab types. */
-function ownsTabType(pluginId: string, type: unknown): boolean {
-  return typeof type === "string" && getTabType(type)?.pluginId === pluginId;
-}
 
 function onMessage(event: MessageEvent) {
   if (!isFrameMessage(event.data)) return;
@@ -130,13 +46,8 @@ function onMessage(event: MessageEvent) {
         return;
       }
       connection.port?.close();
-      // Placeholders of the old page are gone with it.
-      const owner = watchOwners.get(connection);
-      if (owner) {
-        dropForeignConsumer(owner);
-        closeSerialFor(owner);
-        stopLinksFor(owner);
-      }
+      // What the old page held is gone with it.
+      releaseFrame(connection.owner);
       connection.port = createPort(connection, event.source as Window);
       return;
     }
@@ -152,14 +63,6 @@ function listen() {
 }
 
 let connectionCount = 0;
-const watchOwners = new WeakMap<FrameConnection, string>();
-// Deep link listeners a frame added, ended when the frame goes.
-const linkStops = new Map<string, Array<() => void>>();
-
-function stopLinksFor(owner: string): void {
-  for (const stop of linkStops.get(owner) ?? []) stop();
-  linkStops.delete(owner);
-}
 
 /** Starts talking to a frame element once its page says hello. */
 export function connectFrame(
@@ -170,29 +73,6 @@ export function connectFrame(
   events: FrameEvents,
 ): FrameConnection {
   listen();
-  let stopState: (() => void) | null = null;
-  const watchOwner = `${pluginId}:${++connectionCount}`;
-  const connection: FrameConnection = {
-    pluginId,
-    role,
-    key,
-    iframe,
-    port: null,
-    events,
-    lastInteraction: 0,
-    close: () => {
-      connections.delete(connection);
-      removeDataWatches(watchOwner);
-      dropForeignConsumer(watchOwner);
-      closeSerialFor(watchOwner);
-      stopLinksFor(watchOwner);
-      stopState?.();
-      connection.port?.close();
-      connection.port = null;
-    },
-  };
-  connections.add(connection);
-  watchOwners.set(connection, watchOwner);
   const stopShared = onSharedStateChange((changed) => {
     connection.port?.emit("state", frameChangeFor(pluginId, changed));
   });
@@ -204,10 +84,25 @@ export function connectFrame(
           connection.port?.emit("state", { dataRows: dataRowsFor(pluginId) });
         })
       : () => {};
-  stopState = () => {
-    stopShared();
-    stopRows();
+  const connection: FrameConnection = {
+    pluginId,
+    role,
+    key,
+    owner: `${pluginId}:${++connectionCount}`,
+    iframe,
+    port: null,
+    events,
+    lastInteraction: 0,
+    close: () => {
+      connections.delete(connection);
+      releaseFrame(connection.owner);
+      stopShared();
+      stopRows();
+      connection.port?.close();
+      connection.port = null;
+    },
   };
+  connections.add(connection);
   return connection;
 }
 
@@ -239,555 +134,81 @@ function createPort(connection: FrameConnection, target: Window): FramePort {
   });
 }
 
-const DOWNLOAD_AFTER_USE_MS = 120_000;
-const MAX_TOASTS_PER_MINUTE = 20;
-const toastTimes = new Map<string, number[]>();
+type FrameEventHandler = (connection: FrameConnection, data: unknown) => void;
 
-function allowToast(pluginId: string): boolean {
-  const now = Date.now();
-  const times = (toastTimes.get(pluginId) ?? []).filter(
-    (time) => now - time < 60_000,
-  );
-  if (times.length >= MAX_TOASTS_PER_MINUTE) return false;
-  times.push(now);
-  toastTimes.set(pluginId, times);
-  return true;
+/** What the shell does with a frame's events; the rest go to its owner. */
+const FRAME_EVENTS: Record<string, FrameEventHandler> = {
+  storage: ({ pluginId }, data) => {
+    const entry = data as { key?: unknown; value?: unknown } | null;
+    if (typeof entry?.key !== "string") return;
+    writeFrameStorage(
+      pluginId,
+      entry.key,
+      typeof entry.value === "string" ? entry.value : null,
+    );
+  },
+  pointer: (connection, data) => {
+    noteUse(connection);
+    connection.events.onEvent?.("pointer", data);
+  },
+  focus: (connection, data) => {
+    noteUse(connection);
+    connection.events.onEvent?.("focus", data);
+  },
+  key: (connection, data) => {
+    noteUse(connection);
+    forwardKey(connection.iframe, data);
+  },
+  focusRequest: ({ role, iframe, port }) => {
+    if (role !== "view" || !frameMayTakeFocus(iframe)) return;
+    if (document.activeElement !== iframe) {
+      iframe.focus({ preventScroll: true });
+    }
+    port?.emit("focusGranted");
+  },
+  ready: ({ events }) => events.onReady?.(),
+  failed: ({ events }, data) => events.onFailed?.(String(data ?? "failed")),
+  diag: ({ pluginId }, data) => receiveFrameDiag(pluginId, data),
+  "foreign.place": ({ owner }, data) => placeForeignViews(owner, data),
+  "foreign.props": ({ owner }, data) => {
+    const entry = (data ?? {}) as { id?: unknown; props?: unknown };
+    setForeignProps(owner, entry.id, entry.props);
+  },
+  "foreign.dispose": ({ owner }, data) =>
+    disposeForeignView(owner, (data as { id?: unknown } | null)?.id),
+  settingsChanged: ({ pluginId }, data) => {
+    const { scope, hostId } = (data ?? {}) as {
+      scope?: unknown;
+      hostId?: unknown;
+    };
+    if (!["admin", "user", "host"].includes(String(scope))) return;
+    window.dispatchEvent(
+      new CustomEvent(PLUGIN_SETTINGS_CHANGED_EVENT, {
+        detail: {
+          pluginId,
+          scope,
+          hostId: typeof hostId === "number" ? hostId : undefined,
+        },
+      }),
+    );
+  },
+};
+
+function handleEvent(connection: FrameConnection, name: string, data: unknown) {
+  if (Object.hasOwn(FRAME_EVENTS, name)) FRAME_EVENTS[name](connection, data);
+  else connection.events.onEvent?.(name, data);
 }
 
 /**
- * The pictures and plain text on the clipboard. Other kinds, like HTML, can
- * hold more than the person copied and see, so they stay in the shell.
+ * A frame says itself when it was clicked, so one nobody can click (a hidden
+ * tab, the background frame) is not believed.
  */
-async function readClipboardItems(): Promise<Record<string, Blob>[]> {
-  const items: Record<string, Blob>[] = [];
-  // Plain http has no async clipboard; hand over the text the fallback reads.
-  if (typeof navigator.clipboard?.read !== "function") {
-    const text = await readFromClipboard();
-    return text
-      ? [{ "text/plain": new Blob([text], { type: "text/plain" }) }]
-      : [];
-  }
-  for (const item of await navigator.clipboard.read()) {
-    const data: Record<string, Blob> = {};
-    for (const type of item.types) {
-      if (type === "text/plain" || type.startsWith("image/")) {
-        data[type] = await item.getType(type);
-      }
-    }
-    if (Object.keys(data).length > 0) items.push(data);
-  }
-  return items;
-}
-
-async function handleCall(
-  connection: FrameConnection,
-  method: string,
-  args: unknown[],
-): Promise<unknown> {
-  const { pluginId } = connection;
-  switch (method) {
-    case "init":
-      return buildInit(connection);
-    case "devRead":
-      if (import.meta.env.DEV) logEmptyRead(pluginId, args[0], args[1]);
-      return;
-    case "token":
-      return isGuestRuntime() ? null : frameToken(pluginId);
-    case "ws.remote":
-      if (typeof args[0] !== "string") throw new Error("Bad socket path");
-      return isGuestRuntime() ? null : remoteFrameSocket(pluginId, args[0]);
-    case "api.remote":
-      if (isGuestRuntime()) throw new Error("Not available on this page");
-      return remoteFrameRequest(pluginId, args[0] as RemoteFrameRequest);
-    case "desktop.connectionOrigin":
-      return resolveConnectionOrigin({});
-    // A guest page has no account on the linked server.
-    case "desktop.remoteServerUrl":
-      return isGuestRuntime() ? null : remoteServerUrl();
-    case "desktop.remoteHostId":
-      // A host read, gated like the frame's own host reads.
-      if (typeof args[0] !== "string") return null;
-      if (!hasCapability(pluginId, "hosts:read")) return null;
-      return isGuestRuntime() ? null : resolveRemoteHostId(args[0]);
-    case "dataSlot.watch": {
-      const owner = watchOwners.get(connection);
-      if (!owner) return false;
-      const [id, watch] = args;
-      return addDataWatch(
-        owner,
-        pluginId,
-        id,
-        watch,
-        (hostId) =>
-          getSharedState().shellHosts.find(
-            (host) => String(host.id) === String(hostId),
-          ),
-        (values) => connection.port?.emit("dataSlot", { id, values }),
-      );
-    }
-    case "dataSlot.unwatch": {
-      const owner = watchOwners.get(connection);
-      if (owner) removeDataWatch(owner, args[0]);
-      return;
-    }
-    case "dataSlot.action": {
-      const owner = watchOwners.get(connection);
-      if (owner) runWatchAction(owner, args[0], args[1]);
-      return;
-    }
-    case "foreign.list": {
-      const owner = watchOwners.get(connection);
-      if (!owner) return false;
-      const [listId, kind, id, context] = args;
-      return addForeignList(
-        {
-          owner,
-          pluginId,
-          iframe: connection.iframe,
-          emit: (name, data) => connection.port?.emit(name, data),
-        },
-        listId,
-        kind,
-        id,
-        context,
-      );
-    }
-    case "foreign.unlist": {
-      const owner = watchOwners.get(connection);
-      if (owner) removeForeignList(owner, args[0]);
-      return;
-    }
-    case "foreign.mount": {
-      const owner = watchOwners.get(connection);
-      if (!owner) return false;
-      ensureForeignConsumer({
-        owner,
-        pluginId,
-        iframe: connection.iframe,
-        emit: (name, data) => connection.port?.emit(name, data),
-      });
-      return mountForeignView(owner, args[0]);
-    }
-    case "foreign.focus": {
-      const owner = watchOwners.get(connection);
-      if (owner) focusForeignView(owner, args[0], args[1]);
-      return;
-    }
-    case "http":
-      return coreRequest(connection, args[0]);
-    case "toast": {
-      const [kind, message] = args;
-      if (!allowToast(pluginId) || typeof message !== "string") return;
-      const text = message.slice(0, 500);
-      if (kind === "success") toast.success(text);
-      else if (kind === "error") toast.error(text);
-      else if (kind === "warning") toast.warning(text);
-      else toast.info(text);
-      return;
-    }
-    case "confirm": {
-      const options = (args[0] ?? {}) as Record<string, unknown>;
-      return shell.confirm!({
-        title: String(options.title ?? "").slice(0, 300),
-        description:
-          typeof options.description === "string"
-            ? options.description.slice(0, 2000)
-            : undefined,
-        confirmLabel:
-          typeof options.confirmLabel === "string"
-            ? options.confirmLabel.slice(0, 60)
-            : undefined,
-        cancelLabel:
-          typeof options.cancelLabel === "string"
-            ? options.cancelLabel.slice(0, 60)
-            : undefined,
-        destructive: options.destructive !== false,
-      });
-    }
-    case "stepUp": {
-      // Only right after the user did something in the frame.
-      if (!recentlyUsed(connection)) throw new Error("Not allowed now");
-      return requestStepUp();
-    }
-    case "settings.request": {
-      // Only right after the user did something in the frame. The shell
-      // draws what changes and saves it with the user's own session.
-      if (isGuestRuntime()) throw new Error("Not available on this page");
-      if (!recentlyUsed(connection)) throw new Error("Not allowed now");
-      return requestSettingsChange(pluginId, plainOptions(args[0]));
-    }
-    case "openUrl": {
-      // Only right after the user did something in the frame.
-      if (!recentlyUsed(connection)) throw new Error("Not allowed now");
-      const [url] = args;
-      if (!isHttpUrl(url)) throw new Error("Only web links can be opened");
-      window.open(url, "_blank", "noopener,noreferrer");
-      return;
-    }
-    case "download": {
-      // An export can take a while, so the click may be a bit older.
-      if (Date.now() - connection.lastInteraction > DOWNLOAD_AFTER_USE_MS) {
-        throw new Error("Not allowed now");
-      }
-      const [blob, name] = args;
-      if (!(blob instanceof Blob)) throw new Error("Not a file");
-      const href = URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = href;
-      anchor.download = String(name ?? "download").slice(0, 200);
-      anchor.click();
-      setTimeout(() => URL.revokeObjectURL(href), 30_000);
-      return;
-    }
-    case "download.url": {
-      // The save dialog may only follow a click in the frame.
-      if (Date.now() - connection.lastInteraction > DOWNLOAD_AFTER_USE_MS) {
-        throw new Error("Not allowed now");
-      }
-      const { startPluginDownload } = await import("./download-link");
-      return startPluginDownload(pluginId, args[0], args[1]);
-    }
-    case "clipboard.write": {
-      if (!recentlyUsed(connection)) throw new Error("Not allowed now");
-      if (!(await copyToClipboard(String(args[0] ?? "")))) {
-        throw new Error("Clipboard not available");
-      }
-      return;
-    }
-    case "session.signOut":
-    case "session.reload": {
-      if (!mayControlSession(summaryOf(pluginId)?.capabilities ?? [])) {
-        throw new Error("This plugin may not end the session");
-      }
-      if (method === "session.signOut") await signOutShell();
-      else return reloadShell();
-      return;
-    }
-    case "passkey.run": {
-      const owner = watchOwners.get(connection);
-      if (!owner || !hasCapability(pluginId, "auth:provide")) {
-        throw new Error("This plugin may not run security key steps");
-      }
-      if (!recentlyUsed(connection)) throw new Error("Not allowed now");
-      const ceremonyId = readCeremonyId(args[0]);
-      if (!ceremonyId) throw new Error("Bad security key step");
-      // The plugin id is the frame's own, never one the frame sends.
-      return runPluginCeremony(
-        owner,
-        pluginId,
-        ceremonyId,
-        readCeremonyExtra(args[1]),
-      );
-    }
-    case "port.request": {
-      const owner = watchOwners.get(connection);
-      if (!owner || !hasCapability(pluginId, "device:serial")) {
-        throw new Error("This plugin may not use serial ports");
-      }
-      if (!recentlyUsed(connection)) throw new Error("Not allowed now");
-      const options = parseSerialOptions(args[0]);
-      if (!options) throw new Error("Bad serial port options");
-      const [, onData, onClose] = args;
-      if (typeof onData !== "function" || typeof onClose !== "function") {
-        throw new Error("Bad serial port callbacks");
-      }
-      return requestSerialPort(
-        owner,
-        options,
-        onData as (chunk: Uint8Array) => void,
-        onClose as () => void,
-      );
-    }
-    case "diagnostics.open": {
-      // Takes over the window, so only right after a click in the frame.
-      if (!recentlyUsed(connection)) {
-        throw new Error("Opening the report needs a click in the frame");
-      }
-      const asked = (args[0] ?? {}) as { pluginId?: unknown };
-      openDiagnostics({
-        pluginId:
-          asked.pluginId === null
-            ? undefined
-            : typeof asked.pluginId === "string" &&
-                /^[a-z0-9][a-z0-9-]{0,63}$/.test(asked.pluginId)
-              ? asked.pluginId
-              : pluginId,
-      });
-      return;
-    }
-    case "deepLinks.listen": {
-      const owner = watchOwners.get(connection);
-      const [listener] = args;
-      if (!owner || typeof listener !== "function") {
-        throw new Error("Bad deep link listener");
-      }
-      const list = linkStops.get(owner) ?? [];
-      if (list.length >= 5) throw new Error("Too many deep link listeners");
-      list.push(
-        onDeepLink((link) => {
-          (listener as (link: unknown) => void)({
-            url: link.url,
-            source: link.source,
-          });
-        }),
-      );
-      linkStops.set(owner, list);
-      return;
-    }
-    case "port.write": {
-      const owner = watchOwners.get(connection);
-      if (!owner) throw new Error("Unknown serial port");
-      return writeSerial(owner, args[0], args[1]);
-    }
-    case "port.close": {
-      const owner = watchOwners.get(connection);
-      if (owner) await closeSerial(owner, args[0]);
-      return;
-    }
-    case "clipboard.read": {
-      // Only right after the user did something in the frame.
-      if (!recentlyUsed(connection)) throw new Error("Not allowed now");
-      return readFromClipboard();
-    }
-    case "clipboard.readItems": {
-      // Only right after the user did something in the frame.
-      if (!recentlyUsed(connection)) throw new Error("Not allowed now");
-      return readClipboardItems();
-    }
-    case "tabs.openTab": {
-      const [hostId, type, options] = args;
-      if (typeof type !== "string") throw new Error("Bad tab type");
-      const host = hostId == null ? null : (shellHost(String(hostId)) ?? null);
-      shell.openTab(host, type, plainOptions(options));
-      return;
-    }
-    case "tabs.openSingletonTab": {
-      const [type, options] = args;
-      if (typeof type !== "string") throw new Error("Bad tab type");
-      shell.openSingletonTab(type, plainOptions(options));
-      return;
-    }
-    case "tabs.connectHost": {
-      const [hostId, type] = args;
-      const host = shellHost(String(hostId));
-      if (!host) throw new Error("No such host");
-      shell.connectHost(host, typeof type === "string" ? type : undefined);
-      return;
-    }
-    case "tabs.closeTab": {
-      const [tabId] = args;
-      if (typeof tabId !== "string") throw new Error("Bad tab");
-      const record = findTab(tabId);
-      // Closing a tab that is not open does nothing, as it does in the page.
-      if (!record) return;
-      if (!ownsTabType(pluginId, record.type)) {
-        throw new Error("A plugin can only close its own tabs");
-      }
-      shell.closeTab(tabId);
-      return;
-    }
-    case "tabs.show": {
-      // Only right after the user picked something in the frame.
-      if (!recentlyUsed(connection)) throw new Error("Not allowed now");
-      const [tabId] = args;
-      if (typeof tabId !== "string" || !activateTab(tabId)) {
-        throw new Error("No such tab");
-      }
-      return;
-    }
-    case "tabs.openRailView": {
-      const [id] = args;
-      if (typeof id !== "string") throw new Error("Bad view");
-      shell.openRailView(id);
-      return;
-    }
-    case "tabs.applyLayout": {
-      const { tabsApi } = await import("@/registry/shell-bridge");
-      const [layout, options] = args;
-      return tabsApi.applyLayout(
-        layout as { version: number },
-        plainOptions(options) as { name?: string },
-      );
-    }
-    case "tabs.patch": {
-      const [instanceId, updates] = args;
-      const record = findTab(String(instanceId));
-      if (!record || !ownsTabType(pluginId, record.type)) {
-        throw new Error("A plugin can only change its own tabs");
-      }
-      const patch = plainOptions(updates);
-      if (patch) await patchOpenTab(String(instanceId), patch);
-      return;
-    }
-    case "hostActions.when": {
-      const host = shellHost(String(args[0]));
-      if (!host) return { pairs: [], pending: false };
-      const pairs = hostActionsFor(listHostActions(), host).map((action) => [
-        action.pluginId ?? "",
-        action.id,
-      ]);
-      // Uncached answers count as no until their plugin replies.
-      return { pairs, pending: answersPending() };
-    }
-    case "hostActions.run": {
-      // Only right after the user clicked the button in the frame.
-      if (!recentlyUsed(connection)) throw new Error("Not allowed now");
-      const [owner, id, hostId] = args;
-      const host = shellHost(String(hostId));
-      if (!host) throw new Error("No such host");
-      const action = hostActionsFor(listHostActions(), host).find(
-        (entry) => (entry.pluginId ?? "") === owner && entry.id === id,
-      );
-      if (!action) throw new Error("No such action for this host");
-      runHostAction(action, host, shell);
-      return;
-    }
-    case "companion.toggle": {
-      const [tab, id] = args;
-      if (!tab || typeof tab !== "object") throw new Error("Bad tab");
-      toggleCompanion(
-        tab as Tab,
-        typeof id === "string" ? `${pluginId}.${id}` : undefined,
-      );
-      return;
-    }
-    case "invokeAction": {
-      const [id, ...rest] = args;
-      const owner = watchOwners.get(connection);
-      if (
-        !mayInvokeAction(pluginId, String(id)) &&
-        !(
-          owner &&
-          !isActionPrivate(String(id)) &&
-          foreignAllowsAction(owner, id)
-        )
-      ) {
-        throw new Error(
-          `${String(id)} is not one of this plugin's actions or in its manifest uses`,
-        );
-      }
-      return invokeAction(String(id), ...rest);
-    }
-    case "hosts.list":
-      return hostsFor(
-        pluginId,
-        (await getSSHHosts()) as unknown as Record<string, unknown>[],
-      );
-    case "hosts.changed":
-      hostsChanged.notify();
-      return;
-    case "hostPassword":
-      throw new Error("Saved passwords are not available to plugin views");
-    case "keybinding.run": {
-      const [action, context] = args;
-      const type = (action as { type?: unknown } | null)?.type;
-      const declared = (
-        (
-          summaryOf(pluginId)?.contributes as {
-            keybindingActions?: { id?: string }[];
-          } | null
-        )?.keybindingActions ?? []
-      ).some((entry) => entry?.id === type);
-      if (!declared) throw new Error("Not this plugin's keybinding action");
-      return runKeybindingAction(action as never, context as never);
-    }
-    case "uiPreferences.set": {
-      const [name, value] = args;
-      if (typeof name !== "string") throw new Error("Bad preference");
-      setUiPreferenceFromFrame(pluginId, name, value);
-      return;
-    }
-    default:
-      noteMissingCall(pluginId, method);
-      throw new Error(`Unknown call ${method}`);
-  }
-}
-
-function findTab(tabId: string): { type?: string } | undefined {
-  return getSharedState().tabs.find(
-    (tab) =>
-      tab.id === tabId || (tab as { instanceId?: string }).instanceId === tabId,
-  ) as { type?: string } | undefined;
-}
-
-/** Plain data only; anything else in an options object is dropped. */
-function plainOptions(value: unknown): Record<string, unknown> | undefined {
-  if (!value || typeof value !== "object") return undefined;
-  try {
-    return JSON.parse(JSON.stringify(value)) as Record<string, unknown>;
-  } catch {
-    return undefined;
-  }
-}
-
-function handleEvent(connection: FrameConnection, name: string, data: unknown) {
-  switch (name) {
-    case "storage": {
-      const entry = data as { key?: unknown; value?: unknown } | null;
-      if (typeof entry?.key !== "string") return;
-      writeFrameStorage(
-        connection.pluginId,
-        entry.key,
-        typeof entry.value === "string" ? entry.value : null,
-      );
-      return;
-    }
-    case "pointer":
-    case "focus":
-      connection.lastInteraction = Date.now();
-      connection.events.onEvent?.(name, data);
-      return;
-    case "key":
-      connection.lastInteraction = Date.now();
-      forwardKey(data);
-      return;
-    case "focusRequest":
-      if (connection.role !== "view") return;
-      if (!frameMayTakeFocus(connection.iframe)) return;
-      if (document.activeElement !== connection.iframe) {
-        connection.iframe.focus({ preventScroll: true });
-      }
-      connection.port?.emit("focusGranted");
-      return;
-    case "ready":
-      connection.events.onReady?.();
-      return;
-    case "diag":
-      receiveFrameDiag(connection.pluginId, data);
-      return;
-    case "foreign.place":
-    case "foreign.props":
-    case "foreign.dispose": {
-      const owner = watchOwners.get(connection);
-      if (!owner) return;
-      const entry = (data ?? {}) as { id?: unknown; props?: unknown };
-      if (name === "foreign.place") placeForeignViews(owner, data);
-      else if (name === "foreign.props") {
-        setForeignProps(owner, entry.id, entry.props);
-      } else disposeForeignView(owner, entry.id);
-      return;
-    }
-    case "settingsChanged": {
-      const detail = (data ?? {}) as { scope?: unknown; hostId?: unknown };
-      if (!["admin", "user", "host"].includes(String(detail.scope))) return;
-      window.dispatchEvent(
-        new CustomEvent(PLUGIN_SETTINGS_CHANGED_EVENT, {
-          detail: {
-            pluginId: connection.pluginId,
-            scope: detail.scope,
-            hostId:
-              typeof detail.hostId === "number" ? detail.hostId : undefined,
-          },
-        }),
-      );
-      return;
-    }
-    case "failed":
-      connection.events.onFailed?.(String(data ?? "failed"));
-      return;
-    default:
-      connection.events.onEvent?.(name, data);
-  }
+function noteUse(connection: FrameConnection): void {
+  const { iframe } = connection;
+  if (!iframe.isConnected) return;
+  if (iframe.checkVisibility?.({ visibilityProperty: true }) === false) return;
+  if (iframe.style.pointerEvents === "none") return;
+  connection.lastInteraction = Date.now();
 }
 
 /**
@@ -825,7 +246,7 @@ function frameMayTakeFocus(iframe: HTMLIFrameElement): boolean {
 }
 
 /** Replays a key the frame left alone on the shell, for its shortcuts. */
-function forwardKey(data: unknown) {
+function forwardKey(iframe: HTMLIFrameElement, data: unknown) {
   const key = data as Record<string, unknown> | null;
   if (!key || typeof key.key !== "string") return;
   const event = new KeyboardEvent("keydown", {
@@ -838,46 +259,13 @@ function forwardKey(data: unknown) {
     bubbles: true,
     cancelable: true,
   });
-  (document.activeElement ?? document.body).dispatchEvent(event);
-}
-
-async function buildInit(connection: FrameConnection): Promise<FrameInit> {
-  const { pluginId } = connection;
-  const summary = summaryOf(pluginId);
-  if (!summary) throw new Error("Plugin is not running");
-  return {
-    pluginId,
-    role: connection.role,
-    key: connection.key,
-    baseUrl: frameBaseUrl(),
-    assetVersion: summary.assetVersion ?? null,
-    css: !!summary.css,
-    manifest: {
-      id: summary.id,
-      name: summary.name,
-      version: summary.version,
-      icon: summary.icon,
-      docs: summary.docs,
-      dependencies: summary.dependencies,
-      optionalDependencies: summary.optionalDependencies,
-      contributes: summary.contributes ?? undefined,
-      capabilities: summary.capabilities ?? [],
-    },
-    // A guest page has no session: its frames reach only public routes.
-    token: isGuestRuntime() ? null : await frameToken(pluginId),
-    language: i18n.language || "en",
-    locales: summary.locales ?? [],
-    pluginIds: knownPluginIds(),
-    state: frameStateFor(pluginId),
-    storage: readFrameStorage(pluginId),
-    guest: isGuestRuntime(),
-    props: connection.events.getProps?.(),
-    devReads: import.meta.env.DEV,
-  };
+  // From the frame itself, where the key was pressed: a field or dialog the
+  // person is in elsewhere never gets a key from a plugin.
+  iframe.dispatchEvent(event);
 }
 
 /** Test seam. */
 export function resetFrameConnections(): void {
   for (const connection of [...connections]) connection.close();
-  toastTimes.clear();
+  resetFrameCalls();
 }

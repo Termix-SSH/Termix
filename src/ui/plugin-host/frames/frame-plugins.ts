@@ -97,6 +97,8 @@ export const VALUE_GRACE_MS = 1_500;
  * every render (a fresh host object) would otherwise redraw forever.
  */
 const REFRESH_LIMIT = 20;
+/** Parts one plugin may register, far more than any real one does. */
+const MAX_REGISTRATIONS = 2_000;
 
 interface FramedPlugin {
   handle: PluginAppHandle;
@@ -865,17 +867,18 @@ export async function startFramedPlugin(
       if (!source) return;
       dropRecord(rid);
     }
-    const record: Registration = {
-      rid,
-      kind: entry.kind,
-      raw: entry.data,
-      data: decodeLazy(rid, entry.data),
-      dispose: () => {},
-      memos: new Map(),
-      refreshQueued: false,
-      refreshes: [],
-    };
+    if (registrations.size >= MAX_REGISTRATIONS) return;
     try {
+      const record: Registration = {
+        rid,
+        kind: entry.kind,
+        raw: entry.data,
+        data: decodeLazy(rid, entry.data),
+        dispose: () => {},
+        memos: new Map(),
+        refreshQueued: false,
+        refreshes: [],
+      };
       record.dispose = replay(record);
       registrations.set(rid, record);
     } catch (error) {

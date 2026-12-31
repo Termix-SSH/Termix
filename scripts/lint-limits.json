@@ -57,8 +57,6 @@
   "src/ui/lib/db-health-monitor.ts > DatabaseHealthMonitor > reportDatabaseError: 26",
   "src/ui/plugin-host/frames/PluginFrameView.tsx > PluginFrameView: 53",
   "src/ui/plugin-host/frames/foreign-views.ts > mountForeignView: 30",
-  "src/ui/plugin-host/frames/frame-connection.ts > handleCall: 150",
-  "src/ui/plugin-host/frames/frame-connection.ts > handleEvent: 32",
   "src/ui/plugin-host/frames/frame-replay.ts > createReplay > anonymous function: 39",
   "src/ui/plugin-host/testing-frame-views.tsx > renderFrameViews: 39",
   "src/ui/plugins/PluginConsentPrompt.tsx > PluginConsentPrompt: 35",

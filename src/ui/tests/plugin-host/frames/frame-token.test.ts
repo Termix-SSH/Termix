@@ -52,6 +52,15 @@ describe("frameToken", () => {
     expect(post).toHaveBeenCalledTimes(1);
   });
 
+  it("keeps no token that was asked for before the login ended", async () => {
+    const before = frameToken("alerts");
+    await vi.waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+    dropFrameToken();
+    await before;
+    await frameToken("alerts");
+    expect(post).toHaveBeenCalledTimes(2);
+  });
+
   it("fails only the plugin the server had no token for", async () => {
     const [ok, gone] = await Promise.allSettled([
       frameToken("alerts"),

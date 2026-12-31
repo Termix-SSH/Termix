@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { FramePort } from "@/plugin-frame/rpc";
 import { isFrameMessage, type FrameMessage } from "@/plugin-frame/protocol";
 
@@ -111,5 +111,72 @@ describe("isFrameMessage", () => {
     expect(isFrameMessage({ ch: "other", t: "event", name: "x" })).toBe(false);
     expect(isFrameMessage("hello")).toBe(false);
     expect(isFrameMessage(null)).toBe(false);
+  });
+});
+
+describe("too much from the other side", () => {
+  const port = (onCall: () => unknown) => {
+    const posted: FrameMessage[] = [];
+    const events = vi.fn();
+    const shell = new FramePort({
+      post: (message) => posted.push(message),
+      onCall,
+      onEvent: events,
+      fnPrefix: "s",
+    });
+    return { shell, posted, events };
+  };
+  const call = (id: number, args: unknown[] = []) => ({
+    ch: "termix-frame",
+    t: "call",
+    id,
+    method: "slow",
+    args,
+  });
+  /** Tiny to send, but naming 2^24 values. */
+  const bomb = () => {
+    let value: unknown = 1;
+    for (let i = 0; i < 24; i++) value = [value, value];
+    return value;
+  };
+
+  it("answers no more than 2000 calls at once", async () => {
+    const waiting: Array<() => void> = [];
+    const { shell, posted } = port(
+      () => new Promise<void>((resolve) => waiting.push(resolve)),
+    );
+    for (let id = 1; id <= 2_001; id++) shell.receive(call(id));
+    expect(waiting).toHaveLength(2_000);
+    expect(posted).toMatchObject([
+      { t: "reply", id: 2_001, ok: false, error: "Too many calls in flight" },
+    ]);
+    for (const done of waiting) done();
+    await vi.waitFor(() => expect(posted).toHaveLength(2_001));
+    shell.receive(call(2_002));
+    expect(waiting).toHaveLength(2_001);
+  });
+
+  it("refuses a message that unfolds into far too much", async () => {
+    const { shell, posted, events } = port(() => null);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    shell.receive(call(1, [bomb()]));
+    await vi.waitFor(() =>
+      expect(posted).toMatchObject([
+        { id: 1, ok: false, error: "The message is too large" },
+      ]),
+    );
+    shell.receive({ ch: "termix-frame", t: "event", name: "x", data: bomb() });
+    expect(events).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
+    const answer = shell.call("ask");
+    shell.receive({
+      ch: "termix-frame",
+      t: "reply",
+      id: 1,
+      ok: true,
+      value: bomb(),
+    });
+    await expect(answer).rejects.toThrow("too large");
   });
 });

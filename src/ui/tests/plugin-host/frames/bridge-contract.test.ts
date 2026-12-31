@@ -53,6 +53,7 @@ import {
   connectFrame,
   resetFrameConnections,
 } from "@/plugin-host/frames/frame-connection";
+import { FRAME_CALLS } from "@/plugin-host/frames/frame-calls";
 import { dropFrameToken } from "@/plugin-host/frames/frame-token";
 import {
   getPluginRecord,
@@ -170,18 +171,23 @@ function walk(node: ts.Node, visit: (node: ts.Node) => void) {
   node.forEachChild((child) => walk(child, visit));
 }
 
-/** Case labels of the switch statements in one function. */
-function caseLabels(file: string, fn: string): string[] {
-  const labels: string[] = [];
+/** The keys of a table in a file, by the table's name. */
+function tableKeys(file: string, table: string): string[] {
+  const keys: string[] = [];
   walk(source(file), (node) => {
-    if (!ts.isFunctionDeclaration(node) || node.name?.text !== fn) return;
-    walk(node, (inner) => {
-      if (ts.isCaseClause(inner) && ts.isStringLiteral(inner.expression)) {
-        labels.push(inner.expression.text);
+    if (!ts.isVariableDeclaration(node)) return;
+    if (!ts.isIdentifier(node.name) || node.name.text !== table) return;
+    if (!node.initializer || !ts.isObjectLiteralExpression(node.initializer)) {
+      return;
+    }
+    for (const entry of node.initializer.properties) {
+      const name = entry.name;
+      if (name && (ts.isIdentifier(name) || ts.isStringLiteral(name))) {
+        keys.push(name.text);
       }
-    });
+    }
   });
-  return labels;
+  return keys;
 }
 
 /** Strings a variable called name is compared with. */
@@ -250,17 +256,92 @@ function interfaceKeys(file: string, name: string): string[] {
 
 describe("bridge contract, shell side", () => {
   it("handles exactly the calls the contract lists", () => {
-    const handled = caseLabels(
-      path.join(HOST, "frames/frame-connection.ts"),
-      "handleCall",
+    expect(sorted(Object.keys(FRAME_CALLS))).toEqual(
+      sorted(Object.keys(calls)),
     );
-    expect(sorted(handled)).toEqual(sorted(Object.keys(calls)));
+  });
+
+  // The whole list of what a plugin frame may ask for. A change here is a
+  // change to what plugins may do, so it has to be on purpose.
+  it("asks for the same permission as always, call by call", () => {
+    const needs = Object.entries(FRAME_CALLS).map(([name, { needs }]) => {
+      const parts = [
+        needs.account && "signed in",
+        needs.capability,
+        needs.click && `click ${needs.click}`,
+        needs.check && `(${needs.check})`,
+      ].filter(Boolean);
+      return `${name}: ${parts.join(", ") || "nothing"}`;
+    });
+    expect(needs.sort()).toMatchInlineSnapshot(`
+      [
+        "api.remote: signed in",
+        "clipboard.read: click now",
+        "clipboard.readItems: click now",
+        "clipboard.write: click now",
+        "companion.toggle: (its own companion)",
+        "confirm: nothing",
+        "dataSlot.action: (an action in a value the frame was sent)",
+        "dataSlot.unwatch: (a row the frame watches)",
+        "dataSlot.watch: (a slot the plugin declared)",
+        "deepLinks.listen: (5 listeners a frame)",
+        "desktop.connectionOrigin: nothing",
+        "desktop.remoteHostId: signed in, hosts:read",
+        "desktop.remoteServerUrl: signed in",
+        "devRead: (logs in dev builds only)",
+        "diagnostics.open: click now",
+        "download.url: click recent, (a route of its own plugin)",
+        "download: click recent",
+        "foreign.focus: (a part the frame placed)",
+        "foreign.list: (its own slot or point, or one in its manifest uses)",
+        "foreign.mount: (a part of a list the frame made, or a granted page)",
+        "foreign.unlist: (a list the frame made)",
+        "hostActions.run: click now, (an action the host's menu shows)",
+        "hostActions.when: nothing",
+        "hostPassword: (always refused)",
+        "hosts.changed: nothing",
+        "hosts.list: (hosts carry only its own settings)",
+        "http: (frame-core-rules.json)",
+        "init: nothing",
+        "invokeAction: (its own action, one in its manifest uses or in a listed slot)",
+        "keybinding.run: (a shortcut action in its manifest)",
+        "openUrl: click now, (a web link)",
+        "passkey.run: auth:provide, click now",
+        "port.close: (a port the frame opened)",
+        "port.request: device:serial, click now",
+        "port.write: (a port the frame opened)",
+        "session.reload: auth:policy",
+        "session.signOut: auth:policy",
+        "settings.request: signed in, click now",
+        "stepUp: click now",
+        "tabs.applyLayout: nothing",
+        "tabs.closeTab: (a tab of its own type)",
+        "tabs.connectHost: nothing",
+        "tabs.openRailView: nothing",
+        "tabs.openSingletonTab: nothing",
+        "tabs.openTab: nothing",
+        "tabs.patch: (a tab of its own type)",
+        "tabs.show: click now",
+        "toast: (20 a minute)",
+        "token: signed in",
+        "uiPreferences.set: nothing",
+        "ws.remote: signed in",
+      ]
+    `);
+  });
+
+  it("names the capability and the click the contract names", () => {
+    for (const [name, spec] of Object.entries(calls)) {
+      const { needs } = FRAME_CALLS[name];
+      expect(needs.capability, name).toBe(spec.capability);
+      expect(!!needs.click, name).toBe(!!spec.afterClick);
+    }
   });
 
   it("handles exactly the frame events the contract lists", () => {
     const frames = path.join(HOST, "frames");
     const handled = [
-      ...caseLabels(path.join(frames, "frame-connection.ts"), "handleEvent"),
+      ...tableKeys(path.join(frames, "frame-connection.ts"), "FRAME_EVENTS"),
       ...nameChecks(path.join(frames, "PluginFrameView.tsx")),
       ...nameChecks(path.join(frames, "frame-plugins.ts")),
       ...nameChecks(path.join(frames, "foreign-views.ts")),

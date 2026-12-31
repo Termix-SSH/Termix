@@ -37,7 +37,8 @@ interface OpenPort {
 }
 
 const owners = new Map<string, Map<string, OpenPort>>();
-const picking = new Set<string>();
+/** The request each owner has open, forgotten when its frame goes. */
+const picking = new Map<string, symbol>();
 let handleCount = 0;
 
 function isId(value: unknown): value is number {
@@ -151,24 +152,32 @@ export async function requestSerialPort(
   if (ports.size >= MAX_PORTS_PER_OWNER) {
     throw new Error("Too many serial ports open");
   }
-  picking.add(owner);
+  const request = Symbol(owner);
+  picking.set(owner, request);
+  const current = () => picking.get(owner) === request;
   let port: WebSerialPort;
   try {
     port = await api.requestPort(
       options.filters?.length ? { filters: options.filters } : {},
     );
+    // The frame closed or loaded again while the picker was open.
+    if (!current()) return null;
+    await port.open({
+      baudRate: options.baudRate,
+      dataBits: options.dataBits,
+      stopBits: options.stopBits,
+      parity: options.parity,
+    });
+    if (!current()) {
+      await port.close().catch(() => {});
+      return null;
+    }
   } catch (error) {
     if ((error as { name?: string })?.name === "NotFoundError") return null;
     throw error;
   } finally {
-    picking.delete(owner);
+    if (current()) picking.delete(owner);
   }
-  await port.open({
-    baudRate: options.baudRate,
-    dataBits: options.dataBits,
-    stopBits: options.stopBits,
-    parity: options.parity,
-  });
   const handle = `serial-${++handleCount}`;
   const open: OpenPort = {
     port,

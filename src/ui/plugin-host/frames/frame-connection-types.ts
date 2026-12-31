@@ -17,6 +17,8 @@ export interface FrameConnection {
   pluginId: string;
   role: FrameRole;
   key?: string;
+  /** This frame's own name for what it holds: watches, ports, parts. */
+  owner: string;
   iframe: HTMLIFrameElement;
   port: FramePort | null;
   events: FrameEvents;

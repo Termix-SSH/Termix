@@ -136,6 +136,7 @@ import {
   setSharedState,
   setTabActivator,
 } from "@/plugin-host/frames/frame-state";
+import { getWatches } from "@/plugin-host/frames/data-watches";
 import { FRAME_CHANNEL } from "@/plugin-frame/protocol";
 import { getRemoteCoreApi } from "@/api/remote-server-api";
 
@@ -1229,5 +1230,86 @@ describe("a view asking for focus", () => {
     send({ ch: FRAME_CHANNEL, t: "event", name: "focusRequest", data: null });
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(document.activeElement).not.toBe(iframe);
+  });
+});
+
+describe("a frame nobody can see", () => {
+  const hello = (role: "view" | "background") =>
+    send({
+      ch: FRAME_CHANNEL,
+      t: "hello",
+      role,
+      ...(role === "view" ? { key: "tab:docker" } : {}),
+    });
+  const event = (name: string, data: unknown = null) =>
+    send({ ch: FRAME_CHANNEL, t: "event", name, data });
+
+  it("is not believed when it says it was clicked", async () => {
+    connectFrame(iframe, "docker", "background", undefined, {});
+    hello("background");
+    iframe.style.pointerEvents = "none";
+    event("pointer");
+    event("key", { key: "a" });
+    expect(await call("clipboard.read")).toMatchObject({ ok: false });
+    // Its own dialog is on screen, so a click there counts.
+    iframe.style.pointerEvents = "auto";
+    event("pointer");
+    stepUp.requestStepUp.mockClear();
+    expect(await call("stepUp")).toMatchObject({ ok: true });
+  });
+
+  it("is not believed on a hidden tab", async () => {
+    connectFrame(iframe, "docker", "view", "tab:docker", {});
+    hello("view");
+    iframe.checkVisibility = () => false;
+    event("pointer");
+    expect(await call("clipboard.read")).toMatchObject({ ok: false });
+  });
+
+  it("sends its keys to the shell's shortcuts, never into another field", () => {
+    connectFrame(iframe, "docker", "view", "tab:docker", {});
+    hello("view");
+    const field = document.createElement("input");
+    document.body.appendChild(field);
+    field.focus();
+    const inField = vi.fn();
+    const inShell = vi.fn();
+    field.addEventListener("keydown", inField);
+    window.addEventListener("keydown", inShell);
+    event("key", { key: "Enter" });
+    expect(inShell).toHaveBeenCalledTimes(1);
+    expect(inField).not.toHaveBeenCalled();
+    window.removeEventListener("keydown", inShell);
+    field.remove();
+  });
+});
+
+describe("a frame whose page loads again", () => {
+  it("leaves no watched rows of the old page behind", async () => {
+    declareActionSlot({
+      id: "docker.rows",
+      accepts: ["data"],
+      pluginId: "docker",
+    });
+    connectFrame(iframe, "docker", "view", "tab:docker", {});
+    const hello = () =>
+      send({ ch: FRAME_CHANNEL, t: "hello", role: "view", key: "tab:docker" });
+    hello();
+    const watch = { slotId: "docker.rows", rowKey: "a", context: {} };
+    expect(await call("dataSlot.watch", ["w1", watch])).toMatchObject({
+      value: true,
+    });
+    expect(getWatches()).toHaveLength(1);
+    hello();
+    expect(getWatches()).toEqual([]);
+  });
+
+  it("knows no call that only every object has", async () => {
+    connectFrame(iframe, "docker", "view", "tab:docker", {});
+    send({ ch: FRAME_CHANNEL, t: "hello", role: "view", key: "tab:docker" });
+    expect(await call("constructor")).toMatchObject({
+      ok: false,
+      error: "Unknown call constructor",
+    });
   });
 });

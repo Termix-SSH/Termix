@@ -21,6 +21,7 @@ type EventHandler = (name: string, data: unknown) => void;
 /** Calls to a function by reference use this method name. */
 export const FN_METHOD = "fn";
 
+/** Calls open at once, on either side. */
 const MAX_PENDING = 2_000;
 const MAX_EXPORTED = 20_000;
 
@@ -52,6 +53,8 @@ export class FramePort {
   private exported = new Map<string, (...args: unknown[]) => unknown>();
   private exportIds = new WeakMap<object, string>();
   private nextFn = 1;
+  /** Calls of the other side still being answered. */
+  private answering = 0;
   private closed = false;
 
   constructor(private readonly options: FramePortOptions) {}
@@ -79,7 +82,13 @@ export class FramePort {
     const id = this.nextId++;
     return new Promise((resolve, reject) => {
       this.pending.set(id, {
-        resolve: (value) => resolve(this.decode(value)),
+        resolve: (value) => {
+          try {
+            resolve(this.decode(value));
+          } catch (error) {
+            reject(error as Error);
+          }
+        },
         reject,
       });
       try {
@@ -143,7 +152,14 @@ export class FramePort {
     }
     if (data.t === "event") {
       if (this.options.rawEvent?.(data.name, data.data)) return true;
-      this.options.onEvent?.(data.name, this.decode(data.data));
+      let value: unknown;
+      try {
+        value = this.decode(data.data);
+      } catch (error) {
+        console.warn(`[frame] dropped a ${data.name} event`, error);
+        return true;
+      }
+      this.options.onEvent?.(data.name, value);
       return true;
     }
     if (data.t === "call") {
@@ -154,6 +170,11 @@ export class FramePort {
   }
 
   private async answer(id: number, method: string, rawArgs: unknown[]) {
+    if (this.answering >= MAX_PENDING) {
+      this.reply(id, false, undefined, "Too many calls in flight");
+      return;
+    }
+    this.answering++;
     try {
       let value: unknown;
       if (method === FN_METHOD) {
@@ -175,6 +196,8 @@ export class FramePort {
         undefined,
         error instanceof Error ? error.message : String(error),
       );
+    } finally {
+      this.answering--;
     }
   }
 

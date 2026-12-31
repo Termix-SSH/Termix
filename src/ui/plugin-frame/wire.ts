@@ -16,6 +16,11 @@ import {
 } from "./protocol";
 
 const MAX_DEPTH = 24;
+/**
+ * Values one message may hold. A small message can name the same object many
+ * times on every level, which would take forever to walk.
+ */
+const MAX_VALUES = 1_000_000;
 /** Set on a wrapper component (like the icon error boundary) to the icon it draws. */
 export const WRAPPED_ICON = "__wrappedIcon";
 const ICON_NAME = /^[A-Z][A-Za-z0-9]{0,63}$/;
@@ -199,7 +204,9 @@ interface DecodeOptions {
 
 /** Decodes what encode made, with references turned into stand-ins. */
 export function decode(value: unknown, options: DecodeOptions): unknown {
+  let left = MAX_VALUES;
   const walk = (input: unknown, depth: number): unknown => {
+    if (--left < 0) throw new Error("The message is too large");
     if (input === null || typeof input !== "object") return input;
     if (depth > MAX_DEPTH) return undefined;
     if (isWireFn(input)) return options.importFn(input);

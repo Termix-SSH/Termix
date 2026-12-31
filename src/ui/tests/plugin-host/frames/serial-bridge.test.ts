@@ -293,3 +293,44 @@ describe("parseSerialOptions", () => {
     expect(parse([, { usbVendorId: 1 }])).toBeNull();
   });
 });
+
+describe("a frame that goes while the picker is open", () => {
+  it("opens no port for it", async () => {
+    let pick!: (value: unknown) => void;
+    requestPort.mockImplementation(
+      () => new Promise((resolve) => (pick = resolve)),
+    );
+    hello("serial");
+    click();
+    send({
+      ch: FRAME_CHANNEL,
+      t: "call",
+      id: 1,
+      method: "port.request",
+      args: [OPTIONS, ...CALLBACKS],
+    });
+    await vi.waitFor(() => expect(requestPort).toHaveBeenCalled());
+    resetFrameConnections();
+    pick(port);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    expect(port.opened).toBeNull();
+  });
+
+  it("closes a port that opened too late", async () => {
+    let opened!: () => void;
+    port.open = () => new Promise<void>((resolve) => (opened = resolve));
+    hello("serial");
+    click();
+    send({
+      ch: FRAME_CHANNEL,
+      t: "call",
+      id: 1,
+      method: "port.request",
+      args: [OPTIONS, ...CALLBACKS],
+    });
+    await vi.waitFor(() => expect(opened).toBeTypeOf("function"));
+    resetFrameConnections();
+    opened();
+    await vi.waitFor(() => expect(port.closed).toBe(true));
+  });
+});

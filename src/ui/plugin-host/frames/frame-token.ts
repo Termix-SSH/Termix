@@ -26,6 +26,8 @@ const GATHER_MS = 25;
 type Waiter = { resolve: (token: Token) => void; reject: (e: Error) => void };
 let queued = new Map<string, Waiter>();
 let timer: ReturnType<typeof setTimeout> | null = null;
+/** Goes up when every token is dropped, so an answer on its way is not kept. */
+let loginCount = 0;
 
 function toToken(data: unknown): Token {
   const entry = data as { token?: unknown; expiresIn?: unknown } | undefined;
@@ -36,6 +38,7 @@ function toToken(data: unknown): Token {
 
 async function flush(): Promise<void> {
   const batch = queued;
+  const askedFor = loginCount;
   queued = new Map();
   timer = null;
   try {
@@ -47,7 +50,7 @@ async function flush(): Promise<void> {
     for (const [pluginId, waiter] of batch) {
       try {
         const token = toToken(found[pluginId]);
-        tokens.set(pluginId, token);
+        if (askedFor === loginCount) tokens.set(pluginId, token);
         waiter.resolve(token);
       } catch (error) {
         waiter.reject(error as Error);
@@ -65,11 +68,14 @@ export function frameToken(pluginId: string): Promise<Token> {
   }
   let request = pending.get(pluginId);
   if (!request) {
-    request = new Promise<Token>((resolve, reject) => {
+    const asked = new Promise<Token>((resolve, reject) => {
       queued.set(pluginId, { resolve, reject });
       timer ??= setTimeout(() => void flush(), GATHER_MS);
-    }).finally(() => pending.delete(pluginId));
-    pending.set(pluginId, request);
+    }).finally(() => {
+      if (pending.get(pluginId) === asked) pending.delete(pluginId);
+    });
+    request = asked;
+    pending.set(pluginId, asked);
   }
   return request;
 }
@@ -219,7 +225,9 @@ export function dropFrameToken(pluginId?: string): void {
     tokens.delete(pluginId);
     remoteTokens.delete(pluginId);
   } else {
+    loginCount++;
     tokens.clear();
+    pending.clear();
     remoteTokens.clear();
   }
 }
