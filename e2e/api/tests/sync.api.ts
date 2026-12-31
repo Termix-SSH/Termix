@@ -42,6 +42,7 @@ async function pull(device: Client, from = 0) {
         expect.objectContaining({ type: "hosts", order: expect.any(Number) }),
       ]),
       unread: [],
+      restoredTo: null,
     });
     changes.push(...page.changes);
     cursor = page.nextCursor;
