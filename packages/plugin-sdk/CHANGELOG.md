@@ -34,6 +34,7 @@ Plugin API 2.9.0. Needs Termix 26.11.2.
 - `createMockCtx` passes `credentialLogins` on, so `ctx.credentials.resolveLogin` answers in tests
 - The guide's example manifests ask for plugin API 2 instead of API 1, which Termix 27.1.0 never runs, and the guide names the current place of developer mode
 - `termix-plugin validate` says the plugin is not built yet when only `dist` is missing, instead of calling the manifest wrong
+- `termix-plugin dev` explains a key without full access, a wrong key and a server that does not answer
 - Tests on Vitest 5 no longer warn that `termix-wasm-binary` is applied twice
 - Gboard on Android no longer sends a word twice in a bundled xterm
 - `parseBoots` keeps the last entry time of each boot on current systemd

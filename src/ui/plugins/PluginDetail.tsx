@@ -91,7 +91,11 @@ export function PluginDetailActions({
         {plugin.unsupported ? (
           <span
             className="text-small text-fg-dim"
-            title={t("plugins.manager.unsupportedHint")}
+            title={t(
+              plugin.needsTermix
+                ? "plugins.manager.unsupportedHint"
+                : "plugins.manager.outdatedHint",
+            )}
           >
             {plugin.needsTermix
               ? t("plugins.manager.needsTermix", { range: plugin.needsTermix })

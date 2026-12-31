@@ -406,6 +406,17 @@ describe("PluginsTab", () => {
     ).toBeTruthy();
   });
 
+  it("never asks for a newer Termix when the plugin is the old one", async () => {
+    extra = [
+      listed("old", { unsupported: true, latestVersion: null as never }),
+    ];
+    await renderTab();
+    fireEvent.click(screen.getByText(en.plugins.manager.tabs.browse));
+    const label = screen.getByText(en.plugins.manager.unsupported);
+    expect(label.textContent).not.toMatch(/newer/);
+    expect(screen.getByTitle(en.plugins.manager.outdatedHint)).toBeTruthy();
+  });
+
   it("says why a plugin can't be installed in place of the button", async () => {
     extra = [
       listed("later", {

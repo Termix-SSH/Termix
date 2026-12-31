@@ -66,7 +66,6 @@ export function activate(app: TermixApp): void {
     rows: "host",
     fit: "inline",
   });
-  // A view next to the dashboard (the homepage) takes the whole page.
   app.declareActionSlot({
     id: "credentials.badges",
     accepts: ["data"],

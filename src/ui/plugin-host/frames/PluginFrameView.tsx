@@ -382,11 +382,16 @@ ${src}`;
     const frame = iframe.current;
     restart();
     if (!frame) return;
-    // The same URL with a hash would only scroll, so load a blank page first.
+    // The same URL with a hash would only scroll, so load a blank page first
+    // and wait for it: Firefox and Safari drop it when the next URL is early.
+    frame.addEventListener(
+      "load",
+      () => {
+        if (iframe.current === frame) frame.src = src;
+      },
+      { once: true },
+    );
     frame.src = "about:blank";
-    setTimeout(() => {
-      if (iframe.current === frame) frame.src = src;
-    }, 0);
   };
 
   useEffect(() => {

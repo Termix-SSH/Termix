@@ -144,7 +144,12 @@ export function PluginName({
         name={plugin.icon}
         className={cn("size-icon shrink-0 text-fg-dim", muted && "opacity-40")}
       />
-      <div className={isMobile ? "min-w-0 flex-1" : "max-w-full shrink-0"}>
+      <div
+        className={
+          // The width left next to the icon, so a long name ends in dots.
+          isMobile ? "min-w-0 flex-1" : "max-w-[calc(100%-1.5rem)] shrink-0"
+        }
+      >
         <div className={cn("truncate", muted && "text-fg-dim")}>
           {plugin.name}
         </div>

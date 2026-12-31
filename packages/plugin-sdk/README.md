@@ -42,7 +42,7 @@ npx termix-plugin dev --server <url> --key <tmx_...>   # install on a server and
 ```
 
 `dev` needs developer mode on (Settings, Plugins, under Advanced, or Settings,
-General before Termix 27.1.0) and an API key from an admin account. It installs the plugin from a file, marked unverified, and
+General before Termix 27.1.0) and a Full access API key from an admin account. It installs the plugin from a file, marked unverified, and
 reinstalls it each time you save. `TERMIX_SERVER_URL` and `TERMIX_API_KEY` work
 in place of the flags. Reload the page to pick up frontend changes.
 

@@ -95,4 +95,28 @@ describe("pushPlugin", () => {
       /403 Installing from a file needs developer mode\n.*developer mode/,
     );
   });
+
+  it.each([
+    [
+      json(403, { error: "Not allowed", code: "API_KEY_SCOPE" }),
+      /403 Not allowed\n.*Full access/,
+    ],
+    [json(401, { error: "Invalid token" }), /401 Invalid token\n.*API key/],
+  ])("explains a key the server refuses", async (answer, message) => {
+    const fetchImpl = vi.fn().mockResolvedValue(answer);
+    await expect(
+      pushPlugin(tempFile(), { server: "http://s", key: "tmx_k" }, fetchImpl),
+    ).rejects.toThrow(message);
+  });
+
+  it("names the server that does not answer", async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockRejectedValue(
+        new TypeError("fetch failed", { cause: { code: "ECONNREFUSED" } }),
+      );
+    await expect(
+      pushPlugin(tempFile(), { server: "http://s", key: "tmx_k" }, fetchImpl),
+    ).rejects.toThrow("No answer from http://s (ECONNREFUSED)");
+  });
 });

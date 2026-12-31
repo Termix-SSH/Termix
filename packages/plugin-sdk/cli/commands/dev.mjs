@@ -48,10 +48,20 @@ const HINTS = {
   BUNDLED_ID: "That id ships with Termix. Use a different id while developing.",
   ALREADY_INSTALLED:
     "Uninstall the copy installed from the registry first, then save again.",
+  API_KEY_SCOPE:
+    "Make a key with Full access in Settings, API keys, and use that one.",
 };
 
 async function request(fetchImpl, url, init) {
-  const response = await fetchImpl(url, init);
+  let response;
+  try {
+    response = await fetchImpl(url, init);
+  } catch (error) {
+    const reason = error?.cause?.code ?? error?.message ?? error;
+    throw new Error(`No answer from ${new URL(url).origin} (${reason})`, {
+      cause: error,
+    });
+  }
   const text = await response.text();
   let body = null;
   try {
@@ -61,7 +71,12 @@ async function request(fetchImpl, url, init) {
   }
   if (!response.ok) {
     const code = body?.code;
-    const hint = code && HINTS[code] ? `\n  ${HINTS[code]}` : "";
+    const known =
+      HINTS[code] ??
+      (response.status === 401
+        ? "Check the API key. It may be wrong, expired or deleted."
+        : null);
+    const hint = known ? `\n  ${known}` : "";
     throw new Error(
       `${response.status} ${body?.error ?? response.statusText}${hint}`,
     );

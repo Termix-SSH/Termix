@@ -1638,7 +1638,7 @@ node ../Termix/scripts/authz/run.mjs --no-core --plugin . --local-plugin .
 1. You need Node 24 and a Termix server (26.11.2 or newer) you are an admin on. A local Docker one is fine.
 2. In Termix, open Settings, Plugins and turn on Plugin developer mode under Advanced. Before 27.1.0 it is in
    Settings, General.
-3. Make an API key in Settings, API keys.
+3. Make an API key with Full access in Settings, API keys.
 4. Run `npx termix-plugin dev --server http://localhost:30001 --key tmx_...` (or set `TERMIX_SERVER_URL`
    and `TERMIX_API_KEY`). It builds, installs and reinstalls on every save. Reload the page for frontend
    changes. `--once` installs once.

@@ -539,7 +539,9 @@ describe("PluginFrameView", () => {
     act(() => getByRole("button").click());
     expect(notice()).toBeNull();
     expect(frame.getAttribute("src")).toBe("about:blank");
-    act(() => vi.advanceTimersByTime(1));
+    act(() => vi.advanceTimersByTime(1_000));
+    expect(frame.getAttribute("src")).toBe("about:blank");
+    act(() => void frame.dispatchEvent(new Event("load")));
     expect(frame.getAttribute("src")).toBe(src);
     // Stuck again after another wait, unless it starts.
     act(() => frames.options!.onReady());

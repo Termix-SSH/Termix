@@ -210,7 +210,11 @@ export function BrowseSection({
       align: "end",
       title: (p) =>
         p.unsupported && !p.installed
-          ? t("plugins.manager.unsupportedHint")
+          ? t(
+              p.needsTermix
+                ? "plugins.manager.unsupportedHint"
+                : "plugins.manager.outdatedHint",
+            )
           : undefined,
       cell: (p) =>
         canSwitch(p) ? (
