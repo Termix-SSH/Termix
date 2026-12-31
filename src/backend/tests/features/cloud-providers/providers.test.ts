@@ -112,6 +112,24 @@ describe("hetzner", () => {
     expect(instances[0].tags).toEqual(["env:prod", "flag"]);
   });
 
+  it("reaches an IPv6 only server on the first address of its network", async () => {
+    const server = (id: number, private_net: Array<{ ip: string }>) => ({
+      id,
+      name: `s${id}`,
+      status: "running",
+      public_net: { ipv4: null, ipv6: { ip: "2a01:4f8:c17:1::/64" } },
+      private_net,
+    });
+    const fetch = fakeFetch(() =>
+      json({ servers: [server(1, []), server(2, [{ ip: "10.1.0.2" }])] }),
+    );
+    const { instances } = await list("hetzner", KEYS.hetzner, fetch);
+    expect(instances.map((entry) => entry.publicIp)).toEqual([
+      "2a01:4f8:c17:1::1",
+      null,
+    ]);
+  });
+
   it("fails when the pages never end, instead of cutting the list off", async () => {
     const fetch = fakeFetch(() =>
       json({ servers: [], meta: { pagination: { next_page: 2 } } }),
@@ -424,6 +442,16 @@ describe("aws", () => {
     await expect(
       list("aws", { ...KEYS.aws, service: "lightsail" }, fetch),
     ).rejects.toMatchObject(error("refused"));
+  });
+
+  it.each([
+    [503, "<Code>RequestLimitExceeded</Code>"],
+    [400, '{"__type":"ThrottlingException"}'],
+  ])("says it is throttled on a %i", async (code, body) => {
+    const fetch = fakeFetch(() => status(code, body));
+    await expect(list("aws", KEYS.aws, fetch)).rejects.toMatchObject(
+      error("rateLimited"),
+    );
   });
 
   it("does not read a cut off answer as fewer machines", async () => {

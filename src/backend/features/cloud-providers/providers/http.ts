@@ -15,6 +15,8 @@ const REGION = /^[a-z0-9]+(-[a-z0-9]+)+$/;
 /** What a wrong key looks like at the clouds that answer it with a 400. */
 const BAD_KEY =
   /AccessDenied|UnrecognizedClient|InvalidClientTokenId|InvalidSignature|IncompleteSignature|ExpiredToken|MissingAuthenticationToken|invalid_client|invalid_grant|unauthorized_client/;
+/** AWS says it is throttling with a 400 or a 503, never a 429. */
+const THROTTLED = /RequestLimitExceeded|Throttling/;
 
 export function cloudError(
   name: string,
@@ -76,13 +78,17 @@ export function createCall(fetch: PluginFetch, stop?: AbortSignal): Call {
     }
     if (!response.ok) {
       const { status } = response;
+      const reason =
+        status === 400 || status === 503 ? await readText(response, stop) : "";
+      await response.body?.cancel().catch(() => {});
       const refused =
         status === 401 ||
         status === 403 ||
-        (status === 400 && BAD_KEY.test(await readText(response, stop)));
-      await response.body?.cancel().catch(() => {});
+        (status === 400 && BAD_KEY.test(reason));
       if (refused) throw cloudError("refused");
-      if (status === 429) throw cloudError("rateLimited");
+      if (status === 429 || THROTTLED.test(reason)) {
+        throw cloudError("rateLimited");
+      }
       throw cloudError("status", { status });
     }
     const text = await readText(response, stop);
