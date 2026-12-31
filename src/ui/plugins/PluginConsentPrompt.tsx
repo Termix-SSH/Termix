@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { AlertIcon } from "@/components/icons";
 import { Button } from "@/components/button";
@@ -5,7 +6,12 @@ import { Facts } from "@/components/panel-layout";
 import { PanePrompt } from "@/components/surface/surface-scope";
 import { PluginIcon } from "@/plugin-frame/frame-plugin-icon";
 import { CapabilityRow } from "./plugin-bits";
-import { capabilityRisk, orderByRisk, type PluginEntry } from "./plugin-model";
+import {
+  capabilityRisk,
+  orderByRisk,
+  safeExternalUrl,
+  type PluginEntry,
+} from "./plugin-model";
 
 import { kit } from "@/components/kit-looks";
 export interface ConsentRequest {
@@ -30,6 +36,113 @@ interface SwitchTarget {
   turnsOnCommunity: boolean;
 }
 
+const TITLES = {
+  install: "plugins.manager.consent.installTitle",
+  update: "plugins.manager.consent.updateTitle",
+  upload: "plugins.manager.consent.uploadTitle",
+  enable: "plugins.manager.consent.enableTitle",
+  switch: "plugins.manager.consent.switchTitle",
+};
+
+const AGREE = {
+  install: "plugins.manager.install",
+  update: "plugins.manager.consent.agreeUpdate",
+  upload: "plugins.manager.install",
+  enable: "plugins.manager.enable",
+  switch: "plugins.manager.consent.agreeSwitch",
+};
+
+function consentTitle(
+  { plugin, mode, switchTo }: ConsentRequest,
+  t: TFunction,
+) {
+  const { name } = plugin;
+  if (switchTo?.back) {
+    return t("plugins.manager.consent.switchBackTitle", { name });
+  }
+  return t(TITLES[mode], { name, developer: switchTo?.developer });
+}
+
+/** "1.0.0 to 1.1.0" when it replaces a copy, else the one version. */
+function versionText({ plugin, mode, version }: ConsentRequest, t: TFunction) {
+  const replaces = mode !== "install" && mode !== "enable";
+  return replaces && plugin.version && version
+    ? t("plugins.manager.versionChange", { from: plugin.version, to: version })
+    : version;
+}
+
+function ConsentAuthor({
+  plugin,
+  switchTo,
+}: {
+  plugin: PluginEntry;
+  switchTo?: SwitchTarget;
+}) {
+  const name = switchTo && !switchTo.back ? switchTo.developer : plugin.author;
+  const href = safeExternalUrl(switchTo?.repository);
+  if (!name) return null;
+  if (!href) return <span className="truncate">{name}</span>;
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="truncate underline-offset-2 hover:underline"
+    >
+      {name}
+    </a>
+  );
+}
+
+function SwitchExplained({ switchTo }: { switchTo: SwitchTarget }) {
+  const { t } = useTranslation();
+  const { back, developer, repository, turnsOnCommunity } = switchTo;
+  return (
+    <>
+      <p className="text-small text-fg">
+        {back
+          ? t("plugins.manager.consent.switchBackExplain")
+          : t("plugins.manager.consent.switchExplain", { developer })}
+      </p>
+      {!back && (
+        <p className="break-all text-small text-fg-dim">{repository}</p>
+      )}
+      {turnsOnCommunity && (
+        <p className="text-small text-fg-dim">
+          {t("plugins.manager.consent.switchCommunity")}
+        </p>
+      )}
+    </>
+  );
+}
+
+function CapabilityList({ capabilities }: { capabilities: string[] }) {
+  const { t } = useTranslation();
+  const ordered = orderByRisk(capabilities);
+  const notable = ordered.filter((c) => capabilityRisk(c) !== "low");
+  return (
+    <div className={`${kit.lineTop} ${kit.lineBottom} ${kit.linesBetween}`}>
+      {notable.map((capability) => (
+        <CapabilityRow
+          key={capability}
+          capability={capability}
+          className="py-2"
+        />
+      ))}
+      {ordered.length > notable.length && (
+        <div className="py-2 text-small text-fg-dim">
+          {t("plugins.manager.consent.minor")}
+        </div>
+      )}
+      {ordered.length === 0 && (
+        <div className="py-2 text-small text-fg-dim">
+          {t("plugins.manager.consent.none")}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /**
  * Install and update consent. Capabilities read as consequences, worst first;
  * the low risk ones fold into one line so the list stays short enough to read.
@@ -47,57 +160,19 @@ export function PluginConsentPrompt({
 }) {
   const { t } = useTranslation();
   if (!request) return null;
-  const { plugin, mode, version, switchTo } = request;
-  const switching = mode === "switch" && switchTo;
-  const title = switching
-    ? switchTo.back
-      ? t("plugins.manager.consent.switchBackTitle", { name: plugin.name })
-      : t("plugins.manager.consent.switchTitle", {
-          name: plugin.name,
-          developer: switchTo.developer,
-        })
-    : mode === "enable"
-      ? t("plugins.manager.consent.enableTitle", { name: plugin.name })
-      : mode === "update"
-        ? t("plugins.manager.consent.updateTitle", { name: plugin.name })
-        : mode === "upload"
-          ? t("plugins.manager.consent.uploadTitle", { name: plugin.name })
-          : t("plugins.manager.consent.installTitle", { name: plugin.name });
-  const ordered = orderByRisk(request.capabilities);
-  const notable = ordered.filter((c) => capabilityRisk(c) !== "low");
-  const minor = ordered.filter((c) => capabilityRisk(c) === "low");
-
+  const { plugin, mode, switchTo } = request;
+  const switching = mode === "switch" ? switchTo : undefined;
   return (
     <PanePrompt
       open
       className="max-w-dialog"
       onCancel={busy ? undefined : onCancel}
       icon={<PluginIcon name={plugin.icon} />}
-      title={title}
+      title={consentTitle(request, t)}
       description={
         <Facts>
-          {switching ? (
-            <a
-              href={switchTo.repository}
-              target="_blank"
-              rel="noreferrer"
-              className="truncate underline-offset-2 hover:underline"
-            >
-              {switchTo.back ? plugin.author : switchTo.developer}
-            </a>
-          ) : (
-            plugin.author && <span className="truncate">{plugin.author}</span>
-          )}
-          <span className="shrink-0">
-            {(mode === "update" || mode === "upload" || switching) &&
-            plugin.version &&
-            version
-              ? t("plugins.manager.versionChange", {
-                  from: plugin.version,
-                  to: version,
-                })
-              : version}
-          </span>
+          <ConsentAuthor plugin={plugin} switchTo={switching} />
+          <span className="shrink-0">{versionText(request, t)}</span>
         </Facts>
       }
       actions={
@@ -111,13 +186,7 @@ export function PluginConsentPrompt({
             disabled={busy}
             className={`text-link hover:text-link dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
           >
-            {switching
-              ? t("plugins.manager.consent.agreeSwitch")
-              : mode === "enable"
-                ? t("plugins.manager.enable")
-                : mode === "update"
-                  ? t("plugins.manager.consent.agreeUpdate")
-                  : t("plugins.manager.install")}
+            {t(AGREE[mode])}
           </Button>
         </>
       }
@@ -136,25 +205,7 @@ export function PluginConsentPrompt({
             {t("plugins.manager.consent.updateExplain")}
           </p>
         )}
-        {switching && (
-          <p className="text-small text-fg">
-            {switchTo.back
-              ? t("plugins.manager.consent.switchBackExplain")
-              : t("plugins.manager.consent.switchExplain", {
-                  developer: switchTo.developer,
-                })}
-          </p>
-        )}
-        {switching && !switchTo.back && (
-          <p className="break-all text-small text-fg-dim">
-            {switchTo.repository}
-          </p>
-        )}
-        {switching && switchTo.turnsOnCommunity && (
-          <p className="text-small text-fg-dim">
-            {t("plugins.manager.consent.switchCommunity")}
-          </p>
-        )}
+        {switching && <SwitchExplained switchTo={switching} />}
         {mode === "install" && !plugin.maintained && (
           <p className="text-small text-fg-dim">
             {t("plugins.manager.consent.unmaintained")}
@@ -166,27 +217,7 @@ export function PluginConsentPrompt({
               ? t("plugins.manager.consent.newInVersion")
               : t("plugins.manager.whatItCanDo")}
           </span>
-          <div
-            className={`${kit.lineTop} ${kit.lineBottom} ${kit.linesBetween}`}
-          >
-            {notable.map((capability) => (
-              <CapabilityRow
-                key={capability}
-                capability={capability}
-                className="py-2"
-              />
-            ))}
-            {minor.length > 0 && (
-              <div className="py-2 text-small text-fg-dim">
-                {t("plugins.manager.consent.minor")}
-              </div>
-            )}
-            {ordered.length === 0 && (
-              <div className="py-2 text-small text-fg-dim">
-                {t("plugins.manager.consent.none")}
-              </div>
-            )}
-          </div>
+          <CapabilityList capabilities={request.capabilities} />
         </div>
       </div>
     </PanePrompt>

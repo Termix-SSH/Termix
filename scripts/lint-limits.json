@@ -55,12 +55,6 @@
   "src/ui/features/import-export/BackupView.tsx > BackupView: 31",
   "src/ui/features/import-export/BackupView.tsx > formOf: 30",
   "src/ui/lib/db-health-monitor.ts > DatabaseHealthMonitor > reportDatabaseError: 26",
-  "src/ui/plugin-host/frames/PluginFrameView.tsx > PluginFrameView: 53",
-  "src/ui/plugin-host/frames/foreign-views.ts > mountForeignView: 30",
-  "src/ui/plugin-host/frames/frame-replay.ts > createReplay > anonymous function: 39",
-  "src/ui/plugin-host/testing-frame-views.tsx > renderFrameViews: 39",
-  "src/ui/plugins/PluginConsentPrompt.tsx > PluginConsentPrompt: 35",
-  "src/ui/plugins/plugin-model.ts > mergePlugins: 90",
   "src/ui/settings/FeatureFields.tsx > FeatureFields: 26",
   "src/ui/settings/server/AutoCertificate.tsx > AutoCertificate: 38",
   "src/ui/settings/server/Tls.tsx > Tls: 36"

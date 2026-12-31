@@ -165,117 +165,156 @@ const NOT_INSTALLED = {
   provenance: null,
 } satisfies Partial<PluginEntry>;
 
+/** What only the registry knows about an installed plugin. */
+function fromRegistry(entry: RegistryPluginEntry | undefined) {
+  if (!entry) {
+    return {
+      category: "",
+      latestVersion: null,
+      latestBeta: null,
+      addedCapabilities: [],
+      versions: [],
+      inRegistry: false,
+      publishedAt: null,
+      downloads: null,
+      registryName: null,
+      maintained: true,
+      notice: null,
+      adoption: null,
+    };
+  }
+  return {
+    category: entry.category ?? "",
+    latestVersion: entry.latestVersion ?? null,
+    latestBeta: entry.latestBeta ?? null,
+    addedCapabilities: entry.addedCapabilities ?? [],
+    versions: entry.versions ?? [],
+    inRegistry: true,
+    publishedAt: latestPublished(entry.versions ?? []),
+    downloads: entry.downloads ?? null,
+    registryName: entry.registryName ?? null,
+    maintained: entry.maintained ?? true,
+    notice: entry.notice ?? null,
+    adoption: entry.adoption ?? null,
+  };
+}
+
+/** How it is described: the installed copy's own words, else the registry's. */
+function describe(
+  summary: PluginSummary,
+  entry: RegistryPluginEntry | undefined,
+) {
+  return {
+    description: summary.description ?? entry?.description ?? "",
+    author: summary.author ?? entry?.author ?? "",
+    icon: summary.icon ?? entry?.icon,
+    repository: summary.repository ?? entry?.repository,
+    videoId: summary.videoId ?? entry?.videoId,
+    features: summary.features?.length
+      ? summary.features
+      : (entry?.features ?? []),
+    docs: summary.docs ?? entry?.docs,
+  };
+}
+
+/**
+ * The server keeps its own copy up to date, and a plugin that is off should
+ * not ask for attention. Blocked and failed ones are not off: an update is
+ * often the way to get them running again.
+ */
+function offersUpdate(
+  summary: PluginSummary,
+  entry: RegistryPluginEntry | undefined,
+): boolean {
+  if (summary.runsOnServer) return false;
+  if (!summary.enabled && !wantsUpdate(summary)) return false;
+  return entry?.updateAvailable ?? false;
+}
+
+function installedRow(
+  summary: PluginSummary,
+  entry: RegistryPluginEntry | undefined,
+): PluginEntry {
+  const source = pluginSource(summary);
+  const capabilities = summary.capabilities ?? [];
+  const managedByServer = summary.managedByServer ?? false;
+  const offOnThisDevice = summary.offOnThisDevice ?? false;
+  return {
+    id: summary.id,
+    name: summary.name,
+    ...describe(summary, entry),
+    ...fromRegistry(entry),
+    env: summary.env ?? [],
+    installed: true,
+    version: summary.version,
+    channel: summary.channel ?? entry?.channel ?? "stable",
+    isBeta: isPrerelease(summary.version),
+    updateAvailable: offersUpdate(summary, entry),
+    capabilities,
+    status: pluginStatus(summary),
+    enabled: summary.enabled,
+    lastError: summary.lastError ?? null,
+    autoUpdate: summary.autoUpdate ?? entry?.autoUpdate ?? false,
+    pinnedVersion: summary.pinnedVersion ?? entry?.pinnedVersion ?? null,
+    bundled: entry?.bundled ?? summary.tier === "bundled",
+    contributes: (summary.contributes as Record<string, unknown>) ?? null,
+    source,
+    unverified: source === "unverified",
+    registryId: entry?.registryId ?? summary.registryId ?? null,
+    managedByServer,
+    offOnThisDevice,
+    deviceToggle:
+      managedByServer &&
+      (offOnThisDevice || !capabilities.includes("sync:provide")),
+    unsupported: false,
+    needsTermix: null,
+    isolation: summary.isolation ?? null,
+    provenance: summary.provenance ?? null,
+  };
+}
+
+function listedRow(entry: RegistryPluginEntry): PluginEntry {
+  const latest =
+    entry.versions.find((v) => v.version === entry.latestVersion) ??
+    entry.versions[0];
+  const unsupported = entry.latestVersion === null;
+  return {
+    ...NOT_INSTALLED,
+    ...fromRegistry(entry),
+    addedCapabilities: [],
+    id: entry.id,
+    name: entry.name,
+    description: entry.description,
+    author: entry.author,
+    icon: entry.icon,
+    repository: entry.repository,
+    videoId: entry.videoId,
+    features: entry.features ?? [],
+    docs: entry.docs,
+    capabilities: latest?.capabilities ?? [],
+    bundled: entry.bundled,
+    source: entry.tier ?? "official",
+    unverified: false,
+    registryId: entry.registryId ?? "official",
+    unsupported,
+    needsTermix: unsupported
+      ? (entry.versions.find((v) => v.needsTermix)?.needsTermix ?? null)
+      : null,
+  };
+}
+
+/** Installed plugins first, then the listed ones nobody installed. */
 export function mergePlugins(
   installed: PluginSummary[],
   registry: RegistryPluginEntry[] | null,
 ): PluginEntry[] {
-  const byId = new Map((registry ?? []).map((entry) => [entry.id, entry]));
-  const rows: PluginEntry[] = [];
-
-  for (const summary of installed) {
-    const entry = byId.get(summary.id);
-    byId.delete(summary.id);
-    rows.push({
-      id: summary.id,
-      name: summary.name,
-      description: summary.description ?? entry?.description ?? "",
-      author: summary.author ?? entry?.author ?? "",
-      category: entry?.category ?? "",
-      icon: summary.icon ?? entry?.icon,
-      repository: summary.repository ?? entry?.repository,
-      videoId: summary.videoId ?? entry?.videoId,
-      features: summary.features?.length
-        ? summary.features
-        : (entry?.features ?? []),
-      docs: summary.docs ?? entry?.docs,
-      env: summary.env ?? [],
-      installed: true,
-      version: summary.version,
-      latestVersion: entry?.latestVersion ?? null,
-      latestBeta: entry?.latestBeta ?? null,
-      channel: summary.channel ?? entry?.channel ?? "stable",
-      isBeta: isPrerelease(summary.version),
-      // The server keeps its own copy up to date, and a plugin that is off
-      // should not ask for attention. Blocked and failed ones are not off:
-      // an update is often the way to get them running again.
-      updateAvailable:
-        summary.runsOnServer || (!summary.enabled && !wantsUpdate(summary))
-          ? false
-          : (entry?.updateAvailable ?? false),
-      addedCapabilities: entry?.addedCapabilities ?? [],
-      versions: entry?.versions ?? [],
-      capabilities: summary.capabilities ?? [],
-      status: pluginStatus(summary),
-      enabled: summary.enabled,
-      lastError: summary.lastError ?? null,
-      autoUpdate: summary.autoUpdate ?? entry?.autoUpdate ?? false,
-      pinnedVersion: summary.pinnedVersion ?? entry?.pinnedVersion ?? null,
-      bundled: entry?.bundled ?? summary.tier === "bundled",
-      inRegistry: Boolean(entry),
-      contributes: (summary.contributes as Record<string, unknown>) ?? null,
-      publishedAt: latestPublished(entry?.versions ?? []),
-      downloads: entry?.downloads ?? null,
-      source: pluginSource(summary),
-      unverified: pluginSource(summary) === "unverified",
-      registryId: entry?.registryId ?? summary.registryId ?? null,
-      registryName: entry?.registryName ?? null,
-      managedByServer: summary.managedByServer ?? false,
-      offOnThisDevice: summary.offOnThisDevice ?? false,
-      deviceToggle:
-        (summary.managedByServer ?? false) &&
-        (summary.offOnThisDevice
-          ? true
-          : !(summary.capabilities ?? []).includes("sync:provide")),
-      unsupported: false,
-      needsTermix: null,
-      isolation: summary.isolation ?? null,
-      provenance: summary.provenance ?? null,
-      maintained: entry?.maintained ?? true,
-      notice: entry?.notice ?? null,
-      adoption: entry?.adoption ?? null,
-    });
-  }
-
-  for (const entry of byId.values()) {
-    const latest =
-      entry.versions.find((v) => v.version === entry.latestVersion) ??
-      entry.versions[0];
-    rows.push({
-      ...NOT_INSTALLED,
-      id: entry.id,
-      name: entry.name,
-      description: entry.description,
-      author: entry.author,
-      category: entry.category,
-      icon: entry.icon,
-      repository: entry.repository,
-      videoId: entry.videoId,
-      features: entry.features ?? [],
-      docs: entry.docs,
-      latestVersion: entry.latestVersion,
-      latestBeta: entry.latestBeta ?? null,
-      versions: entry.versions,
-      capabilities: latest?.capabilities ?? [],
-      bundled: entry.bundled,
-      inRegistry: true,
-      publishedAt: latestPublished(entry.versions),
-      downloads: entry.downloads ?? null,
-      source: entry.tier ?? "official",
-      unverified: false,
-      registryId: entry.registryId ?? "official",
-      registryName: entry.registryName ?? null,
-      unsupported: entry.latestVersion === null,
-      needsTermix:
-        entry.latestVersion === null
-          ? (entry.versions.find((v) => v.needsTermix)?.needsTermix ?? null)
-          : null,
-      maintained: entry.maintained ?? true,
-      notice: entry.notice ?? null,
-      adoption: entry.adoption ?? null,
-    });
-  }
-
-  return rows;
+  const listed = new Map((registry ?? []).map((entry) => [entry.id, entry]));
+  const rows = installed.map((summary) => {
+    const entry = listed.get(summary.id);
+    listed.delete(summary.id);
+    return installedRow(summary, entry);
+  });
+  return [...rows, ...[...listed.values()].map(listedRow)];
 }
 
 /** A row for a file that was uploaded but not installed yet. */

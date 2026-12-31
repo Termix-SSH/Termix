@@ -100,6 +100,172 @@ export function frameRoute(
   return { kind: check.ok ? "core" : "refused", path };
 }
 
+type AddView = (
+  name: string,
+  Component: ComponentType<Record<string, unknown>> | undefined,
+  props?: Record<string, unknown>,
+) => void;
+
+const noop = () => {};
+
+function testTab(type: string, host: Host | undefined): Tab {
+  return {
+    id: `${type}-test`,
+    instanceId: `${type}-test`,
+    type,
+    label: type,
+    host,
+    openedAt: 0,
+  };
+}
+
+const hostPropsOf = (host: Host | undefined): Record<string, unknown> =>
+  host ? { host, hostId: Number(host.id), online: true } : {};
+
+/** Tabs, panels, cards and settings: each registry lists its own. */
+function addShellViews(
+  pluginId: string,
+  host: Host | undefined,
+  add: AddView,
+): void {
+  const mine = <T extends { pluginId?: string }>(items: T[]) =>
+    items.filter((item) => item.pluginId === pluginId);
+  for (const def of mine(listTabTypes())) {
+    add(`tab:${def.id}`, getTabType(def.id)?.component as never, {
+      tab: testTab(def.id, host),
+      host,
+      label: def.id,
+      isVisible: true,
+      isFocusedPane: true,
+      inSplit: false,
+      handleRef: null,
+    });
+  }
+  for (const panel of mine(listPanels())) {
+    add(`panel:${panel.id}`, getPanel(panel.id)?.component as never, {
+      active: true,
+      setEditing: noop,
+      placement: "left",
+    });
+  }
+  for (const card of mine(registeredDashboardCardList())) {
+    add(
+      `card:${card.id}`,
+      getRegisteredDashboardCard(card.id)?.component as never,
+      { isVisible: true },
+    );
+  }
+  for (const section of mine(hostEditorSectionList())) {
+    add(
+      `hostEditor:${section.id}`,
+      getHostEditorSection(section.id)?.component as never,
+      {
+        form: {},
+        setField: noop,
+        updateForm: noop,
+        protocols: {},
+        hostId: host ? Number(host.id) : undefined,
+      },
+    );
+  }
+  for (const key of listSettingsComponents()) {
+    if (!key.startsWith(`${pluginId}:`)) continue;
+    const id = key.slice(pluginId.length + 1);
+    add(`settings:${id}`, getSettingsComponent(pluginId, id) as never, {
+      pluginId,
+      values: {},
+      setValue: noop,
+      running: true,
+    });
+  }
+  for (const companion of mine(listCompanionDefs())) {
+    add(`companion:${companion.id}`, companion.component as never, {
+      tab: testTab("terminal", host),
+      host,
+      getHandle: () => null,
+      side: "right",
+      isVisible: true,
+      close: noop,
+      setSide: noop,
+    });
+  }
+  for (const section of mine(listHostSections())) {
+    add(
+      `hostSection:${section.id}`,
+      section.component as never,
+      hostPropsOf(host),
+    );
+  }
+  for (const step of onboardingSteps.list()) {
+    if (!step.id.startsWith(`${pluginId}:`)) continue;
+    add(`onboarding:${step.id}`, step.Component as never, {
+      mode: "full",
+      isAdmin: true,
+      isDesktop: false,
+      shellReady: false,
+      setCanContinue: noop,
+      setBeforeNext: noop,
+    });
+  }
+}
+
+/**
+ * Slots, extension points and shared components: found through the
+ * registrations, since those registries are keyed by point.
+ */
+function addPointViews(
+  pluginId: string,
+  hostProps: Record<string, unknown>,
+  points: Array<[string, string]>,
+  add: AddView,
+): void {
+  const seen = new Set<string>();
+  for (const [kind, id] of points) {
+    if (kind === "component") {
+      add(`component:${id}`, getPluginComponent(id), hostProps);
+      continue;
+    }
+    if (seen.has(`${kind}:${id}`)) continue;
+    seen.add(`${kind}:${id}`);
+    if (kind === "slot") {
+      for (const entry of getSlotContributions(id)) {
+        if (entry.pluginId !== pluginId || !entry.component) continue;
+        add(`slot:${id}:${entry.actionId}`, entry.component, hostProps);
+      }
+    } else if (kind === "extension") {
+      for (const entry of listExtensions(id)) {
+        if (entry.pluginId !== pluginId) continue;
+        for (const [part, Component] of Object.entries(
+          (entry.components ?? {}) as Record<
+            string,
+            ComponentType<Record<string, unknown>>
+          >,
+        )) {
+          add(`extension:${id}:${entry.id}:${part}`, Component, {
+            ...hostProps,
+            config: {},
+            onConfigChange: noop,
+          });
+        }
+      }
+    }
+  }
+}
+
+function registeredViews(
+  pluginId: string,
+  host: Host | undefined,
+  points: Array<[string, string]>,
+): Array<[string, () => ReactElement]> {
+  const views: Array<[string, () => ReactElement]> = [];
+  const add: AddView = (name, Component, props = {}) => {
+    if (Component) views.push([name, () => <Component {...props} />]);
+  };
+  addShellViews(pluginId, host, add);
+  addPointViews(pluginId, hostPropsOf(host), points, add);
+  return views;
+}
+
 /**
  * `points` lists the slots, extension points and shared component ids the
  * plugin registered into, as [kind, id] pairs.
@@ -119,6 +285,9 @@ export async function renderFrameViews(
   const rendered: string[] = [];
   const respond = options.respond ?? (() => ({}));
   const settleMs = options.settleMs ?? 50;
+  const capabilities = Array.isArray(options.manifest.capabilities)
+    ? options.manifest.capabilities.map(String)
+    : undefined;
 
   const realFetch = globalThis.fetch;
   const realXhr = globalThis.XMLHttpRequest;
@@ -132,9 +301,6 @@ export async function renderFrameViews(
     const method = String(
       init?.method ?? (input instanceof Request ? input.method : "GET"),
     ).toUpperCase();
-    const capabilities = Array.isArray(options.manifest.capabilities)
-      ? options.manifest.capabilities.map(String)
-      : undefined;
     const route = frameRoute(pluginId, method, url, capabilities);
     if (route.kind === "refused") {
       refused.add(`${method} ${route.path}`);
@@ -146,18 +312,6 @@ export async function renderFrameViews(
   globalThis.XMLHttpRequest = createFrameXhr(fakeFetch) as never;
 
   const hosts = (options.hosts ?? []) as unknown as Host[];
-  const host = hosts[0];
-  const tab = (type: string): Tab => ({
-    id: `${type}-test`,
-    instanceId: `${type}-test`,
-    type,
-    label: type,
-    host,
-    openedAt: 0,
-  });
-  const noop = () => {};
-  const mine = <T extends { pluginId?: string }>(items: T[]) =>
-    items.filter((item) => item.pluginId === pluginId);
 
   let app: { deactivate: () => Promise<void> } | null = null;
   try {
@@ -169,123 +323,7 @@ export async function renderFrameViews(
       locales: options.locales,
     });
 
-    const views: Array<[string, () => ReactElement]> = [];
-    const add = (
-      name: string,
-      Component: ComponentType<Record<string, unknown>> | undefined,
-      props: Record<string, unknown> = {},
-    ) => {
-      if (Component) views.push([name, () => <Component {...props} />]);
-    };
-    const hostProps = host
-      ? { host, hostId: Number(host.id), online: true }
-      : {};
-
-    for (const def of mine(listTabTypes())) {
-      add(`tab:${def.id}`, getTabType(def.id)?.component as never, {
-        tab: tab(def.id),
-        host,
-        label: def.id,
-        isVisible: true,
-        isFocusedPane: true,
-        inSplit: false,
-        handleRef: null,
-      });
-    }
-    for (const panel of mine(listPanels())) {
-      add(`panel:${panel.id}`, getPanel(panel.id)?.component as never, {
-        active: true,
-        setEditing: noop,
-        placement: "left",
-      });
-    }
-    for (const card of mine(registeredDashboardCardList())) {
-      add(
-        `card:${card.id}`,
-        getRegisteredDashboardCard(card.id)?.component as never,
-        { isVisible: true },
-      );
-    }
-    for (const section of mine(hostEditorSectionList())) {
-      add(
-        `hostEditor:${section.id}`,
-        getHostEditorSection(section.id)?.component as never,
-        {
-          form: {},
-          setField: noop,
-          updateForm: noop,
-          protocols: {},
-          hostId: host ? Number(host.id) : undefined,
-        },
-      );
-    }
-    for (const key of listSettingsComponents()) {
-      if (!key.startsWith(`${pluginId}:`)) continue;
-      const id = key.slice(pluginId.length + 1);
-      add(`settings:${id}`, getSettingsComponent(pluginId, id) as never, {
-        pluginId,
-        values: {},
-        setValue: noop,
-        running: true,
-      });
-    }
-    for (const companion of mine(listCompanionDefs())) {
-      add(`companion:${companion.id}`, companion.component as never, {
-        tab: tab("terminal"),
-        host,
-        getHandle: () => null,
-        side: "right",
-        isVisible: true,
-        close: noop,
-        setSide: noop,
-      });
-    }
-    for (const section of mine(listHostSections())) {
-      add(`hostSection:${section.id}`, section.component as never, hostProps);
-    }
-    for (const step of onboardingSteps.list()) {
-      if (!step.id.startsWith(`${pluginId}:`)) continue;
-      add(`onboarding:${step.id}`, step.Component as never, {
-        mode: "full",
-        isAdmin: true,
-        isDesktop: false,
-        shellReady: false,
-        setCanContinue: noop,
-        setBeforeNext: noop,
-      });
-    }
-    // Slots, extension points and shared components: found through the
-    // registrations, since those registries are keyed by point.
-    const seenSlots = new Set<string>();
-    const seenPoints = new Set<string>();
-    for (const [kind, id] of points) {
-      if (kind === "slot" && !seenSlots.has(id)) {
-        seenSlots.add(id);
-        for (const entry of getSlotContributions(id)) {
-          if (entry.pluginId !== pluginId || !entry.component) continue;
-          add(`slot:${id}:${entry.actionId}`, entry.component, hostProps);
-        }
-      } else if (kind === "extension" && !seenPoints.has(id)) {
-        seenPoints.add(id);
-        for (const entry of listExtensions(id)) {
-          if (entry.pluginId !== pluginId) continue;
-          const parts = (entry.components ?? {}) as Record<
-            string,
-            ComponentType<Record<string, unknown>>
-          >;
-          for (const [part, Component] of Object.entries(parts)) {
-            add(`extension:${id}:${entry.id}:${part}`, Component, {
-              ...hostProps,
-              config: {},
-              onConfigChange: noop,
-            });
-          }
-        }
-      } else if (kind === "component") {
-        add(`component:${id}`, getPluginComponent(id), hostProps);
-      }
-    }
-
+    const views = registeredViews(pluginId, hosts[0], points);
     for (const [name, element] of views) {
       try {
         const view = render(

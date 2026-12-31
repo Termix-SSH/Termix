@@ -244,6 +244,23 @@ export function foreignAllowsAction(owner: string, actionId: unknown): boolean {
   return false;
 }
 
+/** Where a view was, so mounting it again never makes it jump. */
+function placeOf(
+  existing: ForeignView | undefined,
+): Pick<ForeignView, "placement" | "interactive" | "z" | "covers" | "el"> {
+  if (existing) {
+    const { placement, interactive, z, covers, el } = existing;
+    return { placement, interactive, z, covers, el };
+  }
+  return {
+    placement: { rect: EMPTY_RECT, clip: null, visible: false },
+    interactive: true,
+    z: 0,
+    covers: [],
+    el: null,
+  };
+}
+
 const GRANT = /^[0-9a-f]{48}$/;
 
 /**
@@ -263,16 +280,8 @@ function mountWebView(consumer: Consumer, id: unknown, web: unknown): boolean {
     listId: "",
     itemKey: "",
     props: {},
-    placement: existing?.placement ?? {
-      rect: EMPTY_RECT,
-      clip: null,
-      visible: false,
-    },
-    interactive: existing?.interactive ?? true,
-    z: existing?.z ?? 0,
-    covers: existing?.covers ?? [],
+    ...placeOf(existing),
     drawn: true,
-    el: existing?.el ?? null,
     control: null,
     web,
   });
@@ -289,8 +298,8 @@ export function mountForeignView(owner: string, data: unknown): boolean {
   if (!validId(id) || !validId(listId) || typeof itemKey !== "string") {
     return false;
   }
-  const list = consumer.lists.get(listId);
-  if (!list?.items.has(itemKey)) return false;
+  const item = consumer.lists.get(listId)?.items.get(itemKey);
+  if (!item) return false;
   if (!consumer.views.has(id) && consumer.views.size >= MAX_VIEWS) {
     return false;
   }
@@ -303,22 +312,13 @@ export function mountForeignView(owner: string, data: unknown): boolean {
   ) {
     return false;
   }
-  const fit = list.items.get(itemKey)!.fit;
   consumer.views.set(id, {
     id,
     listId,
     itemKey,
     props: plainObject(props),
-    placement: existing?.placement ?? {
-      rect: EMPTY_RECT,
-      clip: null,
-      visible: false,
-    },
-    interactive: existing?.interactive ?? true,
-    z: existing?.z ?? 0,
-    covers: existing?.covers ?? [],
-    drawn: existing?.drawn ?? fit !== "overlay",
-    el: existing?.el ?? null,
+    ...placeOf(existing),
+    drawn: existing?.drawn ?? item.fit !== "overlay",
     control: existing?.control ?? null,
   });
   emitChange();

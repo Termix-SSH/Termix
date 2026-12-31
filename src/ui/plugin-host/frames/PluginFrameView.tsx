@@ -12,36 +12,37 @@ import { kit } from "@/components/kit-looks";
 
 import {
   useEffect,
-  useId,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type CSSProperties,
   type ReactNode,
+  type RefObject,
 } from "react";
-import { usePluginStore } from "@/registry/plugin-store";
 import { setForeignAnchor } from "./foreign-anchors";
 import { FRAME_ALLOW, FRAME_ALLOW_FOCUS } from "./frame-allow";
 import { lastSize, rememberSize, sizeKey } from "./frame-sizes";
-import { useInCard } from "@/components/card-context";
 import { type EditingWidth } from "@/components/surface/surface-scope";
-import { useSurfaceClose } from "@/components/surface/surface-hooks";
-import { useSurfaceCover } from "@/components/surface/surface-hooks";
-import { useSurfaceKind } from "@/components/surface/surface-hooks";
 import { connectFrame } from "./frame-connection";
-import { useStableProps } from "@/plugin-frame/stable-props";
 import { LoadingState } from "@/components/loading-state";
 import { FrameNotResponding } from "./FrameNotResponding";
+import {
+  coveringStyle,
+  drawsNothing,
+  frameSize,
+  useCoverRect,
+  useLoadingCover,
+  useAssetVersion,
+  usePlacedProps,
+  useSendProps,
+  useViewport,
+  whileEmpty,
+  type Size,
+} from "./frame-view-hooks";
 
-/** A full size view still loading after this long shows a spinner. */
-const LOADING_DELAY_MS = 300;
 /** Longest the spinner stays up after the frame started. */
 const SHOWN_GRACE_MS = 2_000;
-/** A full size view that has not started by now is called stuck. */
-const STUCK_MS = 20_000;
-
-type Size = { width: number; height: number };
 
 interface PluginFrameViewProps {
   pluginId: string;
@@ -124,6 +125,84 @@ function keepAlive(
   };
 }
 
+function viewUrl(
+  pluginId: string,
+  key: string,
+  version: string,
+  look: {
+    fit: FrameFit;
+    seeThrough: boolean;
+    edge?: boolean;
+    loads: boolean;
+    onSidebar?: boolean;
+  },
+): string {
+  const { fit } = look;
+  const flag = (on: boolean | undefined) => (on ? "1" : undefined);
+  return frameUrl(pluginId, {
+    role: "view",
+    key,
+    fit: fit === "fill" || fit === "overlay" ? "fill" : "content",
+    inline: flag(fit === "inline"),
+    bar: flag(fit === "bar"),
+    bg: look.seeThrough ? "none" : undefined,
+    drawn: flag(fit === "overlay"),
+    edge: flag(look.edge),
+    spin: look.loads ? "host" : undefined,
+    // A see-through view lies on the sidebar, which its fields match.
+    on: look.onSidebar ? "sidebar" : undefined,
+    v: version || undefined,
+  });
+}
+
+/** The box around a full size view, with what covers it while it loads. */
+function FullSizeFrame({
+  wrap,
+  anchor,
+  ready,
+  scrollHeight,
+  cover,
+  children,
+}: {
+  wrap: RefObject<HTMLDivElement | null>;
+  anchor: RefObject<HTMLDivElement | null>;
+  ready: boolean;
+  /** How tall the view is when the shell scrolls it, else null. */
+  scrollHeight: number | null;
+  cover: ReactNode;
+  children: ReactNode;
+}) {
+  const scrolls = scrollHeight !== null;
+  return (
+    <div
+      ref={wrap}
+      className="relative flex h-full min-h-0 w-full flex-1 flex-col"
+      style={
+        scrolls
+          ? { display: "block", overflowX: "hidden", overflowY: "auto" }
+          : undefined
+      }
+      data-frame-loading={ready ? undefined : ""}
+      data-shell-scroll={scrolls ? "" : undefined}
+    >
+      {children}
+      <div
+        ref={anchor}
+        data-foreign-anchor=""
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: "100%",
+          height: scrolls ? `${scrollHeight}px` : "100%",
+          pointerEvents: "none",
+        }}
+      />
+      {cover}
+    </div>
+  );
+}
+
 export function PluginFrameView({
   pluginId,
   frameKey,
@@ -141,7 +220,7 @@ export function PluginFrameView({
   const overlay = fit === "overlay";
   // Buttons and badges sit inside the owner's bar or row, so its color shows.
   const seeThrough =
-    transparent || overlay || fit === "inline" || fit === "bar";
+    !!transparent || overlay || fit === "inline" || fit === "bar";
   const [fieldLabels, setFieldLabels] = useState("");
   const [drawn, setDrawn] = useState(!overlay);
   const eventRef = useRef(onFrameEvent);
@@ -155,79 +234,37 @@ export function PluginFrameView({
   const [ready, setReady] = useState(false);
   // The view asked the shell to scroll it (useShellScroll).
   const [shellScroll, setShellScroll] = useState(false);
-  const [viewport, setViewport] = useState(0);
   // An inline view is open in a content sized view: it covers the surface.
   const [cover, setCover] = useState<EditingWidth>(false);
-  const [coverRect, setCoverRect] = useState<DOMRect | null>(null);
   const coverRef = useRef(false);
-  const surfaceCover = useSurfaceCover();
-  const coverId = useId();
+  const coverRect = useCoverRect(cover);
   const wrap = useRef<HTMLDivElement>(null);
   const anchor = useRef<HTMLDivElement>(null);
   // First paint, which comes a little after ready.
   const [shown, setShown] = useState(false);
-  // Layout context a plugin component reads, which can't cross by itself.
-  // A view inside a card draws no second box.
-  const seamless = useInCard();
-  const surfaceKind = useSurfaceKind();
-  const surfaceClose = useSurfaceClose();
-  const placed = useMemo(
-    () => ({
-      ...props,
-      __place: {
-        // A tile in the frame that placed this view counts too.
-        seamless:
-          seamless ||
-          (props.__place as { seamless?: unknown } | undefined)?.seamless ===
-            true,
-        surfaceKind,
-      },
-      __surfaceClose: surfaceClose ?? undefined,
-    }),
-    [props, seamless, surfaceKind, surfaceClose],
-  );
-  const stable = useStableProps(placed);
+  const stable = usePlacedProps(props);
   const stableRef = useRef(stable);
   stableRef.current = stable;
-  const lastSent = useRef<string | null>(null);
-  const record = usePluginStore().records.get(pluginId);
-  const version = record?.summary.assetVersion ?? "";
+  const forgetProps = useSendProps(connection, ready, stable);
+  const version = useAssetVersion(pluginId);
 
   // A see-through fill view (a rail panel on the sidebar color) still
   // shows the spinner, just without a background of its own.
-  const loads =
-    fit === "fill" && (!seeThrough || !!transparent) && !className && !style;
+  const loads = fit === "fill" && !className && !style;
   const fitRef = useRef(fit);
   fitRef.current = fit;
   const loadsRef = useRef(loads);
   loadsRef.current = loads;
   const src = useMemo(
     () =>
-      frameUrl(pluginId, {
-        role: "view",
-        key: frameKey,
-        fit: fit === "fill" || fit === "overlay" ? "fill" : "content",
-        inline: fit === "inline" ? "1" : undefined,
-        bar: fit === "bar" ? "1" : undefined,
-        bg: seeThrough ? "none" : undefined,
-        drawn: overlay ? "1" : undefined,
-        edge: edge ? "1" : undefined,
-        spin: loads ? "host" : undefined,
-        // A see-through view lies on the sidebar, which its fields match.
-        on: onSidebar ? "sidebar" : undefined,
-        v: version || undefined,
+      viewUrl(pluginId, frameKey, version, {
+        fit,
+        seeThrough,
+        edge,
+        loads,
+        onSidebar,
       }),
-    [
-      pluginId,
-      frameKey,
-      fit,
-      seeThrough,
-      overlay,
-      edge,
-      loads,
-      onSidebar,
-      version,
-    ],
+    [pluginId, frameKey, fit, seeThrough, edge, loads, onSidebar, version],
   );
 
   useLayoutEffect(() => {
@@ -247,7 +284,7 @@ ${src}`;
     setShellScroll(false);
     setCover(false);
     coverRef.current = false;
-    lastSent.current = null;
+    forgetProps();
     const next = connectFrame(element, pluginId, "view", frameKey, {
       getProps: () => stableRef.current,
       onReady: () => setReady(true),
@@ -314,53 +351,7 @@ ${src}`;
     return () => setForeignAnchor(element, null);
   }, [loads]);
 
-  useLayoutEffect(() => {
-    if (!cover || !surfaceCover) return;
-    surfaceCover.openView(coverId);
-    return () => surfaceCover.closeView(coverId);
-  }, [cover, surfaceCover, coverId]);
-
-  // Follows the surface's box while covering it, or the window outside one.
-  const coverTarget = surfaceCover?.overlay ?? null;
-  useLayoutEffect(() => {
-    if (!cover) {
-      setCoverRect(null);
-      return;
-    }
-    const measure = () =>
-      setCoverRect(
-        coverTarget
-          ? coverTarget.getBoundingClientRect()
-          : new DOMRect(0, 0, window.innerWidth, window.innerHeight),
-      );
-    measure();
-    window.addEventListener("resize", measure);
-    const observer =
-      coverTarget && typeof ResizeObserver !== "undefined"
-        ? new ResizeObserver(measure)
-        : null;
-    if (coverTarget) observer?.observe(coverTarget);
-    return () => {
-      window.removeEventListener("resize", measure);
-      observer?.disconnect();
-    };
-  }, [cover, coverTarget]);
-
-  // The view lays out at least as tall as the box it scrolls in.
-  useEffect(() => {
-    const box = wrap.current;
-    if (!shellScroll || !box) return;
-    const report = () => {
-      const height = box.clientHeight;
-      setViewport(height);
-      connection.current?.port?.emit("viewport", { height });
-    };
-    report();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(report);
-    observer.observe(box);
-    return () => observer.disconnect();
-  }, [shellScroll, ready]);
+  const viewport = useViewport(shellScroll, ready, wrap, connection);
 
   // A view placed in another plugin's page tells it the size it had last
   // time right away, so the page lays out once instead of as it loads.
@@ -374,9 +365,6 @@ ${src}`;
 
   // No background frame here: a call into the plugin's code starts it.
 
-  // Covers the frame until it painted, so there is one spinner, not a
-  // blank gap and then the frame's own.
-  const waiting = !ready || !shown;
   useEffect(() => {
     if (!ready || shown) return;
     // A frame that never says so still gets uncovered.
@@ -386,28 +374,13 @@ ${src}`;
   useEffect(() => {
     if (ready && shown) eventRef.current?.("shown", null);
   }, [ready, shown]);
-  const [slow, setSlow] = useState(false);
-  useEffect(() => {
-    if (!loads || !waiting) {
-      setSlow(false);
-      return;
-    }
-    const timer = setTimeout(() => setSlow(true), LOADING_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [loads, waiting]);
+  // Covers the frame until it painted, so there is one spinner, not a
+  // blank gap and then the frame's own.
+  const { loading, restart } = useLoadingCover(loads, ready, !ready || !shown);
 
-  const [stuck, setStuck] = useState(false);
-  useEffect(() => {
-    if (!loads || ready) {
-      setStuck(false);
-      return;
-    }
-    const timer = setTimeout(() => setStuck(true), STUCK_MS);
-    return () => clearTimeout(timer);
-  }, [loads, ready, stuck]);
   const reloadFrame = () => {
     const frame = iframe.current;
-    setStuck(false);
+    restart();
     if (!frame) return;
     // The same URL with a hash would only scroll, so load a blank page first.
     frame.src = "about:blank";
@@ -424,48 +397,10 @@ ${src}`;
     return () => clearTimeout(timer);
   }, [ready, pluginId, frameKey]);
 
-  // Props go over once the frame is up, and again whenever they change.
-  useEffect(() => {
-    const port = connection.current?.port;
-    if (!ready || !port) return;
-    let signature: string | null = null;
-    try {
-      signature = JSON.stringify(stable, (_key, value) =>
-        typeof value === "function" ? "[fn]" : value,
-      );
-    } catch {
-      signature = null;
-    }
-    if (signature !== null && signature === lastSent.current) return;
-    lastSent.current = signature;
-    port.emit("props", stable);
-  }, [ready, stable]);
-
-  const scrolledHeight = Math.max(size?.height ?? 0, viewport);
-  const sizing: CSSProperties = shellScroll
-    ? { width: "100%", height: `${scrolledHeight}px`, flex: "none" }
-    : fit === "fill" || fit === "overlay"
-      ? { width: "100%", height: "100%", flex: "1 1 auto", minHeight: 0 }
-      : fit === "inline"
-        ? {
-            width: size ? `${size.width}px` : 0,
-            height: size ? `${size.height}px` : 0,
-          }
-        : fit === "bar"
-          ? { width: size ? `${size.width}px` : 0, height: "100%" }
-          : { width: "100%", height: size ? `${size.height}px` : 0 };
-
-  // An empty inline view leaves the row alone: no width, no gap, and the
-  // owner's fallback in its place.
-  const empty =
-    (fit === "inline" && (!size || size.width === 0 || size.height === 0)) ||
-    (fit === "bar" && (!size || size.width === 0));
-  const hidden: CSSProperties =
-    empty && fallback !== undefined
-      ? { position: "absolute", pointerEvents: "none" }
-      : overlay && !drawn
-        ? { pointerEvents: "none", visibility: "hidden" }
-        : {};
+  const scrollHeight = shellScroll
+    ? Math.max(size?.height ?? 0, viewport)
+    : null;
+  const empty = drawsNothing(fit, size);
 
   const frame = (
     <iframe
@@ -485,65 +420,32 @@ ${src}`;
       style={{
         display: "block",
         background: "transparent",
-        ...sizing,
-        ...hidden,
+        ...frameSize(fit, size, scrollHeight),
+        ...whileEmpty(empty && fallback !== undefined, overlay && !drawn),
         ...style,
-        ...(coverRect
-          ? {
-              position: "fixed",
-              left: `${coverRect.left}px`,
-              top: `${coverRect.top}px`,
-              width: `${coverRect.width}px`,
-              height: `${coverRect.height}px`,
-              zIndex: 41,
-              visibility: "visible",
-              pointerEvents: "auto",
-            }
-          : {}),
+        ...coveringStyle(coverRect),
       }}
     />
   );
   if (loads) {
+    const cover =
+      loading === "stuck" ? (
+        <FrameNotResponding pluginId={pluginId} onReload={reloadFrame} />
+      ) : loading === "slow" ? (
+        <LoadingState
+          className={`absolute inset-0 ${transparent ? "" : kit.content}`}
+        />
+      ) : null;
     return (
-      <div
-        ref={wrap}
-        className="relative flex h-full min-h-0 w-full flex-1 flex-col"
-        style={
-          shellScroll
-            ? { display: "block", overflowX: "hidden", overflowY: "auto" }
-            : undefined
-        }
-        data-frame-loading={ready ? undefined : ""}
-        data-shell-scroll={shellScroll ? "" : undefined}
+      <FullSizeFrame
+        wrap={wrap}
+        anchor={anchor}
+        ready={ready}
+        scrollHeight={scrollHeight}
+        cover={cover}
       >
         {frame}
-        <div
-          ref={anchor}
-          data-foreign-anchor=""
-          style={{
-            position: "absolute",
-            left: 0,
-            top: 0,
-            width: "100%",
-            height: shellScroll ? `${scrolledHeight}px` : "100%",
-            pointerEvents: "none",
-          }}
-        />
-        {stuck ? (
-          <FrameNotResponding pluginId={pluginId} onReload={reloadFrame} />
-        ) : (
-          slow &&
-          waiting && (
-            <LoadingState
-              className={
-                transparent
-                  ? "absolute inset-0"
-                  : `absolute inset-0 ${kit.content}`
-              }
-            />
-          )
-        )}
-      </div>
+      </FullSizeFrame>
     );
   }
   // One shape always, so covering never remounts the frame. The spacer keeps

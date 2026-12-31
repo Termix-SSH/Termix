@@ -84,6 +84,16 @@ interface ReplayParts {
   useNeedUntil: (known: boolean) => void;
 }
 
+type Data = Registration["data"];
+
+/** One function the registration carries, by field name. */
+type Memo = (
+  field: string,
+  fallback: unknown,
+  mapArgs?: (args: unknown[]) => unknown[],
+  keyOf?: (args: unknown[]) => unknown[],
+) => ReturnType<ReplayParts["memo"]>;
+
 /** Makes the function that registers a record and gives back its dispose. */
 export function createReplay({
   pluginId,
@@ -146,245 +156,231 @@ export function createReplay({
     variant?: string,
   ) => framed(pluginId, ref, how, adapt, variant);
 
-  return (record: Registration): (() => void) => {
-    const data = record.data;
-    const m = (
-      field: string,
-      fallback: unknown,
-      mapArgs?: (args: unknown[]) => unknown[],
-      keyOf?: (args: unknown[]) => unknown[],
-    ) => memo(record, field, data[field], fallback, mapArgs, keyOf);
-    switch (record.kind) {
-      case "railItem":
-        return app.registerRailItem({
+  const kinds: Record<string, (data: Data, m: Memo) => () => void> = {
+    railItem: (data) =>
+      app.registerRailItem({
+        ...data,
+        useBadge: data.badgeKey
+          ? () => {
+              useNeed();
+              return useFrameValue(pluginId, String(data.badgeKey)) as
+                number | null;
+            }
+          : undefined,
+        useStatus: data.statusKey
+          ? () => {
+              useNeed();
+              return useFrameValue(pluginId, String(data.statusKey));
+            }
+          : undefined,
+      }),
+    panel: (data) =>
+      app.registerPanel(
+        data.id,
+        fit(data.component, "fill", plainProps, "panel"),
+        { keepMounted: data.keepMounted },
+      ),
+    tab: (data, m) =>
+      app.registerTab(data.id, fit(data.component, "fill", plainProps), {
+        ...data,
+        component: undefined,
+        standalone: fit(data.standalone, "fill", plainProps),
+        restore: m("restore", true, hostFirst),
+        preload: undefined,
+      }),
+    companion: (data, m) =>
+      app.registerCompanion(
+        data.id,
+        fit(data.component, "fill", companionProps(pluginId), "companion"),
+        {
           ...data,
-          useBadge: data.badgeKey
+          component: undefined,
+          when: m("when", false, tabAndHost, tabKey),
+          useDefaults: data.defaultsKey
             ? () => {
-                useNeed();
-                return useFrameValue(pluginId, String(data.badgeKey)) as
-                  number | null;
+                const value = useFrameValue(
+                  pluginId,
+                  String(data.defaultsKey),
+                ) as Record<string, unknown> | undefined;
+                // Defaults change only with settings, which start the
+                // frame anyway, so a known value needs no frame.
+                useNeedUntil(value !== undefined);
+                return value ?? {};
               }
             : undefined,
-          useStatus: data.statusKey
-            ? () => {
-                useNeed();
-                return useFrameValue(pluginId, String(data.statusKey));
-              }
-            : undefined,
-        });
-      case "panel":
-        return app.registerPanel(
-          data.id,
-          fit(data.component, "fill", plainProps, "panel"),
-          { keepMounted: data.keepMounted },
-        );
-      case "tab":
-        return app.registerTab(
-          data.id,
-          fit(data.component, "fill", plainProps),
-          {
-            ...data,
-            component: undefined,
-            standalone: fit(data.standalone, "fill", plainProps),
-            restore: m("restore", true, hostFirst),
-            preload: undefined,
-          },
-        );
-      case "companion":
-        return app.registerCompanion(
-          data.id,
-          fit(data.component, "fill", companionProps(pluginId), "companion"),
-          {
-            ...data,
-            component: undefined,
-            when: m("when", false, tabAndHost, tabKey),
-            useDefaults: data.defaultsKey
-              ? () => {
-                  const value = useFrameValue(
-                    pluginId,
-                    String(data.defaultsKey),
-                  ) as Record<string, unknown> | undefined;
-                  // Defaults change only with settings, which start the
-                  // frame anyway, so a known value needs no frame.
-                  useNeedUntil(value !== undefined);
-                  return value ?? {};
-                }
-              : undefined,
-          },
-        );
-      case "companionLayout":
-        return app.registerCompanionLayout(
-          data.tabType,
-          m("resolve", {}, hostFirst),
-        );
-      case "hostEditorSection":
-        return app.registerHostEditorSection({
-          ...data,
-          // Hidden until the frame answers, so a section for a protocol that
-          // is off never flashes in.
-          visible: m("visible", false),
-          component: fit(
-            data.component,
-            "content",
-            hostSectionProps,
-            "hostEditor",
-          ),
-        });
-      case "hostAction":
-        return app.registerHostAction({
-          ...data,
-          when: m("when", false),
-          label: m("label", undefined),
-          items: m("items", undefined),
-        });
-      case "hostProtocol":
-        return app.registerHostProtocol({ ...data });
-      case "hostBadge":
-        return app.registerHostBadge({
-          id: data.id,
-          order: data.order,
-          when: m("when", false),
-          useValue: data.valueKey
-            ? hostTableValue(pluginId, String(data.valueKey), useNeed)
-            : undefined,
-        });
-      case "hostTreeChildren": {
-        const useRow = rowTableValue(pluginId, String(data.valueKey), useNeed);
-        return app.registerHostTreeChildren({
-          id: data.id,
-          titleKey: data.titleKey,
-          order: data.order,
-          when: m("when", false),
-          useChildren: (host: PluginHostRecord) =>
-            useRow({ hostId: host.id }, String(host.id)) as never,
-        });
-      }
-      case "hostStatusIndicator":
-        return app.registerHostStatusIndicator({
-          id: data.id,
-          order: data.order,
-          when: m("when", false),
-          useValue: hostTableValue(pluginId, String(data.valueKey), useNeed),
-        });
-      case "hostIcon":
-        return app.registerHostIcon({
-          id: data.id,
-          order: data.order,
-          when: m("when", false),
-          useValue: hostTableValue(pluginId, String(data.valueKey), useNeed),
-        });
-      case "hostEditorToolbarItem":
-        return app.registerHostEditorToolbarItem({
-          id: data.id,
-          order: data.order,
-          when: m("when", false),
-          useValue: hostTableValue(pluginId, String(data.valueKey), useNeed),
-        });
-      case "hostSection":
-        return app.registerHostSection({
-          ...data,
-          when: m("when", false),
-          component: fit(data.component, "content", plainProps),
-        });
-      case "hostContextMenuItem":
-        return app.registerHostContextMenuItem({
-          ...data,
-          when: m("when", false),
-        });
-      case "paletteEntry":
-        return app.registerPaletteEntry({ ...data, when: m("when", false) });
-      case "paletteGroup":
-        return app.registerPaletteGroup({ ...data });
-      case "keybindingAction":
-        return app.registerKeybindingAction({
-          ...data,
-          editor: fit(data.editor, "content", plainProps),
-          summary: fit(data.summary, "inline", plainProps),
-          validate: m("validate", null),
-        });
-      case "keybindingDefault":
-        return app.registerKeybindingDefault({ ...data });
-      case "dashboardCard":
-        return app.registerDashboardCard({
-          ...data,
-          component: fit(data.component, "fill", plainProps, "card"),
-        });
-      case "extension": {
-        const { pointId, components, ...rest } = data as Record<
-          string,
-          unknown
-        > & { components?: Record<string, unknown> };
-        const parts = components
-          ? Object.fromEntries(
-              Object.entries(components).map(([name, ref]) => [
-                name,
-                fit(ref, extensionFit(name), plainProps),
-              ]),
-            )
-          : undefined;
-        return app.registerExtension(pointId, { ...rest, components: parts });
-      }
-      case "settingsComponent":
-        return app.registerSettingsComponent(
-          data.componentId,
-          fit(data.component, "content", plainProps),
-        );
-      case "action":
-        return app.registerAction(data.id, data.handler, {
-          permission: data.permission,
-          private: data.private === true,
-        });
-      case "actionSlot":
-        return app.declareActionSlot({ ...data });
-      case "slotContribution": {
-        const { slotId, component, valueKey, ...rest } = data;
-        // Overlays draw inside the background frame, next to the code that
-        // fills them.
-        if (slotId === "shell.overlay") return () => {};
-        return app.registerSlotContribution(slotId, {
-          ...rest,
-          component: component
-            ? fit(component, { slot: String(slotId) }, plainProps)
-            : undefined,
-          useValue: valueKey
-            ? rowTableValue(pluginId, String(valueKey), useNeed)
-            : undefined,
-          when: m("when", false, (args) => [scopedContext(args[0])]),
-        });
-      }
-      case "onboardingStep":
-        return app.registerOnboardingStep({
-          ...data,
-          component: fit(data.component, "fill", plainProps),
-          when: m("when", false),
-        });
-      case "component":
-        return app.registerComponent(
-          data.id,
-          fit(data.component, "content", plainProps),
-        );
-      case "loginEnrollment":
-        return app.registerLoginMethod({
-          id: data.id,
-          titleKey: data.titleKey,
-          enrollment: fit(data.enrollment, "content", plainProps),
-        } as never);
-      case "factorEnrollment":
-        return app.registerSecondFactorUI({
-          id: data.id,
-          titleKey: data.titleKey,
-          enrollment: fit(data.enrollment, "content", plainProps),
-        } as never);
-      case "sshAuthEditor":
-        return app.registerSshAuthEditor({
-          ...data,
-          component: fit(data.component, "content", plainProps),
-        });
-      default:
-        console.warn(
-          `[plugins] ${pluginId}: unknown registration ${record.kind}`,
-        );
-        return () => {};
+        },
+      ),
+    companionLayout: (data, m) =>
+      app.registerCompanionLayout(data.tabType, m("resolve", {}, hostFirst)),
+    hostEditorSection: (data, m) =>
+      app.registerHostEditorSection({
+        ...data,
+        // Hidden until the frame answers, so a section for a protocol that
+        // is off never flashes in.
+        visible: m("visible", false),
+        component: fit(
+          data.component,
+          "content",
+          hostSectionProps,
+          "hostEditor",
+        ),
+      }),
+    hostAction: (data, m) =>
+      app.registerHostAction({
+        ...data,
+        when: m("when", false),
+        label: m("label", undefined),
+        items: m("items", undefined),
+      }),
+    hostProtocol: (data) => app.registerHostProtocol({ ...data }),
+    hostBadge: (data, m) =>
+      app.registerHostBadge({
+        id: data.id,
+        order: data.order,
+        when: m("when", false),
+        useValue: data.valueKey
+          ? hostTableValue(pluginId, String(data.valueKey), useNeed)
+          : undefined,
+      }),
+    hostTreeChildren: (data, m) => {
+      const useRow = rowTableValue(pluginId, String(data.valueKey), useNeed);
+      return app.registerHostTreeChildren({
+        id: data.id,
+        titleKey: data.titleKey,
+        order: data.order,
+        when: m("when", false),
+        useChildren: (host: PluginHostRecord) =>
+          useRow({ hostId: host.id }, String(host.id)) as never,
+      });
+    },
+    hostStatusIndicator: (data, m) =>
+      app.registerHostStatusIndicator({
+        id: data.id,
+        order: data.order,
+        when: m("when", false),
+        useValue: hostTableValue(pluginId, String(data.valueKey), useNeed),
+      }),
+    hostIcon: (data, m) =>
+      app.registerHostIcon({
+        id: data.id,
+        order: data.order,
+        when: m("when", false),
+        useValue: hostTableValue(pluginId, String(data.valueKey), useNeed),
+      }),
+    hostEditorToolbarItem: (data, m) =>
+      app.registerHostEditorToolbarItem({
+        id: data.id,
+        order: data.order,
+        when: m("when", false),
+        useValue: hostTableValue(pluginId, String(data.valueKey), useNeed),
+      }),
+    hostSection: (data, m) =>
+      app.registerHostSection({
+        ...data,
+        when: m("when", false),
+        component: fit(data.component, "content", plainProps),
+      }),
+    hostContextMenuItem: (data, m) =>
+      app.registerHostContextMenuItem({
+        ...data,
+        when: m("when", false),
+      }),
+    paletteEntry: (data, m) =>
+      app.registerPaletteEntry({ ...data, when: m("when", false) }),
+    paletteGroup: (data) => app.registerPaletteGroup({ ...data }),
+    keybindingAction: (data, m) =>
+      app.registerKeybindingAction({
+        ...data,
+        editor: fit(data.editor, "content", plainProps),
+        summary: fit(data.summary, "inline", plainProps),
+        validate: m("validate", null),
+      }),
+    keybindingDefault: (data) => app.registerKeybindingDefault({ ...data }),
+    dashboardCard: (data) =>
+      app.registerDashboardCard({
+        ...data,
+        component: fit(data.component, "fill", plainProps, "card"),
+      }),
+    extension: (data) => {
+      const { pointId, components, ...rest } = data as Record<
+        string,
+        unknown
+      > & { components?: Record<string, unknown> };
+      const parts = components
+        ? Object.fromEntries(
+            Object.entries(components).map(([name, ref]) => [
+              name,
+              fit(ref, extensionFit(name), plainProps),
+            ]),
+          )
+        : undefined;
+      return app.registerExtension(pointId, { ...rest, components: parts });
+    },
+    settingsComponent: (data) =>
+      app.registerSettingsComponent(
+        data.componentId,
+        fit(data.component, "content", plainProps),
+      ),
+    action: (data) =>
+      app.registerAction(data.id, data.handler, {
+        permission: data.permission,
+        private: data.private === true,
+      }),
+    actionSlot: (data) => app.declareActionSlot({ ...data }),
+    slotContribution: (data, m) => {
+      const { slotId, component, valueKey, ...rest } = data;
+      // Overlays draw inside the background frame, next to the code that
+      // fills them.
+      if (slotId === "shell.overlay") return () => {};
+      return app.registerSlotContribution(slotId, {
+        ...rest,
+        component: component
+          ? fit(component, { slot: String(slotId) }, plainProps)
+          : undefined,
+        useValue: valueKey
+          ? rowTableValue(pluginId, String(valueKey), useNeed)
+          : undefined,
+        when: m("when", false, (args) => [scopedContext(args[0])]),
+      });
+    },
+    onboardingStep: (data, m) =>
+      app.registerOnboardingStep({
+        ...data,
+        component: fit(data.component, "fill", plainProps),
+        when: m("when", false),
+      }),
+    component: (data) =>
+      app.registerComponent(
+        data.id,
+        fit(data.component, "content", plainProps),
+      ),
+    loginEnrollment: (data) =>
+      app.registerLoginMethod({
+        id: data.id,
+        titleKey: data.titleKey,
+        enrollment: fit(data.enrollment, "content", plainProps),
+      } as never),
+    factorEnrollment: (data) =>
+      app.registerSecondFactorUI({
+        id: data.id,
+        titleKey: data.titleKey,
+        enrollment: fit(data.enrollment, "content", plainProps),
+      } as never),
+    sshAuthEditor: (data) =>
+      app.registerSshAuthEditor({
+        ...data,
+        component: fit(data.component, "content", plainProps),
+      }),
+  };
+
+  return (record) => {
+    const { data, kind } = record;
+    if (!Object.hasOwn(kinds, kind)) {
+      console.warn(`[plugins] ${pluginId}: unknown registration ${kind}`);
+      return () => {};
     }
+    return kinds[kind](data, (field, fallback, mapArgs, keyOf) =>
+      memo(record, field, data[field], fallback, mapArgs, keyOf),
+    );
   };
 }
