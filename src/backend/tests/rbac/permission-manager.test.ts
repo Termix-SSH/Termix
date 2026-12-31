@@ -275,6 +275,20 @@ describe("PermissionManager.canAccessHost level hierarchy", () => {
     }
   });
 
+  it("says no and that it could not check when the database is away", async () => {
+    vi.spyOn(
+      await import("../../database/repositories/factory.js"),
+      "createCurrentRoleRepository",
+    ).mockImplementationOnce(() => {
+      throw new Error("database is away");
+    });
+    const info = await manager.canAccessHost("stranger", 42);
+    expect(info).toMatchObject({ hasAccess: false, checkFailed: true });
+    const denied = await manager.canAccessHost("stranger", 42);
+    expect(denied).toMatchObject({ hasAccess: false });
+    expect(denied.checkFailed).toBeUndefined();
+  });
+
   it("does not grant a non-admin stranger admin bypass", async () => {
     const info = await manager.canAccessHost("stranger", 42, "manage");
     expect(info.hasAccess).toBe(false);

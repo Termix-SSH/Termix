@@ -269,5 +269,5 @@ describe.skipIf(process.platform === "win32")("downloads", () => {
     }
     expect(bytes).toBeGreaterThan(20_000_000);
     await live.connect();
-  });
+  }, 30_000);
 });

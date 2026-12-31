@@ -45,6 +45,8 @@ export interface HostAccessInfo {
   isAdminBypass?: boolean;
   permissionLevel?: SharePermissionLevel;
   expiresAt?: string | null;
+  /** The answer is no only because the check broke, like on a lost database. */
+  checkFailed?: boolean;
 }
 
 /** What the roles of an account add up to. */
@@ -303,7 +305,7 @@ class PermissionManager {
         hostId,
         action,
       });
-      return NO_ACCESS;
+      return { ...NO_ACCESS, checkFailed: true };
     }
   }
 

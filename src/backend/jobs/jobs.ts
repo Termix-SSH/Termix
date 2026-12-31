@@ -71,14 +71,15 @@ export function createJobs(
     void oneAtATime(`job-history:${id}`, write);
   const canAccessHost: AccessCheck =
     deps.canAccessHost ??
-    (async (userId, hostId) =>
-      (
-        await PermissionManager.getInstance().canAccessHost(
-          userId,
-          hostId,
-          "connect",
-        )
-      ).hasAccess);
+    (async (userId, hostId) => {
+      const access = await PermissionManager.getInstance().canAccessHost(
+        userId,
+        hostId,
+        "connect",
+      );
+      if (access.checkFailed) throw new Error("Host access check failed");
+      return access.hasAccess;
+    });
 
   const entries = new Map<string, JobEntry>();
   const pending = new Map<string, Set<string>>();
@@ -86,25 +87,32 @@ export function createJobs(
   const lastFlush = new Map<string, number>();
   const access = new ExpiringMap<boolean>(ACCESS_TTL_MS);
 
-  async function hasHostAccess(userId: string, hostId: number) {
+  /** Null when it could not be checked, like while the database is away. */
+  async function hasHostAccess(
+    userId: string,
+    hostId: number,
+  ): Promise<boolean | null> {
     const key = `${userId}:${hostId}`;
     const cached = access.get(key);
     if (cached !== undefined) return cached;
-    let ok = false;
     try {
-      ok = await canAccessHost(userId, hostId);
+      const ok = await canAccessHost(userId, hostId);
+      access.set(key, ok);
+      return ok;
     } catch {
-      ok = false;
+      return null;
     }
-    access.set(key, ok);
-    return ok;
   }
 
-  /** The job as its owner may see it right now. Lost host access hides it. */
+  /**
+   * The job as its owner may see it right now. Lost host access hides and stops
+   * it, a check that failed only hides it.
+   */
   async function visible(entry: JobEntry): Promise<PublicJob> {
     for (const hostId of entry.job.hostIds) {
-      if (await hasHostAccess(entry.ownerId, hostId)) continue;
-      if (!FINISHED.has(entry.job.state) && entry.stop) {
+      const allowed = await hasHostAccess(entry.ownerId, hostId);
+      if (allowed) continue;
+      if (allowed === false && !FINISHED.has(entry.job.state) && entry.stop) {
         void Promise.resolve(entry.stop()).catch(() => {});
       }
       return {

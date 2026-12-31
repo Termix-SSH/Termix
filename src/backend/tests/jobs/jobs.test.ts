@@ -194,6 +194,23 @@ describe("jobs", () => {
     expect(stop).toHaveBeenCalled();
   });
 
+  it("hides the job but lets it run while access can't be checked", async () => {
+    let database = true;
+    const { jobs } = setup(() => {
+      if (!database) throw new Error("connection refused");
+      return true;
+    });
+    const stop = vi.fn();
+    jobs.start({ ...base, ownerId: "alice", hostIds: [7], stop });
+    await jobs.list("alice");
+    database = false;
+    await vi.advanceTimersByTimeAsync(11_000);
+    expect((await jobs.list("alice"))[0].title.key).toBe("jobs.title.hidden");
+    expect(stop).not.toHaveBeenCalled();
+    database = true;
+    expect((await jobs.list("alice"))[0].title.key).toBe("jobs.title.copying");
+  });
+
   it("retries a failed job when the feature allows it", async () => {
     const retry = vi.fn(() => true);
     const { jobs, history } = setup();
