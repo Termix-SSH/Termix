@@ -405,23 +405,6 @@ class SharedHostSecretsManager {
     return result;
   }
 
-  async deleteForUser(userId: string): Promise<void> {
-    try {
-      await createCurrentSharedHostSecretsRepository().deleteByTargetUserId(
-        userId,
-      );
-    } catch (error) {
-      databaseLogger.error(
-        "Failed to delete shared host secrets for user",
-        error,
-        {
-          operation: "shared_host_secrets_delete_user",
-          userId,
-        },
-      );
-    }
-  }
-
   async deleteForCredential(credentialId: number): Promise<void> {
     try {
       await createCurrentSharedHostSecretsRepository().deleteByOriginalCredentialId(

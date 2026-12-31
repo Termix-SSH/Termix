@@ -12,6 +12,8 @@ import {
   createCurrentCredentialRepository,
   createCurrentHostRepository,
   createCurrentHostSourceRepository,
+  createCurrentSharedCredentialSecretsRepository,
+  createCurrentSharedHostSecretsRepository,
   createCurrentSshCredentialUsageRepository,
   createCurrentUserRepository,
 } from "../../database/repositories/factory.js";
@@ -93,6 +95,11 @@ export async function resetUserPassword(
   await createCurrentCredentialRepository().deleteByUserId(userId);
   await createCurrentHostSourceRepository().deleteByUserId(userId);
   await clearTrash(userId);
+  // Sealed with the key that is gone. New copies are made on the next use.
+  await createCurrentSharedHostSecretsRepository().deleteByTargetUserId(userId);
+  await createCurrentSharedCredentialSecretsRepository().deleteByTargetUserId(
+    userId,
+  );
   // A plugin holding this user's data (anything keyed by
   // refUser()) wipes it on this topic, since the user row itself survives.
   pluginEvents.emit(TOPICS.userDataWiped, { userId });

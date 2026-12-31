@@ -669,6 +669,7 @@
 - A deleted folder takes its shares along, so a new folder with the same name starts without them
 - User, role and sharing screens no longer offer changes the server refuses, and say so when a list could not be loaded
 - People a host is shared with kept its old login after an import or a feature changed it
+- After a password reset that clears an account's data, hosts and credentials shared with it work again
 - File manager: names with several spaces in a row open on servers without SFTP
 - Opening the file manager on a server that asks for a code is now in the audit log
 - Copying files between hosts also copies empty files

@@ -19,6 +19,14 @@ function deletingRepo(label: string) {
   });
 }
 
+function copiesRepo(label: string) {
+  return () => ({
+    deleteByTargetUserId: async (userId: string) => {
+      calls.deletedFor.push(`${label}:${userId}`);
+    },
+  });
+}
+
 vi.mock("../../../database/repositories/factory.js", () => ({
   createCurrentUserRepository: () => ({
     update: async (userId: string, update: Record<string, unknown>) => {
@@ -32,6 +40,9 @@ vi.mock("../../../database/repositories/factory.js", () => ({
   createCurrentTrashRepository: deletingRepo("trash"),
   createCurrentCredentialRepository: deletingRepo("credentials"),
   createCurrentHostSourceRepository: deletingRepo("host sources"),
+  createCurrentSharedHostSecretsRepository: copiesRepo("host copies"),
+  createCurrentSharedCredentialSecretsRepository:
+    copiesRepo("credential copies"),
 }));
 
 vi.mock("../../../plugins/activity-provider.js", () => ({
@@ -138,6 +149,8 @@ describe("resetUserPassword", () => {
       "credentials:user-1",
       "host sources:user-1",
       "trash:user-1",
+      "host copies:user-1",
+      "credential copies:user-1",
     ]);
     expect(calls.dataWipedEvents).toEqual([{ userId: "user-1" }]);
     expect(calls.rotatedFor).toEqual(["user-1"]);
