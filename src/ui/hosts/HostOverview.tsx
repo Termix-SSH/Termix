@@ -15,7 +15,6 @@ import { Card } from "@/components/card";
 import { Button } from "@/components/button";
 import { Switch } from "@/components/switch";
 import { PeopleIcon } from "@/components/icons";
-import { ForeignSlot } from "@/components/foreign/ForeignSlot";
 import { useConfirm } from "@/components/surface/surface-hooks";
 import { PhoneCardList } from "@/dashboard/PhoneCardList";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -23,6 +22,7 @@ import { useActionSlot } from "@/hooks/use-action-slot";
 import { useShell } from "@/shell/controller/shell-context";
 import { useHostKeyChanged, useHostStatus } from "@/lib/server-status";
 import { useHostActions, hostActionsFor } from "@/registry/host-contributions";
+import { useHostSections } from "@/registry/host-sections";
 import { canEditHost } from "@/hosts/editor/host-permissions";
 import { HostShareModal } from "@/hosts/HostShareModal";
 import type { Host } from "@/types/ui-types";
@@ -74,6 +74,7 @@ function HostCards({ host, isVisible }: { host: Host; isVisible: boolean }) {
     (item) =>
       item.kind === "component" && item.component && item.pluginId !== "docker",
   );
+  const sections = useHostSections().filter((section) => section.when(host));
 
   const [editMode, setEditMode] = useState(false);
   const overviewGroup = t("frame.overview");
@@ -163,10 +164,23 @@ function HostCards({ host, isVisible }: { host: Host; isVisible: boolean }) {
       kind: tile.pluginId === "host-metrics" ? "chart" : "card",
       node: (
         <Card className="h-full" flush title={title}>
-          <ForeignSlot
-            of={tile.component}
-            props={{ hostId: id, host, isVisible }}
-          />
+          {tile.component && (
+            <tile.component hostId={id} host={host} isVisible={isVisible} />
+          )}
+        </Card>
+      ),
+    });
+  }
+
+  for (const { id: sectionId, titleKey, component: Section } of sections) {
+    const title = t(titleKey);
+    cards.set(tileCardId(`section.${sectionId}`), {
+      label: title,
+      group: t("hostsPage.liveGroup"),
+      kind: "card",
+      node: (
+        <Card className="h-full" flush title={title}>
+          <Section host={host} isVisible={isVisible} shell={callbacks} />
         </Card>
       ),
     });

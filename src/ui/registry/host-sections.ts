@@ -10,8 +10,7 @@ export interface HostSectionRenderProps {
 }
 
 /**
- * A card a plugin adds to a host page. The page itself belongs to a plugin;
- * core only keeps the list so any plugin can fill it.
+ * A card a plugin adds to the host overview.
  */
 interface HostSectionDef {
   id: string;
@@ -25,4 +24,4 @@ interface HostSectionDef {
 const sections = createRegistry<HostSectionDef>(byOrderThenId);
 
 export const registerHostSection = sections.register;
-export const listHostSections = sections.list;
+export const useHostSections = sections.useList;

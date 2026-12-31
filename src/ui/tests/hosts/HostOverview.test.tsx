@@ -72,17 +72,6 @@ vi.mock("@/hooks/use-permissions", () => ({
 vi.mock("@/hooks/use-action-slot", () => ({
   useActionSlot: (slot: string) => (slot === "host-page.tiles" ? m.tiles : []),
 }));
-vi.mock("@/components/foreign/ForeignSlot", () => ({
-  ForeignSlot: ({ of: Of }: { of: () => React.ReactNode }) => <Of />,
-  ForeignInteractive: ({ children }: { children: React.ReactNode }) => children,
-}));
-vi.mock(
-  "@/components/foreign/use-foreign-occluder",
-  async (importOriginal) => ({
-    ...(await importOriginal<object>()),
-    useForeignOccluder: () => undefined,
-  }),
-);
 vi.mock("@/lib/server-status", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useHostStatus: () => m.status,
@@ -130,6 +119,7 @@ vi.mock("@/sidebar/HostManagerData", () => ({
 vi.mock("@/jobs", () => ({ useAppJobs: () => [] }));
 
 import { HostOverview } from "@/hosts/HostOverview";
+import { registerHostSection } from "@/registry/host-sections";
 import { useSourcesRequest } from "@/hosts/page-requests";
 
 const dockerTool = {
@@ -373,6 +363,26 @@ describe("HostOverview", () => {
     expect(screen.getByText("host-metrics.cpu body")).toBeTruthy();
     expect(screen.getByText("tunnels.list body")).toBeTruthy();
     expect(screen.queryByText("host-metrics.swap body")).toBeNull();
+  });
+
+  it("shows a card a plugin adds, on the hosts it is for", () => {
+    const drop = registerHostSection({
+      id: "acme.rack",
+      pluginId: "acme",
+      titleKey: "acme:rack",
+      when: (host) => host.name === "web",
+      component: ({ host }) => <p>rack of {host.name}</p>,
+    });
+    try {
+      const view = show();
+      expect(screen.getByText("acme:rack")).toBeTruthy();
+      expect(screen.getByText("rack of web")).toBeTruthy();
+      view.unmount();
+      show({ name: "db" } as Partial<Host>);
+      expect(screen.queryByText("acme:rack")).toBeNull();
+    } finally {
+      drop();
+    }
   });
 
   it("edits the shared layout and keeps a host's own layout apart", async () => {
