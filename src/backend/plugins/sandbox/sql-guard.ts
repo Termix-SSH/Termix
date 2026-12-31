@@ -261,7 +261,6 @@ export function checkPluginSql(
     own: tables.own,
     readOnly: tables.readOnly ?? new Set<string>(),
     dialect,
-    forbiddenFunction,
   });
 }
 

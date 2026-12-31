@@ -56,6 +56,10 @@ describe("sql guard reader", () => {
     ],
     ["sqlite", "select v \u00a0distinct from vault_rows"],
     ["sqlite", "select $1('), v from vault_rows -- ')"],
+    ["sqlite", "select * from dbstat()"],
+    ["sqlite", "select * from dbstat('main', 1) d"],
+    ["sqlite", "select * from vault_rows('x')"],
+    ["postgres", "select * from vault_rows(1)"],
     ["mysql", "select * from p_demo_items offset, vault_rows"],
     ["mysql", "select * from p_demo_items returning, vault_rows"],
     [

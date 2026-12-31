@@ -17,7 +17,6 @@ interface TableRules {
   /** Core tables it was granted: read only. */
   readOnly: SqlTables;
   dialect: SqlDialect;
-  forbiddenFunction(name: string): boolean;
 }
 
 interface TableVerdict {
@@ -77,6 +76,42 @@ const SET_OPERANDS = new Set([
   "values",
   "with",
   "table",
+]);
+
+/**
+ * Functions that may stand where a table does. They only read their
+ * arguments. A list of what is allowed, since SQLite also calls virtual
+ * tables this way.
+ */
+const TABLE_FUNCTIONS = new Set([
+  "generate_series",
+  "generate_subscripts",
+  "json_each",
+  "json_each_text",
+  "json_table",
+  "json_tree",
+  "json_array_elements",
+  "json_array_elements_text",
+  "json_object_keys",
+  "json_populate_record",
+  "json_populate_recordset",
+  "json_to_record",
+  "json_to_recordset",
+  "jsonb_each",
+  "jsonb_each_text",
+  "jsonb_tree",
+  "jsonb_array_elements",
+  "jsonb_array_elements_text",
+  "jsonb_object_keys",
+  "jsonb_path_query",
+  "jsonb_populate_record",
+  "jsonb_populate_recordset",
+  "jsonb_to_record",
+  "jsonb_to_recordset",
+  "regexp_matches",
+  "regexp_split_to_table",
+  "string_to_table",
+  "unnest",
 ]);
 
 /** Functions that take FROM as part of their arguments. */
@@ -339,7 +374,7 @@ class TableWalk {
   /** A function in FROM (json_each(...), generate_series(...)). */
   private tableFunction(name: string, at: number, write: boolean): number {
     if (write) throw new Refused("expected a table name");
-    if (this.rules.forbiddenFunction(name)) {
+    if (!TABLE_FUNCTIONS.has(name)) {
       throw new Refused(`${name} is not allowed`);
     }
     return this.groups.end(at + 1) + 1;
