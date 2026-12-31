@@ -217,8 +217,7 @@ export function GridCanvas({
     [slots, renderTile],
   );
 
-  // The stacked and grid layouts each have their own root, so watch the one
-  // on screen. A frame shown after it loaded resizes the window, not the root.
+  // A frame shown after it loaded resizes the window, not the root.
   useLayoutEffect(() => {
     const element = root.current;
     if (!element) return;
@@ -235,7 +234,7 @@ export function GridCanvas({
       observer.disconnect();
       window.removeEventListener("resize", update);
     };
-  }, [stacked]);
+  }, []);
 
   // An outside change (undo, reset, host switch) ends any drag in progress.
   useEffect(() => () => cancel.current?.(), [slots, editing]);
@@ -516,44 +515,17 @@ export function GridCanvas({
       {},
     );
 
-  if (stacked) {
-    return (
-      <div
-        ref={root}
-        className={cn("flex flex-col", className)}
-        style={{ gap: inset }}
-      >
-        {[...settled]
-          .sort((a, b) => a.y - b.y || a.x - b.x)
-          .map((box) => {
-            // A tile with a set height keeps it, so a part that fills its
-            // box (a chart, another plugin's widget) still has one.
-            const slot = slots.find((entry) => entry.id === box.id);
-            const h = slot?.h;
-            return (
-              <div
-                key={box.id}
-                className="flex w-full min-w-0 flex-col *:flex-1"
-                style={
-                  h == null
-                    ? undefined
-                    : slot?.grow
-                      ? { minHeight: h * scale }
-                      : { height: h * scale }
-                }
-              >
-                {content.get(box.id)}
-              </div>
-            );
-          })}
-      </div>
-    );
-  }
-
   const activeBox = active ? boxById.get(active.id) : undefined;
   const leftOf = (box: TileBox) => box.x * pitch;
   const widthOf = (box: TileBox) => box.w * pitch - inset;
   const height = Math.max(0, tileBottom(shown, settleGap) * scale - inset);
+  // One tree for both layouts, so a card stays mounted when the width crosses
+  // over. Stacked cards are in the order they are read.
+  const ordered = stacked
+    ? [...settled]
+        .sort((a, b) => a.y - b.y || a.x - b.x)
+        .map((box) => slots.find((slot) => slot.id === box.id)!)
+    : slots;
 
   return (
     <>
@@ -562,9 +534,9 @@ export function GridCanvas({
         <div ref={root} className={className}>
           <div
             ref={gridEl}
-            className="tg-grid"
+            className={stacked ? "flex flex-col" : "tg-grid"}
             data-edit-mode={editing}
-            style={{ height }}
+            style={stacked ? { gap: inset } : { height }}
           >
             <style>{styles}</style>
             {activeBox && (
@@ -578,7 +550,7 @@ export function GridCanvas({
                 }}
               />
             )}
-            {slots.map((slot) => {
+            {ordered.map((slot) => {
               const box = boxById.get(slot.id)!;
               const frame = active?.id === slot.id ? active.frame : null;
               const tileHeight = frame
@@ -590,6 +562,15 @@ export function GridCanvas({
                 <Tile
                   key={slot.id}
                   id={slot.id}
+                  stacked={
+                    stacked
+                      ? slot.h == null
+                        ? {}
+                        : slot.grow
+                          ? { minHeight: slot.h * scale }
+                          : { height: slot.h * scale }
+                      : undefined
+                  }
                   box={box}
                   label={tileLabel(slot.id)}
                   editMode={editing}
@@ -598,7 +579,7 @@ export function GridCanvas({
                   top={frame ? frame.top : box.y * scale}
                   width={frame ? frame.width : widthOf(box)}
                   height={tileHeight}
-                  measure={slot.h == null}
+                  measure={!stacked && slot.h == null}
                   scale={scale}
                   minColumns={minColumns}
                   minHeight={minHeight}
@@ -631,6 +612,7 @@ export function GridCanvas({
 
 function Tile({
   id,
+  stacked,
   box,
   label,
   editMode,
@@ -652,6 +634,8 @@ function Tile({
   children,
 }: {
   id: string;
+  /** Set while tiles stack in one column: the height it keeps, if any. */
+  stacked?: { height?: number; minHeight?: number };
   box: TileBox;
   label: string;
   editMode: boolean;
@@ -687,13 +671,14 @@ function Tile({
     ["taller", pick("ArrowDown", true), "height"],
     ["shorter", pick("ArrowUp", true), "height"],
   ];
-  const fixed = !measure;
+  // A stacked tile with no height of its own just takes its content's.
+  const fixed = !stacked && !measure;
 
   // Tiles with no height of their own report their content's so the grid can
   // place them.
   useLayoutEffect(() => {
     const element = card.current;
-    if (!element || fixed) return;
+    if (!element || !measure) return;
     const report = () => {
       if (offScreen(element)) return;
       onHeight(id, element.getBoundingClientRect().height / scale);
@@ -702,27 +687,31 @@ function Tile({
     const observer = new ResizeObserver(report);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [id, fixed, scale, onHeight]);
+  }, [id, measure, scale, onHeight]);
 
   const button =
     "flex size-6 items-center justify-center rounded-control bg-content text-fg-dim hover:bg-hover hover:text-fg";
 
   return (
     <div
-      data-tg-tile={id}
+      data-tg-tile={stacked ? undefined : id}
+      data-tg-stacked={stacked ? id : undefined}
       data-active={active}
-      className="tg-tile"
-      style={{
-        transform: `translate(${left * inlineSign()}px, ${top}px)`,
-        width,
-        height,
-      }}
+      className={stacked ? "flex w-full min-w-0 flex-col *:flex-1" : "tg-tile"}
+      style={
+        stacked ?? {
+          transform: `translate(${left * inlineSign()}px, ${top}px)`,
+          width,
+          height,
+        }
+      }
       onPointerDown={editMode ? (event) => onPointerDown(event) : undefined}
     >
       <div
         ref={card}
         className={cn(
-          "tg-card relative flex min-w-0 flex-col",
+          "relative flex min-w-0 flex-col",
+          !stacked && "tg-card",
           fixed && "min-h-0",
         )}
         data-tg-card={id}

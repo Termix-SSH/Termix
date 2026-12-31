@@ -334,7 +334,9 @@ describe("TileGrid", () => {
         onChange={() => {}}
       />,
     );
-    const tile = screen.getByTestId("part").parentElement!;
+    const tile = screen
+      .getByTestId("part")
+      .closest<HTMLElement>("[data-tg-stacked]")!;
     expect(tile.style.height).not.toBe("");
   });
 
@@ -349,7 +351,9 @@ describe("TileGrid", () => {
         onChange={() => {}}
       />,
     );
-    const tile = screen.getByTestId("part").parentElement!;
+    const tile = screen
+      .getByTestId("part")
+      .closest<HTMLElement>("[data-tg-stacked]")!;
     expect(tile.style.height).toBe("");
     expect(tile.style.minHeight).not.toBe("");
   });
@@ -377,12 +381,35 @@ describe("TileGrid", () => {
     gridWidth = 500;
     mount();
     expect(document.querySelector("[data-tg-tile]")).toBeNull();
-    // The stacked root is a new element; a resize must still reach the grid.
     gridWidth = 1212;
     act(() => {
       window.dispatchEvent(new Event("resize"));
     });
     expect(document.querySelector("[data-tg-tile]")).not.toBeNull();
+  });
+
+  it("keeps cards mounted across the stack breakpoint", () => {
+    let mounts = 0;
+    function Part() {
+      useState(() => mounts++);
+      return <div />;
+    }
+    render(
+      <TileGrid
+        slots={three}
+        renderTile={() => <Part />}
+        tileLabel={(id) => id}
+        editMode={false}
+        onChange={() => {}}
+      />,
+    );
+    for (const width of [500, 1212, 500]) {
+      gridWidth = width;
+      act(() => {
+        window.dispatchEvent(new Event("resize"));
+      });
+    }
+    expect(mounts).toBe(3);
   });
 
   it("keeps its layout while its page is hidden", () => {
