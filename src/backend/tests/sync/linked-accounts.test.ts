@@ -134,7 +134,11 @@ describe("two accounts on one desktop with the same records", () => {
     const theirs = await wireOf(sides, second, ALICE);
     for (const type of ["hosts", "sshFolders", "snippets", "savedWorkspaces"]) {
       expect(mine.get(type)?.size, type).toBe(1);
-      expect(theirs.get(type), type).toEqual(mine.get(type));
+      const [[syncId, row]] = mine.get(type)!;
+      // Each row says when it was made here.
+      const same = { ...row, createdAt: expect.anything() };
+      if (!("createdAt" in row)) delete (same as Raw).createdAt;
+      expect(theirs.get(type)?.get(syncId), type).toEqual(same);
     }
 
     advance(60_000);

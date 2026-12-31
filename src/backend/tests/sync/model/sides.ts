@@ -26,7 +26,7 @@ import { openWorld, TEST_USER } from "../../trash/trash-world.js";
 type Host = PluginSyncHost & SyncHostExtras;
 export type Raw = Record<string, unknown>;
 
-export const START = Date.parse("2027-01-04T12:00:00.000Z");
+const START = Date.parse("2027-01-04T12:00:00.000Z");
 /** Small and seeded, so a failing run can be run again. */
 export function random(seed: number) {
   let state = seed >>> 0;
@@ -75,7 +75,7 @@ export interface Desktop extends Side {
   host: Host;
 }
 
-export interface Network {
+interface Network {
   /** Odds that a request never arrives, and that its answer is lost. */
   lost: number;
   answerLost: number;
@@ -154,7 +154,7 @@ async function loadModules() {
     feed,
     push,
     trash,
-    records,
+    { resetSeq },
     registry,
     store,
     entities,
@@ -191,7 +191,7 @@ async function loadModules() {
     feed,
     push,
     trash,
-    records,
+    resetSeq,
     registry,
     store,
     entities,
@@ -424,7 +424,7 @@ export async function openSides(seed: number): Promise<Sides> {
       server.sqlite.close();
       Object.assign(server, open(copy));
       modules.feed.resetFeed();
-      modules.records.resetSeq();
+      modules.resetSeq();
     },
     close: () => {
       for (const side of [server, ...sides.desktops]) {

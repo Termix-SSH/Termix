@@ -21,7 +21,7 @@ import {
 const FOLDERS = ["web", "db", "web / eu", "web / us", "lab"];
 const MARK = /T\d+T/g;
 
-export const marksIn = (value: unknown): Set<string> =>
+const marksIn = (value: unknown): Set<string> =>
   new Set(JSON.stringify(value ?? "").match(MARK) ?? []);
 
 /** A plain table a person adds to, edits and deletes from. */
