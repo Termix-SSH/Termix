@@ -63,28 +63,25 @@ vi.mock("react-i18next", async (importOriginal) => {
 });
 vi.mock("@/app-api", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
-  const merged: Record<string, unknown> = { ...original };
-  const factories: Array<
-    (importOriginal: <T = Record<string, unknown>>() => Promise<T>) => unknown
-  > = [
-    () => ({
-      useTranslation: () => ({
-        t: (key: string, opts?: Record<string, unknown>) =>
-          opts ? `${key}:${JSON.stringify(opts)}` : key,
-      }),
-    }),
-  ];
-  for (const factory of factories) {
-    Object.assign(
-      merged,
-      await factory((async () => ({ ...merged })) as never),
-    );
-  }
+  const { createContext, useContext } = await import("react");
+  // Stands for the feature a component is drawn inside of.
+  const Namespace = createContext("");
   const { useExtensions } = await import("@/registry/extension-registry");
-  merged.useExtensions = useExtensions;
-  return merged;
+  return {
+    ...original,
+    Namespace,
+    useTranslation: () => {
+      const namespace = useContext(Namespace);
+      return {
+        t: (key: string, opts?: Record<string, unknown>) =>
+          namespace + (opts ? `${key}:${JSON.stringify(opts)}` : key),
+      };
+    },
+    useExtensions,
+  };
 });
 
+import * as appApi from "@/app-api";
 import { QuickConnectPanel } from "@/sidebar/QuickConnectPanel";
 import { registerExtension } from "@/registry/extension-registry";
 import { QUICK_CONNECT_POINT } from "@/sidebar/quick-connect-forms";
@@ -395,12 +392,17 @@ describe("QuickConnectPanel", () => {
       icon: Terminal,
       hideOnPhone: true,
       components: {
-        form: ({ protocolRow }: { protocolRow: React.ReactNode }) => (
-          <div>
-            {protocolRow}
-            <p>serial form</p>
-          </div>
-        ),
+        form: ({ protocolRow }: { protocolRow: React.ReactNode }) => {
+          const { Namespace } = appApi as unknown as {
+            Namespace: React.Context<string>;
+          };
+          return (
+            <Namespace.Provider value="serial:">
+              {protocolRow}
+              <p>serial form</p>
+            </Namespace.Provider>
+          );
+        },
       },
     });
     const protocolList = async () => {
@@ -414,6 +416,10 @@ describe("QuickConnectPanel", () => {
       fireEvent.click(screen.getByRole("option", { name: "Serial" }));
       expect(screen.getByText("serial form")).toBeTruthy();
       expect(screen.queryByText("hosts.authentication")).toBeNull();
+      // The row keeps the panel's words inside the form's own strings.
+      expect(
+        screen.getByText("newUi.sidebar.quickConnect.protocolLabel"),
+      ).toBeTruthy();
       // And back to a host.
       await protocolList();
       fireEvent.click(

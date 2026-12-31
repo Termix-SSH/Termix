@@ -1,6 +1,6 @@
 import { useEffect, useState, type KeyboardEvent } from "react";
 import { toast } from "sonner";
-import { useExtensions, useTranslation } from "@/app-api";
+import { useExtensions, useTranslation, type TranslateFn } from "@/app-api";
 import { Button } from "@/components/button";
 import { FormPage } from "@/components/form-page";
 import { FormRow } from "@/components/form-row";
@@ -99,19 +99,23 @@ function ConnectButtons({
   ));
 }
 
-/** The protocol select, shared with a plugin's own Quick Connect form. */
+/**
+ * The protocol select, shared with a protocol's own Quick Connect form. It
+ * takes the panel's t, since inside that form the hook reads its strings.
+ */
 function ProtocolRow({
+  t,
   form,
   forms,
   request,
   off,
 }: {
+  t: TranslateFn;
   form: QuickConnectState;
   forms: QuickConnectForm[];
   request?: DesktopConnectRequest;
   off: boolean;
 }) {
-  const { t } = useTranslation();
   const options = [
     {
       value: "ssh",
@@ -204,6 +208,7 @@ export function QuickConnectPanel({
   const { settled } = usePluginStore();
   const protocolRow = (
     <ProtocolRow
+      t={t}
       form={form}
       forms={forms}
       request={request}
