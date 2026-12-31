@@ -2,7 +2,9 @@ import crypto from "crypto";
 import fs from "fs";
 import os from "os";
 import path from "path";
+import Database from "better-sqlite3";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { sealDatabase } from "../fixtures/sealed-database.js";
 
 const settingsStore = new Map<string, string>();
 
@@ -26,8 +28,7 @@ const { encryptSystemSecret, decryptSystemSecret, resealSystemSecret } =
 const { UserKeyManager, userDekSettingsKey } =
   await import("../../crypto/user-keys.js");
 const { resealText } = await import("../../crypto/key-rotation.js");
-const { DatabaseFileEncryption } =
-  await import("../../database/database-file-encryption.js");
+const { openSqliteFile } = await import("../../database/db/sqlite-file.js");
 
 const hex = () => crypto.randomBytes(32).toString("hex");
 const ENV_NAMES = [
@@ -192,21 +193,25 @@ describe("JWT secret rotation", () => {
 });
 
 describe("database key rotation", () => {
-  it("opens a file sealed with DATABASE_KEY_PREVIOUS", async () => {
+  it("opens a 26.12 file sealed with DATABASE_KEY_PREVIOUS", async () => {
+    vi.stubEnv("ALLOW_EMPTY_DATA_DIR", "true");
     const oldKey = hex();
-    process.env.DATABASE_KEY = oldKey;
     const file = path.join(dataDir, "db.sqlite.encrypted");
-    const plain = Buffer.from("SQLite format 3 bytes");
-    await DatabaseFileEncryption.encryptDatabaseFromBuffer(plain, file);
+    const db = new Database(":memory:");
+    db.exec("CREATE TABLE hosts (name TEXT); INSERT INTO hosts VALUES ('a')");
+    sealDatabase(db.serialize(), file, Buffer.from(oldKey, "hex"));
+    db.close();
 
-    SystemCrypto.getInstance().resetForTests();
     process.env.DATABASE_KEY = hex();
-    await expect(
-      DatabaseFileEncryption.decryptDatabaseToBuffer(file),
-    ).rejects.toThrow();
+    await expect(openSqliteFile(dataDir, true)).rejects.toThrow(
+      "authentication failed",
+    );
+    expect(fs.readdirSync(dataDir)).not.toContain("db.sqlite.pages");
 
     process.env.DATABASE_KEY_PREVIOUS = `${hex()},${oldKey}`;
-    const opened = await DatabaseFileEncryption.decryptDatabaseToBuffer(file);
-    expect(opened.equals(plain)).toBe(true);
+    const opened = await openSqliteFile(dataDir, true);
+    expect(opened.db.prepare("SELECT name FROM hosts").pluck().get()).toBe("a");
+    opened.db.close();
+    vi.unstubAllEnvs();
   });
 });

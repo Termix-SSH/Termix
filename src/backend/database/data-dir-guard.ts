@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import { DatabaseFileEncryption } from "./database-file-encryption.js";
+import { isEncryptedDatabaseFile } from "./database-file-encryption.js";
 
 export const ALLOW_EMPTY_DATA_DIR_ENV = "ALLOW_EMPTY_DATA_DIR";
 
@@ -26,7 +26,7 @@ function hasDatabaseFile(dir: string): boolean {
   const dbPath = path.join(dir, "db.sqlite");
 
   if (fs.existsSync(dbPath + ".pages")) return true;
-  if (DatabaseFileEncryption.isEncryptedDatabaseFile(`${dbPath}.encrypted`)) {
+  if (isEncryptedDatabaseFile(`${dbPath}.encrypted`)) {
     return true;
   }
 

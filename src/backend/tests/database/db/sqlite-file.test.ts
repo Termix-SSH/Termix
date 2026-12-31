@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import Database from "better-sqlite3";
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { openSqliteFile } from "../../../database/db/sqlite-file.js";
-import { DatabaseFileEncryption } from "../../../database/database-file-encryption.js";
+import { sealDatabase } from "../../fixtures/sealed-database.js";
 import { SystemCrypto } from "../../../crypto/system-crypto.js";
 
 let dir: string;
@@ -35,7 +35,7 @@ async function snapshot(extra: string[] = []) {
   db.prepare("INSERT INTO hosts(rowid, name) VALUES (41, ?)").run(marker);
   for (const name of extra) db.prepare("INSERT INTO hosts VALUES (?)").run(name);
   const original = path.join(dir, "db.sqlite.encrypted");
-  await DatabaseFileEncryption.encryptDatabaseFromBuffer(db.serialize(), original);
+  sealDatabase(db.serialize(), original, key);
   db.close();
   return fs.readFileSync(original);
 }
@@ -115,6 +115,112 @@ describe("SQLite page storage", () => {
     expect(db.pragma("journal_mode", { simple:true })).toBe("delete");
     db.close();
   });
+});
+
+describe("converting without losing anything", () => {
+  const names = (db: Database.Database) => db.prepare("SELECT name FROM hosts ORDER BY rowid").pluck().all();
+  const pages = () => path.join(dir, "db.sqlite.pages");
+
+  /** Runs the conversion in a process that dies at the given call. */
+  function dieAt(patch: string) {
+    const script = `
+      import fs from 'node:fs';
+      const die = () => process.kill(process.pid, 'SIGKILL');
+      ${patch}
+      const { openSqliteFile } = await import('./src/backend/database/db/sqlite-file.ts');
+      await openSqliteFile(process.env.DATA_DIR, true);
+      console.log('finished');
+    `;
+    const result = spawnSync(process.execPath, ["--import", "tsx", "--input-type=module", "-e", script], { encoding: "utf8" });
+    expect(result.stdout).not.toContain("finished");
+  }
+
+  const before = (call: string, when: string) => `
+      const real = fs.${call};
+      fs.${call} = (...args) => { if (${when}) die(); return real(...args); };`;
+  const after = (call: string, when: string) => `
+      const real = fs.${call};
+      fs.${call} = (...args) => { const out = real(...args); if (${when}) die(); return out; };`;
+  const toPages = "String(args[1]).endsWith('db.sqlite.pages')";
+
+  it.each([
+    ["before the copy starts", before("mkdtempSync", "true")],
+    ["before the pages get their name", before("renameSync", toPages)],
+    ["right after the pages got their name", after("renameSync", toPages)],
+    ["before the source is noted", before("writeFileSync", "String(args[0]).endsWith('.source')")],
+  ])("a power cut %s leaves a good database", async (_name, patch) => {
+    const original = await snapshot(["two"]);
+    dieAt(patch);
+    expect(fs.readFileSync(path.join(dir, "db.sqlite.encrypted"))).toEqual(original);
+    const { db } = await openSqliteFile(dir, true);
+    expect(names(db)).toEqual([marker, "two"]);
+    expect(db.pragma("integrity_check", { simple: true })).toBe("ok");
+    db.close();
+    expect(fs.existsSync(path.join(dir, ".termix-sqlite-conversion"))).toBe(false);
+  }, 30_000);
+
+  it.each([
+    ["while the newer pages are set aside", after("renameSync", "String(args[0]).endsWith('db.sqlite.pages')")],
+    ["before the newer pages are set aside", before("renameSync", "String(args[0]).endsWith('db.sqlite.pages')")],
+  ])("a power cut %s keeps both databases", async (_name, patch) => {
+    await snapshot();
+    const first = await openSqliteFile(dir, true);
+    first.db.prepare("INSERT INTO hosts VALUES ('made on 27.1')").run();
+    first.db.close();
+    await snapshot(["made on 26.12"]);
+    dieAt(patch);
+    const again = await openSqliteFile(dir, true);
+    expect(names(again.db)).toEqual([marker, "made on 26.12"]);
+    again.db.close();
+    const kept = new Database(path.join(dir, "db-27.1-backup.sqlite.pages"));
+    kept.key(key);
+    expect(names(kept)).toEqual([marker, "made on 27.1"]);
+    kept.close();
+  }, 30_000);
+
+  it("leaves the pages in use alone when the newer 26.12 file is damaged", async () => {
+    await snapshot();
+    const first = await openSqliteFile(dir, true);
+    first.db.prepare("INSERT INTO hosts VALUES ('made on 27.1')").run();
+    first.db.close();
+    const was = fs.readFileSync(pages());
+    const bytes = await snapshot(["made on 26.12"]);
+    bytes[bytes.length - 1] ^= 0xff;
+    fs.writeFileSync(path.join(dir, "db.sqlite.encrypted"), bytes);
+    await expect(openSqliteFile(dir, true)).rejects.toThrow("authentication failed");
+    expect(fs.readFileSync(pages())).toEqual(was);
+  });
+
+  it("encrypts a plain database with its indexes and keeps the plain one once", async () => {
+    const plain = path.join(dir, "db.sqlite");
+    const old = new Database(plain);
+    old.exec("CREATE TABLE hosts(name TEXT); CREATE UNIQUE INDEX names ON hosts(name)");
+    old.prepare("INSERT INTO hosts VALUES (?)").run(marker);
+    old.close();
+    const opened = await openSqliteFile(dir, true);
+    expect(opened.isNew).toBe(false);
+    expect(names(opened.db)).toEqual([marker]);
+    expect(opened.db.prepare("SELECT name FROM sqlite_schema WHERE type = 'index'").pluck().all()).toEqual(["names"]);
+    opened.db.close();
+    expect(fs.readFileSync(pages()).includes(marker)).toBe(false);
+    expect(fs.existsSync(plain)).toBe(false);
+    expect(fs.readdirSync(dir).filter((name) => name.includes(".migrated-"))).toHaveLength(1);
+  });
+
+  it("puts the plain database aside when the start that encrypted it was cut off", async () => {
+    const plain = path.join(dir, "db.sqlite");
+    const old = new Database(plain);
+    old.exec("CREATE TABLE hosts(name TEXT)");
+    old.prepare("INSERT INTO hosts VALUES (?)").run(marker);
+    old.close();
+    dieAt(before("renameSync", "String(args[1]).includes('.migrated-')"));
+    expect(fs.existsSync(plain)).toBe(true);
+    const opened = await openSqliteFile(dir, true);
+    expect(names(opened.db)).toEqual([marker]);
+    opened.db.close();
+    expect(fs.existsSync(plain)).toBe(false);
+    await expect(openSqliteFile(dir, false)).rejects.toThrow("DB_FILE_ENCRYPTION");
+  }, 30_000);
 });
 
 describe("going back to 26.12 and updating again", () => {

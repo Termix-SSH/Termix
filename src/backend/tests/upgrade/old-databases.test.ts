@@ -5,6 +5,7 @@ import path from "node:path";
 import Database from "better-sqlite3";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { oldDatabase, oldEncryptionKey } from "../fixtures/old-database.js";
+import { sealDatabase } from "../fixtures/sealed-database.js";
 
 /** Databases real releases left behind, opened by this version. */
 
@@ -168,7 +169,9 @@ describe("what 27.1 left out of 26.12.2", () => {
 });
 
 describe("a 2.9.1 database", () => {
-  const files = () => fs.readdirSync(dir).sort();
+  // The lock is an empty file next to where the new database would go.
+  const files = () =>
+    fs.readdirSync(dir).filter((name) => name !== "db.sqlite.pages.lock");
 
   async function refused() {
     const { TOO_OLD_DATABASE_ERROR } =
@@ -201,11 +204,10 @@ describe("a 2.9.1 database", () => {
 
   it("is refused before the encrypted file is converted", async () => {
     const file = path.join(dir, "db.sqlite.encrypted");
-    const { DatabaseFileEncryption } =
-      await import("../../database/database-file-encryption.js");
-    await DatabaseFileEncryption.encryptDatabaseFromBuffer(
+    sealDatabase(
       oldDatabase("2.9.1"),
       file,
+      Buffer.from("a".repeat(64), "hex"),
     );
     const before = sha256(fs.readFileSync(file));
     const listed = files();

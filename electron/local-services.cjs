@@ -138,14 +138,25 @@ function createBackendService({
           : null,
     });
 
-  /** @param {string} dir */
+  /**
+   * Whether the backend will convert a database, which needs the plugin
+   * runtime. Checking that one reads all of it, so only then.
+   * @param {string} dir
+   */
   function needsSqliteConversion(dir) {
-    /** @param {string} name */
-    const has = (name) => fs.existsSync(path.join(dir, name));
-    return (
-      (has("db.sqlite.encrypted") || has("db.sqlite")) &&
-      !has("db.sqlite.pages")
-    );
+    const plain = path.join(dir, "db.sqlite");
+    const old = `${plain}.encrypted`;
+    if (!fs.existsSync(`${plain}.pages`)) {
+      return fs.existsSync(old) || fs.existsSync(plain);
+    }
+    // 26.12 ran again since: sqlite-convert.ts notes what it converted here.
+    try {
+      const { size, mtimeMs } = fs.statSync(old);
+      const mark = JSON.parse(fs.readFileSync(`${plain}.pages.source`, "utf8"));
+      return size !== mark.size || mtimeMs !== mark.mtimeMs;
+    } catch {
+      return false;
+    }
   }
 
   /** @param {string} dir */

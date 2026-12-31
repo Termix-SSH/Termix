@@ -82,7 +82,8 @@ describe("the embedded backend's start", () => {
   it("passes the verified runtime for a legacy database conversion only", () => {
     const h = service();
     fs.mkdirSync(h.dataDir, { recursive: true });
-    fs.writeFileSync(path.join(h.dataDir, "db.sqlite.encrypted"), "");
+    const old = path.join(h.dataDir, "db.sqlite.encrypted");
+    fs.writeFileSync(old, "");
     const conversionNode = () => {
       void h.backend.start();
       const call = h.electron.utilityProcess.fork.mock.calls.at(
@@ -94,6 +95,15 @@ describe("the embedded backend's start", () => {
     expect(conversionNode()).toBe("/verified/node");
     fs.writeFileSync(path.join(h.dataDir, "db.sqlite.pages"), "");
     expect(conversionNode()).toBe("");
+    const { size, mtimeMs } = fs.statSync(old);
+    fs.writeFileSync(
+      path.join(h.dataDir, "db.sqlite.pages.source"),
+      JSON.stringify({ size, mtimeMs }),
+    );
+    expect(conversionNode()).toBe("");
+    // 26.12 ran again and saved, so it is converted once more.
+    fs.writeFileSync(old, "newer");
+    expect(conversionNode()).toBe("/verified/node");
   });
 
   it("is up at once on the ready message, without any success log", async () => {

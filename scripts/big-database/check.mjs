@@ -24,6 +24,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 import keys from "../../src/backend/tests/fixtures/upgrade/keys.json" with { type: "json" };
+import { sealDatabase } from "../../src/backend/tests/fixtures/sealed-database.ts";
 import { limitFailures, limitTable, parseArgs } from "../budgets/lib.mjs";
 import { fill, fillOnline, PASSWORD, SIZES } from "./fill.mjs";
 import { compareCounts } from "./compare.mjs";
@@ -239,12 +240,10 @@ async function check(dialect, work) {
 
   if (dialect === "sqlite") {
     // 26.12.2 kept the whole database as one encrypted file.
-    process.env.DATABASE_KEY = env.DATABASE_KEY;
-    const { DatabaseFileEncryption } =
-      await import("../../src/backend/database/database-file-encryption.ts");
-    await DatabaseFileEncryption.encryptDatabaseFromBuffer(
+    sealDatabase(
       fs.readFileSync(target),
       path.join(data, "db.sqlite.encrypted"),
+      Buffer.from(env.DATABASE_KEY, "hex"),
     );
     fs.rmSync(target);
   }

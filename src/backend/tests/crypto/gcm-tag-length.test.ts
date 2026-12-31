@@ -36,7 +36,7 @@ describe("AES-GCM tag length", () => {
       "crypto/field-crypto.ts",
       "crypto/system-secret-crypto.ts",
       "crypto/user-keys.ts",
-      "database/database-file-encryption.ts",
+      "database/db/sqlite-convert.ts",
     ];
     for (const file of files) {
       const source = fs.readFileSync(path.join(dir, file), "utf8");
