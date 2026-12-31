@@ -45,6 +45,57 @@ describe("sql guard reader", () => {
     ["sqlite", `select :a('), ${hidden}, :a(')`],
     ["sqlite", "select 'a' in vault_rows"],
     ["sqlite", "select 1\u0000 from vault_rows"],
+    ["sqlite", "select * from p_demo_items offset, vault_rows"],
+    ["sqlite", "select * from p_demo_items for, vault_rows"],
+    ["sqlite", "select * from p_demo_items fetch, vault_rows"],
+    ["sqlite", "select * from p_demo_items window, vault_rows"],
+    ["sqlite", "select * from p_demo_items offset not indexed, vault_rows"],
+    [
+      "sqlite",
+      "select * from p_demo_items a join p_demo_items b on offset, vault_rows",
+    ],
+    ["sqlite", "select v \u00a0distinct from vault_rows"],
+    ["sqlite", "select $1('), v from vault_rows -- ')"],
+    ["mysql", "select * from p_demo_items offset, vault_rows"],
+    ["mysql", "select * from p_demo_items returning, vault_rows"],
+    [
+      "mysql",
+      "select * from p_demo_items a join p_demo_items b on a.where, vault_rows",
+    ],
+    ["mysql", "with Vault_rows as (select 1 as v) select v from vault_rows"],
+    ["postgres", "select v as distinct from vault_rows"],
+    ["postgres", "select v distinct from vault_rows"],
+    ["postgres", `select x.is distinct from vault_rows x("is")`],
+    [
+      "postgres",
+      "select * from p_demo_items a join p_demo_items b on a.limit = 1, vault_rows",
+    ],
+    [
+      "postgres",
+      `with "Vault_rows" as (select 1 as v) select v from vault_rows`,
+    ],
+    ["postgres", "select setval('vault_rows_id_seq', 1)"],
+    ["postgres", "select nextval('vault_rows_id_seq')"],
+    [
+      "postgres",
+      `with "api_\u212aeys" as (select 1 as v) select v from api_keys`,
+    ],
+    ...(["sqlite", "postgres"] as const).flatMap(
+      (dialect): [SqlDialect, string][] => [
+        [
+          dialect,
+          `insert into p_demo_items(a) with vault_rows as (select 1) select 1 from p_demo_items where true on conflict(a) do update set a = ${hidden}`,
+        ],
+        [
+          dialect,
+          `insert into p_demo_items(a) with vault_rows as (select 1) select 1 from p_demo_items returning ${hidden}`,
+        ],
+      ],
+    ),
+    [
+      "mysql",
+      `insert into p_demo_items(a) with vault_rows as (select 1) select 1 from p_demo_items on duplicate key update a = ${hidden}`,
+    ],
   ])("refuses for %s: %s", (dialect, sql) => {
     expect(allowed(sql, dialect)).toBe(false);
   });
@@ -68,6 +119,31 @@ describe("sql guard reader", () => {
       "sqlite",
       "select a from p_demo_items where a in (select b from p_demo_items)",
     ],
+    [
+      "sqlite",
+      "insert into p_demo_items(a) with c as (select a from p_demo_items) select a from c where true on conflict(a) do update set a = excluded.a returning a",
+    ],
+    [
+      "sqlite",
+      "with c as (select 1 as a) update p_demo_items set a = 2 returning (select a from c)",
+    ],
+    [
+      "sqlite",
+      "select sum(a) over w from p_demo_items window w as (order by a)",
+    ],
+    [
+      "postgres",
+      `with "C" as (select 1 as a) select a from "C" union all select a from p_demo_items offset 1`,
+    ],
+    [
+      "postgres",
+      "select a is not distinct from $1, a is distinct from b from p_demo_items for update",
+    ],
+    [
+      "postgres",
+      "select a.limit from p_demo_items a join p_demo_items b on a.limit = b.offset fetch first 1 rows only",
+    ],
+    ["mysql", "with Demo as (select 1 as a) select a from Demo"],
   ])("still allows for %s: %s", (dialect, sql) => {
     expect(allowed(sql, dialect)).toBe(true);
   });
