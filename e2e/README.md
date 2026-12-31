@@ -2,16 +2,15 @@
 
 Playwright tests that use Termix like a person does, against a real server and a
 real SSH host. They cover signing in (password and authenticator app), hosts,
-terminal, files, remote desktop, tunnels, Docker, a full backup and restore, and
-what an admin, a normal user and a view only user can do.
+terminal, files, remote desktop, tunnels, web page tabs, Docker, a full backup and
+restore, and what an admin, a normal user and a view only user can do.
 
 They are not part of `npm run test`. The tests of the API alone are in `api/` and
 run with `npm run test:api`.
 
 ## The test host
 
-The host needs SSH with password login, Docker, RDP on 3389 and VNC on 5901.
-Use one you can afford to break, with about 1 GB of memory free: on a host that
+The host needs SSH with password login, Docker, Python 3, RDP on 3389 and VNC on 5901. Use one you can afford to break, with about 1 GB of memory free: on a host that
 swaps, tests run into their time limits. Put its logins in `~/.config/termix/e2e.env`,
 or name another file with `TERMIX_E2E_ENV`. Never commit them.
 
