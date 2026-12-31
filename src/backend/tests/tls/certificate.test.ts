@@ -41,12 +41,32 @@ describe("validateCertificatePair", () => {
 
   it("reads the leaf of a full chain", async () => {
     const leaf = await caIssuedPair("chain.example");
-    const ca = await selfSignedPair("ca.example");
     const info = validateCertificatePair(
-      leaf.certificate + ca.certificate,
+      leaf.certificate + leaf.authority,
       leaf.privateKey,
     );
     expect(info.names).toEqual(["chain.example"]);
+  });
+
+  it("says when the chain is in the wrong order", async () => {
+    const leaf = await caIssuedPair("chain.example");
+    expect(() =>
+      validateCertificatePair(
+        leaf.authority + leaf.certificate,
+        leaf.privateKey,
+      ),
+    ).toThrow(/come first/);
+  });
+
+  it("refuses a chain that did not sign the certificate", async () => {
+    const leaf = await caIssuedPair("chain.example");
+    const stranger = await caIssuedPair("other.example");
+    expect(() =>
+      validateCertificatePair(
+        leaf.certificate + stranger.authority,
+        leaf.privateKey,
+      ),
+    ).toThrow(/did not sign/);
   });
 });
 

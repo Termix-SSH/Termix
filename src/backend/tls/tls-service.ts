@@ -13,6 +13,7 @@ import {
   validateCertificatePair,
   type TlsCertificateInfo,
 } from "./certificate.js";
+import { oneAtATime } from "../utils/limiter.js";
 import { persistSSLEnv, reloadNginxWithSSL } from "./nginx-reload.js";
 
 interface TlsConfig {
@@ -177,6 +178,22 @@ export async function writeTlsCertificate(
   privateKeyPem: string,
 ): Promise<TlsCertificateInfo> {
   const info = validateCertificatePair(certificatePem, privateKeyPem);
+  // An upload and a renewal at once would mix their files.
+  await oneAtATime("tls-certificate", () =>
+    replaceFiles(certificatePem, privateKeyPem),
+  );
+  systemLogger.info("TLS certificate replaced", {
+    operation: "tls_certificate_written",
+    subject: info.subject,
+    not_after: info.notAfter,
+  });
+  return info;
+}
+
+async function replaceFiles(
+  certificatePem: string,
+  privateKeyPem: string,
+): Promise<void> {
   const config = getTlsConfig();
 
   await fs.mkdir(path.dirname(config.certPath), { recursive: true });
@@ -202,13 +219,6 @@ export async function writeTlsCertificate(
     await fs.rm(certTmp, { force: true });
     await fs.rm(keyTmp, { force: true });
   }
-
-  systemLogger.info("TLS certificate replaced", {
-    operation: "tls_certificate_written",
-    subject: info.subject,
-    not_after: info.notAfter,
-  });
-  return info;
 }
 
 /** Serves the certificate on disk now, through nginx or the direct server. */

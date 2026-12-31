@@ -62,9 +62,18 @@ export async function selfSignedPair(
 export async function caIssuedPair(
   name = "termix.example.com",
   options: { daysLeft?: number; daysOld?: number } = {},
-): Promise<TestPair> {
+): Promise<TestPair & { authority: string }> {
   const caKeys = await keys();
   const leafKeys = await keys();
+  const ca = await x509.X509CertificateGenerator.createSelfSigned({
+    serialNumber: "01",
+    name: "CN=Test CA",
+    notBefore: new Date(Date.now() - DAY),
+    notAfter: new Date(Date.now() + 365 * DAY),
+    keys: caKeys,
+    signingAlgorithm: ALG,
+    extensions: [new x509.BasicConstraintsExtension(true, undefined, true)],
+  });
   const cert = await x509.X509CertificateGenerator.create({
     serialNumber: "02",
     subject: `CN=${name}`,
@@ -79,5 +88,6 @@ export async function caIssuedPair(
   return {
     certificate: cert.toString("pem"),
     privateKey: await keyPem(leafKeys.privateKey),
+    authority: ca.toString("pem"),
   };
 }

@@ -59,6 +59,14 @@ function isSelfSigned(cert: X509Certificate): boolean {
   }
 }
 
+function isIssuer(issuer: X509Certificate, cert: X509Certificate): boolean {
+  try {
+    return cert.checkIssued(issuer) && cert.verify(issuer.publicKey);
+  } catch {
+    return false;
+  }
+}
+
 function describeCertificate(cert: X509Certificate): TlsCertificateInfo {
   return {
     subject: cert.subject.replace(/\n/g, ", "),
@@ -103,9 +111,9 @@ export function validateCertificatePair(
   }
 
   let leaf: X509Certificate;
+  let others: X509Certificate[];
   try {
-    leaf = new X509Certificate(chain[0]);
-    for (const extra of chain.slice(1)) new X509Certificate(extra);
+    [leaf, ...others] = chain.map((pem) => new X509Certificate(pem));
   } catch {
     throw new TlsValidationError("The certificate could not be parsed");
   }
@@ -118,6 +126,11 @@ export function validateCertificatePair(
   }
 
   if (!leaf.checkPrivateKey(key)) {
+    if (others.some((cert) => cert.checkPrivateKey(key))) {
+      throw new TlsValidationError(
+        "The server's own certificate has to come first in the file, then the ones that signed it",
+      );
+    }
     throw new TlsValidationError(
       "The certificate and private key do not match",
     );
@@ -125,6 +138,17 @@ export function validateCertificatePair(
 
   if (new Date(leaf.validTo).getTime() <= now.getTime()) {
     throw new TlsValidationError("The certificate has expired");
+  }
+
+  // Browsers get the chain as it is, and phones refuse one with a gap.
+  if (
+    others.length > 0 &&
+    !isSelfSigned(leaf) &&
+    !others.some((cert) => isIssuer(cert, leaf))
+  ) {
+    throw new TlsValidationError(
+      "The other certificates in the file did not sign this one. Use the chain your certificate came with",
+    );
   }
 
   return describeCertificate(leaf);
