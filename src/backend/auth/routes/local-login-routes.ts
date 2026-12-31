@@ -356,7 +356,8 @@ export function registerLocalLoginRoutes(
 
       const userRepository = createCurrentUserRepository();
       const allUsers = await userRepository.listAll();
-      const { getSavedActiveUserId } = await import("../../sync/accounts.js");
+      const { getSavedActiveUserId } =
+        await import("../../sync/active-account.js");
       const userRecord = resolveDesktopAutoSessionUser(
         allUsers,
         await getSavedActiveUserId(),

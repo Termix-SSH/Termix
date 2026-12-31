@@ -17,7 +17,7 @@ const { TestSqliteDatabase } =
   await import("../../database/repositories/test-support.js");
 const { createLink, deleteLink, getLink, isLinked, listLinks, updateLink } =
   await import("../../../sync/client/link-store.js");
-const { setActiveUserId } = await import("../../../sync/accounts.js");
+const { setActiveUserId } = await import("../../../sync/active-account.js");
 
 let db: InstanceType<typeof TestSqliteDatabase>;
 

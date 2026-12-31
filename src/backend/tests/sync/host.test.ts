@@ -84,9 +84,11 @@ vi.mock("../../sync/server/write-listeners.js", () => ({
 }));
 vi.mock("../../sync/accounts.js", () => ({
   createAccount: vi.fn(),
-  getActiveUserId: vi.fn(),
   listAccounts: vi.fn(),
   removeAccount: vi.fn(),
+}));
+vi.mock("../../sync/active-account.js", () => ({
+  getActiveUserId: vi.fn(),
   setActiveUserId: vi.fn(),
 }));
 vi.mock("../../sync/server/feed.js", () => ({

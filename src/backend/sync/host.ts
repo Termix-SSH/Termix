@@ -82,13 +82,8 @@ import {
   listLinks,
   updateLink,
 } from "./client/link-store.js";
-import {
-  createAccount,
-  getActiveUserId,
-  listAccounts,
-  removeAccount,
-  setActiveUserId,
-} from "./accounts.js";
+import { createAccount, listAccounts, removeAccount } from "./accounts.js";
+import { getActiveUserId, setActiveUserId } from "./active-account.js";
 import {
   normalizeServerUrl,
   RemoteError,

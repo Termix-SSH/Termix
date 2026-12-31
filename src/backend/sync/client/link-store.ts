@@ -7,7 +7,7 @@
 
 import { createSecureContext } from "node:tls";
 import { eq } from "drizzle-orm";
-import { getActiveUserId } from "../accounts.js";
+import { getActiveUserId } from "../active-account.js";
 import { syncLink } from "../../database/db/schema.js";
 import { createCurrentRepositoryContext } from "../../database/repositories/factory.js";
 import {

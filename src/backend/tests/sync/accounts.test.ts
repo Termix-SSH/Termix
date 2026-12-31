@@ -40,13 +40,10 @@ vi.mock("../../users/delete-user-data.js", () => ({
   deleteUserAndRelatedData: mocks.deleteUserAndRelatedData,
 }));
 
-const {
-  createAccount,
-  getActiveUserId,
-  listAccounts,
-  removeAccount,
-  setActiveUserId,
-} = await import("../../sync/accounts.js");
+const { createAccount, listAccounts, removeAccount } =
+  await import("../../sync/accounts.js");
+const { getActiveUserId, setActiveUserId } =
+  await import("../../sync/active-account.js");
 
 function user(
   id: string,

@@ -27,7 +27,7 @@ import {
   isElectronIpcAvailable,
   requestFromElectronMain,
 } from "../../utils/electron-ipc-bridge.js";
-import { getActiveUserId } from "../../sync/accounts.js";
+import { getActiveUserId } from "../../sync/active-account.js";
 import { getLink } from "../../sync/client/link-store.js";
 import { remoteFetch } from "../../sync/client/http.js";
 import { createCurrentHostResolutionRepository } from "../../database/repositories/factory.js";
