@@ -44,6 +44,7 @@ export function nextTry(attempts: number, now: number): string {
 let timer: ReturnType<typeof setTimeout> | null = null;
 let running: Promise<void> | null = null;
 let cleaned = false;
+let firstPass = true;
 
 /** Removes downloads a stopped start left half done. */
 function clearStaleDownloads(ids: string[]): void {
@@ -177,8 +178,15 @@ export async function restoreOne(
   return result;
 }
 
-/** One pass over every plugin still waiting whose time has come. */
-export async function restorePass(now = Date.now()): Promise<void> {
+/**
+ * One pass over every plugin still waiting whose time has come. After a
+ * restart all of them get a try, since the admin may have fixed the network
+ * or added the old plugins file.
+ */
+export async function restorePass(
+  now = Date.now(),
+  tryAll = false,
+): Promise<void> {
   const record = await readRecord();
   if (!record || record.linked) return;
   const waiting = Object.values(record.plugins).filter(
@@ -199,7 +207,8 @@ export async function restorePass(now = Date.now()): Promise<void> {
   for (const id of order) {
     const entry = waiting.find((item) => item.id === id);
     if (!entry) continue;
-    if (entry.nextTryAt && Date.parse(entry.nextTryAt) > now) continue;
+    if (!tryAll && entry.nextTryAt && Date.parse(entry.nextTryAt) > now)
+      continue;
     if (networkDownUntil && !offline?.has(id)) {
       deferred.push(id);
       continue;
@@ -232,9 +241,11 @@ function schedule(delay: number): void {
 /** Runs a pass now, then plans the next one while anything still waits. */
 export function runOldPluginRestore(): Promise<void> {
   if (running) return running;
+  const tryAll = firstPass;
+  firstPass = false;
   running = (async () => {
     try {
-      await restorePass();
+      await restorePass(Date.now(), tryAll);
     } catch (error) {
       pluginLogger.warn(
         `Bringing back plugins after the update stopped: ${getErrorMessage(
@@ -268,4 +279,5 @@ export function stopOldPluginRestore(): void {
   if (timer) clearTimeout(timer);
   timer = null;
   cleaned = false;
+  firstPass = true;
 }

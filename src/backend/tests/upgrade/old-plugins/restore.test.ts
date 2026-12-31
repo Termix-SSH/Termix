@@ -391,6 +391,18 @@ describe("runOldPluginRestore", () => {
     }
   });
 
+  it("tries every waiting plugin right after a restart", async () => {
+    await writeOfflineFile(["notes"]);
+    const nextTryAt = new Date(Date.now() + 25 * 60_000).toISOString();
+    seed([entry("notes", { attempts: 5, nextTryAt })]);
+    await restore.runOldPluginRestore();
+    expect((await plugins()).notes.status).toBe("back");
+
+    seed([entry("cron", { attempts: 5, nextTryAt })]);
+    await restore.runOldPluginRestore();
+    expect((await plugins()).cron.status).toBe("waiting");
+  });
+
   it("runs one pass at a time", async () => {
     seed([entry("notes")]);
     const first = restore.runOldPluginRestore();
