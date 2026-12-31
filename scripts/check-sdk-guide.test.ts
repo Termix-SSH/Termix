@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
+import fs from "node:fs";
 import { createRequire } from "node:module";
+import {
+  isApiCompatible,
+  parseManifest,
+} from "../packages/plugin-sdk/src/manifest";
 
 const require = createRequire(import.meta.url);
 const { cliCommands, capabilityIds, entryPoints, apiVersion, findProblems } =
@@ -109,5 +114,24 @@ describe("findProblems", () => {
     expect(findProblems({ ...input, guide: "no header" })).toContain(
       'missing the "SDK x.y.z | Plugin API x.y.z" header line',
     );
+  });
+});
+
+describe("the examples in the guide", () => {
+  const text = fs.readFileSync(
+    new URL("../packages/plugin-sdk/PLUGIN-GUIDE.md", import.meta.url),
+    "utf8",
+  );
+
+  it("ask for a plugin API this Termix runs", () => {
+    const ranges = [...text.matchAll(/"api": "([^"]+)"/g)].map((m) => m[1]);
+    expect(ranges.length).toBeGreaterThan(1);
+    expect(ranges.filter((range) => !isApiCompatible(range))).toEqual([]);
+  });
+
+  it("start with a manifest that passes the check", () => {
+    const [, manifest] =
+      /## Manifest\n+```json\n([\s\S]*?)```/.exec(text) ?? [];
+    expect(parseManifest(JSON.parse(manifest)).errors).toEqual([]);
   });
 });

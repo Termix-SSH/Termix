@@ -39,6 +39,11 @@ describe("pluginVitestConfig", () => {
     expect(alias["@"]).toBe(path.join(kit, "ui"));
   });
 
+  it("keeps Vitest 5 from adding the shared parts to each project twice", () => {
+    const { projects } = pluginVitestConfig(pluginIn([])).test;
+    expect(projects.map((project) => project.extends)).toEqual([false, false]);
+  });
+
   it("never points at core's own src/ui", () => {
     const config = pluginIn(["src/ui"]);
     const alias = pluginVitestConfig(config).resolve.alias;

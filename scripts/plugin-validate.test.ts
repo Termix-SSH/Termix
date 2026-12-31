@@ -63,6 +63,33 @@ describe("termix-plugin validate messages", () => {
     );
   });
 
+  it("does not call a good manifest wrong when only the build is missing", async () => {
+    const root = plugin([]);
+    fs.writeFileSync(
+      path.join(root, "manifest.json"),
+      JSON.stringify({
+        id: "fixture",
+        name: "Fixture",
+        version: "1.0.0",
+        description: "A fixture.",
+        author: { name: "Someone" },
+        license: "Apache-2.0",
+        category: "Productivity",
+        icon: "Hand",
+        engine: { termix: ">=26.11.2", api: "^2.0.0" },
+        capabilities: [],
+        contributes: {},
+        platforms: ["linux"],
+      }),
+    );
+    fs.mkdirSync(path.join(root, "locales"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    await expect(validate({ cwd: root })).rejects.toThrow(
+      "fixture: not built yet.",
+    );
+  });
+
   it("warns about a layout or theme, which never load", () => {
     expect(retiredLookWarnings({ capabilities: ["ui:theme"] })).toEqual([
       "Termix 27.1.0 and newer never load a plugin that brings a theme",

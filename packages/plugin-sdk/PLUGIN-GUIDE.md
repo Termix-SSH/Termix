@@ -95,7 +95,7 @@ npm install
 npm run build        # termix-plugin build: dist/backend.js, dist/frontend.js, CSS, openapi.json
 npm test             # termix-plugin test: Vitest
 npm run typecheck    # tsc
-npm run validate     # termix-plugin validate: manifest, files, migrations, changelog, docs
+npm run validate     # termix-plugin validate: manifest, files, migrations, changelog, docs (build first)
 npm run migrations   # termix-plugin migrations: write migrations after changing tables.ts
 npm run pack         # termix-plugin pack: write <id>-<version>.tmxplug (with LICENSE and NOTICE)
 npm run format       # Prettier
@@ -123,7 +123,6 @@ Before you call a change finished:
 
 ```json
 {
-  "$schema": "./node_modules/@termix-ssh/plugin-sdk/schema/manifest.schema.json",
   "id": "hello",
   "name": "Hello",
   "version": "1.0.0",
@@ -135,7 +134,7 @@ Before you call a change finished:
   "category": "Productivity",
   "icon": "Hand",
   "features": ["A tab from the sidebar", "Notes per user"],
-  "engine": { "termix": ">=26.10.0", "api": "^1.2" },
+  "engine": { "termix": ">=26.11.2", "api": "^2.0.0" },
   "capabilities": ["db:own", "network:serve", "ui:surface"],
   "env": [],
   "contributes": {
@@ -161,7 +160,7 @@ Before you call a change finished:
 }
 ```
 
-Unknown fields are refused at every level, so a typo fails validation. The schema at
+Unknown fields are refused at every level, so a typo fails validation, and so does a `$schema` line. The schema at
 `node_modules/@termix-ssh/plugin-sdk/schema/manifest.schema.json` has every field.
 
 | Field                                  | Notes                                                                                                               |
@@ -172,8 +171,8 @@ Unknown fields are refused at every level, so a typo fails validation. The schem
 | `icon`                                 | A [Lucide](https://lucide.dev/icons/) icon name, like `Hand`.                                                       |
 | `features`                             | Up to 20 short lines shown on the plugin's page.                                                                    |
 | `docs`                                 | An https link to your docs.                                                                                         |
-| `engine.termix`                        | Termix versions you work with, like `>=26.10.0`. Older Termix builds don't list a release they can't run.           |
-| `engine.api`                           | Plugin API range, like `^1.2`. A major bump of the API is breaking.                                                 |
+| `engine.termix`                        | Termix versions you work with, like `>=26.11.2`. Older Termix builds don't list a release they can't run.           |
+| `engine.api`                           | Plugin API range, like `^2.0.0`. A range for API 1 never runs.                                                      |
 | `capabilities`                         | What your code may do. See the reference at the end.                                                                |
 | `dependencies`, `optionalDependencies` | Other plugins, `{ "snippets": "^1.0.0" }`. You must keep working without optional ones.                             |
 | `provides`, `requires`                 | Services you offer and use.                                                                                         |
@@ -223,9 +222,6 @@ How a `webview` plugin runs in the app:
   is for an older API major, it asks to update the plugin. Ask only for the API you use.
 - Turning a plugin off on the server hides it in the app the next time the app checks: when it comes back
   to the front, when the list is pulled down, or when any request answers 503 with your `pluginId`.
-
-Termix 26.10.5 and older refuse any manifest with `mobile`, so a plugin that declares it needs
-`"engine": { "termix": ">=26.10.6", "api": "^1.13" }`.
 
 Capabilities and permissions are different things. A capability (`hosts:read`, with a colon) is what your
 code may reach. A permission (`hello.use`, with a dot) is what a user may do.
@@ -438,7 +434,7 @@ that user's permissions.
 
 Background work that must call Termix's own HTTP API asks for a session with
 `ctx.auth.issueUserToken(userId, { purpose, ttlSeconds })` and sends it as `Authorization: Bearer <token>`.
-It needs `users:impersonate` and `engine.api` `^1.3`, lasts 300 seconds by default and 900 at most, and is
+It needs `users:impersonate`, lasts 300 seconds by default and 900 at most, and is
 audited as `plugin_user_token_issued`. The user's permissions apply, and it is refused on routes that change
 their password, second factors, API keys or linked logins. `ctx.users.getLocale(userId)` gives the user's
 UI language, like `zh_CN`, or null, for writing to them in it.
@@ -643,6 +639,9 @@ ctx.events.emit("plugin.hello.greeted", { name }); // your own: plugin.<id>.<nam
 ctx.schedule.every(60_000, () => refresh(), { id: "refresh", jitterMs: 5_000 });
 ```
 
+List each topic and timer id in the manifest's `sandbox` block, here
+`{ "events": ["host.deleted"], "schedules": [{ "id": "refresh", "every": 60000 }] }`.
+
 - Alerts go through `ctx.notify.send` (`notify:send`). Never build your own notification system.
 - Offer a service: declare it in `provides` with a version and a permission, then
   `ctx.services.provide("hello.greetings", impl)`. The name starts with your id. Methods read the caller
@@ -678,7 +677,7 @@ dry runs, run history, approvals and drift checks.
 
 ```json
 "capabilities": ["operations:provide"],
-"engine": { "termix": ">=26.11.1-0", "api": "^1.13" },
+"engine": { "termix": ">=26.11.2", "api": "^2.0.0" },
 "contributes": {
   "operations": {
     "actions": [{
@@ -743,8 +742,7 @@ ctx.operations.register("demo.restart", {
 - `risk` is your plugin's claim, and Termix can't check it. Actions from plugins not signed as
   official count as `change` when rules decide what needs a person, and stay off the assistant and MCP until an admin
   allows them.
-- Set `engine.termix` to at least `>=26.11.1-0`. Keep `engine.api` as it was unless you import something new from
-  `/ui`, or the phone app will ask people to update to see your plugin.
+- Keep `engine.api` as it was unless you import something new from `/ui`, or the phone app will ask people to update to see your plugin.
 
 ### Shared packages
 
@@ -1637,8 +1635,9 @@ node ../Termix/scripts/authz/run.mjs --no-core --plugin . --local-plugin .
 
 ## Running it on a server
 
-1. You need Node 24 and a Termix server (26.10 or newer) you are an admin on. A local Docker one is fine.
-2. In Termix, open Settings, General and turn on Plugin developer mode.
+1. You need Node 24 and a Termix server (26.11.2 or newer) you are an admin on. A local Docker one is fine.
+2. In Termix, open Settings, Plugins and turn on Plugin developer mode under Advanced. Before 27.1.0 it is in
+   Settings, General.
 3. Make an API key in Settings, API keys.
 4. Run `npx termix-plugin dev --server http://localhost:30001 --key tmx_...` (or set `TERMIX_SERVER_URL`
    and `TERMIX_API_KEY`). It builds, installs and reinstalls on every save. Reload the page for frontend
@@ -1710,7 +1709,7 @@ patch updates into one weekly PR, and gives each major its own PR. Security upda
 Before you submit:
 
 - The repo is public with an open source license, made from the template or using its `release.yml`.
-- `npm test`, `npm run typecheck`, `npm run validate` and `npm run build` pass.
+- `npm test`, `npm run typecheck`, `npm run build` and `npm run validate` pass.
 - The `id` isn't used by a built-in feature, an old official plugin or another submission.
 - `name`, `description`, `author`, `repository` (your repo) and `docs` (or a README that explains use) are
   set.
@@ -1866,8 +1865,8 @@ An update that adds a capability waits for an admin to approve it.
 - Tests fail after `npm install`: usually a missing devDependency (`@testing-library/dom`, `jsdom`,
   `better-sqlite3`) or a newer TypeScript major pulled in by another package. Pin `typescript` to the
   template's range.
-- `hello-world`, `hello_world` or `Hello World` left over from the template in `package.json`, locales,
-  index names, API paths, tab ids or tests.
+- `hello-world`, `hello_world` or `Hello World` left over from the template in `package.json`, `authz.json`, locales,
+  index names, API paths, operation ids, tab ids or tests. Run `npm run format` after renaming.
 - Changed `tables.ts` without running `npm run migrations`, or kept the template's `migrations/` folder
   after renaming the id. Delete it and run `npm run migrations` once on a fresh plugin.
 - A rail item or tab id that isn't declared in `contributes`.

@@ -158,6 +158,8 @@ export function pluginVitestConfig(
       pool,
       projects: [
         {
+          // Everything is spelled out here. Vitest 5 would add it all twice.
+          extends: false,
           plugins,
           server,
           resolve,
@@ -172,6 +174,8 @@ export function pluginVitestConfig(
           },
         },
         {
+          // Everything is spelled out here. Vitest 5 would add it all twice.
+          extends: false,
           plugins,
           server,
           resolve,

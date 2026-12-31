@@ -33,6 +33,7 @@ export async function validate({ cwd }) {
       ? [raw.contributes.mobile.entry]
       : []),
   ];
+  let notBuilt = 0;
   for (const rel of referenced) {
     if (!fs.existsSync(path.join(cwd, rel))) {
       problems.push(
@@ -40,6 +41,7 @@ export async function validate({ cwd }) {
           ? `${rel} is missing. Run "npm run build" first`
           : `manifest references ${rel}, which does not exist`,
       );
+      if (rel.startsWith("dist/")) notBuilt += 1;
     }
   }
 
@@ -75,7 +77,12 @@ export async function validate({ cwd }) {
 
   if (problems.length > 0) {
     for (const problem of problems) console.error(`  ${problem}`);
-    throw new Error(`${raw.id ?? path.basename(cwd)}: manifest is not valid.`);
+    const id = raw.id ?? path.basename(cwd);
+    throw new Error(
+      problems.length === notBuilt
+        ? `${id}: not built yet.`
+        : `${id}: manifest is not valid.`,
+    );
   }
 
   console.log(`ok  ${raw.id ?? path.basename(cwd)}`);
