@@ -14,25 +14,22 @@ export interface ExportPayload {
   hosts: Record<string, unknown>[];
 }
 
-const FIELD_GROUP_KEYS: Record<FieldGroup, string[]> = {
-  connection: [
-    "connectionType",
-    "name",
-    "ip",
-    "port",
-    "username",
-    "folder",
-    "domain",
-    "security",
-    "ignoreCert",
-  ],
-  notes: ["notes"],
+/**
+ * What each optional group carries. Every other key belongs to the connection
+ * and always goes, so a new host field is never left out by accident.
+ */
+const FIELD_GROUP_KEYS: Record<
+  Exclude<FieldGroup, "connection">,
+  string[]
+> = {
+  notes: ["notes", "customFields"],
   tags: ["tags", "pin", "color", "icon", "careful"],
   proxy: [
     "useSocks5",
     "socks5Host",
     "socks5Port",
     "socks5Username",
+    "socks5Password",
     "socks5ProxyChain",
   ],
   jumpHosts: ["jumpHosts"],
@@ -43,6 +40,7 @@ const FIELD_GROUP_KEYS: Record<FieldGroup, string[]> = {
     "statusCheckInterval",
     "terminalConfig",
     "sshOptions",
+    "portKnockSequence",
   ],
 };
 
@@ -52,15 +50,6 @@ export const SECRET_KEYS = [
   "keyPassword",
   "sudoPassword",
   "socks5Password",
-];
-
-const CREDENTIAL_KEYS = [
-  ...SECRET_KEYS,
-  "authType",
-  "keyType",
-  "credentialAlias",
-  "credentialId",
-  "overrideCredentialUsername",
 ];
 
 const TUPLE_KEYS = ["name", "ip", "port", "username", "connectionType"];
@@ -135,21 +124,18 @@ export function buildExportPayload(
   withCredentials: boolean,
   pluginSecrets: PluginSecretKeys = {},
 ): ExportPayload {
-  const allowed = new Set<string>([
-    "exportId",
-    ...CREDENTIAL_KEYS,
-    ...FIELD_GROUP_KEYS.connection,
-  ]);
-  for (const group of groups) {
-    for (const key of FIELD_GROUP_KEYS[group]) allowed.add(key);
-  }
+  const left = new Set(
+    Object.entries(FIELD_GROUP_KEYS).flatMap(([group, keys]) =>
+      groups.has(group as FieldGroup) ? [] : keys,
+    ),
+  );
 
   const hosts = (raw.hosts ?? [])
     .filter((host) => selected === null || selected.has(hostKey(host)))
     .map((host) => {
       const shaped: Record<string, unknown> = {};
       for (const [key, value] of Object.entries(host)) {
-        if (allowed.has(key)) shaped[key] = value;
+        if (!left.has(key)) shaped[key] = value;
       }
       if (!withCredentials) {
         shaped.pluginSettings = mapPluginSecrets(
@@ -185,6 +171,33 @@ export function buildExportPayload(
   return result;
 }
 
+const SECRET_NAME = /password|passphrase|secret|token|key/i;
+
+/** The protocol logins with their passwords and secret fields hidden. */
+function maskLogins(logins: unknown): unknown {
+  if (!logins || typeof logins !== "object") return logins;
+  const hide = (value: unknown) => (value ? "<included>" : value);
+  const out: Record<string, unknown> = {};
+  for (const [protocol, login] of Object.entries(
+    logins as Record<string, Record<string, unknown>>,
+  )) {
+    const copy = { ...login };
+    if ("password" in copy) copy.password = hide(copy.password);
+    if (copy.fields && typeof copy.fields === "object") {
+      copy.fields = Object.fromEntries(
+        Object.entries(copy.fields as Record<string, unknown>).map(
+          ([key, value]) => [
+            key,
+            SECRET_NAME.test(key) ? hide(value) : value,
+          ],
+        ),
+      );
+    }
+    out[protocol] = copy;
+  }
+  return out;
+}
+
 export function maskSecrets(
   payload: ExportPayload,
   pluginSecrets: PluginSecretKeys = {},
@@ -201,6 +214,9 @@ export function maskSecrets(
         ) {
           masked[key] = "<included>";
         }
+      }
+      if (masked.protocolAuth) {
+        masked.protocolAuth = maskLogins(masked.protocolAuth);
       }
       masked.pluginSettings = mapPluginSecrets(
         masked.pluginSettings,

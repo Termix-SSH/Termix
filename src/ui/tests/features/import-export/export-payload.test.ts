@@ -346,3 +346,50 @@ describe("color and icon", () => {
     expect(without.hosts[0].icon).toBeUndefined();
   });
 });
+
+describe("what a full export carries", () => {
+  // Everything the server puts on a host that no group names.
+  const rest = {
+    connectionType: "rdp",
+    name: "desk",
+    ip: "10.0.0.9",
+    port: 3389,
+    enableSsh: false,
+    sshPort: 2222,
+    parentHostId: 4,
+    protocolAuth: { rdp: { username: "admin", password: "rdp-pass" } },
+    somethingNew: "kept too",
+  };
+  const grouped = {
+    customFields: [{ name: "rack", value: "a1" }],
+    portKnockSequence: [{ port: 7000 }],
+  };
+  const raw = (): ExportPayload => ({ hosts: [{ ...rest, ...grouped }] });
+
+  it("keeps every field with every group on", () => {
+    const out = buildExportPayload(raw(), null, ALL_GROUPS, true);
+    expect(out.hosts[0]).toEqual({ ...rest, ...grouped });
+  });
+
+  it("leaves out only what an unchecked group names", () => {
+    const out = buildExportPayload(raw(), null, new Set(["connection"]), true);
+    expect(out.hosts[0]).toEqual(rest);
+  });
+
+  it("masks the protocol logins in the preview", () => {
+    const masked = maskSecrets({
+      hosts: [
+        {
+          protocolAuth: {
+            rdp: { password: "rdp-pass", fields: { domain: "corp" } },
+            other: { password: null, fields: { apiToken: "tok-1" } },
+          },
+        },
+      ],
+    });
+    expect(masked.hosts[0].protocolAuth).toEqual({
+      rdp: { password: "<included>", fields: { domain: "corp" } },
+      other: { password: null, fields: { apiToken: "<included>" } },
+    });
+  });
+});
