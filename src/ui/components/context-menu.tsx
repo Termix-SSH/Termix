@@ -177,7 +177,14 @@ function ContextMenuSubContent({
         data-area="float"
         sideOffset={mobile ? PHONE_SUB_OFFSET : undefined}
         className={cn(menuContentClass, className)}
-        style={{ ...AVAILABLE_HEIGHT, ...style }}
+        style={{
+          ...AVAILABLE_HEIGHT,
+          // A phone has no room for a wide submenu, so its long rows wrap.
+          ...(mobile && {
+            maxWidth: "var(--radix-context-menu-content-available-width)",
+          }),
+          ...style,
+        }}
         {...props}
       />
     </ContextMenuPrimitive.Portal>

@@ -60,4 +60,29 @@ describe("DropdownMenuSubContent", () => {
     )!;
     expect(sub.style.maxHeight).toContain("available-height");
   });
+  it("fits a phone by wrapping its long rows", () => {
+    const width = window.innerWidth;
+    window.innerWidth = 390;
+    try {
+      render(
+        <DropdownMenu open>
+          <DropdownMenuTrigger>More</DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuSub open>
+              <DropdownMenuSubTrigger>Import</DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                <DropdownMenuItem>Import from another app</DropdownMenuItem>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+          </DropdownMenuContent>
+        </DropdownMenu>,
+      );
+      const sub = document.querySelector<HTMLElement>(
+        '[data-slot="dropdown-menu-sub-content"]',
+      )!;
+      expect(sub.style.maxWidth).toContain("available-width");
+    } finally {
+      window.innerWidth = width;
+    }
+  });
 });

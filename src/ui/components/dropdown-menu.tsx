@@ -242,7 +242,14 @@ function DropdownMenuSubContent({
         sideOffset={sideOffset ?? (mobile ? PHONE_SUB_OFFSET : 4)}
         alignOffset={alignOffset}
         className={cn(menuContentClass, className)}
-        style={{ ...AVAILABLE_HEIGHT, ...style }}
+        style={{
+          ...AVAILABLE_HEIGHT,
+          // A phone has no room for a wide submenu, so its long rows wrap.
+          ...(mobile && {
+            maxWidth: "var(--radix-dropdown-menu-content-available-width)",
+          }),
+          ...style,
+        }}
         {...props}
       />
     </DropdownMenuPrimitive.Portal>

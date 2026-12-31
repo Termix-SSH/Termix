@@ -11,7 +11,7 @@ export const menuContentClass =
 export const PHONE_SUB_OFFSET = -160;
 
 export const menuItemClass =
-  "menu-item relative flex h-row cursor-default select-none items-center gap-2 rounded-control px-2 text-normal text-fg outline-none data-highlighted:bg-hover data-disabled:pointer-events-none data-disabled:text-fg-dim data-[variant=danger]:text-error data-[variant=danger]:data-highlighted:bg-error data-[variant=danger]:data-highlighted:text-content data-inset:ps-6 pointer-coarse:min-h-touch [&_svg]:size-icon [&_svg]:shrink-0";
+  "menu-item relative flex min-h-row cursor-default select-none items-center gap-2 rounded-control px-2 text-normal text-fg outline-none data-highlighted:bg-hover data-disabled:pointer-events-none data-disabled:text-fg-dim data-[variant=danger]:text-error data-[variant=danger]:data-highlighted:bg-error data-[variant=danger]:data-highlighted:text-content data-inset:ps-6 pointer-coarse:min-h-touch [&_svg]:size-icon [&_svg]:shrink-0";
 
 export const menuCheckItemClass = `${menuItemClass} pe-6`;
 
