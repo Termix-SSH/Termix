@@ -559,7 +559,8 @@ export function createHost(
   return {
     ...host,
     claimData: async () => {},
-    keepMine: (type: string, userId: string, wire: SyncRow) =>
-      host.replica.writeRow(type, userId, wire, null),
+    keepMine: async (type: string, userId: string, wire: SyncRow) => {
+      await host.replica?.writeRow(type, userId, wire, null);
+    },
   } as PluginSyncHost & Pick<SyncHostExtras, "claimData" | "keepMine">;
 }

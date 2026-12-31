@@ -41,6 +41,7 @@ import {
   SyncStopped,
   syncable,
   needsSending,
+  isAppliedHere,
   batches,
 } from "./engine-parts.js";
 import { getErrorMessage } from "../../utils/error-message.js";
@@ -924,20 +925,7 @@ export class SyncEngine {
       if (!entity) continue;
       const key = replica.records.key(change.entityType, change.syncId);
       const record = records.get(key);
-      // A full check dropped this row while the server could not read it.
-      const dropped =
-        record?.deleted &&
-        !change.deleted &&
-        record.revision === change.revision;
-      if (
-        record &&
-        !dropped &&
-        (full
-          ? record.revision === change.revision
-          : record.revision >= change.revision)
-      ) {
-        continue;
-      }
+      if (record && isAppliedHere(record, change, full)) continue;
 
       try {
         const lostThere =

@@ -107,6 +107,20 @@ export function needsSending(
   return record.errorHash !== hash || record.error === "unavailable";
 }
 
+/** Whether this device already has what the server says about a record. */
+export function isAppliedHere(
+  record: SyncRecordInfo,
+  change: RemoteChange,
+  /** The server's feed wins even with a lower revision, after a restore. */
+  full: boolean,
+): boolean {
+  if (record.revision === change.revision) {
+    // A full check dropped this row while the server could not read it.
+    return !record.deleted || change.deleted;
+  }
+  return !full && record.revision > change.revision;
+}
+
 /** Splits a push into batches the server accepts. */
 export function* batches(ops: SyncPushOp[]): Generator<SyncPushOp[]> {
   let batch: SyncPushOp[] = [];
