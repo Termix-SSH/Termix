@@ -870,6 +870,10 @@
 - A plugin page no longer waits forever when the connection drops in the middle of an answer
 - Removing a plugin and its data works when its tables point at each other and it did not run since the restart
 - An update that is cut off by a power loss or a full disk is finished by the next start. On MySQL that start could fail because a table or column was already there
+- The server starts again after a power loss in the middle of an encryption key rotation, instead of refusing its own key
+- A MySQL or MariaDB database loaded from a dump with another text order can be upgraded
+- A power loss while your open tabs are saved no longer loses them
+- Files left behind by an import or export that was cut off are removed at the next start
 
 ### Removed
 
