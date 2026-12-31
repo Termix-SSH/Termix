@@ -375,7 +375,7 @@ export function AuditLog() {
               }
             />
             <div className="flex flex-wrap items-center gap-2 px-3 py-2 text-small text-fg-dim">
-              <Facts>
+              <Facts wrap>
                 {log.resourceType}
                 {log.resourceName || null}
                 {log.username}

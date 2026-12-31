@@ -62,6 +62,12 @@ export function FeatureFields({
     null,
   );
   const [loadFailed, setLoadFailed] = React.useState(false);
+  const [locked, setLocked] = React.useState<Record<string, unknown>>({});
+  const lockValue = React.useCallback(
+    (key: string, value: unknown) =>
+      setLocked((current) => ({ ...current, [key]: value })),
+    [],
+  );
   const [errors, setErrors] = React.useState<PluginSettingsErrors>({});
   const timer = React.useRef<number>(0);
   const queue = React.useRef(Promise.resolve());
@@ -181,6 +187,7 @@ export function FeatureFields({
                 key,
               )(value)
             }
+            lockValue={lockValue}
             running={running}
           />
         </div>
@@ -198,9 +205,9 @@ export function FeatureFields({
         <FieldControl
           pluginId={plugin.id}
           field={field}
-          value={values[field.key]}
+          value={field.key in locked ? locked[field.key] : values[field.key]}
           setValue={(key, value) => setValue(field, key)(value)}
-          readOnly={!running}
+          readOnly={!running || field.key in locked}
         />
       </SettingRow>
     );

@@ -13,7 +13,7 @@ import {
   type ApiKey,
 } from "@/api/user-management-api";
 import { NewApiKeyForm } from "../you/NewApiKeyForm";
-import { FactsRow, Muted, SettingRow } from "../parts";
+import { FactsRow, SettingRow } from "../parts";
 
 function day(value: string | null): string {
   return value ? value.split("T")[0] : "";
@@ -82,7 +82,6 @@ export function ServerApiKeys({ userId }: { userId: string }) {
           label={t("settings.account.newKey")}
         />
       )}
-      {keys?.length === 0 && <Muted>{t("settings.nothingHere")}</Muted>}
       <div className="flex flex-col gap-2">
         {keys?.map((key) => (
           <FactsRow

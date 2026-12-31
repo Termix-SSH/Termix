@@ -69,6 +69,8 @@ export interface SettingsComponentProps {
   pluginId: string;
   values: Record<string, unknown>;
   setValue: (key: string, value: unknown) => void;
+  /** Shows another setting as this and locks it, when the server decides it. */
+  lockValue?: (key: string, value: unknown) => void;
   running: boolean;
 }
 

@@ -18,7 +18,11 @@ export interface TelemetryStatus {
 }
 
 /** Whether reports go out, when the last one did, and the next one in full. */
-export function StatusSetting({ running }: SettingsComponentProps) {
+export function StatusSetting({
+  running,
+  values,
+  lockValue,
+}: SettingsComponentProps) {
   const { t } = useTranslation();
   const api = usePluginApi();
   const [status, setStatus] = useState<TelemetryStatus | null>(null);
@@ -38,6 +42,12 @@ export function StatusSetting({ running }: SettingsComponentProps) {
     if (running) void load();
   }, [running, load]);
 
+  const locked = status?.locked;
+  const lockedOn = status?.enabled;
+  useEffect(() => {
+    if (locked) lockValue?.("enabled", lockedOn);
+  }, [locked, lockedOn, lockValue]);
+
   async function togglePreview() {
     if (preview !== null) return setPreview(null);
     try {
@@ -50,7 +60,7 @@ export function StatusSetting({ running }: SettingsComponentProps) {
   let summary = t("status.off");
   if (status?.locked) {
     summary = status.enabled ? t("status.lockedOn") : t("status.lockedOff");
-  } else if (status?.enabled) {
+  } else if (values.enabled ?? status?.enabled) {
     summary = t("status.on");
   }
   const muted = "text-small text-fg-dim";

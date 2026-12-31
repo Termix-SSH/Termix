@@ -18,6 +18,8 @@ interface SettingsComponentProps {
   values: Record<string, unknown>;
   /** Writes one key in the same scope. */
   setValue: (key: string, value: unknown) => void;
+  /** Shows another setting as this and locks it, when the server decides it. */
+  lockValue?: (key: string, value: unknown) => void;
   /** Whether the owning plugin is running. */
   running: boolean;
 }

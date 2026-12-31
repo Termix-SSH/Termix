@@ -106,6 +106,8 @@ vi.mock("@/app-api", async (importOriginal) => {
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
+import { useEffect } from "react";
+import { registerSettingsComponent } from "@/registry/settings-components";
 import { FeatureFields } from "@/settings/FeatureFields";
 import { pluginPageIds } from "@/settings/search";
 import { pluginName } from "@/lib/plugin-i18n";
@@ -146,6 +148,33 @@ it("shows the section and loading rows before settings arrive", () => {
     .closest("section");
   expect(card?.contains(screen.getByRole("status"))).toBe(true);
   expect(card?.querySelector("[data-slot=skeleton]")).toBeTruthy();
+});
+
+it("shows a value the server decides as it is, locked", async () => {
+  const off = registerSettingsComponent("ai", "state", ({ lockValue }) => {
+    useEffect(() => lockValue?.("on", false), [lockValue]);
+    return null;
+  });
+  api.getPluginAdminSettings.mockResolvedValue({ on: true });
+  render(
+    <FeatureFields
+      plugin={plugin({
+        contributes: {
+          settings: {
+            admin: [
+              { key: "on", type: "boolean", labelKey: "admin.on" },
+              { key: "state", type: "custom", component: "state" },
+            ],
+          },
+        },
+      } as Partial<PluginSummary>)}
+      scope="admin"
+    />,
+  );
+  const toggle = await screen.findByRole<HTMLButtonElement>("switch");
+  await waitFor(() => expect(toggle.disabled).toBe(true));
+  expect(toggle.getAttribute("aria-checked")).toBe("false");
+  off();
 });
 
 describe("useFeatureSettings", () => {

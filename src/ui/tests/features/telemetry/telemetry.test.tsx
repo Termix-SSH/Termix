@@ -193,10 +193,28 @@ describe("StatusSetting", () => {
     api.get.mockResolvedValue({
       data: { enabled: false, locked: true, lastSentAt: null, lastError: null },
     });
-    render(<StatusSetting {...props} />);
+    const lockValue = vi.fn();
+    render(
+      <StatusSetting
+        {...props}
+        values={{ enabled: true }}
+        lockValue={lockValue}
+      />,
+    );
     await waitFor(() =>
       expect(screen.getByText("status.lockedOff")).toBeTruthy(),
     );
+    expect(lockValue).toHaveBeenCalledWith("enabled", false);
+  });
+
+  it("follows the switch right away", async () => {
+    api.get.mockResolvedValue({
+      data: { enabled: true, locked: false, lastSentAt: null, lastError: null },
+    });
+    const { rerender } = render(<StatusSetting {...props} />);
+    await screen.findByText("status.on");
+    rerender(<StatusSetting {...props} values={{ enabled: false }} />);
+    expect(screen.getByText("status.off")).toBeTruthy();
   });
 
   it("shows the exact next report and hides it again", async () => {

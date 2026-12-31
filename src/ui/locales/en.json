@@ -1685,7 +1685,7 @@
     "sslNames": "Covers {{names}}",
     "sslNotRenewed": "Nothing renews this certificate. It expires {{date}}.",
     "sslRenewedBy": "Renewed automatically by {{plugin}}",
-    "sslSelfSigned": "Self-signed certificate made by Termix. Browsers will warn about it.",
+    "sslSelfSigned": "Self-signed, so browsers will warn about it",
     "systemBadge": "System",
     "unlinkAccount": "Unlink external sign-in",
     "unlinkAccountDesc": "Remove external sign-in from {{username}}. They will only be able to sign in with their password.",
