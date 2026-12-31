@@ -157,4 +157,77 @@ describe("ScheduleForm", () => {
     expect(screen.getByText("schedule.fillInputs")).toBeTruthy();
     expect(client.createSchedule).not.toHaveBeenCalled();
   });
+
+  it.each([
+    [
+      { kind: "every", minutes: 30 },
+      { type: "hosts", hostIds: [1] },
+    ],
+    [
+      { kind: "hourly", minute: 5 },
+      { type: "folder", folder: "a" },
+    ],
+    [
+      { kind: "daily", hour: 4, minute: 30 },
+      { type: "tag", tag: "db" },
+    ],
+    [
+      { kind: "weekly", days: [1, 5], hour: 23, minute: 9 },
+      { type: "folder", folder: "a / b" },
+    ],
+    [
+      { kind: "cron", line: "0 3 * * 1-5" },
+      { type: "hosts", hostIds: [1] },
+    ],
+  ] as const)("saves a %j schedule as it was", async (repeat, target) => {
+    const client = { updateSchedule: vi.fn(async () => SCHEDULE) };
+    const onBack = vi.fn();
+    const schedule = {
+      ...SCHEDULE,
+      repeat,
+      target,
+      inputValues: { INPUT_1: "x" },
+      enabled: false,
+    } as unknown as SnippetSchedule;
+    render(
+      <ScheduleForm
+        snippet={{ ...SNIPPET, content: "echo ${INPUT_1}" }}
+        schedule={schedule}
+        client={client as unknown as SnippetsApi}
+        onBack={onBack}
+      />,
+    );
+    fireEvent.click(screen.getByText("schedule.save"));
+    await waitFor(() => expect(onBack).toHaveBeenCalled());
+    expect(client.updateSchedule).toHaveBeenCalledWith(3, {
+      snippetId: 7,
+      target,
+      repeat,
+      zone: "America/Chicago",
+      inputValues: { INPUT_1: "x" },
+      timeLimitMinutes: 10,
+      enabled: false,
+    });
+  });
+
+  it("saves the days and the cron line as typed", async () => {
+    const { client } = form();
+    fireEvent.click(screen.getByText("pick-web"));
+    fireEvent.click(screen.getByText("settings.advanced"));
+    fireEvent.click(screen.getByText("schedule.cron"));
+    fireEvent.change(screen.getByLabelText("schedule.cronLine"), {
+      target: { value: " 5 4 * * * " },
+    });
+    fireEvent.change(screen.getByLabelText("schedule.timeLimit"), {
+      target: { value: "25" },
+    });
+    fireEvent.click(screen.getByText("schedule.save"));
+    await waitFor(() => expect(client.createSchedule).toHaveBeenCalled());
+    expect(client.createSchedule).toHaveBeenCalledWith(
+      expect.objectContaining({
+        repeat: { kind: "cron", line: "5 4 * * *" },
+        timeLimitMinutes: 25,
+      }),
+    );
+  });
 });
