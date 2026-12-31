@@ -48,10 +48,28 @@ function isId(value: unknown): value is number {
   );
 }
 
-/** The options a frame sent, or null when any part is not allowed. */
-export function parseSerialOptions(value: unknown): SerialOpenOptions | null {
-  if (!value || typeof value !== "object") return null;
-  const raw = value as Record<string, unknown>;
+type UsbFilters = NonNullable<SerialOpenOptions["filters"]>;
+
+function parseFilter(entry: unknown): UsbFilters[number] | null {
+  if (!entry || typeof entry !== "object") return null;
+  const { usbVendorId, usbProductId } = entry as Record<string, unknown>;
+  if (usbVendorId !== undefined && !isId(usbVendorId)) return null;
+  if (usbProductId !== undefined && !isId(usbProductId)) return null;
+  if (usbProductId !== undefined && usbVendorId === undefined) return null;
+  const filter: UsbFilters[number] = {};
+  if (isId(usbVendorId)) filter.usbVendorId = usbVendorId;
+  if (isId(usbProductId)) filter.usbProductId = usbProductId;
+  return filter;
+}
+
+function parseFilters(value: unknown): UsbFilters | null {
+  if (!Array.isArray(value) || value.length > 16) return null;
+  // Array.from, so a hole is refused like any other bad entry.
+  const filters = Array.from(value, parseFilter);
+  return filters.every((filter) => filter !== null) ? filters : null;
+}
+
+function parseLine(raw: Record<string, unknown>): SerialOpenOptions | null {
   if (!BAUD_RATES.has(raw.baudRate as number)) return null;
   const dataBits = raw.dataBits ?? 8;
   const stopBits = raw.stopBits ?? 1;
@@ -59,29 +77,17 @@ export function parseSerialOptions(value: unknown): SerialOpenOptions | null {
   if (dataBits !== 7 && dataBits !== 8) return null;
   if (stopBits !== 1 && stopBits !== 2) return null;
   if (parity !== "none" && parity !== "even" && parity !== "odd") return null;
-  const options: SerialOpenOptions = {
-    baudRate: raw.baudRate as number,
-    dataBits,
-    stopBits,
-    parity,
-  };
-  if (raw.filters !== undefined) {
-    if (!Array.isArray(raw.filters) || raw.filters.length > 16) return null;
-    const filters: NonNullable<SerialOpenOptions["filters"]> = [];
-    for (const entry of raw.filters) {
-      if (!entry || typeof entry !== "object") return null;
-      const { usbVendorId, usbProductId } = entry as Record<string, unknown>;
-      if (usbVendorId !== undefined && !isId(usbVendorId)) return null;
-      if (usbProductId !== undefined && !isId(usbProductId)) return null;
-      if (usbProductId !== undefined && usbVendorId === undefined) return null;
-      const filter: { usbVendorId?: number; usbProductId?: number } = {};
-      if (isId(usbVendorId)) filter.usbVendorId = usbVendorId;
-      if (isId(usbProductId)) filter.usbProductId = usbProductId;
-      filters.push(filter);
-    }
-    options.filters = filters;
-  }
-  return options;
+  return { baudRate: raw.baudRate as number, dataBits, stopBits, parity };
+}
+
+/** The options a frame sent, or null when any part is not allowed. */
+export function parseSerialOptions(value: unknown): SerialOpenOptions | null {
+  if (!value || typeof value !== "object") return null;
+  const raw = value as Record<string, unknown>;
+  const options = parseLine(raw);
+  if (!options || raw.filters === undefined) return options;
+  const filters = parseFilters(raw.filters);
+  return filters && { ...options, filters };
 }
 
 function serialApi(): {

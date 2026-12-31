@@ -281,4 +281,15 @@ describe("parseSerialOptions", () => {
     });
     expect(parseSerialOptions(null)).toBeNull();
   });
+
+  it("refuses a filter list that is too long or has bad entries", () => {
+    const parse = (filters: unknown) =>
+      parseSerialOptions({ baudRate: 9600, filters });
+    expect(parse("all")).toBeNull();
+    expect(parse(new Array(17).fill({ usbVendorId: 1 }))).toBeNull();
+    expect(parse([{ usbVendorId: 1 }, null])).toBeNull();
+    expect(parse([{ usbVendorId: -1 }])).toBeNull();
+    // eslint-disable-next-line no-sparse-arrays -- a frame can send holes
+    expect(parse([, { usbVendorId: 1 }])).toBeNull();
+  });
 });

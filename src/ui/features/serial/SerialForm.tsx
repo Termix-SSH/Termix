@@ -5,25 +5,17 @@ import { FormPage } from "@/components/form-page";
 import { ErrorLine, FormRow } from "@/components/form-row";
 import { PlugIcon, SyncIcon } from "@/components/icons";
 import { Input } from "@/components/input";
-import {
-  AdvancedBlock,
-  SectionCard,
-  SectionColumns,
-} from "@/components/section-card";
+import { SectionCard, SectionColumns } from "@/components/section-card";
 import { Select } from "@/components/select";
 import { isElectron } from "@/lib/electron";
 import {
-  DATA_BITS,
-  describeLine,
-  FLOW_CONTROLS,
   isBaudRate,
   MAX_BAUD_RATE,
-  PARITIES,
-  STOP_BITS,
   type SerialLineSettings,
   type SerialPortEntry,
 } from "@/types/serial/settings";
 import { desktopSerialDevice, listDesktopPorts } from "./desktop-serial";
+import { SerialLineFields } from "./SerialLineFields";
 import type { SerialDevice, SerialFailure } from "./device";
 import { COMMON_SPEEDS, readRemembered, remember } from "./settings";
 import { recordedDevice } from "./recorded-device";
@@ -121,11 +113,6 @@ export function SerialForm({ protocolRow }: { protocolRow: ReactNode }) {
     if (event.key === "Enter") void connect();
   };
 
-  const dataBits = desktop ? DATA_BITS : DATA_BITS.filter((bits) => bits >= 7);
-  const flowControls = desktop
-    ? FLOW_CONTROLS
-    : FLOW_CONTROLS.filter((kind) => kind !== "software");
-
   return (
     <FormPage
       actions={
@@ -208,62 +195,11 @@ export function SerialForm({ protocolRow }: { protocolRow: ReactNode }) {
                 <p className="text-small text-fg-dim">{t("pickerHint")}</p>
               )}
               {failure && <ErrorLine>{t(`errors.${failure}`)}</ErrorLine>}
-              <AdvancedBlock
-                defaultOpen={describeLine(line).split(" ")[1] !== "8N1"}
-              >
-                <FormRow label={t("dataBits")}>
-                  <Select
-                    value={line.dataBits}
-                    onValueChange={(value) => {
-                      const bits = DATA_BITS.find((n) => String(n) === value);
-                      if (bits) change("dataBits", bits);
-                    }}
-                    options={dataBits.map((bits) => ({
-                      value: String(bits),
-                      label: String(bits),
-                    }))}
-                  />
-                </FormRow>
-                <FormRow label={t("stopBits")}>
-                  <Select
-                    value={line.stopBits}
-                    onValueChange={(value) => {
-                      const bits = STOP_BITS.find((n) => String(n) === value);
-                      if (bits) change("stopBits", bits);
-                    }}
-                    options={STOP_BITS.map((bits) => ({
-                      value: String(bits),
-                      label: String(bits),
-                    }))}
-                  />
-                </FormRow>
-                <FormRow label={t("parity.label")}>
-                  <Select
-                    value={line.parity}
-                    onValueChange={(value) => {
-                      const parity = PARITIES.find((kind) => kind === value);
-                      if (parity) change("parity", parity);
-                    }}
-                    options={PARITIES.map((kind) => ({
-                      value: kind,
-                      label: t(`parity.${kind}`),
-                    }))}
-                  />
-                </FormRow>
-                <FormRow label={t("flowControl.label")}>
-                  <Select
-                    value={line.flowControl}
-                    onValueChange={(value) => {
-                      const flow = FLOW_CONTROLS.find((kind) => kind === value);
-                      if (flow) change("flowControl", flow);
-                    }}
-                    options={flowControls.map((kind) => ({
-                      value: kind,
-                      label: t(`flowControl.${kind}`),
-                    }))}
-                  />
-                </FormRow>
-              </AdvancedBlock>
+              <SerialLineFields
+                line={line}
+                desktop={desktop}
+                onChange={change}
+              />
             </>
           )}
         </SectionCard>
