@@ -40,13 +40,27 @@ export function readableOn(color: string): string {
   return white >= contrastRatio(color, "#000000") ? "#ffffff" : "#000000";
 }
 
-/** The tokens an accent sets: the accent, its marks and the focus ring. */
+/** Too close to the page to see, like white on a light theme. */
+export function isFaintAccent(
+  accent: string | null | undefined,
+  background: string,
+): boolean {
+  const color = cleanAccent(accent);
+  return !!color && contrastRatio(color, background.slice(0, 7)) < 2;
+}
+
+/**
+ * The tokens an accent sets: the accent, its marks and the focus ring. A
+ * faint one leaves the theme's focus ring, so the keyboard is never lost.
+ */
 export function accentTokens(
   accent: string | null | undefined,
+  background: string,
 ): Record<string, TokenValue> {
   const color = cleanAccent(accent);
   if (!color) return {};
-  return { accent: color, "accent-fg": readableOn(color), focus: color };
+  const marks = { accent: color, "accent-fg": readableOn(color) };
+  return isFaintAccent(color, background) ? marks : { ...marks, focus: color };
 }
 
 function readStored(): string | null {

@@ -248,6 +248,15 @@ export function UiFontPicker({
     isCustom ? current!.slice(CUSTOM_PREFIX.length) : "",
   );
   const [customOn, setCustomOn] = React.useState(isCustom);
+  // A font that arrives later, from the account, fills the box too.
+  React.useEffect(() => {
+    if (!isCustom) return;
+    setCustom((typed) =>
+      cleanUiFont(CUSTOM_PREFIX + typed) === current
+        ? typed
+        : current!.slice(CUSTOM_PREFIX.length),
+    );
+  }, [current, isCustom]);
   const showCustom = customOn || isCustom;
   const selected = showCustom ? CUSTOM_PREFIX : (current ?? SYSTEM_FONT);
   const options = [

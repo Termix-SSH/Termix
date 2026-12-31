@@ -39,6 +39,7 @@ import {
   effectiveThemeId,
   groupThemes,
   resolveTheme,
+  themeColor,
   themeLabel,
   useThemes,
   type ThemeDef,
@@ -49,7 +50,8 @@ import {
   useChooseTheme,
 } from "@/look/use-look-theme";
 import { parseThemeFile, type ThemeFile } from "@/theme/theme-file";
-import { TOKENS_BY_NAME, type Density } from "@/theme/tokens";
+import { type Density } from "@/theme/tokens";
+import { isFaintAccent } from "@/theme/accent";
 import { fetchThemeFromUrl } from "@/api/look-api";
 import { SettingRow } from "../parts";
 import { useSettings } from "../context";
@@ -63,13 +65,6 @@ const IMPORT_ERRORS = [
   "newer-format",
   "bad-url",
 ];
-
-/** The theme's own accent, for the default accent swatch. */
-function themeAccent(theme: ThemeDef): string {
-  const own = theme.tokens.accent;
-  if (typeof own === "string") return own.slice(0, 7);
-  return String(TOKENS_BY_NAME.get("accent")![theme.mode]);
-}
 
 /** System, then every theme under its heading, each with its colors. */
 function useThemeOptions(themes: ThemeDef[]): SelectOption[] {
@@ -265,12 +260,16 @@ export function ThemeSettings() {
       <SettingRow
         id="look.accent"
         label={t("accent.label")}
-        hint={t("accent.hint")}
+        hint={
+          isFaintAccent(accent, themeColor(shownTheme, "content"))
+            ? t("accent.faint")
+            : t("accent.hint")
+        }
       >
         <AccentPicker
           value={accent}
           onChange={chooseAccent}
-          themeAccent={themeAccent(shownTheme)}
+          themeAccent={themeColor(shownTheme, "accent")}
         />
       </SettingRow>
       <SettingRow

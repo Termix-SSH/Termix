@@ -1,7 +1,11 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import type { ThemeId } from "@/types/ui-types";
 import { useLookState } from "@/look/theme-choice";
-import { effectiveThemeId, resolveTheme } from "@/look/theme-registry";
+import {
+  effectiveThemeId,
+  resolveTheme,
+  themeColor,
+} from "@/look/theme-registry";
 import {
   applyLook,
   cacheLook,
@@ -75,7 +79,7 @@ export function ThemeProvider({
       density,
       tokens: {
         ...def.tokens,
-        ...accentTokens(accent),
+        ...accentTokens(accent, themeColor(def, "content")),
         ...uiFontTokens(uiFont),
       },
     };

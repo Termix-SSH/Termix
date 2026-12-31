@@ -38,13 +38,24 @@ describe("accent color", () => {
   });
 
   it("sets the accent, its marks and the focus ring, or nothing", () => {
-    expect(accentTokens("#e5484d")).toEqual({
+    expect(accentTokens("#e5484d", "#1e1f22")).toEqual({
       accent: "#e5484d",
       "accent-fg": "#ffffff",
       focus: "#e5484d",
     });
-    expect(accentTokens(null)).toEqual({});
-    expect(accentTokens("nope")).toEqual({});
+    expect(accentTokens(null, "#1e1f22")).toEqual({});
+    expect(accentTokens("nope", "#1e1f22")).toEqual({});
+  });
+
+  it("keeps the theme's focus ring under an accent too faint to see", () => {
+    expect(accentTokens("#fafafa", "#ffffff")).toEqual({
+      accent: "#fafafa",
+      "accent-fg": "#000000",
+    });
+    expect(accentTokens("#202124", "#1e1f22").focus).toBeUndefined();
+    for (const color of ACCENT_SWATCHES)
+      for (const page of ["#1e1f22", "#ffffff"])
+        expect(accentTokens(color, page).focus).toBe(color);
   });
 
   it("keeps the pick in this browser only when asked", () => {

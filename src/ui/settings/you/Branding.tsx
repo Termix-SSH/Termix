@@ -36,7 +36,13 @@ export function Branding() {
     try {
       const saved = (await api.patch<BrandingSettings>("/branding", patch))
         .data;
-      setValue(saved);
+      // Keeps what is typed in the boxes this save didn't send.
+      setValue((current) => {
+        const next = { ...saved };
+        for (const key of ["appName", "tagline", "logo"] as const)
+          if (current && !(key in patch)) Object.assign(next, { [key]: current[key] });
+        return next;
+      });
       applyBranding(saved);
       toast.success(t("settings.look.brandingSaved"));
     } catch {
@@ -111,7 +117,7 @@ export function Branding() {
                 return;
               }
               void brandingLogoDataUrl(file).then((logo) => {
-                if (logo) setValue({ ...value, logo });
+                if (logo) setValue((now) => now && { ...now, logo });
                 else toast.error(t("settings.look.logoInvalid"));
               });
             }}

@@ -12202,7 +12202,8 @@
     "hint": "Colors the active tab mark, checked boxes, progress, the logo and the browser tab icon.",
     "themeDefault": "Theme default",
     "swatch": "{{color}}",
-    "custom": "Custom color"
+    "custom": "Custom color",
+    "faint": "This color is hard to see on this theme."
   },
   "uiFont": {
     "label": "Interface font",

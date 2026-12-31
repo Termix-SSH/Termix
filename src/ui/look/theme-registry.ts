@@ -43,6 +43,11 @@ function tokenValue(
   return String(TOKENS_BY_NAME.get(name)?.[base] ?? "");
 }
 
+/** A color of a theme, its own or its base's. */
+export function themeColor(theme: ThemeDef, name: string): string {
+  return tokenValue(theme.mode, theme.tokens, name).slice(0, 7);
+}
+
 function swatchFor(base: ThemeBase, tokens: ThemeFile["tokens"]): ThemeSwatch {
   return {
     background: tokenValue(base, tokens, "content"),
