@@ -40,10 +40,20 @@ export interface SshConfigHost {
   forwards?: PortForward[];
   /** Forward lines a tunnel can't hold. */
   unreadForwards?: string[];
+  /** The SOCKS or HTTP proxy a ProxyCommand connects through. */
+  proxy?: SshConfigProxy;
   /** Direct jumps, first hop first, as indexes into the host list. */
   hops: number[];
   /** Not a Host of the file: only there because another host jumps to it. */
   implied?: boolean;
+}
+
+export interface SshConfigProxy {
+  type: "socks4" | "socks5" | "http";
+  host: string;
+  port: number;
+  username?: string;
+  password?: string;
 }
 
 export interface SshConfig {
@@ -508,6 +518,118 @@ export function proxyCommandHops(command: string): SshConfigHop[] | null {
   ];
 }
 
+type ProxyType = SshConfigProxy["type"];
+
+/** "[user@]host:port", with an IPv6 address in brackets. */
+function proxyAddress(
+  type: ProxyType | undefined,
+  value: string | undefined,
+  login: string | undefined,
+): SshConfigProxy | null {
+  const match = /^(?:([^@]+)@)?(?:\[([^\]]+)\]|([^:@[\]]+)):(\d+)$/.exec(
+    value ?? "",
+  );
+  const port = portNumber(match?.[4]);
+  if (!type || !match || !port) return null;
+  const [username, ...rest] = (login ?? match[1] ?? "").split(":");
+  const password = rest.join(":");
+  return {
+    type,
+    host: match[2] ?? match[3],
+    port,
+    ...(username ? { username } : {}),
+    ...(password ? { password } : {}),
+  };
+}
+
+/** Options and their values, or null when one of them is not known. */
+function readOptions(
+  args: string[],
+  known: string[],
+): Map<string, string> | null {
+  const out = new Map<string, string>();
+  for (let i = 0; i < args.length; i += 2) {
+    if (!known.includes(args[i]) || args[i + 1] === undefined) return null;
+    out.set(args[i], args[i + 1]);
+  }
+  return out;
+}
+
+const NC_TYPES: Record<string, ProxyType> = {
+  "4": "socks4",
+  "5": "socks5",
+  connect: "http",
+};
+
+const NCAT_TYPES: Record<string, ProxyType> = {
+  socks4: "socks4",
+  socks5: "socks5",
+  http: "http",
+};
+
+/** The programs a ProxyCommand reaches a proxy with. */
+const PROXY_PROGRAMS: Record<
+  string,
+  (args: string[]) => SshConfigProxy | null
+> = {
+  nc: (args) => {
+    const found = readOptions(args, ["-X", "-x", "-P", "-w"]);
+    return (
+      found &&
+      proxyAddress(
+        NC_TYPES[found.get("-X") ?? "5"],
+        found.get("-x"),
+        found.get("-P"),
+      )
+    );
+  },
+  ncat: (args) => {
+    const found = readOptions(args, [
+      "--proxy",
+      "--proxy-type",
+      "--proxy-auth",
+    ]);
+    return (
+      found &&
+      proxyAddress(
+        NCAT_TYPES[found.get("--proxy-type") ?? "http"],
+        found.get("--proxy"),
+        found.get("--proxy-auth"),
+      )
+    );
+  },
+  connect: (args) => {
+    const version = args[0] === "-4" || args[0] === "-5" ? args.shift() : "-5";
+    const found = readOptions(args, ["-S", "-H"]);
+    if (!found || found.size !== 1) return null;
+    const socks = version === "-4" ? "socks4" : "socks5";
+    return found.has("-S")
+      ? proxyAddress(socks, found.get("-S"), undefined)
+      : proxyAddress("http", found.get("-H"), undefined);
+  },
+  corkscrew: ([host, port, ...rest]) =>
+    rest.length ? null : proxyAddress("http", `${host}:${port}`, undefined),
+};
+
+/**
+ * The proxy of a ProxyCommand like "nc -X 5 -x host:1080 %h %p", or null when
+ * the command does something else.
+ */
+export function proxyCommandProxy(command: string): SshConfigProxy | null {
+  if (hasShellSyntax(command)) return null;
+  const args = words(command);
+  if (args[0] === "exec") args.shift();
+  if (args.splice(-2).join(" ") !== "%h %p") return null;
+  const program = (args.shift() ?? "")
+    .replace(/^.*[/\\]/, "")
+    .replace(/\.exe$/i, "")
+    .replace(/^netcat$/, "nc")
+    .replace(/^connect-proxy$/, "connect");
+  return Object.hasOwn(PROXY_PROGRAMS, program)
+    ? PROXY_PROGRAMS[program](args)
+    : null;
+}
+
 type Draft = Omit<SshConfigHost, "hops">;
 
 function draft(
@@ -645,8 +767,11 @@ export function parseSshConfig(
         ? proxyCommandHops(proxy.value)
         : parseJumpList(proxy.value);
       const found = list?.map(hostFor);
+      const through = command ? proxyCommandProxy(proxy.value) : null;
       if (found && found.every((index) => index !== null)) {
         hops = found as number[];
+      } else if (through) {
+        drafts[i].proxy = through;
       } else {
         warnings.push({
           name: drafts[i].name,
@@ -665,6 +790,30 @@ export function parseSshConfig(
   }
 
   return { hosts, warnings };
+}
+
+/** One SOCKS5 proxy has its own fields, the other kinds go in the chain. */
+export function proxyColumns(proxy: SshConfigProxy): Record<string, unknown> {
+  const { type, host, port, username, password } = proxy;
+  const login = {
+    ...(username ? { username } : {}),
+    ...(password ? { password } : {}),
+  };
+  if (type !== "socks5") {
+    return {
+      useSocks5: true,
+      socks5ProxyChain: [
+        { host, port, type: type === "http" ? "http" : 4, ...login },
+      ],
+    };
+  }
+  return {
+    useSocks5: true,
+    socks5Host: host,
+    socks5Port: port,
+    ...(username ? { socks5Username: username } : {}),
+    ...(password ? { socks5Password: password } : {}),
+  };
 }
 
 /** The sshOptions of a row, only when the config sets one. */

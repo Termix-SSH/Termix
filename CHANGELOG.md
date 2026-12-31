@@ -126,7 +126,7 @@
 - Import from another app also reads Royal TS, Remmina, Tabby and Asbru Connection Manager, with their folders, protocols, keys and jump hosts
 - Import from another app also reads Apache Guacamole (user-mapping.xml, batch import files and database dumps), Nexterm database dumps, XPipe vault folders and an Active Directory computer list made on Windows. It lists what could not come over
 - Importing from another app or SSH config brings port forwards along as tunnels. Proxies, jump servers, colors, notes, RDP sound and microphone come over too where the app saved them, and what could not be taken is listed
-- SSH config import turns ProxyJump and the common ProxyCommand forms into jump hosts, adding the ones that are missing, and lists what it could not bring over
+- SSH config import turns ProxyJump and the common ProxyCommand forms into jump hosts or a SOCKS or HTTP proxy, adding the jump hosts that are missing, and lists what it could not bring over
 - Export SSH hosts as an SSH config with their jump hosts, and with private key files if you ask for them
 - Disk cards show how many inodes are used next to the space
 - Overview and the System card show how many updates wait on a Linux host, how many are for security and if it needs a restart. The check runs every few hours and never refreshes the package lists

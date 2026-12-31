@@ -4,6 +4,7 @@ import {
   parseJumpList,
   parseSshConfig,
   proxyCommandHops,
+  proxyCommandProxy,
 } from "../../../hosts/import/ssh-config.js";
 
 const lines = (...all: string[]) => all.join("\n");
@@ -243,6 +244,69 @@ describe("parseJumpList", () => {
     ]);
     expect(parseJumpList("%r@x")).toBeNull();
     expect(parseJumpList("a:b")).toBeNull();
+  });
+});
+
+describe("proxyCommandProxy", () => {
+  const at = (type: string, port = 1080) => ({ type, host: "p.lan", port });
+
+  it("reads the usual ways to go through a proxy", () => {
+    expect(proxyCommandProxy("nc -x p.lan:1080 %h %p")).toEqual(at("socks5"));
+    expect(proxyCommandProxy("/usr/bin/nc -X 4 -x p.lan:1080 %h %p")).toEqual(
+      at("socks4"),
+    );
+    expect(
+      proxyCommandProxy("exec nc -X connect -x p.lan:1080 -P me %h %p"),
+    ).toEqual({ ...at("http"), username: "me" });
+    expect(
+      proxyCommandProxy(
+        "ncat --proxy p.lan:1080 --proxy-type socks5 --proxy-auth me:pw %h %p",
+      ),
+    ).toEqual({ ...at("socks5"), username: "me", password: "pw" });
+    expect(proxyCommandProxy("connect-proxy -S me@p.lan:1080 %h %p")).toEqual({
+      ...at("socks5"),
+      username: "me",
+    });
+    expect(
+      proxyCommandProxy('"C:\\Git\\connect.exe" -H p.lan:8080 %h %p'),
+    ).toEqual(at("http", 8080));
+    expect(proxyCommandProxy("corkscrew p.lan 8080 %h %p")).toEqual(
+      at("http", 8080),
+    );
+    expect(proxyCommandProxy("nc -x [::1]:9050 %h %p")).toEqual({
+      type: "socks5",
+      host: "::1",
+      port: 9050,
+    });
+  });
+
+  it("leaves anything else alone", () => {
+    for (const command of [
+      "nc %h %p",
+      "nc -x p.lan %h %p",
+      "nc -x p.lan:99999 %h %p",
+      "nc -v -x p.lan:1080 %h %p",
+      "nc -x p.lan:1080 other 22",
+      "nc -x $PROXY:1080 %h %p",
+      "nc -x p.lan:1080 %h %p; rm x",
+      "corkscrew p.lan 8080 ~/.auth %h %p",
+      "cloudflared access ssh --hostname %h",
+      "constructor %h %p",
+    ]) {
+      expect(proxyCommandProxy(command), command).toBeNull();
+    }
+  });
+
+  it("is kept on the host instead of a warning", () => {
+    const { hosts, warnings } = parseSshConfig(
+      lines(
+        "Host web",
+        "  HostName 10.0.0.9",
+        "  ProxyCommand nc -X 5 -x p.lan:1080 %h %p",
+      ),
+    );
+    expect(hosts[0]).toMatchObject({ proxy: at("socks5"), hops: [] });
+    expect(warnings).toEqual([]);
   });
 });
 

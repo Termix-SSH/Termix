@@ -3,6 +3,7 @@ import {
   parseActiveDirectory,
 } from "./active-directory.js";
 import { tunnelSettings } from "../../../hosts/import/port-forwards.js";
+import { proxyColumns } from "../../../hosts/import/ssh-config.js";
 import { looksLikeAsbru, parseAsbru } from "./asbru.js";
 import { looksLikeCsv, parseCsvHosts } from "./csv.js";
 import { looksLikeGuacamole, parseGuacamole } from "./guacamole.js";
@@ -29,7 +30,6 @@ import {
   type Importer,
   type ParseOutput,
   type ParsedHost,
-  type ParsedProxy,
 } from "./types.js";
 
 export * from "./types.js";
@@ -111,30 +111,6 @@ function authTypeOf(host: ParsedHost): string {
   // A key that was only named: the host is set up for it and needs the file.
   if (host.keyPath) return "key";
   return host.agent ? "agent" : "none";
-}
-
-/** One SOCKS5 proxy has its own fields, the other kinds go in the chain. */
-function proxyColumns(proxy: ParsedProxy): Record<string, unknown> {
-  const { type, host, port, username, password } = proxy;
-  const login = {
-    ...(username ? { username } : {}),
-    ...(password ? { password } : {}),
-  };
-  if (type !== "socks5") {
-    return {
-      useSocks5: true,
-      socks5ProxyChain: [
-        { host, port, type: type === "http" ? "http" : 4, ...login },
-      ],
-    };
-  }
-  return {
-    useSocks5: true,
-    socks5Host: host,
-    socks5Port: port,
-    ...(username ? { socks5Username: username } : {}),
-    ...(password ? { socks5Password: password } : {}),
-  };
 }
 
 /** What the features of a host take over, by their ids. */

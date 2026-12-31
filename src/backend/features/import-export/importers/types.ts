@@ -1,4 +1,5 @@
 import type { PortForward } from "../../../hosts/import/port-forwards.js";
+import type { SshConfigProxy } from "../../../hosts/import/ssh-config.js";
 import type {
   ConnectionType,
   ImportWarning,
@@ -64,13 +65,7 @@ export interface ParsedHost {
   tunnels?: PortForward[];
 }
 
-export interface ParsedProxy {
-  type: "socks4" | "socks5" | "http";
-  host: string;
-  port: number;
-  username?: string;
-  password?: string;
-}
+export type ParsedProxy = SshConfigProxy;
 
 export interface ParseOutput {
   hosts: ParsedHost[];

@@ -59,6 +59,7 @@ export function parseSshConfigFiles(files: ImportFile[]): ParseOutput {
     };
     if (entry.implied) host.implied = true;
     if (entry.forwards) host.tunnels = entry.forwards;
+    if (entry.proxy) host.proxy = entry.proxy;
     noteLeft(warnings, entry.name, entry.unreadForwards ?? []);
     if (entry.identityFile && entry.identityFile !== "none") {
       attachKey(host, files, entry.identityFile, warnings);

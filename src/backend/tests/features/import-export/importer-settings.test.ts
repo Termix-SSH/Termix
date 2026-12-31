@@ -155,9 +155,24 @@ describe("SSH config", () => {
       "  RemoteForward 9000 localhost:3000",
       "  DynamicForward 1080",
       "  LocalForward /tmp/a.sock /tmp/b.sock",
+      "",
+      "Host behind",
+      "  HostName 10.0.0.3",
+      "  ProxyCommand nc -X 5 -x proxy.example:1080 %h %p",
     ),
     "config",
   );
+
+  it("takes a ProxyCommand that goes through a proxy", () => {
+    expect(parsed.host("behind").proxy).toEqual({
+      type: "socks5",
+      host: "proxy.example",
+      port: 1080,
+    });
+    expect(parsed.warnings).not.toContainEqual(
+      expect.objectContaining({ name: "behind" }),
+    );
+  });
 
   it("takes the port forwards and says what it could not read", () => {
     expect(parsed.host("web").tunnels).toMatchObject([

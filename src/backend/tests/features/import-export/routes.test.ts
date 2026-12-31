@@ -279,7 +279,7 @@ describe("app import", () => {
       "  ProxyCommand ssh -W %h:%p ops@bastion.example",
       "Host odd",
       "  HostName 10.0.0.2",
-      "  ProxyCommand corkscrew proxy 8080 %h %p",
+      "  ProxyCommand cloudflared access ssh --hostname %h",
     ].join("\n");
     const result = await request("POST", "/app-import", {
       files: [
@@ -300,7 +300,7 @@ describe("app import", () => {
       {
         name: "odd",
         code: "proxyCommand",
-        detail: "ProxyCommand corkscrew proxy 8080 %h %p",
+        detail: "ProxyCommand cloudflared access ssh --hostname %h",
       },
     ]);
     expect(importGraph).not.toHaveBeenCalled();

@@ -6,6 +6,7 @@ import {
 import { jumpChains } from "./jump-chains.js";
 import {
   parseSshConfig,
+  proxyColumns,
   sshConfigOptions,
   type SshConfigWarning,
 } from "./ssh-config.js";
@@ -924,6 +925,7 @@ export async function runSshConfigImport(
         connectionType: "ssh",
         enableSsh: true,
         ...sshConfigOptions(host),
+        ...(host.proxy ? proxyColumns(host.proxy) : {}),
         ...(host.forwards
           ? { pluginSettings: { tunnels: tunnelSettings(host.forwards) } }
           : {}),
