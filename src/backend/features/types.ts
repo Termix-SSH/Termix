@@ -221,7 +221,10 @@ export interface FeatureContext {
   readonly sync: {
     registerEntity(
       entity: SyncEntityRegistration,
-      options?: Pick<CoreSyncEntityOptions, "onReplace">,
+      options?: Pick<
+        CoreSyncEntityOptions,
+        "onReplace" | "matchUnsynced" | "canReference"
+      >,
     ): void;
     /** Answers /sync/v2 and /sync/link. */
     provide(provider: PluginSyncProvider): void;

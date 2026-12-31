@@ -1,5 +1,7 @@
 import crypto from "node:crypto";
 import express from "express";
+import type { PluginSyncHost } from "../../plugins/sdk/backend.js";
+import type { SyncHostExtras } from "../../sync/host.js";
 import type { FeatureContext } from "../types.js";
 import { devices, siteHosts, sites, webAccounts } from "./tables.js";
 import { createDeviceStore, type DeviceRow } from "./devices.js";
@@ -24,7 +26,7 @@ export async function activate(
   ctx: FeatureContext,
   options: ActivateOptions = {},
 ) {
-  const host = ctx.sync.host;
+  const host = ctx.sync.host as PluginSyncHost & SyncHostExtras;
   if (options.pluginWasOff) await ctx.settings.set("deviceSync", false);
   const devicesTable = ctx.db.define<DeviceRow>(devices);
   const webTable = ctx.db.define<WebAccountRow>(webAccounts);

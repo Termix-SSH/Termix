@@ -5,6 +5,7 @@
  * express server running the plugin's server routes over a server side.
  */
 
+import type { SyncHostExtras } from "../../../sync/host.js";
 import type {
   PluginSyncHost,
   SyncConflictInfo,
@@ -229,7 +230,7 @@ function middlewareFor(side: Side) {
 export function createHost(
   side: Side,
   serverSide?: () => Side,
-): PluginSyncHost {
+): PluginSyncHost & Pick<SyncHostExtras, "claimData"> {
   const remote = () => side.options.serverUrl!();
   const userKey = (userId?: string) => userId ?? side.activeUser;
   const links = {
@@ -552,5 +553,6 @@ export function createHost(
     },
   };
   void serverSide;
-  return host as PluginSyncHost;
+  return { ...host, claimData: async () => {} } as PluginSyncHost &
+    Pick<SyncHostExtras, "claimData">;
 }

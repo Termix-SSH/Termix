@@ -15,7 +15,7 @@ import {
 import { getAllSettings } from "../../plugins/settings.js";
 import { parseDefaultOverrides } from "../../../types/host-defaults.js";
 import { pluginCatalogEntries, type DefaultKeyInfo } from "./catalog.js";
-import { loadDefaultsIndex } from "./levels.js";
+import { adminLevelFor, loadDefaultsIndex } from "./levels.js";
 import { resolveKey, type HostLevels } from "./resolve.js";
 
 function personalEntries(manifests: PluginManifest[]): DefaultKeyInfo[] {
@@ -27,7 +27,7 @@ function personalEntries(manifests: PluginManifest[]): DefaultKeyInfo[] {
 async function viewerLevels(viewerId: string): Promise<HostLevels> {
   const index = await loadDefaultsIndex([viewerId]);
   return {
-    admin: index.admin,
+    admin: adminLevelFor(index, viewerId),
     user: index.users.get(viewerId) ?? new Map(),
     folders: [],
   };

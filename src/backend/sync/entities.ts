@@ -413,12 +413,13 @@ export function registerCoreSyncEntities(): void {
     serialize: (row, resolveSyncId) =>
       mapKeybindingReferences(row, async (entityType, value) => {
         const id = Number(value);
-        return Number.isInteger(id) ? resolveSyncId(entityType, id) : null;
+        // One with no row here was kept as the sync id it came with.
+        return Number.isInteger(id) ? resolveSyncId(entityType, id) : value;
       }),
     deserialize: (row, resolveId) =>
       mapKeybindingReferences(row, async (entityType, value) => {
         const id = await resolveId(entityType, value);
-        return id === null ? null : String(id);
+        return id === null ? value : String(id);
       }),
   });
 

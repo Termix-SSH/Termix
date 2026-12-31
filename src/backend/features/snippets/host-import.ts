@@ -64,7 +64,7 @@ export function hostPayloadLegacy(
 /** What hostSettingsSync needs from the repository. */
 interface SnippetSyncLookup {
   findSyncIdById: (id: number) => Promise<string | null>;
-  findIdBySyncId: (syncId: string) => Promise<number | null>;
+  findIdBySyncId: (syncId: string, userId: string) => Promise<number | null>;
 }
 
 /**
@@ -74,8 +74,10 @@ interface SnippetSyncLookup {
  */
 export function createHostSettingsSync(lookup: SnippetSyncLookup) {
   const toSyncId = async (id: number) => lookup.findSyncIdById(id);
-  const toId = async (value: unknown) =>
-    typeof value === "string" && value ? lookup.findIdBySyncId(value) : null;
+  const toId = async (value: unknown, userId: string) =>
+    typeof value === "string" && value
+      ? lookup.findIdBySyncId(value, userId)
+      : null;
 
   return {
     exportValue: async (key: string, value: unknown) => {
@@ -94,14 +96,14 @@ export function createHostSettingsSync(lookup: SnippetSyncLookup) {
       }
       return value;
     },
-    importValue: async (key: string, value: unknown) => {
-      if (key === "startupSnippetId") return await toId(value);
+    importValue: async (key: string, value: unknown, userId: string) => {
+      if (key === "startupSnippetId") return await toId(value, userId);
       if (key === "quickActions") {
         if (!Array.isArray(value)) return [];
         const out = [];
         for (const entry of value) {
           const row = (entry ?? {}) as { name?: unknown; snippetId?: unknown };
-          const id = await toId(row.snippetId);
+          const id = await toId(row.snippetId, userId);
           if (id !== null) {
             out.push({
               name: typeof row.name === "string" ? row.name : "",

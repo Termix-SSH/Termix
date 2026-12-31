@@ -16,6 +16,11 @@ const h = vi.hoisted(() => ({
   pending: new Map<number, Record<string, Record<string, unknown>>>(),
 }));
 
+vi.mock("../../database/repositories/factory.js", () => ({
+  createCurrentHostResolutionRepository: () => ({
+    findHostOwnerId: async () => "user-1",
+  }),
+}));
 vi.mock("../../hosts/host-settings-plugins.js", () => ({
   hostSettingsPlugins: () => h.manifests,
 }));

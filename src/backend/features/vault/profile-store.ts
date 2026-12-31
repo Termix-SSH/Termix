@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { desc, eq, or } from "drizzle-orm";
+import { desc, eq, inArray, or } from "drizzle-orm";
+import { storedIds } from "../../sync/account-ids.js";
 import type { FeatureContext, FeatureTable } from "../types.js";
 import type { TokenRow } from "./token-store.js";
 import type { VaultProfileConfig } from "./vault-client.js";
@@ -83,14 +84,17 @@ export function createProfileStore(
     return rows[0] ?? null;
   }
 
-  async function findBySyncId(syncId: string): Promise<ProfileRow | null> {
+  /** The user's own profile first, then one somebody shared. */
+  async function findBySyncId(
+    userId: string,
+    syncId: string,
+  ): Promise<ProfileRow | null> {
     const rows = await ctx.db
       .client()
       .select()
       .from(table)
-      .where(eq(table.syncId, syncId))
-      .limit(1);
-    return rows[0] ?? null;
+      .where(inArray(table.syncId, storedIds(userId, [syncId])));
+    return rows.find((row) => row.userId === userId) ?? rows[0] ?? null;
   }
 
   return {
@@ -129,7 +133,7 @@ export function createProfileStore(
           createdAt: now,
           updatedAt: now,
         });
-      const created = await findBySyncId(syncId);
+      const created = await findBySyncId(userId, syncId);
       if (!created) throw new Error("The new profile was not saved");
       return created;
     },

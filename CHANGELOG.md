@@ -620,6 +620,13 @@
 - Snippets others share with you reach a linked desktop, once the server and the desktop both run 27.1.0
 - A linked desktop keeps its snippets and other data when the server can't read them for a moment, and gets back what it dropped before
 - The Sync page says what did not sync and why, tries it again on its own, and one kind of data that fails no longer stops the rest
+- Every edit a sync replaces is kept on the Sync page, also when the same record is changed several times, and nothing is lost when a push is cut off half way
+- Restoring the server from a backup no longer makes linked desktops drop or overwrite what changed since
+- A linked desktop that does not have a host's login, jump host or snippet no longer clears it on the server when it edits that host
+- Making the same folder on two devices no longer leaves two folders with one name
+- Linking a desktop that already has the same host keeps its version on the Sync page when they differ
+- Unlinking with the data kept and linking the same account again no longer doubles snippets, workspaces and widgets, and saved workspaces still find their hosts
+- Two accounts on one desktop can have the same snippets, folders and layouts, and each follows its own server's host defaults
 - An action no longer waits behind status checks of hosts that don't answer
 - Recent activity is saved on MySQL
 - One alert channel that doesn't answer no longer holds up the others

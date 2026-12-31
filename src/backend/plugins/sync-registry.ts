@@ -17,7 +17,10 @@ import type {
   SyncRow,
 } from "@termix-ssh/plugin-sdk/backend";
 
-/** Extras core sets for its own entities. A plugin may set the first four. */
+/**
+ * Extras for core's own entities and those of its features. A plugin may set
+ * the first four.
+ */
 export interface CoreSyncEntityOptions {
   /** Server-to-desktop only. A desktop never pushes it. */
   readOnly?: boolean;
@@ -73,7 +76,15 @@ export interface CoreSyncEntityOptions {
   ) => Promise<boolean>;
 }
 
-interface EntityRegistration extends Omit<SyncEntityRegistration, "remove"> {
+interface EntityRegistration extends Omit<
+  SyncEntityRegistration,
+  "remove" | "deserialize"
+> {
+  deserialize?: (
+    row: SyncRow,
+    resolveId: (entityType: string, syncId: string) => Promise<number | null>,
+    userId: string,
+  ) => Promise<SyncRow>;
   /** `mode` says whether core's own records go to the trash. */
   remove?: (row: SyncRow, userId: string, mode?: DeleteMode) => Promise<void>;
 }
@@ -112,12 +123,12 @@ const PLUGIN_KEYS = [
   "erase",
 ] as const;
 
-function pluginEntity(entity: SyncEntityRegistration): SyncEntityRegistration {
+function pluginEntity(entity: EntityRegistration): EntityRegistration {
   const picked: Record<string, unknown> = {};
   for (const key of PLUGIN_KEYS) {
     if (entity[key] !== undefined) picked[key] = entity[key];
   }
-  const out = picked as unknown as SyncEntityRegistration;
+  const out = picked as unknown as SyncEntityRegistration & EntityRegistration;
   if (out.load || out.write || out.erase) {
     if (!out.load || !out.write || !out.erase) {
       throw new Error(
@@ -161,9 +172,7 @@ export function registerEntity(
 
   const registered: RegisteredSyncEntity = {
     ...(owner === CORE_OWNER ? entity : pluginEntity(entity)),
-    ...(owner === CORE_OWNER ? core : {}),
-    // A feature runs in core, so it may watch its rows being replaced.
-    ...(core.onReplace ? { onReplace: core.onReplace } : {}),
+    ...core,
     owner,
     order: entity.order ?? 100,
     userColumn: entity.userColumn ?? "userId",

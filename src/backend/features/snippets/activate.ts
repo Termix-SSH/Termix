@@ -129,16 +129,19 @@ export async function activate(ctx: FeatureContext) {
   });
   await schedules.restore();
 
-  ctx.sync.registerEntity({
-    type: "snippetFolders",
-    table: foldersTable,
-    order: 40,
-    // Two devices can make the same folder before they hear of each other.
-    afterWrite: async ({ id, userId }) => {
-      if (id === null || (await isLinked(userId))) return;
-      await repo.dropNamesakes(userId, id);
+  ctx.sync.registerEntity(
+    {
+      type: "snippetFolders",
+      table: foldersTable,
+      order: 40,
+      // Two devices can make the same folder before they hear of each other.
+      afterWrite: async ({ id, userId }) => {
+        if (id === null || (await isLinked(userId))) return;
+        await repo.dropNamesakes(userId, id);
+      },
     },
-  });
+    { matchUnsynced: ["name"] },
+  );
   ctx.sync.registerEntity(
     {
       type: "snippets",
@@ -153,6 +156,10 @@ export async function activate(ctx: FeatureContext) {
         void history.record(current, next, String(current.userId));
         return {};
       },
+      matchUnsynced: ["name", "content"],
+      // A keybinding may run a snippet somebody shares with the user.
+      canReference: async (userId, _ownerId, id) =>
+        !!(await findAccessible(userId, id)),
     },
   );
 

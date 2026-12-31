@@ -1,3 +1,4 @@
+import { wireId } from "../../sync/account-ids.js";
 import type { FeatureContext } from "../types.js";
 import { createAuthSessions } from "./auth-session.js";
 import { createCertStore } from "./cert-store.js";
@@ -79,22 +80,26 @@ export async function activate(
 
   // Same wire name as 2.8, where core synced it. Hosts point at a profile
   // through the profileId host setting, not a column, so nothing references it.
-  ctx.sync.registerEntity({
-    type: SYNC_ENTITY,
-    table: profilesDb,
-    order: 20,
-  });
+  ctx.sync.registerEntity(
+    {
+      type: SYNC_ENTITY,
+      table: profilesDb,
+      order: 20,
+    },
+    { matchUnsynced: ["name", "provider", "vaultAddr"] },
+  );
 
   // A host's profileId is a local row id; remote sync carries the profile's
   // syncId instead, which is the same on both sides.
   ctx.registry.provide("vault.hostSettingsSync", {
-    exportValue: async (key: string, value: unknown) =>
-      key === "profileId" && typeof value === "number"
-        ? ((await profiles.findById(value))?.syncId ?? null)
-        : value,
-    importValue: async (key: string, value: unknown) =>
+    exportValue: async (key: string, value: unknown) => {
+      if (key !== "profileId" || typeof value !== "number") return value;
+      const profile = await profiles.findById(value);
+      return profile?.syncId ? wireId(profile.userId, profile.syncId) : null;
+    },
+    importValue: async (key: string, value: unknown, userId: string) =>
       key === "profileId" && typeof value === "string"
-        ? ((await profiles.findBySyncId(value))?.id ?? null)
+        ? ((await profiles.findBySyncId(userId, value))?.id ?? null)
         : value,
   });
 

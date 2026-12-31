@@ -13,6 +13,7 @@ import {
   sql,
 } from "drizzle-orm";
 import { roles, userRoles, users } from "../../database/db/schema.js";
+import { storedIds, wireId } from "../../sync/account-ids.js";
 import type { FeatureDatabase, FeatureTable } from "../types.js";
 import { isNonEmptyString } from "../../utils/values.js";
 
@@ -970,21 +971,25 @@ export function createSnippetRepository(
     async findSyncIdById(snippetId: number): Promise<string | null> {
       const drizzle = db.client();
       const rows = await drizzle
-        .select({ syncId: snippets.syncId })
+        .select({ syncId: snippets.syncId, userId: snippets.userId })
         .from(snippets)
         .where(eq(snippets.id, snippetId))
         .limit(1);
-      return rows[0]?.syncId ?? null;
+      const row = rows[0];
+      return row?.syncId ? wireId(row.userId, row.syncId) : null;
     },
 
-    async findIdBySyncId(syncId: string): Promise<number | null> {
+    async findIdBySyncId(
+      syncId: string,
+      userId: string,
+    ): Promise<number | null> {
       const drizzle = db.client();
       const rows = await drizzle
-        .select({ id: snippets.id })
+        .select({ id: snippets.id, userId: snippets.userId })
         .from(snippets)
-        .where(eq(snippets.syncId, syncId))
-        .limit(1);
-      return rows[0]?.id ?? null;
+        .where(inArray(snippets.syncId, storedIds(userId, [syncId])));
+      const row = rows.find((one) => one.userId === userId) ?? rows[0];
+      return row?.id ?? null;
     },
 
     /** A user's role ids, for the sharing filters above. */

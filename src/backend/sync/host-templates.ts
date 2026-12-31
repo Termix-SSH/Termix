@@ -21,6 +21,7 @@ import type { ResolveId, ResolveSyncId } from "./wire.js";
 async function mapPluginSettings(
   setup: TemplateSetup,
   direction: keyof PluginHostSettingsSync,
+  userId: string,
 ): Promise<TemplateSetup> {
   if (!isRecord(setup.pluginSettings)) return setup;
   const pluginSettings: Record<string, unknown> = {};
@@ -34,7 +35,7 @@ async function mapPluginSettings(
     }
     const mapped: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(values)) {
-      mapped[key] = await hook(key, value);
+      mapped[key] = await hook(key, value, userId);
     }
     pluginSettings[pluginId] = mapped;
   }
@@ -52,13 +53,16 @@ export async function templateToWire(
   );
   return {
     ...row,
-    setup: JSON.stringify(await mapPluginSettings(setup, "exportValue")),
+    setup: JSON.stringify(
+      await mapPluginSettings(setup, "exportValue", String(row.userId)),
+    ),
   };
 }
 
 export async function templateFromWire(
   row: SyncRow,
   resolveId: ResolveId,
+  userId: string,
 ): Promise<SyncRow> {
   const name = templateName(row.name);
   const clean = cleanSetup(decodeSetup(row.setup));
@@ -67,7 +71,9 @@ export async function templateFromWire(
     // Only sync ids travel. A number would be some other row here.
     typeof link === "string" ? ((await resolveId(target, link)) ?? link) : null,
   );
-  const stored = encodeSetup(await mapPluginSettings(setup, "importValue"));
+  const stored = encodeSetup(
+    await mapPluginSettings(setup, "importValue", userId),
+  );
   if (!stored) throw new Error("The host template is too large");
   return { ...row, name, setup: stored };
 }

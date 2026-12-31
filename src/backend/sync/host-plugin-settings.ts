@@ -5,6 +5,7 @@
  * ctx.registry.provide("<id>.hostSettingsSync", { exportValue, importValue }).
  */
 
+import { createCurrentHostResolutionRepository } from "../database/repositories/factory.js";
 import { consume } from "../plugins/registry.js";
 import {
   declaredFields,
@@ -34,7 +35,12 @@ import { getErrorMessage } from "../utils/error-message.js";
 
 export interface PluginHostSettingsSync {
   exportValue?: (key: string, value: unknown) => unknown | Promise<unknown>;
-  importValue?: (key: string, value: unknown) => unknown | Promise<unknown>;
+  /** `userId` is whose record the value belongs to. */
+  importValue?: (
+    key: string,
+    value: unknown,
+    userId: string,
+  ) => unknown | Promise<unknown>;
 }
 
 /** Who shared hosts' copies are for, and the share level of each host. */
@@ -145,6 +151,9 @@ export async function importHostPluginSettings(
 ): Promise<void> {
   if (!carried || typeof carried !== "object") return;
   const byPlugin = carried as HostPluginSettings;
+  const ownerId =
+    await createCurrentHostResolutionRepository().findHostOwnerId(hostId);
+  if (!ownerId) return;
   for (const manifest of hostSettingsPlugins()) {
     const own = byPlugin[manifest.id];
     if (!own || typeof own !== "object") continue;
@@ -170,7 +179,7 @@ export async function importHostPluginSettings(
         continue;
       try {
         const value = hook?.importValue
-          ? await hook.importValue(field.key, own[field.key])
+          ? await hook.importValue(field.key, own[field.key], ownerId)
           : own[field.key];
         await setSetting(manifest, "host", hostId, field.key, value);
       } catch (error) {

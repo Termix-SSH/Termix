@@ -1,16 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { and, eq, isNotNull, isNull } from "drizzle-orm";
+import { accountId } from "../../sync/account-ids.js";
 import type { SyncRow } from "../../plugins/sdk/backend.js";
 import type { FeatureDatabase, FeatureTable } from "../types.js";
 import type { SnippetRecord, SnippetRepository } from "./repository.js";
 
-/**
- * A linked desktop's copies of snippets shared with the account. Two accounts
- * on one device can hold the same snippet and sync ids are unique, so a copy's
- * id also names its account.
- */
+/** A linked desktop's copies of snippets shared with the account. */
 const copyId = (userId: string, syncId: unknown) =>
-  `${String(syncId)}:${userId}`;
+  accountId(userId, String(syncId));
 
 const textOrNull = (value: unknown) =>
   typeof value === "string" && value ? value : null;

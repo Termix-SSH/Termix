@@ -36,6 +36,8 @@ import {
 } from "../database/repositories/factory.js";
 import { resolveBrandingSettings } from "../preferences/branding-settings.js";
 import { hosts, sshCredentials } from "../database/db/schema.js";
+import { changeSyncIds, claimData } from "./client/owner.js";
+import { forgetAdminDefaults } from "./host-defaults.js";
 import {
   createResolvers,
   deleteStoredRow,
@@ -43,7 +45,6 @@ import {
   listStoredRows,
   loadWireRow,
   loadWireRows,
-  regenerateSyncIds,
   writeWireRow,
   type Resolvers,
   type WireRow,
@@ -185,6 +186,8 @@ async function removeSharedCopies(userId: string): Promise<void> {
     await deleteOwnedCredential(userId, credential.id, { mode: "drop" });
   }
 
+  await forgetAdminDefaults(userId);
+
   // Features keep their own copies and know them by sync id.
   for (const record of (await listRecords(userId)).values()) {
     const entity = getEntity(record.entityType);
@@ -325,6 +328,7 @@ export interface SyncHostExtras {
   trash: SyncTrash;
   restoredTo: typeof restoredTo;
   relink: typeof relink;
+  claimData: typeof claimData;
   /** Whether the server's row takes away something this device's one says. */
   losesOurs: (
     type: string,
@@ -384,6 +388,7 @@ export function createSyncHost(): PluginSyncHost & SyncHostExtras {
 
     restoredTo,
     relink,
+    claimData,
     losesOurs: (type, ours, theirs, merging) =>
       losesOurs(entityOf(type), ours, theirs, merging),
     mergeAfterUpdate: (type, ours, theirs, record) =>
@@ -435,11 +440,7 @@ export function createSyncHost(): PluginSyncHost & SyncHostExtras {
         orderSelfReferences(entityOf(type), rows as SyncRow[]),
       counts: (userId) => counts(userId),
       wipe: (userId) => wipeSyncedData(userId),
-      regenerateSyncIds: async (userId) => {
-        for (const entity of listEntities()) {
-          if (!entity.readOnly) await regenerateSyncIds(entity, userId);
-        }
-      },
+      regenerateSyncIds: (userId) => changeSyncIds(userId),
       removeSharedCopies: (userId) => removeSharedCopies(userId),
       records: {
         list: (userId) => listRecords(userId) as never,

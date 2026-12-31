@@ -21,19 +21,22 @@ export async function start(ctx: FeatureContext): Promise<void> {
 
   registerRoutes(ctx.http.router(), ctx, repo);
 
-  ctx.sync.registerEntity({
-    type: "savedWorkspaces",
-    table,
-    order: 70,
-    permissions: { create: "use", update: "use", delete: "use" },
-    // The other side's row goes through the same reader as a request.
-    deserialize: async (row) => {
-      const name = readWorkspaceName(row.name);
-      const payload = parseWorkspacePayload(row.payload);
-      if (!name || !payload) throw new Error("Not a saved workspace");
-      return { ...row, name, payload: JSON.stringify(payload) };
+  ctx.sync.registerEntity(
+    {
+      type: "savedWorkspaces",
+      table,
+      order: 70,
+      permissions: { create: "use", update: "use", delete: "use" },
+      // The other side's row goes through the same reader as a request.
+      deserialize: async (row) => {
+        const name = readWorkspaceName(row.name);
+        const payload = parseWorkspacePayload(row.payload);
+        if (!name || !payload) throw new Error("Not a saved workspace");
+        return { ...row, name, payload: JSON.stringify(payload) };
+      },
     },
-  });
+    { matchUnsynced: ["name"] },
+  );
 
   // The account stays after a password reset wiped its data.
   ctx.events.on("user.data_wiped", async (event) => {

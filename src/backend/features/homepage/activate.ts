@@ -31,24 +31,30 @@ export async function activate(ctx: FeatureContext) {
   registerHomepageRoutes(router, repo, ctx);
   registerOutboundRoutes(router, ctx);
 
-  ctx.sync.registerEntity({
-    type: "homepageItems",
-    table: items,
-    order: 80,
-    // A tile inside a folder points at the folder's row.
-    references: [
-      {
-        field: "folderId",
-        syncField: "folderSyncId",
-        entityType: "homepageItems",
-      },
-    ],
-  });
-  ctx.sync.registerEntity({
-    type: "dashboardServiceLinks",
-    table: serviceLinks,
-    order: 70,
-  });
+  ctx.sync.registerEntity(
+    {
+      type: "homepageItems",
+      table: items,
+      order: 80,
+      // A tile inside a folder points at the folder's row.
+      references: [
+        {
+          field: "folderId",
+          syncField: "folderSyncId",
+          entityType: "homepageItems",
+        },
+      ],
+    },
+    { matchUnsynced: ["typeId", "title", "config"] },
+  );
+  ctx.sync.registerEntity(
+    {
+      type: "dashboardServiceLinks",
+      table: serviceLinks,
+      order: 70,
+    },
+    { matchUnsynced: ["label", "url"] },
+  );
 
   ctx.sync.registerEntity({
     type: "homepageLayouts",

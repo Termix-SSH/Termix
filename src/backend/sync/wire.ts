@@ -148,6 +148,7 @@ export async function deserializeReferences(
   row: SyncRow,
   resolveId: ResolveId,
   current: SyncRow | null,
+  userId: string,
 ): Promise<SyncRow> {
   const out = { ...row };
   for (const reference of entity.references ?? []) {
@@ -179,7 +180,7 @@ export async function deserializeReferences(
       out[reference.field] = null;
     }
   }
-  return entity.deserialize ? entity.deserialize(out, resolveId) : out;
+  return entity.deserialize ? entity.deserialize(out, resolveId, userId) : out;
 }
 
 /**

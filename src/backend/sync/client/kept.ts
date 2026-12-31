@@ -21,6 +21,7 @@ import {
   listEntities,
   type RegisteredSyncEntity,
 } from "../../plugins/sync-registry.js";
+import { storedIds, SYNC_ID, wireId } from "../account-ids.js";
 import { listKept, setKept } from "../records.js";
 import {
   createResolvers,
@@ -39,7 +40,6 @@ interface Kept {
   missing: string[];
 }
 
-const SYNC_ID = /[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/gi;
 const ID_BATCH = 500;
 
 /** Which of these records are on this device. */
@@ -57,10 +57,13 @@ async function present(userId: string, ids: string[]): Promise<Set<string>> {
         .where(
           and(
             eq(table[entity.userColumn], userId),
-            inArray(table.syncId, ids.slice(i, i + ID_BATCH)),
+            inArray(
+              table.syncId,
+              storedIds(userId, ids.slice(i, i + ID_BATCH)),
+            ),
           ),
         );
-      for (const row of rows) found.add(String(row.syncId));
+      for (const row of rows) found.add(wireId(userId, String(row.syncId)));
     }
   }
   return found;
@@ -125,6 +128,20 @@ export async function noteKept(
   );
 }
 
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  !!value && typeof value === "object" && !Array.isArray(value);
+
+/** `now` with what was sent wherever it still is what was stored then. */
+function putBack(now: unknown, stored: unknown, sent: unknown): unknown {
+  if (sameValue(now, stored)) return sent;
+  if (!isObject(now) || !isObject(stored) || !isObject(sent)) return now;
+  const out = { ...now };
+  for (const [key, value] of Object.entries(sent)) {
+    out[key] = putBack(now[key], stored[key], value);
+  }
+  return out;
+}
+
 async function withKept(
   entity: RegisteredSyncEntity,
   row: WireRow,
@@ -132,7 +149,7 @@ async function withKept(
 ): Promise<WireRow> {
   const wire = { ...row.wire };
   for (const [field, { sent, stored }] of Object.entries(kept.fields)) {
-    if (sameValue(wire[field], stored)) wire[field] = sent;
+    wire[field] = putBack(wire[field], stored, sent);
   }
   return { ...row, wire, hash: await hashOf(entity, wire) };
 }

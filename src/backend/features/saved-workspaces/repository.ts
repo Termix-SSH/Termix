@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, eq } from "drizzle-orm";
 import type { SortPosition } from "../../http/reorder.js";
+import { wireId } from "../../sync/account-ids.js";
 import {
   parseWorkspacePayload,
   type SavedWorkspacePayload,
@@ -28,7 +29,7 @@ const countTabs = (payload: string) =>
 
 const summary = (row: WorkspaceRow): SavedWorkspaceSummary => ({
   id: row.id,
-  syncId: row.syncId,
+  syncId: row.syncId && wireId(row.userId, row.syncId),
   name: row.name,
   tabCount: countTabs(row.payload),
   updatedAt: row.updatedAt,

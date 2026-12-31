@@ -26,7 +26,7 @@ import {
 import {
   decodeDefaultValue,
   encodeDefaultValue,
-  REMOTE_ADMIN_DEFAULTS_KEY,
+  remoteAdminDefaultsKey,
 } from "../hosts/defaults/levels.js";
 import type { PluginHostSettingsSync } from "./host-plugin-settings.js";
 import { singletonSyncId } from "./wire.js";
@@ -126,11 +126,13 @@ export async function importDefaultValue(
   namespace: string,
   key: string,
   value: unknown,
-  maps: { credential: SyncIdMapper; host: SyncIdMapper },
+  maps: { userId: string; credential: SyncIdMapper; host: SyncIdMapper },
 ): Promise<unknown> {
   if (namespace !== CORE_NAMESPACE) {
     const hook = hostSettingsHook(namespace);
-    return hook?.importValue ? hook.importValue(key, value) : value;
+    return hook?.importValue
+      ? hook.importValue(key, value, maps.userId)
+      : value;
   }
   if (key === "auth" && value && typeof value === "object") {
     const auth = value as Record<string, unknown>;
@@ -258,6 +260,7 @@ export async function writeHostDefault(
   if (!scope) return;
   const [namespace, key] = splitDefaultKey(parsed.fullKey);
   const value = await importDefaultValue(namespace, key, wire.value, {
+    userId,
     credential: localCredential(userId),
     host: localHost(userId),
   });
@@ -293,8 +296,8 @@ export async function eraseHostDefault(
  * desktop the hosts arrive already resolved, so nothing runs there.
  */
 async function afterSyncedLevelChange(userId: string): Promise<void> {
-  const { getLink } = await import("./client/link-store.js");
-  if (await getLink().catch(() => null)) return;
+  const { isLinked } = await import("./client/link-store.js");
+  if (await isLinked(userId).catch(() => false)) return;
   const { recompute } = await import("../hosts/defaults/recompute.js");
   void recompute({ userIds: [userId] }).catch(() => {});
 }
@@ -322,14 +325,21 @@ export async function loadAdminDefaults(): Promise<SyncRow[]> {
   return [{ syncId: singletonSyncId("hostDefaultsAdmin"), values }];
 }
 
+/** The desktop's own admin defaults count again. */
+export async function forgetAdminDefaults(userId: string): Promise<void> {
+  await createCurrentSettingsRepository().delete(
+    remoteAdminDefaultsKey(userId),
+  );
+}
+
 export async function writeAdminDefaults(
-  _userId: string,
+  userId: string,
   wire: SyncRow,
 ): Promise<void> {
   const values =
     wire.values && typeof wire.values === "object" ? wire.values : {};
   await createCurrentSettingsRepository().set(
-    REMOTE_ADMIN_DEFAULTS_KEY,
+    remoteAdminDefaultsKey(userId),
     JSON.stringify(values),
   );
 }

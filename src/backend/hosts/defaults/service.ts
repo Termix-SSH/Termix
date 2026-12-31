@@ -21,6 +21,7 @@ import type { DefaultKeyInfo, DefaultsCatalog } from "./catalog.js";
 import {
   decodeDefaultValue,
   encodeDefaultValue,
+  adminLevelFor,
   loadDefaultsIndex,
   levelsForHost,
 } from "./levels.js";
@@ -72,12 +73,12 @@ export async function levelsAbove(
   if (!ownerId) return empty;
   const index = await loadDefaultsIndex([ownerId]);
   if (scope.level === "user") {
-    return { ...empty, admin: index.admin };
+    return { ...empty, admin: adminLevelFor(index, ownerId) };
   }
   const parents = folderChainPaths(folderOwner?.name).slice(0, -1);
   const own = index.folders.get(ownerId);
   return {
-    admin: index.admin,
+    admin: adminLevelFor(index, ownerId),
     user: index.users.get(ownerId) ?? new Map(),
     folders: parents
       .map((path) => own?.get(path))

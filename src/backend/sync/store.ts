@@ -7,7 +7,14 @@
  */
 
 import crypto from "crypto";
-import { and, eq, getTableColumns, inArray, type SQL } from "drizzle-orm";
+import {
+  and,
+  eq,
+  getTableColumns,
+  getTableName,
+  inArray,
+  type SQL,
+} from "drizzle-orm";
 import type {
   SQLiteColumn,
   SQLiteTableWithColumns,
@@ -21,6 +28,9 @@ import { SystemCrypto } from "../crypto/system-crypto.js";
 import { syncLogger } from "../logging/logger.js";
 import { stripSecrets } from "../hosts/credential-storage.js";
 import type { DeleteMode } from "../trash/trash.js";
+import { isPerUser } from "../database/db/sync-id-index.js";
+import { isEmbeddedBackend } from "../http/embedded-host.js";
+import { accountId, storedIds, wireId } from "./account-ids.js";
 import { getRecord } from "./records.js";
 import {
   getEntity,
@@ -73,7 +83,10 @@ function locate(
 ): SQL {
   const table = tableOf(entity);
   if (entity.singleton) return eq(ownerColumn(entity), userId);
-  return and(eq(table.syncId, syncId), eq(ownerColumn(entity), userId))!;
+  return and(
+    inArray(table.syncId, storedIds(userId, [syncId])),
+    eq(ownerColumn(entity), userId),
+  )!;
 }
 
 let hashKey: Buffer | null = null;
@@ -198,7 +211,8 @@ async function findAdoptableRow(
   for (const row of rows) {
     if (!(await rowSyncs(entity, row))) continue;
     if (typeof row.syncId !== "string") return row;
-    if (!(await getRecord(userId, entity.type, row.syncId))) return row;
+    const syncId = wireId(userId, row.syncId);
+    if (!(await getRecord(userId, entity.type, syncId))) return row;
   }
   return null;
 }
@@ -217,10 +231,13 @@ export async function findStoredIds(
     .select({ id: table.id, syncId: table.syncId })
     .from(table)
     .where(
-      and(eq(ownerColumn(entity), userId), inArray(table.syncId, syncIds)),
+      and(
+        eq(ownerColumn(entity), userId),
+        inArray(table.syncId, storedIds(userId, syncIds)),
+      ),
     );
   for (const row of rows) {
-    if (typeof row.id === "number") ids[row.syncId] = row.id;
+    if (typeof row.id === "number") ids[wireId(userId, row.syncId)] = row.id;
   }
   return ids;
 }
@@ -231,7 +248,9 @@ async function ensureSyncId(
   row: SyncRow,
 ): Promise<string> {
   if (entity.singleton) return singletonSyncId(entity.type);
-  if (typeof row.syncId === "string" && row.syncId) return row.syncId;
+  if (typeof row.syncId === "string" && row.syncId) {
+    return wireId(row[entity.userColumn], row.syncId);
+  }
   const syncId = crypto.randomUUID();
   const table = tableOf(entity);
   await db().update(table).set({ syncId }).where(eq(table.id, row.id));
@@ -274,7 +293,7 @@ export function createResolvers(
         .where(eq(table.id, id))
         .limit(1);
       if (!row || !(await allowed(entityType, row.owner, id))) return null;
-      return row.syncId ?? null;
+      return row.syncId ? wireId(row.owner, row.syncId) : null;
     },
     resolveId: async (entityType, syncId) => {
       const target = getEntity(entityType);
@@ -286,7 +305,7 @@ export function createResolvers(
       const rows = await db()
         .select({ id: table.id, owner: ownerColumn(target) })
         .from(table)
-        .where(eq(table.syncId, syncId));
+        .where(inArray(table.syncId, storedIds(userId, [syncId])));
       const own = rows.find((row) => row.owner === userId);
       if (own) return own.id;
       for (const row of rows) {
@@ -317,7 +336,9 @@ function rememberSyncIds(
       .from(table)
       .where(eq(ownerColumn(target), userId));
     return new Map<number, string>(
-      rows.filter((row) => row.syncId).map((row) => [row.id, row.syncId]),
+      rows
+        .filter((row) => row.syncId)
+        .map((row) => [row.id, wireId(userId, row.syncId)]),
     );
   };
   return async (entityType, id) => {
@@ -427,6 +448,22 @@ function columnsOf(entity: RegisteredSyncEntity): Set<string> {
   return new Set(Object.keys(getTableColumns(tableOf(entity))));
 }
 
+/** The sync id to store a new row under. See account-ids.ts. */
+async function freeSyncId(
+  entity: RegisteredSyncEntity,
+  userId: string,
+  syncId: string,
+): Promise<string> {
+  const table = tableOf(entity);
+  if (!isEmbeddedBackend() || isPerUser(getTableName(table))) return syncId;
+  const [taken] = await db()
+    .select({ id: table.id })
+    .from(table)
+    .where(eq(table.syncId, syncId))
+    .limit(1);
+  return taken ? accountId(userId, syncId) : syncId;
+}
+
 interface WriteResult {
   id: number | null;
   created: boolean;
@@ -469,6 +506,7 @@ export async function writeWireRow(
     wire,
     resolvers.resolveId,
     current,
+    userId,
   );
   const columns = columnsOf(entity);
   const writable = withoutRefusedSecrets(
@@ -502,7 +540,7 @@ export async function writeWireRow(
       dataKey,
       String(target.id),
     );
-    if (adopted) encrypted.syncId = syncId;
+    if (adopted) encrypted.syncId = await freeSyncId(entity, userId, syncId);
     Object.assign(encrypted, entity.onReplace?.(target, writable));
     if (columns.has("updatedAt")) {
       encrypted.updatedAt = new Date().toISOString();
@@ -518,7 +556,9 @@ export async function writeWireRow(
       insert[field] = "";
     }
     if (columns.has("updatedAt")) insert.updatedAt = new Date().toISOString();
-    if (!entity.singleton) insert.syncId = syncId;
+    if (!entity.singleton) {
+      insert.syncId = await freeSyncId(entity, userId, syncId);
+    }
     if (Object.keys(secrets).length) {
       await insertSealed(
         createCurrentRepositoryContext(),
@@ -566,19 +606,4 @@ export async function deleteStoredRow(
       .where(locate(entity, userId, syncId));
   }
   return true;
-}
-
-/** Sets fresh syncIds on every row the user owns, so they read as new. */
-export async function regenerateSyncIds(
-  entity: RegisteredSyncEntity,
-  userId: string,
-): Promise<void> {
-  if (entity.singleton || entity.load || !entity.table) return;
-  const table = tableOf(entity);
-  for (const row of await listStoredRows(entity, userId)) {
-    await db()
-      .update(table)
-      .set({ syncId: crypto.randomUUID() })
-      .where(eq(table.id, row.id));
-  }
 }

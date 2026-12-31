@@ -104,6 +104,7 @@ describe("serializing references", () => {
       },
       toId,
       null,
+      "u1",
     );
 
     expect(back.parentId).toBe(7);
@@ -128,6 +129,7 @@ describe("serializing references", () => {
       wire,
       toId,
       null,
+      "u1",
     );
     expect(JSON.parse(back.config as string)).toEqual({
       theme: "dark",
@@ -141,6 +143,7 @@ describe("serializing references", () => {
       { parentSyncId: "sync-missing" },
       toId,
       { parentId: 5 },
+      "u1",
     );
     expect(back.parentId).toBe(5);
 
@@ -149,6 +152,7 @@ describe("serializing references", () => {
       { parentSyncId: "sync-missing" },
       toId,
       null,
+      "u1",
     );
     expect(fresh.parentId).toBeNull();
   });

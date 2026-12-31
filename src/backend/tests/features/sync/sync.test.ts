@@ -597,8 +597,7 @@ describe("desktop routes", () => {
 
     const unlinked = await (await post("unlink", { keepData: true })).json();
     expect(unlinked.linked).toBe(false);
-    expect(Object.values(desktop.names(DESKTOP_USER))).toEqual(["local row"]);
-    expect(Object.keys(desktop.names(DESKTOP_USER))[0]).toMatch(/^new-/);
+    expect(desktop.names(DESKTOP_USER)).toEqual({ mine: "local row" });
     expect(desktop.link).toBeNull();
   });
 

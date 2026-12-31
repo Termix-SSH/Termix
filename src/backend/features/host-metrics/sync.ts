@@ -25,9 +25,12 @@ export function registerLayoutSync(
       return row;
     },
   });
-  ctx.sync.registerEntity({
-    type: "hostMetricsTemplates",
-    table: tables.templates,
-    order: 70,
-  });
+  ctx.sync.registerEntity(
+    {
+      type: "hostMetricsTemplates",
+      table: tables.templates,
+      order: 70,
+    },
+    { matchUnsynced: ["name"] },
+  );
 }

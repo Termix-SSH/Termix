@@ -36,9 +36,9 @@ describe("syncIdIndexStatements", () => {
     expect(() => insert("someone-else", "host-1")).toThrow(/UNIQUE/);
   });
 
-  it("keeps folders unique on the desktop too", () => {
-    const { insert } = table(true, "ssh_folders");
-    insert("owner", "folder-1");
-    expect(() => insert("recipient", "folder-1")).toThrow(/UNIQUE/);
+  it("keeps every other table unique on the desktop too", () => {
+    const { insert } = table(true, "host_templates");
+    insert("owner", "template-1");
+    expect(() => insert("recipient", "template-1")).toThrow(/UNIQUE/);
   });
 });

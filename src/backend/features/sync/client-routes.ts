@@ -10,6 +10,7 @@ import type {
   SyncLinkPatch,
   SyncRow,
 } from "../../plugins/sdk/backend.js";
+import type { SyncHostExtras } from "../../sync/host.js";
 import { SYNC_PROTOCOL_VERSION } from "./protocol.js";
 import type { EngineManager } from "./engines.js";
 import {
@@ -22,7 +23,7 @@ import {
 import { getErrorMessage } from "../../utils/error-message.js";
 
 export function createClientRouter(
-  host: PluginSyncHost,
+  host: PluginSyncHost & Pick<SyncHostExtras, "claimData">,
   manager: EngineManager,
   deviceId: () => Promise<string | null>,
   log: {
@@ -203,11 +204,13 @@ export function createClientRouter(
         if (previous) {
           await host.replica.removeSharedCopies(previous.userId);
           await host.replica.records.deleteForUser(previous.userId);
+          await host.claimData(userId, previous.remoteUserId);
         }
         if (mode === "replace") {
           await host.replica.wipe(userId);
         }
         await host.replica.records.deleteForUser(userId);
+        await host.claimData(userId, linked.user.id);
 
         const link = await host.links.create({
           userId,
@@ -316,12 +319,9 @@ export function createClientRouter(
 
       await manager.stop(userId);
       await host.replica.removeSharedCopies(userId);
-      if (keepData) {
-        // New syncIds so this data reads as new if it is ever linked again.
-        await host.replica.regenerateSyncIds(userId);
-      } else {
-        await host.replica.wipe(userId);
-      }
+      // Data that stays is the same data when this account is linked again.
+      if (keepData) await host.claimData(userId, link.remoteUserId);
+      else await host.replica.wipe(userId);
       await host.replica.records.deleteForUser(userId);
       await host.links.remove(userId);
       if ((await host.accounts.activeId()) === userId) {

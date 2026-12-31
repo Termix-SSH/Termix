@@ -91,6 +91,8 @@ export interface Sides {
   /** What the server says it runs. */
   version: string;
   addDesktop: (name: string, options?: { empty?: boolean }) => Promise<Desktop>;
+  /** A second local account on a desktop, linked to the same server login. */
+  addAccount: (desktop: Desktop, userId: string) => Promise<Desktop>;
   /** Puts an older copy of the server's database back. */
   restoreServer: (copy: Buffer) => void;
   close: () => void;
@@ -332,6 +334,10 @@ export async function openSides(seed: number): Promise<Sides> {
       }
       if (empty) side.exec(`DELETE FROM "${String(table)}"`);
     }
+    return linkSide(side, TEST_USER);
+  }
+
+  async function linkSide(side: Side, userId: string): Promise<Desktop> {
     const network: Network = {
       lost: 0,
       answerLost: 0,
@@ -373,7 +379,7 @@ export async function openSides(seed: number): Promise<Sides> {
     } as unknown as Host;
     await side.run(async () => {
       await real.links.create({
-        userId: TEST_USER,
+        userId,
         serverUrl: "http://server",
         sessionToken: "token",
       });
@@ -382,8 +388,8 @@ export async function openSides(seed: number): Promise<Sides> {
       const engine = new modules.engine.SyncEngine(
         linkedHost,
         {
-          get: () => linkedHost.links.get(TEST_USER),
-          update: (patch) => linkedHost.links.update(patch, TEST_USER),
+          get: () => linkedHost.links.get(userId),
+          update: (patch) => linkedHost.links.update(patch, userId),
         },
         { warn: () => {} },
         async () => {},
@@ -396,7 +402,7 @@ export async function openSides(seed: number): Promise<Sides> {
       engine: makeEngine(),
       network,
       host: linkedHost,
-      link: () => side.run(() => linkedHost.links.get(TEST_USER)),
+      link: () => side.run(() => linkedHost.links.get(userId)),
       sync: (full = false) => side.run(() => desktop.engine.syncNow({ full })),
       restart: () => {
         desktop.engine = makeEngine();
@@ -413,6 +419,7 @@ export async function openSides(seed: number): Promise<Sides> {
     modules,
     version: "27.1.0",
     addDesktop,
+    addAccount: (desktop, userId) => linkSide({ ...desktop }, userId),
     restoreServer: (copy) => {
       server.sqlite.close();
       Object.assign(server, open(copy));
@@ -420,7 +427,9 @@ export async function openSides(seed: number): Promise<Sides> {
       modules.records.resetSeq();
     },
     close: () => {
-      for (const side of [server, ...sides.desktops]) side.sqlite.close();
+      for (const side of [server, ...sides.desktops]) {
+        if (side.sqlite.open) side.sqlite.close();
+      }
       vi.doUnmock("../../../database/db/connection.js");
       vi.useRealTimers();
       vi.unstubAllEnvs();
@@ -435,16 +444,17 @@ export async function openSides(seed: number): Promise<Sides> {
 export async function wireOf(
   sides: Sides,
   side: Side,
+  userId = TEST_USER,
 ): Promise<Map<string, Map<string, SyncRow>>> {
   const { registry, store } = sides.modules;
   return side.run(async () => {
     const out = new Map<string, Map<string, SyncRow>>();
-    const resolvers = store.createResolvers(TEST_USER);
+    const resolvers = store.createResolvers(userId);
     for (const entity of registry.listEntities()) {
       if (entity.readOnly) continue;
       const { rows, failed } = await store.loadWireRows(
         entity,
-        TEST_USER,
+        userId,
         resolvers,
       );
       if (failed.size > 0) {

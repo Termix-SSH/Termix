@@ -7,6 +7,7 @@ import {
   createCurrentHostDefaultsRepository,
   createCurrentSettingsRepository,
 } from "../../database/repositories/factory.js";
+import { isEmbeddedBackend } from "../../http/embedded-host.js";
 import type { HostDefaultsRecord } from "../../database/repositories/host-defaults-repository.js";
 import { joinDefaultKey } from "../../../types/host-defaults.js";
 import {
@@ -18,13 +19,17 @@ import {
 
 /**
  * On a desktop linked to a server, the server's admin defaults arrive over
- * sync and are kept here. They stand in for the desktop's own admin level so
- * both sides resolve a host the same way.
+ * sync and are kept here, for each linked account. They stand in for the
+ * desktop's own admin level so both sides resolve a host the same way.
  */
-export const REMOTE_ADMIN_DEFAULTS_KEY = "host_defaults_remote_admin";
+const REMOTE_ADMIN_DEFAULTS_KEY = "host_defaults_remote_admin";
+export const remoteAdminDefaultsKey = (userId: string) =>
+  `${REMOTE_ADMIN_DEFAULTS_KEY}:${userId}`;
 
 export interface DefaultsIndex {
   admin: LevelMap;
+  /** userId -> the admin level of the server that account is linked to. */
+  remoteAdmin: Map<string, LevelMap>;
   users: Map<string, LevelMap>;
   /** userId -> folder path -> the folder's level. */
   folders: Map<string, Map<string, FolderLevel>>;
@@ -43,11 +48,16 @@ export function encodeDefaultValue(value: unknown): string {
   return JSON.stringify(value ?? null);
 }
 
-async function remoteAdminLevel(): Promise<LevelMap | null> {
+async function remoteAdminLevel(userId: string): Promise<LevelMap | null> {
   try {
-    const raw = await createCurrentSettingsRepository().get(
-      REMOTE_ADMIN_DEFAULTS_KEY,
-    );
+    const { isLinked } = await import("../../sync/client/link-store.js");
+    const settings = createCurrentSettingsRepository();
+    const raw =
+      (await settings.get(remoteAdminDefaultsKey(userId))) ??
+      // Before 27.1 one was kept for every account.
+      ((await isLinked(userId))
+        ? await settings.get(REMOTE_ADMIN_DEFAULTS_KEY)
+        : null);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
@@ -65,6 +75,7 @@ function buildIndex(
 ): DefaultsIndex {
   const index: DefaultsIndex = {
     admin: new Map(),
+    remoteAdmin: new Map(),
     users: new Map(),
     folders: new Map(),
   };
@@ -110,14 +121,22 @@ export async function loadDefaultsIndex(
   userIds: string[],
 ): Promise<DefaultsIndex> {
   const repository = createCurrentHostDefaultsRepository();
-  const [rows, folders, remoteAdmin] = await Promise.all([
+  const [rows, folders] = await Promise.all([
     repository.listForUsers(userIds),
     repository.listFolders(userIds),
-    remoteAdminLevel(),
   ]);
   const index = buildIndex(rows, folders);
-  if (remoteAdmin) index.admin = remoteAdmin;
+  if (!isEmbeddedBackend()) return index;
+  for (const userId of userIds) {
+    const level = await remoteAdminLevel(userId);
+    if (level) index.remoteAdmin.set(userId, level);
+  }
   return index;
+}
+
+/** The admin level that counts for a user's hosts. */
+export function adminLevelFor(index: DefaultsIndex, userId: string): LevelMap {
+  return index.remoteAdmin.get(userId) ?? index.admin;
 }
 
 export function levelsForHost(
@@ -132,7 +151,7 @@ export function levelsForHost(
     if (folder) folders.push(folder);
   }
   return {
-    admin: index.admin,
+    admin: adminLevelFor(index, userId),
     user: index.users.get(userId) ?? new Map(),
     folders,
   };
