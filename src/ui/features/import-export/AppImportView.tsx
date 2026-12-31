@@ -10,7 +10,6 @@ import { Input } from "@/components/input";
 import { LoadingState } from "@/components/loading-state";
 import { SectionCard } from "@/components/section-card";
 import { SelectField, SwitchRow, TextField } from "@/components/form-fields";
-import { getErrorMessage } from "@/lib/error-message";
 import {
   APP_FORMATS,
   type AppFormat,
@@ -22,6 +21,7 @@ import {
   readImportFiles,
   type AppImportResult,
   type Preview,
+  importErrorMessage,
 } from "./app-import";
 import {
   ImportErrorsCard,
@@ -209,7 +209,7 @@ export function AppImportView({
       setPreview(data);
     } catch (error) {
       if (request !== asked.current) return;
-      toast.error(getErrorMessage(error, t("appImport.readFailed")));
+      toast.error(importErrorMessage(t, error, t("appImport.readFailed")));
       // Keeps the field up so a wrong password can be typed again.
       if (pass) setNeedsPassword(true);
     } finally {
@@ -257,7 +257,7 @@ export function AppImportView({
       const left = [data.errors, data.warnings, data.notImported];
       if (!left.some((list) => list?.length)) onClose();
     } catch (error) {
-      toast.error(getErrorMessage(error, t("hosts.importHostsFailed")));
+      toast.error(importErrorMessage(t, error, t("hosts.importHostsFailed")));
     } finally {
       setImporting(false);
     }

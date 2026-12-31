@@ -8692,6 +8692,8 @@
       },
       "appImport": {
         "menuItem": "Import from SSH config or another app...",
+        "tooMany": "That is more than {{max}} hosts, the most one import takes. Split the file and import the parts.",
+        "unknownFormat": "Termix does not know this file. Check that it is the whole export file, or pick the app it came from.",
         "paletteTitle": "Import hosts from another app",
         "title": "Import from another app",
         "source": "Source",

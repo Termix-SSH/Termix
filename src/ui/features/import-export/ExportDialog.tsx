@@ -2,7 +2,7 @@ import { asLocalJob } from "@/jobs";
 import { InlineView } from "@/components/surface/surface-scope";
 import { SearchBox } from "@/components/search-box";
 import { FormFooter, FormRow } from "@/components/form-row";
-import { getErrorMessage } from "@/lib/error-message";
+import { apiErrorMessage } from "@/lib/error-message";
 import { usePluginStore } from "@/registry/plugin-store";
 import { ButtonGroup } from "@/components/button";
 import { SectionCard, SectionColumns } from "@/components/section-card";
@@ -145,7 +145,7 @@ export function ExportDialog({
       .catch((err: unknown) => {
         if (cancelled) return;
         setRaw(null);
-        const message = getErrorMessage(err, "");
+        const message = apiErrorMessage(err, "");
         toast.error(message || t("hosts.export.fetchFailed"));
       })
       .finally(() => {
@@ -184,7 +184,7 @@ export function ExportDialog({
       })
       .catch((err: unknown) => {
         if (cancelled) return;
-        const message = getErrorMessage(err, "");
+        const message = apiErrorMessage(err, "");
         toast.error(message || t("hosts.export.fetchFailed"));
       })
       .finally(() => {
@@ -268,7 +268,7 @@ export function ExportDialog({
           }),
         ));
       } catch (error) {
-        toast.error(getErrorMessage(error, t("hosts.export.fetchFailed")));
+        toast.error(apiErrorMessage(error, t("hosts.export.fetchFailed")));
         return;
       } finally {
         setExporting(false);

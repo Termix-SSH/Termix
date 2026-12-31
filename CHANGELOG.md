@@ -453,7 +453,7 @@
 - The permission list of a plugin says that it answers web requests under Termix's address, not that it opens a port on the server
 - Exporting hosts to a file keeps the RDP, VNC and Telnet logins, the domain, the SSH port, the SSH switch, the parent host and port knocking
 - A data export keeps folder colors, preferences, host sources, trusted host keys, pinned logins and saved feature secrets, and links them up again on the new server
-- Importing a Termix JSON file takes up to 2000 hosts instead of stopping at 100, so a big export can be read back in one go
+- Importing a Termix JSON file takes up to 10,000 hosts instead of stopping at 100, so a big export can be read back in one go. Import from another app takes as many
 - Importing a Termix export or restoring a hosts backup on another server no longer links a host to a different saved login that happens to have the same number. A full export names its logins and keeps their passwords for RDP, VNC and Telnet
 - Settings kept on this device, like a rearranged host overview, are no longer lost on reload
 - Sorting the host list also sorts the hosts nested under another host

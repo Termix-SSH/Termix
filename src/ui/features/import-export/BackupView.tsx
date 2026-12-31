@@ -8,7 +8,7 @@ import { ErrorLine, FormFooter } from "@/components/form-row";
 import { InlineView } from "@/components/surface/surface-scope";
 import { LoadingState } from "@/components/loading-state";
 import { pathStyleFor } from "@/lib/backup-fields";
-import { getErrorMessage } from "@/lib/error-message";
+import { apiErrorMessage } from "@/lib/error-message";
 import { BackupFiles } from "./backup-files";
 import {
   formOf,
@@ -47,7 +47,7 @@ export function BackupView({
       );
     } catch (e) {
       setFiles([]);
-      toast.error(getErrorMessage(e, t("backup.listFailed")));
+      toast.error(apiErrorMessage(e, t("backup.listFailed")));
     }
   }, [api, t]);
 
@@ -68,7 +68,7 @@ export function BackupView({
     setFailed(false);
     void load().catch((e) => {
       setFailed(true);
-      toast.error(getErrorMessage(e, t("backup.loadFailed")));
+      toast.error(apiErrorMessage(e, t("backup.loadFailed")));
     });
   }, [load, t]);
 
@@ -101,7 +101,7 @@ export function BackupView({
       toast.success(t("backup.saved"));
       await load();
     } catch (e) {
-      toast.error(getErrorMessage(e, t("backup.saveFailed")));
+      toast.error(apiErrorMessage(e, t("backup.saveFailed")));
     } finally {
       setSaving(false);
     }

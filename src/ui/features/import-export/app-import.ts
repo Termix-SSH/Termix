@@ -1,8 +1,10 @@
-import type {
-  AppFormat,
-  ConnectionType,
-  ImportWarning,
-  SkippedEntry,
+import { apiErrorMessage } from "@/lib/error-message";
+import {
+  MAX_IMPORT_HOSTS,
+  type AppFormat,
+  type ConnectionType,
+  type ImportWarning,
+  type SkippedEntry,
 } from "../../../types/app-import.js";
 
 export interface PreviewHost {
@@ -37,6 +39,21 @@ export interface AppImportResult {
   errors: string[];
   notImported?: SkippedEntry[];
   warnings?: ImportWarning[];
+}
+
+/** Why the server would not read or import a file, in the user's words. */
+export function importErrorMessage(
+  t: (key: string, values?: Record<string, unknown>) => string,
+  error: unknown,
+  fallback: string,
+): string {
+  const code = (error as { response?: { data?: { code?: unknown } } })?.response
+    ?.data?.code;
+  if (code === "tooMany") {
+    return t("appImport.tooMany", { max: MAX_IMPORT_HOSTS });
+  }
+  if (code === "unknownFormat") return t("appImport.unknownFormat");
+  return apiErrorMessage(error, fallback);
 }
 
 /**

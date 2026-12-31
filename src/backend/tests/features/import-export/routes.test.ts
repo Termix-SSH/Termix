@@ -37,7 +37,7 @@ async function start(permissions: string[] = ["import-export.use"]) {
   await activate(await featureContextOf(mock));
 
   const app = express();
-  app.use(express.json());
+  app.use(express.json({ limit: "32mb" }));
   app.use((_req, _res, next) => {
     mock.setActor("user-1");
     next();
@@ -91,26 +91,26 @@ describe("bulk import", () => {
     expect(result.status).toBe(400);
   });
 
-  it("takes a whole export at once, up to 2000 hosts", async () => {
+  it("takes a whole export at once, up to 10000 hosts", async () => {
     const spy = vi.spyOn(mock.ctx.hosts, "importAll").mockResolvedValue({
-      success: 2000,
+      success: 10_000,
       updated: 0,
       skipped: 0,
       failed: 0,
       errors: [],
       createdHostIds: [],
     });
-    const hosts = Array.from({ length: 2000 }, () => ({ ip: "10.0.0.1" }));
+    const hosts = Array.from({ length: 10_000 }, () => ({ ip: "10.0.0.1" }));
     const result = await request("POST", "/bulk-import", { hosts });
     expect(result.status).toBe(200);
-    expect(spy.mock.calls[0][0]).toHaveLength(2000);
+    expect(spy.mock.calls[0][0]).toHaveLength(10_000);
   });
 
-  it("refuses more than 2000 hosts", async () => {
-    const hosts = Array.from({ length: 2001 }, () => ({ ip: "10.0.0.1" }));
+  it("refuses more than 10000 hosts", async () => {
+    const hosts = Array.from({ length: 10_001 }, () => ({ ip: "10.0.0.1" }));
     const result = await request("POST", "/bulk-import", { hosts });
     expect(result.status).toBe(400);
-    expect(result.body.error).toMatch(/2000/);
+    expect(result.body.error).toMatch(/10000/);
   });
 
   it("passes credential placeholders through", async () => {

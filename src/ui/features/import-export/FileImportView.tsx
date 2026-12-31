@@ -7,11 +7,10 @@ import { Button } from "@/components/button";
 import { InlineView } from "@/components/surface/surface-scope";
 import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
 import { FormRow } from "@/components/form-row";
-import { getErrorMessage } from "@/lib/error-message";
+import { MAX_IMPORT_HOSTS } from "../../../types/app-import.js";
+import { apiErrorMessage } from "@/lib/error-message";
 import { importSummary } from "./app-import";
 import { SAMPLE_HOSTS, downloadJson } from "./sample";
-
-const MAX_IMPORT_HOSTS = 2000;
 
 const SHOWN_ERRORS = 3;
 
@@ -106,7 +105,7 @@ export function FileImportView({
     try {
       await importJson(await file.text());
     } catch (error) {
-      toast.error(getErrorMessage(error, t("hosts.importHostsFailed")));
+      toast.error(apiErrorMessage(error, t("hosts.importHostsFailed")));
     } finally {
       setBusy(false);
     }

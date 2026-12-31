@@ -3,6 +3,7 @@ import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import {
   decodeFileBytes,
+  importErrorMessage,
   ImportTooLargeError,
   importSummary,
   readImportFiles,
@@ -119,5 +120,31 @@ describe("importSummary", () => {
     expect(importSummary(t, { success: 0, updated: 3, failed: 1 })).toBe(
       "0 imported, 3 updated, 1 failed",
     );
+  });
+});
+
+describe("importErrorMessage", () => {
+  const t = (key: string, values?: Record<string, unknown>) =>
+    values ? `${key}:${JSON.stringify(values)}` : key;
+  const answer = (data: Record<string, unknown>) =>
+    Object.assign(new Error("Request failed with status code 400"), {
+      response: { data },
+    });
+
+  it("says what is wrong instead of the status code", () => {
+    expect(importErrorMessage(t, answer({ code: "unknownFormat" }), "f")).toBe(
+      "appImport.unknownFormat",
+    );
+    expect(importErrorMessage(t, answer({ code: "tooMany" }), "f")).toBe(
+      'appImport.tooMany:{"max":10000}',
+    );
+    expect(
+      importErrorMessage(
+        t,
+        answer({ code: "wrongPassword", error: "The vault is wrong" }),
+        "f",
+      ),
+    ).toBe("The vault is wrong");
+    expect(importErrorMessage(t, new Error("Network Error"), "f")).toBe("f");
   });
 });

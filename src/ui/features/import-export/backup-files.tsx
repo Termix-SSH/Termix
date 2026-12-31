@@ -9,7 +9,7 @@ import { LoadingState } from "@/components/loading-state";
 import { SwitchRow } from "@/components/form-fields";
 import { SectionCard } from "@/components/section-card";
 import { asLocalJob } from "@/jobs";
-import { getErrorMessage } from "@/lib/error-message";
+import { apiErrorMessage } from "@/lib/error-message";
 import { when, type BackupFile } from "./backup-form";
 
 /** Backs up now, lists what is in the bucket and restores from it. */
@@ -39,7 +39,7 @@ export function BackupFiles({
       const { data } = await api.post<{ hosts: number }>("/backup/run");
       toast.success(t("backup.done", { count: data.hosts }));
     } catch (e) {
-      toast.error(getErrorMessage(e, t("backup.runFailed")));
+      toast.error(apiErrorMessage(e, t("backup.runFailed")));
     } finally {
       // A failed run is saved too, so the status is read again either way.
       await onRan().catch(() => {});
@@ -80,7 +80,7 @@ export function BackupFiles({
       );
       onRestored();
     } catch (e) {
-      toast.error(getErrorMessage(e, t("backup.restoreFailed")));
+      toast.error(apiErrorMessage(e, t("backup.restoreFailed")));
     }
   }
 

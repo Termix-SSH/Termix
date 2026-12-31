@@ -9,8 +9,8 @@ import { jumpChains } from "../../hosts/import/jump-chains.js";
 import { renderSshConfig } from "../../hosts/import/ssh-config-export.js";
 import type { ImportFile } from "./importers/types.js";
 import { getErrorMessage } from "../../utils/error-message.js";
+import { MAX_IMPORT_HOSTS } from "../../../types/app-import.js";
 
-const MAX_HOSTS = 2000;
 // Remmina and SecureCRT keep one file for each host.
 const MAX_APP_FILES = 2500;
 const MAX_APP_FILE_CHARS = 10 * 1024 * 1024;
@@ -55,7 +55,7 @@ export function registerRoutes(router: Router, ctx: FeatureContext): void {
    * /plugin-api/import-export/bulk-import:
    *   post:
    *     summary: Import hosts from Termix JSON rows
-   *     description: Imports up to 2000 hosts for the signed-in user. The user needs the host create and edit permissions.
+   *     description: Imports up to 10000 hosts for the signed-in user. The user needs the host create and edit permissions.
    *     tags:
    *       - Import and Export
    *     requestBody:
@@ -94,9 +94,9 @@ export function registerRoutes(router: Router, ctx: FeatureContext): void {
         .status(400)
         .json({ error: "Hosts array is required and must not be empty" });
     }
-    if (hosts.length > MAX_HOSTS) {
+    if (hosts.length > MAX_IMPORT_HOSTS) {
       return res.status(400).json({
-        error: `Maximum ${MAX_HOSTS} hosts allowed per import`,
+        error: `Maximum ${MAX_IMPORT_HOSTS} hosts allowed per import`,
       });
     }
     try {
@@ -160,7 +160,7 @@ export function registerRoutes(router: Router, ctx: FeatureContext): void {
    * /plugin-api/import-export/app-import:
    *   post:
    *     summary: Import hosts from another app
-   *     description: Reads hosts from an OpenSSH config, Termius or another CSV, MobaXterm, PuTTY, SecureCRT, mRemoteNG, Royal TS, Remmina, Tabby, Asbru, .rdp files, Apache Guacamole, Nexterm, XPipe or an Active Directory computer list. With preview set it only returns what it found. Otherwise the hosts are imported with the same rules as bulk-import, up to 2000 at once, and jump hosts are matched to existing hosts or added. Nothing in a file is run. The user needs the host create and edit permissions.
+   *     description: Reads hosts from an OpenSSH config, Termius or another CSV, MobaXterm, PuTTY, SecureCRT, mRemoteNG, Royal TS, Remmina, Tabby, Asbru, .rdp files, Apache Guacamole, Nexterm, XPipe or an Active Directory computer list. With preview set it only returns what it found. Otherwise the hosts are imported with the same rules as bulk-import, up to 10000 at once, and jump hosts are matched to existing hosts or added. Nothing in a file is run. The user needs the host create and edit permissions.
    *     tags:
    *       - Import and Export
    *     requestBody:
@@ -248,9 +248,9 @@ export function registerRoutes(router: Router, ctx: FeatureContext): void {
       }
       return fail(ctx, res, error);
     }
-    if (parsed.hosts.length > MAX_HOSTS) {
+    if (parsed.hosts.length > MAX_IMPORT_HOSTS) {
       return res.status(400).json({
-        error: `Maximum ${MAX_HOSTS} hosts allowed per import`,
+        error: `Maximum ${MAX_IMPORT_HOSTS} hosts allowed per import`,
         code: "tooMany",
       });
     }

@@ -74,17 +74,17 @@ describe("FileImportView", () => {
     ).toEqual([false, true]);
   });
 
-  it("sends a whole export in one go and stops past 2000 hosts", async () => {
+  it("sends a whole export in one go and stops past 10000 hosts", async () => {
     const { api, pick } = setup({ success: 500, updated: 0, failed: 0 });
     pick(Array.from({ length: 500 }, () => host));
     await waitFor(() => expect(api.post).toHaveBeenCalledTimes(1));
     expect(
       (api.post.mock.calls[0] as unknown[])[1] as { hosts: unknown[] },
     ).toMatchObject({ hosts: { length: 500 } });
-    pick(Array.from({ length: 2001 }, () => host));
+    pick(Array.from({ length: 10_001 }, () => host));
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith(
-        'hosts.importTooMany:{"max":2000}',
+        'hosts.importTooMany:{"max":10000}',
       ),
     );
     expect(api.post).toHaveBeenCalledTimes(1);

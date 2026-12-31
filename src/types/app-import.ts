@@ -1,4 +1,8 @@
 /** Hosts from other apps, for the server and the UI. */
+
+/** The most hosts one import takes. */
+export const MAX_IMPORT_HOSTS = 10_000;
+
 export const APP_FORMATS = [
   "termius",
   "mobaxterm",
