@@ -121,7 +121,12 @@ class SystemCrypto {
       await this.loadSecret("ENCRYPTION_KEY"),
     );
     const previous = await this.getPreviousKeys("ENCRYPTION_KEY");
-    if (previous.some((old) => old.equals(key))) {
+    // In .env it means a rotation was cut off before it wrote the new key, so
+    // everything still opens with this one.
+    if (
+      previous.some((old) => old.equals(key)) &&
+      (await this.isExternalSecret("ENCRYPTION_KEY"))
+    ) {
       throw new Error(
         "ENCRYPTION_KEY is one of the keys in ENCRYPTION_KEY_PREVIOUS. An environment variable may still hold the old key after a rotation: set it to the new key or remove it",
       );

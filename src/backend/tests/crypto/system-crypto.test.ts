@@ -190,6 +190,22 @@ describe("rotation", () => {
     expect(envFile()).toMatch(/^ENCRYPTION_KEY_PREVIOUS=$/m);
   });
 
+  it("starts after a rotation that was cut off before the new key", async () => {
+    const key = await crypto.getEncryptionKey();
+    fs.appendFileSync(
+      path.join(dir, ".env"),
+      `ENCRYPTION_KEY_PREVIOUS=${key.toString("hex")}\n`,
+    );
+    delete process.env.ENCRYPTION_KEY;
+    crypto.resetForTests();
+    expect((await crypto.getEncryptionKey()).equals(key)).toBe(true);
+    // The next pass drops the leftover, and a new rotation works.
+    const next = await crypto.rotateEncryptionKey();
+    expect(next.equals(key)).toBe(false);
+    crypto.resetForTests();
+    expect((await crypto.getEncryptionKey()).equals(next)).toBe(true);
+  });
+
   it("refuses to rotate secrets that are set outside .env", async () => {
     process.env.JWT_SECRET = "x".repeat(64);
     await expect(crypto.rotateJWTSecret()).rejects.toBeInstanceOf(
