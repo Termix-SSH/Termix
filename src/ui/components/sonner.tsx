@@ -61,7 +61,8 @@ const Toaster = ({ position, ...props }: ToasterProps) => {
           closeButton: "text-fg-dim hover:text-fg",
           // Sonner only gives the icon slot a size and position in styled mode;
           // without it the loading spinner sits in the toast corner.
-          icon: "relative flex size-4 shrink-0 items-center justify-center",
+          // Sonner paints the spinner's bars its own gray, outside any layer.
+          icon: "relative flex size-4 shrink-0 items-center justify-center [&_.sonner-loading-bar]:bg-fg-dim!",
           success: "[&_[data-icon]]:text-ok",
           info: "[&_[data-icon]]:text-link",
           warning: "[&_[data-icon]]:text-warn",

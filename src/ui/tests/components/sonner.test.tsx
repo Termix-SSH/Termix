@@ -47,6 +47,8 @@ describe("Toaster", () => {
     expect(icon.querySelector(".sonner-loading-wrapper")).not.toBeNull();
     expect(icon.classList.contains("relative")).toBe(true);
     expect(icon.classList.contains("size-4")).toBe(true);
+    // Sonner's own gray is not a theme color.
+    expect(icon.className).toContain("[&_.sonner-loading-bar]:bg-fg-dim!");
     expect(row.classList.contains("items-center")).toBe(true);
   });
 });
