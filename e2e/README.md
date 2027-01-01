@@ -2,7 +2,7 @@
 
 Playwright tests that use Termix like a person does, against a real server and a
 real SSH host. They cover signing in (password and authenticator app), hosts,
-terminal, files, remote desktop, tunnels, web page tabs, Docker, a full backup and
+terminal, sessions, files, remote desktop, tunnels, web page tabs, Docker, a full backup and
 restore, and what an admin, a normal user and a view only user can do.
 
 They are not part of `npm run test`. The tests of the API alone are in `api/` and
