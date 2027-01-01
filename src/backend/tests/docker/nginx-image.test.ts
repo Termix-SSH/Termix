@@ -24,6 +24,33 @@ describe.each(["docker/nginx.conf", "docker/nginx-https.conf"])(
   },
 );
 
+describe("plain HTTP once Termix has a certificate", () => {
+  const conf = read("docker/nginx-https.conf");
+  const rule = /"~(\^[^\n]+)" 1;/.exec(conf)?.[1] ?? "(?!)";
+  /** https, X-Forwarded-Proto and the path, the way the map joins them. */
+  const goesToHttps = (https: string, proto: string, uri: string) =>
+    new RegExp(rule).test(`${https}|${proto}|${uri}`);
+
+  it("goes to the HTTPS port, and not for good", () => {
+    expect(goesToHttps("", "", "/")).toBe(true);
+    expect(goesToHttps("", "http", "/users/login")).toBe(true);
+    expect(conf).toContain("return 302 https://$host:${SSL_PORT}");
+    expect(conf).not.toContain("return 301");
+  });
+
+  it("is served to a proxy that already did the HTTPS", () => {
+    expect(goesToHttps("", "https", "/")).toBe(false);
+    expect(goesToHttps("", "https, http", "/")).toBe(false);
+  });
+
+  it("leaves HTTPS, certificate checks and health checks alone", () => {
+    expect(goesToHttps("on", "", "/")).toBe(false);
+    expect(goesToHttps("", "", "/.well-known/acme-challenge/abc")).toBe(false);
+    expect(goesToHttps("", "", "/health/ready")).toBe(false);
+    expect(goesToHttps("", "", "/healthy")).toBe(true);
+  });
+});
+
 describe("the image's nginx extras", () => {
   it("loads brotli, serves .br files and turns on HTTP/2", () => {
     expect(read("docker/nginx-image/image-modules.conf")).toContain(

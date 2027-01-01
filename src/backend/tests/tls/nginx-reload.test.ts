@@ -96,6 +96,14 @@ describe("reloadNginxWithSSL", () => {
     expect(written.match(/listen 8443/g)).toHaveLength(1);
   });
 
+  it("keeps listening on IPv6", async () => {
+    fs.writeFileSync(conf, "listen [::]:8080;");
+    expect((await reload()).applied).toBe(true);
+    const written = fs.readFileSync(conf, "utf8");
+    expect(written).toContain("listen [::]:8080;");
+    expect(written).toContain("listen [::]:8443 ssl default_server;");
+  });
+
   it("puts the old config back when the new one is broken", async () => {
     fakeNginx(1);
     expect((await reload()).applied).toBe(false);

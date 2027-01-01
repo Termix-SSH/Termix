@@ -76,24 +76,30 @@ function UploadCertificate({
 
   return (
     <>
-      <Textarea
-        rows={5}
-        value={cert}
-        aria-label={t("admin.sslManualCert")}
-        placeholder={t("admin.sslManualCertPlaceholder")}
-        spellCheck={false}
-        className="font-mono"
-        onChange={(event) => setCert(event.target.value)}
-      />
-      <Textarea
-        rows={5}
-        value={key}
-        aria-label={t("admin.sslManualKey")}
-        placeholder={t("admin.sslManualKeyPlaceholder")}
-        spellCheck={false}
-        className="font-mono"
-        onChange={(event) => setKey(event.target.value)}
-      />
+      <div className="flex flex-col gap-1 text-normal">
+        <span aria-hidden>{t("admin.sslManualCert")}</span>
+        <Textarea
+          rows={5}
+          value={cert}
+          aria-label={t("admin.sslManualCert")}
+          placeholder={t("admin.sslManualCertPlaceholder")}
+          spellCheck={false}
+          className="font-mono"
+          onChange={(event) => setCert(event.target.value)}
+        />
+      </div>
+      <div className="flex flex-col gap-1 text-normal">
+        <span aria-hidden>{t("admin.sslManualKey")}</span>
+        <Textarea
+          rows={5}
+          value={key}
+          aria-label={t("admin.sslManualKey")}
+          placeholder={t("admin.sslManualKeyPlaceholder")}
+          spellCheck={false}
+          className="font-mono"
+          onChange={(event) => setKey(event.target.value)}
+        />
+      </div>
       <Muted>
         {t("admin.sslManualDesc")}
         {renewing && ` ${t("features.acme-ssl.uploadStops")}`}
@@ -215,6 +221,13 @@ export function Tls() {
       wide
     >
       <CertificateSummary tls={tls} auto={auto} />
+      {tls && !tls.enabled && (
+        <Muted>
+          {window.location.protocol === "https:"
+            ? t("features.acme-ssl.proxyHasIt")
+            : t("features.acme-ssl.port", { port: tls.port })}
+        </Muted>
+      )}
       {auto && (
         <Segmented<Source>
           value={source}

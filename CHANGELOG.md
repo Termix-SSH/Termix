@@ -369,6 +369,7 @@
 
 ### Fixed
 
+- Putting a certificate on a server behind a reverse proxy no longer sends everyone to a port that may be closed
 - An update cut off by a power loss or a full disk is finished by the next start, also on MySQL
 - The server starts again after a power loss in the middle of an encryption key change
 - A MySQL or MariaDB database loaded from a dump with another text order can be upgraded

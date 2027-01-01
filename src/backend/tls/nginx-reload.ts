@@ -42,7 +42,8 @@ export function renderNginxTemplate(
 /**
  * What the image's entrypoint changes after filling in the template, which a
  * config made while running needs too: the trusted proxies, the web files
- * folder of a read-only image, and no redirect when both ports are the same.
+ * folder of a read-only image, the IPv6 listeners, and one listener when both
+ * ports are the same.
  */
 function applyEntrypointChanges(
   config: string,
@@ -66,6 +67,9 @@ function applyEntrypointChanges(
   }
   if (options.onePort) {
     changed = changed.replace(block("HTTP_REDIRECT_SERVER"), "");
+  }
+  if (options.current.includes("listen [::]:")) {
+    changed = changed.replace(/^( *listen )(\d.*)$/gm, "$&\n$1[::]:$2");
   }
   return changed;
 }
@@ -157,7 +161,7 @@ export function reloadNginxWithSSL(): { applied: boolean; message: string } {
 
     return {
       applied: true,
-      message: `HTTPS is now active on port ${sslPort}. Make sure that port is published/mapped to this container.`,
+      message: `HTTPS is on, at port ${sslPort}. Plain HTTP goes there too.`,
     };
   } catch (err) {
     authLogger.error("Failed to reload nginx with SSL config", err);

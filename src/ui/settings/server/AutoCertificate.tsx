@@ -387,13 +387,6 @@ export function AutoCertificate({
 
   return (
     <>
-      {!status.tls.enabled && (
-        <Muted>
-          {window.location.protocol === "https:"
-            ? say(t, "proxyHasIt")
-            : say(t, "port", { port: status.tls.port })}
-        </Muted>
-      )}
       <CheckFields
         form={form}
         read={read}
