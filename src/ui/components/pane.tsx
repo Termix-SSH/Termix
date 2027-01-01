@@ -124,7 +124,10 @@ export function ActionRow({
       edge={floating ? "none" : edge}
       className={cn(
         "flex h-action-row shrink-0 items-center gap-2 overflow-x-auto px-3 scrollbar-none pointer-coarse:h-auto pointer-coarse:min-h-action-row pointer-coarse:py-1",
-        floating && "max-w-full rounded-card line-box px-2 shadow-menu",
+        floating
+          ? "max-w-full rounded-card line-box px-2 shadow-menu"
+          : // A phone gets more rows instead of buttons past the edge.
+            "max-sm:h-auto max-sm:min-h-action-row max-sm:flex-wrap max-sm:py-1 max-sm:*:data-[slot=action-end]:flex-wrap max-sm:*:data-[slot=action-end]:justify-end",
         className,
       )}
       {...props}

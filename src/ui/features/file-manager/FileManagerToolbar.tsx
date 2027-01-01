@@ -201,10 +201,7 @@ export function FileManagerToolbar({
   );
   return (
     <>
-      <ActionRow
-        ref={rowRef}
-        className="max-sm:h-auto max-sm:min-h-action-row max-sm:flex-wrap max-sm:py-1"
-      >
+      <ActionRow ref={rowRef}>
         {!compact &&
           nav("fileManager.toggleSidebar", <SidebarCollapseIcon />, () => {
             if (!mobile) onToggleSidebar?.();

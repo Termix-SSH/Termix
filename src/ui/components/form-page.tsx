@@ -25,18 +25,9 @@ export function FormActionRow({
   className?: string;
 }) {
   return (
-    <ActionRow
-      data-slot="form-action-row"
-      // On a phone it wraps, so no button is out of sight, and the status gets
-      // its own line.
-      className={cn(
-        "max-sm:h-auto max-sm:min-h-action-row max-sm:flex-wrap max-sm:py-1",
-        className,
-      )}
-      end={end}
-    >
+    <ActionRow data-slot="form-action-row" className={className} end={end}>
       {title && (
-        <h2 className="min-w-0 truncate px-1 text-normal font-strong text-fg max-sm:flex-1 max-sm:basis-0">
+        <h2 className="min-w-0 truncate px-1 text-normal font-strong text-fg max-sm:flex-1 max-sm:basis-compact-list">
           {title}
         </h2>
       )}

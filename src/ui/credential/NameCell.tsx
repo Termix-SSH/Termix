@@ -31,11 +31,14 @@ export function NameCell({
       {mobile ? (
         <div className="min-w-0 flex-1">
           <div className="truncate">{item.name}</div>
-          {/* The row has two lines, so the kind and user make room here. */}
+          {/* The row has two lines. A warning says more than the kind, which
+              the icon shows anyway. */}
           <div className="flex min-w-0 gap-2 overflow-hidden text-small text-fg-dim">
-            <span className="min-w-0 truncate">
-              {t(`credentials.kind.${kindOf(item)}`)}
-            </span>
+            {!attention.length && (
+              <span className="min-w-0 truncate">
+                {t(`credentials.kind.${kindOf(item)}`)}
+              </span>
+            )}
             {item.username && (
               <span className="min-w-0 truncate font-mono">
                 {item.username}

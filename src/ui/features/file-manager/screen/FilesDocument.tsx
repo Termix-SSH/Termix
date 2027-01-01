@@ -23,7 +23,6 @@ export function DocumentHeader({
   const { view, showDocument, closeDocument } = screen.documents;
   return (
     <ActionRow
-      className="max-sm:h-auto max-sm:min-h-action-row max-sm:flex-wrap max-sm:py-1"
       end={
         <>
           <OpenFilesSelect screen={screen} />
