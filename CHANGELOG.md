@@ -639,7 +639,7 @@
 - RDP hosts set to 8-bit color connect, in 16-bit
 - RDP plays the sound of a Windows computer without the shared drive or the printer turned on
 - The shared drive of an RDP session has its full name on Windows, not only the first letter
-- RDP says when the password has expired
+- RDP says when the password has expired or the account is locked or turned off
 - Signing out of Windows over RDP no longer signs you back in
 - A RemoteApp the server can't start says so instead of connecting over and over
 - RDP servers built on FreeRDP, like freerdp-shadow, no longer show a black screen

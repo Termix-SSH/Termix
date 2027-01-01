@@ -107,6 +107,7 @@
     "reason": {
       "auth": "Sign in failed. Check the username, password or key.",
       "passwordExpired": "This password has expired. Change it on the host first, then update it here.",
+      "accountBlocked": "This account is locked or turned off on the host. Ask whoever runs it to unlock it.",
       "program": "The server could not start this program. Check the RemoteApp name and that the server allows it.",
       "ended": "The server ended this session. This happens after a sign out, or when this login opens somewhere else.",
       "refused": "Connection refused. Check the port and that the service is running.",

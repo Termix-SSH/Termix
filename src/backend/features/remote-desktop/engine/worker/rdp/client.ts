@@ -365,10 +365,20 @@ export function timezoneBias(zone: string, now = new Date()): number {
 
 /** STATUS_PASSWORD_EXPIRED and STATUS_PASSWORD_MUST_CHANGE. */
 const PASSWORD_EXPIRED = /0xc0000071|0xc0000224/i;
+/** STATUS_ACCOUNT_LOCKED_OUT and STATUS_ACCOUNT_DISABLED. */
+const ACCOUNT_BLOCKED = /0xc0000234|0xc0000072/i;
+
+/** The engine calls every refused login "auth", its text holds the reason. */
+function errorKind(kind: string, message: string): string {
+  if (kind !== "auth") return kind;
+  if (PASSWORD_EXPIRED.test(message)) return "expired";
+  return ACCOUNT_BLOCKED.test(message) ? "blocked" : kind;
+}
 
 const KIND_STATUS: Record<string, [string, number]> = {
   auth: ["Authentication failed", Status.CLIENT_UNAUTHORIZED],
   expired: ["The password has expired", Status.CLIENT_UNAUTHORIZED],
+  blocked: ["The account is locked or turned off", Status.CLIENT_UNAUTHORIZED],
   remoteapp: [
     "The server could not start the program",
     Status.RESOURCE_NOT_FOUND,
@@ -871,10 +881,7 @@ export class RdpClient implements RemoteClient, PixelSource {
           this.host.fail("The server ended the session", Status.SESSION_CLOSED);
         break;
       case "error": {
-        const kind =
-          event.kind === "auth" && PASSWORD_EXPIRED.test(event.message)
-            ? "expired"
-            : event.kind;
+        const kind = errorKind(event.kind, event.message);
         const [message, status] = KIND_STATUS[kind] ?? KIND_STATUS.protocol;
         this.host.log("warn", "RDP error", {
           kind: event.kind,

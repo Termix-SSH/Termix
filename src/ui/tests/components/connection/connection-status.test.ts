@@ -84,6 +84,9 @@ describe("connectionReasonCode", () => {
     expect(
       connectionReasonCode(["Connection error", "The password has expired"]),
     ).toBe("passwordExpired");
+    expect(connectionReasonCode(["The account is locked or turned off"])).toBe(
+      "accountBlocked",
+    );
     for (const [said, code] of [
       ["The server could not start the program", "program"],
       ["The server ended the session", "ended"],

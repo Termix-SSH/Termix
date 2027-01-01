@@ -492,6 +492,14 @@ describe("what the server answers", () => {
   it.each([
     ["STATUS_PASSWORD_MUST_CHANGE [0xc0000224]", "The password has expired"],
     ["STATUS_PASSWORD_EXPIRED [0xc0000071]", "The password has expired"],
+    [
+      "STATUS_ACCOUNT_LOCKED_OUT [0xc0000234]",
+      "The account is locked or turned off",
+    ],
+    [
+      "STATUS_ACCOUNT_DISABLED [0xc0000072]",
+      "The account is locked or turned off",
+    ],
     ["STATUS_LOGON_FAILURE [0xc000006d]", "Authentication failed"],
   ])("says what is wrong with the login: %s", (status, said) => {
     const { host, handle } = client();

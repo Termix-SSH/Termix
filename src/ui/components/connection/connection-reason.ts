@@ -3,6 +3,7 @@ import type { LogEntry } from "../../../types/connection-log.js";
 export type ConnectionReasonCode =
   | "auth"
   | "passwordExpired"
+  | "accountBlocked"
   | "program"
   | "ended"
   | "refused"
@@ -20,6 +21,7 @@ const REASONS: [ConnectionReasonCode, RegExp][] = [
     /authentication failed|authentication methods failed|permission denied/i,
   ],
   ["passwordExpired", /password has expired/i],
+  ["accountBlocked", /account is locked or turned off/i],
   ["program", /could not start the program/i],
   ["ended", /server ended the session/i],
   ["refused", /ECONNREFUSED|connection refused/i],
@@ -34,6 +36,7 @@ const REASONS: [ConnectionReasonCode, RegExp][] = [
 const WAITS = new Set<ConnectionReasonCode>([
   "auth",
   "passwordExpired",
+  "accountBlocked",
   "program",
   "ended",
 ]);
