@@ -394,6 +394,22 @@ describe("the question before a restart", () => {
     expect(button(/shutdown.confirm/).disabled).toBe(true);
     expect(screen.getByText("upkeep.power.shutdown.hint")).toBeTruthy();
   });
+
+  it("uses a typed password without a click on its own button first", async () => {
+    const api = apiOf({ check: async () => found({ problem: "password" }) });
+    render(
+      <PowerDialog api={api} action="restart" hosts={web} onClose={() => {}} />,
+    );
+    fireEvent.change(await screen.findByLabelText("upkeep.sudo.label"), {
+      target: { value: "typed-pass" },
+    });
+    fireEvent.click(button(/restart.confirm/));
+    await waitFor(() =>
+      expect(api.start).toHaveBeenCalledWith("restart", [1], {
+        passwords: { 1: "typed-pass" },
+      }),
+    );
+  });
 });
 
 describe("the result of a run", () => {

@@ -9,11 +9,14 @@ export function SudoPasswordRow({
   names,
   wrong,
   onSubmit,
+  onTyping,
 }: {
   names: string[];
   /** The last one typed was refused. */
   wrong: boolean;
   onSubmit: (password: string) => void;
+  /** For a dialog whose own button takes what is typed here. */
+  onTyping?: (password: string) => void;
 }) {
   const { t } = useTranslation();
   const [value, setValue] = useState("");
@@ -26,6 +29,7 @@ export function SudoPasswordRow({
         if (!value) return;
         onSubmit(value);
         setValue("");
+        onTyping?.("");
       }}
     >
       <p>{t("upkeep.sudo.needed", { names: names.join(", ") })}</p>
@@ -35,7 +39,10 @@ export function SudoPasswordRow({
           aria-label={t("upkeep.sudo.label")}
           aria-describedby={hint}
           value={value}
-          onChange={(event) => setValue(event.target.value)}
+          onChange={(event) => {
+            setValue(event.target.value);
+            onTyping?.(event.target.value);
+          }}
         />
         <Button type="submit" disabled={!value}>
           {t("upkeep.sudo.use")}

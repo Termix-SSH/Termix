@@ -44,6 +44,7 @@ export function PowerDialog({
     false,
   );
   const [passwords, setPasswords] = useState<TypedPasswords>({});
+  const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -56,7 +57,8 @@ export function PowerDialog({
   );
   const self = checked.filter((host) => host.check?.self);
   // One that can't be reached now may answer in a moment, so it can be tried.
-  const waitsForPassword = locked.length === hosts.length;
+  const waitsForPassword = locked.length === hosts.length && !typed;
+  const lockedIds = locked.map((host) => host.id);
 
   const careful = carefulWarning(hosts.map((host) => host.id));
 
@@ -67,7 +69,11 @@ export function PowerDialog({
       await api.start(
         action,
         hosts.map((host) => host.id),
-        { passwords },
+        {
+          passwords: typed
+            ? withPassword(passwords, lockedIds, typed)
+            : passwords,
+        },
       );
       toast.success(
         t(`upkeep.power.${action}.started`, {
@@ -124,10 +130,10 @@ export function PowerDialog({
               (host) =>
                 passwords[host.id] && host.check?.problem === "wrong_password",
             )}
+            onTyping={setTyped}
             onSubmit={(value) => {
-              const ids = locked.map((host) => host.id);
-              setPasswords((before) => withPassword(before, ids, value));
-              again(ids, value);
+              setPasswords((before) => withPassword(before, lockedIds, value));
+              again(lockedIds, value);
             }}
           />
         )}
