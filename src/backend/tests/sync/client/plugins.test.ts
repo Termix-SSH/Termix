@@ -248,6 +248,31 @@ describe("mirrorPlugins", () => {
     expect(sendCoreAlert).not.toHaveBeenCalled();
   });
 
+  it("does not ask to update the app over a feature it dropped", async () => {
+    state.loaded.clear();
+    state.officialMirror.mockReset();
+    state.officialMirror.mockRejectedValue(new Error("does not run here"));
+    const dropped = (id: string, enabled: boolean) => ({
+      id,
+      name: id,
+      version: "1.0.0",
+      source: "bundled",
+      artifact: false,
+      enabled,
+      desktop: "mirror",
+      granted: [],
+    });
+    vi.mocked(remoteJson).mockResolvedValue({
+      plugins: [dropped("dropped-on", true), dropped("dropped-off", false)],
+    });
+
+    await mirrorPlugins({} as never);
+
+    expect(state.officialMirror).toHaveBeenCalledTimes(1);
+    expect(state.officialMirror).toHaveBeenCalledWith("dropped-on", "1.0.0");
+    expect(sendCoreAlert).not.toHaveBeenCalled();
+  });
+
   it("keeps the installed copy when the download fails", async () => {
     serverHas("1.1.0");
     state.fetch.mockResolvedValue({ ok: false, status: 502 });

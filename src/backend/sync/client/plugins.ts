@@ -269,6 +269,8 @@ async function matchBundled(
   plugin: RemotePlugin,
   local: LoadedPlugin | undefined,
 ): Promise<LoadedPlugin | undefined> {
+  // A 26.x server also lists features this app dropped.
+  if (!local && !plugin.enabled) return undefined;
   if (local && !semver.gt(plugin.version, local.manifest.version)) return local;
   if (local?.state === "activating") {
     await alertOlderDesktop(plugin);
@@ -280,7 +282,8 @@ async function matchBundled(
     const { loadOfficialMirror } = await import("../../plugins/manage.js");
     return await loadOfficialMirror(plugin.id, plugin.version);
   } catch (error) {
-    if (!isRetiredLookError(error)) await alertOlderDesktop(plugin);
+    // Without a copy here, updating the app would not bring one either.
+    if (local && !isRetiredLookError(error)) await alertOlderDesktop(plugin);
     throw error;
   }
 }
