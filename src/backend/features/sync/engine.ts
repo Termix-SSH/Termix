@@ -311,7 +311,15 @@ export class SyncEngine {
     });
   }
 
+  /** What waits to go out, for a pass that ended before it could send. */
+  private async countPending(): Promise<void> {
+    const link = await this.getLink();
+    if (!link || link.knownTypes.length === 0) return;
+    this.state.pending = (await this.outbox(link)).ops.length;
+  }
+
   private async fail(error: unknown): Promise<void> {
+    await this.countPending().catch(() => {});
     const remote = this.host.http.isRemoteError(error) ? error : null;
     const message = getErrorMessage(error);
     this.log.warn("Sync pass failed", {

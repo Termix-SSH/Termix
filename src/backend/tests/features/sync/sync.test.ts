@@ -437,6 +437,25 @@ describe("when the server cannot be used", () => {
     expect(job.fail).toHaveBeenCalledOnce();
     engine.stop();
   });
+
+  it("counts the changes that wait while it is offline", async () => {
+    desktop.put(DESKTOP_USER, "a", "one");
+    await link();
+    await engine.syncNow();
+    desktop.offline = true;
+    desktop.put(DESKTOP_USER, "a", "one edited");
+    desktop.put(DESKTOP_USER, "b", "new here");
+    await engine.syncNow();
+    expect(engine.state.pending).toBe(2);
+    desktop.offline = false;
+    await engine.syncNow();
+    expect(engine.state.pending).toBe(0);
+    expect(server.names(SERVER_USER)).toEqual({
+      a: "one edited",
+      b: "new here",
+    });
+    engine.stop();
+  });
 });
 
 describe("server routes", () => {

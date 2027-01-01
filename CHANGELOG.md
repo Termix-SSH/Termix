@@ -600,6 +600,7 @@
 - Two quick changes under What syncs no longer turn the first one back on
 - Sync errors name the host or other item they are about
 - The Sync page says what did not sync, retries it and keeps every edit a sync replaces
+- Sync and the unlink question say how many changes still wait while the server can't be reached
 - Snippets others share with you reach a linked desktop, once the server and the desktop both run 27.1.0
 - A linked desktop keeps its snippets and other data when the server can't read them for a moment, and gets back what it dropped before
 - Restoring the server from a backup no longer makes linked desktops drop or overwrite what changed since
