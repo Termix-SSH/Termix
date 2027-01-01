@@ -128,3 +128,47 @@ echo "RESULT $ENCRYPTION_KEY $ENABLE_SSL $SSL_PORT $SSL_CERT_PATH"`;
     expect(entry("1.example.com")).toBe("DNS.1");
   });
 });
+
+describe.skipIf(process.platform === "win32")("entrypoint IPv6", () => {
+  let dir = "";
+
+  afterEach(() => {
+    if (dir) fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  const render = (addresses: string) => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), "entrypoint-"));
+    const conf = path.join(dir, "nginx.conf");
+    const list = path.join(dir, "if_inet6");
+    fs.writeFileSync(list, addresses);
+    fs.writeFileSync(
+      conf,
+      "  listen 8080;\n  listen 8443 ssl default_server;\n  # listen 1;\n",
+    );
+    const script = piece("Rootless Podman and IPv6", 'mkdir -p "$DATA_DIR"');
+    execFileSync("sh", ["-ec", script.replaceAll("/tmp/nginx", dir)], {
+      env: { ...process.env, IPV6_ADDRESSES: list },
+    });
+    return fs.readFileSync(conf, "utf8").trimEnd().split("\n");
+  };
+
+  it("listens on IPv6 beside each port when the system has it", () => {
+    expect(render("00000000000000000000000000000001 01 80 10 80 lo\n")).toEqual(
+      [
+        "  listen 8080;",
+        "  listen [::]:8080;",
+        "  listen 8443 ssl default_server;",
+        "  listen [::]:8443 ssl default_server;",
+        "  # listen 1;",
+      ],
+    );
+  });
+
+  it("leaves the config alone without IPv6", () => {
+    expect(render("")).toEqual([
+      "  listen 8080;",
+      "  listen 8443 ssl default_server;",
+      "  # listen 1;",
+    ]);
+  });
+});

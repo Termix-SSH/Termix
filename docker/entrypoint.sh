@@ -164,6 +164,15 @@ if [ "$ENABLE_SSL" = "true" ] && [ "$PORT" = "$SSL_PORT" ]; then
     sed -i '/# BEGIN HTTP_REDIRECT_SERVER/,/# END HTTP_REDIRECT_SERVER/d' /tmp/nginx/nginx.conf
 fi
 
+# Rootless Podman and IPv6 only networks reach the container over IPv6. The
+# templates keep one listen line each, since installs without Docker edit them.
+IPV6_ADDRESSES=${IPV6_ADDRESSES:-/proc/net/if_inet6}
+if grep -q . "$IPV6_ADDRESSES" 2>/dev/null; then
+    awk '{ print } /^[[:space:]]*listen [0-9]+/ { sub(/listen /, "listen [::]:"); print }' \
+        /tmp/nginx/nginx.conf > /tmp/nginx/nginx.conf.tmp
+    mv /tmp/nginx/nginx.conf.tmp /tmp/nginx/nginx.conf
+fi
+
 mkdir -p "$DATA_DIR" /app/uploads
 chmod 755 /app/uploads 2>/dev/null || true
 if [ "$TERMIX_PLUGIN_LAUNCHER" = "1" ]; then
