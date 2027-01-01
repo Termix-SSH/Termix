@@ -158,6 +158,8 @@ export function createAccountsRouter(
       }
       await host.accounts.setActive(userId);
       await manager.applyActiveProxy().catch(() => {});
+      // Brings the features this account's server runs.
+      if (await host.links.get(userId)) manager.engineFor(userId).request();
       // The app is signed in as the old account until it holds this one's
       // session, so the new session replaces the cookie and goes back as well.
       const token = await host.sessions.issueDesktop(userId, {

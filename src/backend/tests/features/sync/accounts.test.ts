@@ -163,6 +163,22 @@ describe("two linked servers on one desktop", () => {
     );
   });
 
+  it("runs the plugins of the server in use, not of every linked one", async () => {
+    await manager.engineFor("account-2").syncNow();
+    expect(desktop.names("account-2")).toEqual({ w1: "work host" });
+    expect(desktop.pluginsMirrored).toBe(0);
+
+    await manager.engineFor(DESKTOP_USER).syncNow();
+    expect(desktop.pluginsMirrored).toBe(1);
+
+    await fetch(`${accountsUrl}/sync/accounts/switch`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: "account-2" }),
+    });
+    await vi.waitFor(() => expect(desktop.pluginsMirrored).toBe(2));
+  });
+
   it("refuses to switch to an account that does not exist", async () => {
     const response = await fetch(`${accountsUrl}/sync/accounts/switch`, {
       method: "POST",

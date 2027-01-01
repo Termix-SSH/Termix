@@ -250,7 +250,11 @@ export class SyncEngine {
       this.state.failedTypes.clear();
       await this.refreshSession(link);
       const fresh = (await this.getLink())!;
-      await this.host.plugins.mirror(fresh);
+      // Every linked server syncs, but only the one in use says what runs here.
+      const active = await this.host.accounts.activeId();
+      if (!active || active === fresh.userId) {
+        await this.host.plugins.mirror(fresh);
+      }
 
       // A first pass pulls before it pushes, so rows both sides already
       // have are matched up instead of sent back as edits.
