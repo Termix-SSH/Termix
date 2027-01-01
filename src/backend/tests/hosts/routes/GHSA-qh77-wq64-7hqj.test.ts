@@ -168,6 +168,48 @@ describe("GHSA-qh77-wq64-7hqj shared host address", () => {
     expect((await stored()).name).toBe("web 2");
   });
 
+  it("keeps the route an editor's client leaves out", async () => {
+    await ctx.drizzle
+      .update(hosts)
+      .set({
+        sshPort: 22,
+        jumpHosts: JSON.stringify([{ hostId: 5 }]),
+        useSocks5: true,
+        socks5Host: "proxy.lan",
+        socks5Port: 1080,
+        socks5Username: "proxy",
+      })
+      .where(eq(hosts.id, hostId));
+    const before = await stored();
+    const res = await edit({ name: "web 2" });
+    expect(res.status).toBe(200);
+    expect(await stored()).toMatchObject({
+      name: "web 2",
+      jumpHosts: before.jumpHosts,
+      useSocks5: before.useSocks5,
+      socks5Host: "proxy.lan",
+      socks5Port: 1080,
+      socks5Username: "proxy",
+    });
+  });
+
+  it.each([
+    ["jump hosts", { jumpHosts: [] }],
+    ["proxy", { useSocks5: false }],
+  ])("refuses an editor turning off the %s", async (_name, body) => {
+    await ctx.drizzle
+      .update(hosts)
+      .set({
+        jumpHosts: JSON.stringify([{ hostId: 5 }]),
+        useSocks5: true,
+        socks5Host: "proxy.lan",
+        socks5Port: 1080,
+      })
+      .where(eq(hosts.id, hostId));
+    const res = await edit(body);
+    expect(res.status).toBe(403);
+  });
+
   it("leaves the tunnel in front of a host to its owner", () => {
     const groups = manifest.contributes?.settings?.host ?? [];
     const fields: { key: string; ownerOnly?: boolean }[] = [];

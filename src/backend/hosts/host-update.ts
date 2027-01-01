@@ -12,7 +12,7 @@ import {
   getAuditUsername,
   type getRequestMeta,
 } from "../audit/audit-logger.js";
-import { sharedEditRefusal } from "./shared-edit.js";
+import { keepUnsentRoute, sharedEditRefusal } from "./shared-edit.js";
 import { resolveHostCredentials } from "./resolve-host-credentials.js";
 import {
   containsOwnerPrivateAuthUpdate,
@@ -84,6 +84,7 @@ async function refuseSharedEdit(
   hostData: Record<string, unknown>,
   columns: Record<string, unknown>,
 ): Promise<Refusal | null> {
+  keepUnsentRoute(hostData, columns);
   const error =
     keepOwnerAuthPrivate(hostData, columns) ??
     (await sharedEditRefusal(ownerId, hostId, columns));

@@ -28,6 +28,24 @@ export function addsSecretReference(
   );
 }
 
+const ROUTE_FIELDS = [
+  "sshPort",
+  "jumpHosts",
+  "useSocks5",
+  "socks5Host",
+  "socks5Port",
+  "socks5Username",
+  "socks5Password",
+  "socks5ProxyChain",
+] as const;
+
+/** An editor's client may leave these out, which keeps the stored value. */
+export function keepUnsentRoute(hostData: Row, columns: Row): void {
+  for (const field of ROUTE_FIELDS) {
+    if (hostData[field] === undefined) delete columns[field];
+  }
+}
+
 function list(value: unknown): Row[] {
   if (typeof value !== "string" || !value) return [];
   try {
