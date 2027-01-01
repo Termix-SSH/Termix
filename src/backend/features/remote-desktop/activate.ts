@@ -10,10 +10,10 @@ import { createLiveSessions } from "./live-sessions.js";
 import {
   hostPayloadLegacy,
   normalizeImportedHost,
-  PORT_KEY,
   readHostSettings,
   REMOTE_PROTOCOLS,
 } from "./host-settings.js";
+import { statusPort } from "./status-port.js";
 import { createLogger } from "../shared/logger.js";
 import { trackConnection } from "../../hosts/open-connections.js";
 import { PermissionManager } from "../../rbac/permission-manager.js";
@@ -124,12 +124,7 @@ export async function activate(ctx: FeatureContext) {
   for (const protocol of REMOTE_PROTOCOLS) {
     ctx.hosts.status.registerPort(protocol, async (hostId) => {
       const settings = await readHostSettings(ctx, hostId);
-      // A device reached by its RustDesk ID has no port to ping.
-      if (protocol === "rustdesk" && !settings.rustdeskDirect) return undefined;
-      // TigerVNC and others block an address after a few connections that
-      // never log in, so a ping would lock the user out.
-      if (protocol === "vnc") return null;
-      return settings[PORT_KEY[protocol]] as number;
+      return statusPort(protocol, settings);
     });
   }
   ctx.hosts.status.registerPort("moonlight", async (hostId) => {
