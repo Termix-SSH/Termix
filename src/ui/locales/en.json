@@ -4138,7 +4138,7 @@
         "deleteGlobalThemeTooltip": "Delete this theme",
         "docsLink": "View docs",
         "enableAutoMosh": "Enable Auto-Mosh",
-        "enableAutoMoshDesc": "Prefer Mosh over SSH if available",
+        "enableAutoMoshDesc": "Types the Mosh command into the shell after connecting. The session itself stays on SSH",
         "enableAutoTmux": "Enable Auto-Tmux",
         "autoTmuxAskWhenOne": "Ask when one session exists",
         "autoTmuxAskWhenOneDesc": "Show the session picker even with one tmux session, so a new tab can start its own session instead of joining it",

@@ -125,7 +125,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 - Watch rules, your own highlights, autocomplete, links and pictures in the terminal
 - Snippets with folders, variables, version history, runs on many hosts and schedules
 - Command history across all hosts that you can search, pause and clean
-- tmux, Mosh, Zmodem, X11 programs and SSH agent forwarding that asks first
+- tmux, Zmodem, X11 programs and SSH agent forwarding that asks first
 - Tabs you can reopen, group, color and move into their own window
 - Workspaces that save your open tabs and splits under a name and open them again
 - Local shells in the desktop app, with PowerShell, WSL, Git Bash and your own

@@ -22,7 +22,7 @@ export const manifest: PluginManifest = {
     "Jump hosts and host key verification",
     "Cloudflare Tunnel (Zero Trust) support",
     "Sessions stay alive after a disconnect and reconnect on their own",
-    "Tmux and Mosh support",
+    "Tmux support",
     "Themes, fonts and syntax highlighting",
     "A toolbar with live stats and quick links to the host's other tools",
     "Command history with autocomplete",
