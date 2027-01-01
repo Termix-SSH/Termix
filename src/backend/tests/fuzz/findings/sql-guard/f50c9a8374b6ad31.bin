@@ -1,0 +1,1 @@
+with c as ( select * from p_demo_items ) select abort , others . * from c join p_demo_notes on c . id = p_demo_notes . id
