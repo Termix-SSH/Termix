@@ -19,7 +19,7 @@ import {
 } from "../../../types/alerts/types.js";
 import type { RuleInput } from "./api";
 import { useSourceLabel } from "./format";
-import { matchOptions } from "@/features/alerts/rule-match.js";
+import { isKnownKind, matchOptions } from "@/features/alerts/rule-match.js";
 
 const CUSTOM = "__custom";
 const EVERY = [0, 5, 15, 30, 60, 240];
@@ -63,7 +63,7 @@ export function RuleForm({
     if (value === "*") return t("rules.everything");
     if (value.endsWith(".*"))
       return t("rules.allFrom", { source: sourceLabel(value.slice(0, -2)) });
-    return value;
+    return isKnownKind(value) ? t(`rules.kinds.${value}`) : value;
   };
   const picked = channels.filter((channel) =>
     draft.channelIds.includes(channel.id),

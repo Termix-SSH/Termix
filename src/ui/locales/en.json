@@ -7890,7 +7890,69 @@
         "times_other": "{{count}} times",
         "escalate": "Then send to",
         "escalateHint": "Used if it is still unread after the repeats.",
-        "escalateNone": "Nobody else"
+        "escalateNone": "Nobody else",
+        "kinds": {
+          "host-status": {
+            "offline": "a host goes offline",
+            "online": "a host is back online"
+          },
+          "host-metrics": {
+            "health_failed": "a health check fails",
+            "health_recovered": "a health check is fine again",
+            "failed_logins": "failed SSH logins on a host"
+          },
+          "hosts": {
+            "key_changed": "a changed host key"
+          },
+          "docker": {
+            "container_problem": "a container problem"
+          },
+          "tunnels": {
+            "tunnel_down": "a tunnel goes down"
+          },
+          "web-endpoint": {
+            "certificate": "a web page certificate ends"
+          },
+          "ssh-terminal": {
+            "watch_rule": "a terminal watch rule matches",
+            "program_message": "a message from a program in a terminal"
+          },
+          "session-recording": {
+            "accessed": "someone opens a recording",
+            "tampered": "a recording was changed"
+          },
+          "login-security": {
+            "new_device": "a sign in from a new device"
+          },
+          "sync": {
+            "site-down": "a linked server is down",
+            "site-back": "a linked server is back"
+          },
+          "import-export": {
+            "backup_failed": "a scheduled backup fails"
+          },
+          "audit-tools": {
+            "forward-failed": "audit log forwarding fails",
+            "forward-recovered": "audit log forwarding works again"
+          },
+          "acme-ssl": {
+            "expiring": "this server's certificate ends soon",
+            "renewal_failed": "this server's certificate can't renew"
+          },
+          "termix": {
+            "update": "a Termix update is out",
+            "admin-change": "a security change by an admin",
+            "admin-hold": "an admin change waits",
+            "disk-space": "this server runs low on disk space",
+            "backup": "a full backup fails",
+            "certificate": "an SSH certificate ends",
+            "credential_due": "a password or key is due for a change",
+            "host_source_failed": "a host source fails",
+            "plugin-update": "a plugin update",
+            "plugin-revoked": "a plugin was revoked",
+            "audit-chain": "the audit log was changed"
+          }
+        }
       },
       "actions": {
         "retry": "Try again",

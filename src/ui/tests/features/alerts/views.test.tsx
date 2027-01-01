@@ -114,6 +114,7 @@ vi.mock("@/components/dropdown-menu", () => ({
   ),
 }));
 
+import en from "@/locales/en.json";
 import { ChannelsView } from "@/features/alerts/ChannelsView";
 import { RulesView } from "@/features/alerts/RulesView";
 import { matchOptions } from "@/features/alerts/rule-match";
@@ -423,12 +424,29 @@ describe("RulesView", () => {
 
 describe("matchOptions", () => {
   it("offers everything, each source and each kind", () => {
-    expect(matchOptions(["uptime.down", "host-metrics.disk"])).toEqual([
-      "*",
+    const options = matchOptions(["uptime.down", "host-metrics.disk"]);
+    expect(options[0]).toBe("*");
+    const from = options.indexOf("host-metrics.*");
+    expect(options.slice(from, from + 5)).toEqual([
       "host-metrics.*",
-      "uptime.*",
       "host-metrics.disk",
-      "uptime.down",
+      "host-metrics.failed_logins",
+      "host-metrics.health_failed",
+      "host-metrics.health_recovered",
     ]);
+    const plugin = options.indexOf("uptime.*");
+    expect(options[plugin + 1]).toBe("uptime.down");
+  });
+
+  it("has a name for every kind Termix sends, before the first one arrives", () => {
+    const kinds: Record<string, Record<string, string>> = en.features.alerts
+      .rules.kinds;
+    const named = Object.entries(kinds).flatMap(([source, names]) =>
+      Object.keys(names).map((kind) => `${source}.${kind}`),
+    );
+    const offered = matchOptions([]).filter(
+      (option) => option !== "*" && !option.endsWith(".*"),
+    );
+    expect(named.sort()).toEqual(offered.sort());
   });
 });
