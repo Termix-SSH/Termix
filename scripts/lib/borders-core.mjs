@@ -763,6 +763,7 @@ function menuFaults(menus, add) {
 /** Rules about theme colors, which forced colors replaces. */
 export const FORCED_SKIP = new Set([
   "line-color",
+  "line-shadow",
   "background",
   "field-background",
   "area-background",
