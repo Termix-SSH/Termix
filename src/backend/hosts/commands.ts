@@ -233,8 +233,11 @@ export function powerShellCommand(script: string): string {
 
 /** cmd.exe takes a command line of about 8000 characters. */
 const MAX_COMMAND_LINE = 8000;
-const FROM_STDIN =
-  "$s=[Console]::In.ReadToEnd(); & ([ScriptBlock]::Create($s))";
+/**
+ * PowerShell reads stdin into $input on its own, so a second read of
+ * [Console]::In races it and can wait forever.
+ */
+const FROM_STDIN = '& ([ScriptBlock]::Create((@($input) -join "`n")))';
 
 /**
  * A script too long for the command line is sent on stdin, and should be
