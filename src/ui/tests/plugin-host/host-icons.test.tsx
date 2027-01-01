@@ -1,7 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, waitFor } from "@testing-library/react";
 import { createElement, createRef, type ComponentType, type Ref } from "react";
-import { decodeHostIconValue } from "@/plugin-host/frames/host-icons";
+import {
+  decodeHostIconValue,
+  rowIconToWire,
+  shellIconToWire,
+} from "@/plugin-host/frames/host-icons";
+import { decodeIcon } from "@/plugin-frame/frame-icons";
+import { TerminalIcon } from "@/components/icons";
 
 describe("plugin icons in the shell", () => {
   it("passes the ref through without a React warning", async () => {
@@ -18,5 +24,41 @@ describe("plugin icons in the shell", () => {
     );
     expect(forwardRefWarning).toBe(false);
     error.mockRestore();
+  });
+});
+
+// Old plugins list other parts' actions in their own frame and render each
+// icon without checking it, so one that goes missing breaks their whole page.
+describe("icons handed on to another frame", () => {
+  const node = [["path", { d: "M1 1h2" }]];
+
+  it("keeps the shapes a framed plugin sent", () => {
+    const icon = decodeHostIconValue({ $icon: "Power", node });
+    expect(rowIconToWire(icon)).toEqual({ $icon: "Power", node });
+    // The same name from another plugin keeps its own shapes.
+    const other = [["circle", { cx: 1, cy: 1, r: 1 }]];
+    expect(
+      rowIconToWire(decodeHostIconValue({ $icon: "Power", node: other })),
+    ).toEqual({ $icon: "Power", node: other });
+  });
+
+  it("keeps the name of one sent without shapes", () => {
+    const icon = decodeHostIconValue({ $icon: "Zap" });
+    expect(shellIconToWire(icon)).toEqual({ $icon: "Zap" });
+  });
+
+  it("draws one of Termix's own icons in the frame", () => {
+    const wire = rowIconToWire(TerminalIcon);
+    expect(wire.$icon).toBe("Terminal");
+    const drawn = decodeIcon(wire)!;
+    const { container } = render(createElement(drawn));
+    expect(container.querySelector("svg path")).not.toBeNull();
+  });
+
+  it("sends the plugin glyph for one it cannot send", () => {
+    expect(rowIconToWire(() => null)).toEqual({ $icon: "Puzzle" });
+    expect(rowIconToWire(undefined)).toEqual({ $icon: "Puzzle" });
+    expect(shellIconToWire(undefined)).toBeUndefined();
+    expect(decodeIcon(rowIconToWire(undefined))).toBeTruthy();
   });
 });

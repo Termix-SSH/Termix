@@ -9,11 +9,8 @@ import type { ComponentType } from "react";
 import i18n from "@/i18n/i18n";
 import type { SlotContribution } from "@/registry/action-registry";
 import type { RegisteredExtension } from "@/registry/extension-registry";
-import {
-  iconToWire,
-  isComponentObject,
-  isReactElement,
-} from "@/plugin-frame/wire";
+import { isComponentObject, isReactElement } from "@/plugin-frame/wire";
+import { shellIconToWire } from "./host-icons";
 import { extensionFit } from "./slot-fit";
 
 export interface PartEntry {
@@ -49,9 +46,9 @@ function plainField(value: unknown, depth = 0): unknown {
   if (kind === "string" || kind === "number" || kind === "boolean") {
     return value;
   }
-  if (kind === "function") return iconToWire(value) ?? undefined;
+  if (kind === "function") return shellIconToWire(value) ?? undefined;
   if (isReactElement(value) || isComponentObject(value)) {
-    return iconToWire(value) ?? undefined;
+    return shellIconToWire(value) ?? undefined;
   }
   if (depth > 4 || kind !== "object") return undefined;
   if (Array.isArray(value)) {
@@ -95,7 +92,7 @@ export function slotItems(
       actionId: contribution.actionId,
       titleKey: contribution.titleKey,
       descriptionKey: contribution.descriptionKey,
-      icon: iconToWire(contribution.icon),
+      icon: shellIconToWire(contribution.icon),
       kind: contribution.kind,
       order: contribution.order,
       pluginId: contribution.pluginId,

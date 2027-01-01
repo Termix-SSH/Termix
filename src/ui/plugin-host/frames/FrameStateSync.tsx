@@ -21,7 +21,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { isElectron } from "@/lib/electron";
 import { getUserInfo } from "@/api/auth-api";
 import { PLUGIN_SETTINGS_CHANGED_EVENT } from "@/api/plugins-api";
-import { iconToWire } from "@/plugin-frame/wire";
+import { rowIconToWire } from "./host-icons";
 import { usePluginStore } from "@/registry/plugin-store";
 import { useShellHosts, tabsApi } from "@/registry/shell-bridge";
 import { onRemoteServerChange, remoteServerUrl } from "../desktop";
@@ -206,7 +206,7 @@ export function FrameStateSync() {
         targets[type] ??= {
           tab: def.id,
           titleKey: def.titleKey,
-          icon: iconToWire(def.icon),
+          icon: rowIconToWire(def.icon),
         };
       }
     }
@@ -220,7 +220,7 @@ export function FrameStateSync() {
         titleKey: def.titleKey ?? def.id,
         title: titleText(def.titleKey ?? def.id),
         tabTypes: def.tabTypes ?? [],
-        icon: iconToWire(def.icon),
+        icon: rowIconToWire(def.icon),
       })),
       hostActions: hostActions.map((action) => ({
         id: action.id,
@@ -232,7 +232,7 @@ export function FrameStateSync() {
         hasRun: typeof action.run === "function",
         priority: action.priority,
         order: action.order,
-        icon: iconToWire(action.icon),
+        icon: rowIconToWire(action.icon),
       })),
     });
   }, [companions, hostActions]);
