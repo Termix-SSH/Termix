@@ -227,6 +227,13 @@ export function TabMenuItems({
   const saved = hosts.list.find((host) => host.id === tab.host?.id);
   const editable = saved && canOpenHostEditor(saved) ? saved : undefined;
   const run = split.handleAction;
+  const others = tabs.topLevel.filter(
+    (other) => other.id !== tab.id && other.type !== "dashboard",
+  );
+  // One at a time, each can ask first.
+  const closeOthers = async () => {
+    for (const other of others) await tabs.close(other.id);
+  };
   const canOpenMore =
     hostTool &&
     tab.host &&
@@ -408,6 +415,12 @@ export function TabMenuItems({
       )}
       <Separator />
       <ReopenClosedMenu menu={menu} />
+      {onRename && others.length > 0 && (
+        <Item onSelect={() => void closeOthers()}>
+          <XIcon />
+          {t("nav.closeOtherTabs")}
+        </Item>
+      )}
       <Item variant="danger" onSelect={() => void tabs.close(tab.id)}>
         <XIcon />
         {t("nav.close")}

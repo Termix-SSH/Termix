@@ -23,6 +23,7 @@
 - Group tabs from the tab menu and fold a group in the tab bar or the open sessions list
 - Move a connected terminal into its own window and back without reconnecting
 - Middle click or Delete closes a tab, an open session or an open host in any list
+- Close the other tabs of the tab bar from the tab menu
 - Settings, Layout can hide the refresh and close buttons on tabs, so more tabs fit
 - Each split screen pane has its own small tool row
 - Hosts has a searchable table with folder groups, column choices and stats for the rows on screen
@@ -372,6 +373,8 @@
 
 ### Fixed
 
+- The connection log no longer repeats the same line when a connection is tried again
+- The sign in page keeps saying that an account waits for approval until the next try
 - With saving passwords and keys turned off, hosts and credentials can still use a login from a secret manager
 - A trusted proxy role mapped to `admin` makes the user an admin, and losing that role takes it away again. The last admin stays one
 - The passkey settings say that a passkey is only a second step when you sign in through an identity provider

@@ -2,6 +2,16 @@ import React, { useState, useCallback } from "react";
 import type { LogEntry } from "@/types/connection-log.ts";
 import { ConnectionLogContext } from "@/components/connection/use-connection-log";
 
+/** Retries report the same line again, which says nothing new. */
+function addLine(logs: LogEntry[], line: LogEntry): LogEntry[] {
+  const last = logs.at(-1);
+  const same =
+    last?.type === line.type &&
+    last.stage === line.stage &&
+    last.message === line.message;
+  return same ? logs : [...logs, line];
+}
+
 export function ConnectionLogProvider({
   children,
 }: {
@@ -16,7 +26,7 @@ export function ConnectionLogProvider({
       id: `${Date.now()}-${Math.random()}`,
       timestamp: new Date(),
     };
-    setLogsState((prev) => [...prev, newLog]);
+    setLogsState((prev) => addLine(prev, newLog));
 
     if (entry.type === "error" || entry.type === "warning") {
       setIsExpanded(true);
@@ -30,7 +40,7 @@ export function ConnectionLogProvider({
         id: `${Date.now()}-${index}-${Math.random()}`,
         timestamp: new Date(),
       }));
-      setLogsState(newLogs);
+      setLogsState(newLogs.reduce(addLine, []));
 
       if (entries.some((e) => e.type === "error" || e.type === "warning")) {
         setIsExpanded(true);

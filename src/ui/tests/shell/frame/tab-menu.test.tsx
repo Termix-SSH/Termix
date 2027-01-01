@@ -206,6 +206,23 @@ describe("tab menu", () => {
     expect(m.close).toHaveBeenCalledWith("terminal-1");
   });
 
+  it("closes the other tabs of the bar but never the dashboard", async () => {
+    m.list = [
+      { ...terminal, id: "dashboard", type: "dashboard" },
+      terminal,
+      { ...terminal, id: "two" },
+      { ...terminal, id: "three" },
+    ];
+    menu(terminal, vi.fn());
+    fireEvent.click(screen.getByText("nav.closeOtherTabs"));
+    await vi.waitFor(() => expect(m.close).toHaveBeenCalledTimes(2));
+    expect(m.close.mock.calls).toEqual([["two"], ["three"]]);
+    cleanup();
+    m.list = [terminal];
+    menu(terminal, vi.fn());
+    expect(screen.queryByText("nav.closeOtherTabs")).toBeNull();
+  });
+
   it("moves a tab along the bar without dragging", () => {
     const other = { ...terminal, id: "other" };
     m.list = [terminal, other];

@@ -12,12 +12,9 @@ import {
   getUserList,
   type ApiKey,
 } from "@/api/user-management-api";
+import { formatDate } from "@/lib/format";
 import { NewApiKeyForm } from "../you/NewApiKeyForm";
 import { FactsRow, SettingRow } from "../parts";
-
-function day(value: string | null): string {
-  return value ? value.split("T")[0] : "";
-}
 
 /** Every API key on the server, for admins. */
 export function ServerApiKeys({ userId }: { userId: string }) {
@@ -92,7 +89,7 @@ export function ServerApiKeys({ userId }: { userId: string }) {
               <>
                 {key.username ?? key.userId}
                 {`${key.tokenPrefix}...`}
-                {day(key.createdAt)}
+                {t("admin.apiKeyCreated", { date: formatDate(key.createdAt) })}
                 {key.scopes?.length
                   ? t(
                       key.scopes.includes("operations:run")
@@ -101,7 +98,11 @@ export function ServerApiKeys({ userId }: { userId: string }) {
                     )
                   : null}
                 {apiKeyAddresses(key).join(", ") || null}
-                {key.expiresAt ? day(key.expiresAt) : t("admin.apiKeyNoExpiry")}
+                {key.expiresAt
+                  ? t("settings.account.keyExpires", {
+                      date: formatDate(key.expiresAt),
+                    })
+                  : t("admin.apiKeyNoExpiry")}
               </>
             }
             end={

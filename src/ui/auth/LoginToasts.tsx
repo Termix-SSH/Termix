@@ -35,7 +35,12 @@ export function LoginToasts({
       return;
     }
     toast.dismiss(ENDED_TOAST);
-    toast.error(error, { id: ERROR_TOAST });
-  }, [error]);
+    // Waiting for an admin is no mistake to fix, so it stays to be read.
+    const waits = error === t("auth.accountPending");
+    toast.error(error, {
+      id: ERROR_TOAST,
+      ...(waits && { duration: Infinity }),
+    });
+  }, [error, t]);
   return null;
 }

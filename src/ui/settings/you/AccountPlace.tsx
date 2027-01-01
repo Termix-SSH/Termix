@@ -430,7 +430,15 @@ function ApiKeys({ info }: { info: UserInfo }) {
           ))}
         </div>
       ) : (
-        keys && <Muted>{t("settings.account.noKeys")}</Muted>
+        keys && (
+          <Muted>
+            {t(
+              info.is_admin
+                ? "settings.account.noKeys"
+                : "settings.account.noKeysAskAdmin",
+            )}
+          </Muted>
+        )
       )}
       {info.is_admin &&
         (adding ? (

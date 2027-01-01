@@ -174,6 +174,8 @@ it("shows the kind of account once, then the other roles", async () => {
   expect(await screen.findByText("rbac.roles.auditor")).toBeTruthy();
   expect(screen.getByText("settings.account.roleUser")).toBeTruthy();
   expect(screen.queryByText("rbac.roles.user")).toBeNull();
+  // Only admins can make a key, so it says who to ask.
+  expect(screen.getByText("settings.account.noKeysAskAdmin")).toBeTruthy();
 });
 
 it("offers the picture switch only to someone with a picture", async () => {

@@ -1,7 +1,8 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import {
   eventMatchesCombo,
   findMatchingKeybinding,
+  formatCombo,
 } from "../../lib/keybinding-match";
 import type { CustomKeybinding, KeyCombo } from "../../../types/keybindings";
 
@@ -84,5 +85,18 @@ describe("findMatchingKeybinding", () => {
     const bindings = [makeBinding("a", ctrlC)];
     const e = makeEvent({ key: "v", ctrlKey: true });
     expect(findMatchingKeybinding(e, bindings)).toBeUndefined();
+  });
+});
+
+describe("formatCombo", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each([
+    ["MacIntel", "Cmd + C"],
+    ["Win32", "Win + C"],
+    ["Linux x86_64", "Super + C"],
+  ])("names the meta key as the keyboard of %s does", (platform, text) => {
+    vi.stubGlobal("navigator", { platform });
+    expect(formatCombo({ ...ctrlC, ctrl: false, meta: true })).toBe(text);
   });
 });
