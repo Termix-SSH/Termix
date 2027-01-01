@@ -8,6 +8,7 @@ import type { OpenTab } from "./tree-context";
 import {
   hostMatchesQuery,
   isFolder,
+  ROOT_PARENT,
   slotKey,
   type VirtualRow,
 } from "./visible-rows";
@@ -62,7 +63,8 @@ export function useSpeedMatches({
       return;
     }
     // A closed folder hides the match again: use the folder then.
-    const hidden = row.parentPath && !openFolders.has(row.parentPath);
+    const hidden =
+      row.parentPath !== ROOT_PARENT && !openFolders.has(row.parentPath);
     focusKey(hidden ? `folder:${row.parentPath}` : slotKey(row));
   };
 

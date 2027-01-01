@@ -63,6 +63,18 @@ describe("tokens", () => {
     }
   });
 
+  it("keep status text readable on a selected row", () => {
+    for (const base of ["dark", "light"] as const) {
+      for (const fg of ["fg-dim", "ok", "warn", "error"]) {
+        const ratio = contrastRatio(
+          String(TOKENS_BY_NAME.get(fg)![base]),
+          String(TOKENS_BY_NAME.get("selected")![base]),
+        );
+        expect(ratio, `${base} ${fg} on selected`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
   it("density presets only move spacing and sizes, inside the limits", () => {
     for (const preset of Object.values(DENSITY_PRESETS)) {
       for (const [name, value] of Object.entries(preset)) {

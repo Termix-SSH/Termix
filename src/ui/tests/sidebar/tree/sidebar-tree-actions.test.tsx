@@ -483,8 +483,8 @@ describe("SidebarTree states", () => {
     expect(onOpenTab).toHaveBeenCalledTimes(1);
     fireEvent.keyDown(nextSearch, { key: "Escape" });
     expect(screen.queryByLabelText("hosts.speedSearch")).toBeNull();
-    // Nothing matched, so the list itself gets the focus back.
-    expect(document.activeElement).toBe(list);
+    // The focus goes to the match.
+    expect(document.activeElement?.getAttribute("role")).toBe("treeitem");
 
     fireEvent.keyDown(list, { key: "h" });
     fireEvent.blur(screen.getByLabelText("hosts.speedSearch"), {

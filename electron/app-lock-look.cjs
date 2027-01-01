@@ -39,7 +39,7 @@ const COLORS = {
   primary: "#4a4d55",
   primaryText: "#ffffff",
   focus: "#3574f0",
-  danger: "#f4868b",
+  danger: "#f58b90",
 };
 
 const DEFAULT_LOOK = { texts: TEXTS, colors: COLORS };

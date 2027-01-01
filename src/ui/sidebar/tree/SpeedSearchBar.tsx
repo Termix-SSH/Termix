@@ -22,6 +22,8 @@ export function SpeedSearchBar({
         placeholder={t("hosts.speedSearch")}
         value={search.text}
         onChange={(event) => search.change(event.target.value)}
+        // A text field keeps its own menu, not the sidebar's.
+        onContextMenu={(event) => event.stopPropagation()}
         className="min-w-0 flex-1 bg-transparent text-normal outline-none"
       />
       <span role="status" className="text-small text-fg-dim">

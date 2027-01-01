@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { useHostSpeedSearch } from "@/sidebar/tree/hooks/useHostSpeedSearch";
+import { SpeedSearchBar } from "@/sidebar/tree/SpeedSearchBar";
 
 function SearchList({ activate }: { activate: (index: number) => void }) {
   const search = useHostSpeedSearch();
@@ -85,5 +86,22 @@ describe("host speed search keyboard", () => {
     expect(screen.getByTestId("selection").textContent).toBe("0");
     fireEvent.keyDown(input, { key: "Enter" });
     expect(activate).not.toHaveBeenCalled();
+  });
+});
+
+describe("host speed search box", () => {
+  it("keeps its own menu instead of the sidebar's", () => {
+    const outer = vi.fn();
+    function Box() {
+      const search = useHostSpeedSearch();
+      return (
+        <div onContextMenu={outer}>
+          <SpeedSearchBar search={search} matches={1} />
+        </div>
+      );
+    }
+    render(<Box />);
+    expect(fireEvent.contextMenu(screen.getByRole("searchbox"))).toBe(true);
+    expect(outer).not.toHaveBeenCalled();
   });
 });
