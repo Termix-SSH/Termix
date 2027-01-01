@@ -21,7 +21,6 @@ describe("layout settings", () => {
       tabRefreshButton: true,
       tabCloseButton: true,
       pageList: "list",
-      firstTool: "",
       startPage: "dashboard",
       pinnedHeight: 0,
     });
@@ -81,10 +80,10 @@ describe("layout settings", () => {
     });
   });
 
-  it("drops a broken first tool id and reads nothing from junk", () => {
-    expect(sanitizeLayout({ firstTool: "../../etc" })).toBeUndefined();
-    expect(sanitizeLayout({ firstTool: "files" })).toEqual({
-      firstTool: "files",
+  it("drops a broken page id and reads nothing from junk", () => {
+    expect(sanitizeLayout({ startPage: "../../etc" })).toBeUndefined();
+    expect(sanitizeLayout({ startPage: "hosts" })).toEqual({
+      startPage: "hosts",
     });
     expect(sanitizeLayout(null)).toBeUndefined();
     expect(sanitizeLayout([1, 2])).toBeUndefined();

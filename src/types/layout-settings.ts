@@ -75,8 +75,6 @@ const LAYOUT_SCHEMA = {
     default: "list",
     old: { full: "list", more: "button", menu: "button" },
   } as ChoiceOption<"list" | "button">,
-  /** The tool a click on a host opens. Empty means the host's own default. */
-  firstTool: { kind: "id", default: "" } as IdOption,
   /** The page opened after sign in, when tabs are not reopened. */
   startPage: { kind: "id", default: "dashboard" } as IdOption,
   /** Most px the pinned pages take before they scroll. 0 fits them all. */
@@ -103,7 +101,6 @@ export interface LayoutSettings {
   tabRefreshButton: boolean;
   tabCloseButton: boolean;
   pageList: "list" | "button";
-  firstTool: string;
   startPage: string;
   pinnedHeight: number;
 }

@@ -3,7 +3,6 @@ import { createListeners } from "@/lib/listeners";
 import { getBasePath } from "@/lib/base-path";
 import { useSyncExternalStore } from "react";
 import { getUiPreferences, saveUiPreferences } from "@/api/ui-preferences-api";
-import { setFirstToolPreference } from "@/registry/host-contributions";
 import {
   DEFAULT_PAGE_PINS,
   moveOldPins,
@@ -82,7 +81,6 @@ const listeners = createListeners();
 
 function publish(next: State) {
   state = next;
-  setFirstToolPreference(next.layout.firstTool);
   listeners.emit();
 }
 

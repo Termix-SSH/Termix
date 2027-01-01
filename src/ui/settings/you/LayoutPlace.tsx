@@ -6,9 +6,7 @@ import { FormRow } from "@/components/form-row";
 import { LayoutPreview } from "@/components/layout-preview";
 import { Switch } from "@/components/switch";
 import { ToolbarSelect } from "@/components/panel-layout";
-import { listHostActions } from "@/registry/host-contributions";
 import { useExtensions } from "@/registry/extension-registry";
-import { useTabTypes } from "@/registry/tab-registry";
 import { resetLayout, setLayout, useLayout } from "@/shell/layout/use-layout";
 import { InterfacePresetSettings } from "./InterfacePresetSettings";
 import { PagePins } from "./PagePins";
@@ -63,7 +61,6 @@ export default function LayoutPlace() {
   const { t } = useTranslation();
   const { isAdmin, userPrefs, onPrefsChange } = useSettings();
   const layout = useLayout();
-  const tabTypes = useTabTypes();
   const pages = usePages();
   const startPages = [
     ...pages.map((page) => ({ value: page.id, label: page.label })),
@@ -83,19 +80,6 @@ export default function LayoutPlace() {
   const titleWidth = useTabTitleWidth();
   const profileKey = (key: string) =>
     `features.classic-layout.newUi.sidebar.userProfile.${key}`;
-
-  const tools = React.useMemo(() => {
-    const seen = new Set<string>();
-    const out = [{ value: "", label: t("frame.layout.firstToolDefault") }];
-    for (const action of listHostActions()) {
-      const id = action.tabType;
-      if (!id || seen.has(id)) continue;
-      seen.add(id);
-      out.push({ value: id, label: t(action.titleKey) });
-    }
-    return out;
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- host actions change when plugins load, and so do tab types
-  }, [t, tabTypes]);
 
   const layoutSwitch = (
     key:
@@ -231,23 +215,6 @@ export default function LayoutPlace() {
               ...startPages,
               { value: "last", label: t("settings.layout.firstLastTabs") },
             ]}
-          />
-        </SettingRow>
-        <SettingRow
-          id="layout.firstTool"
-          label={t("frame.layout.firstTool")}
-          hint={t("frame.layout.firstToolDesc")}
-        >
-          <ToolbarSelect
-            label={t("frame.layout.firstTool")}
-            value={layout.firstTool || "default"}
-            onChange={(value) =>
-              setLayout({ firstTool: value === "default" ? "" : value })
-            }
-            options={tools.map((tool) => ({
-              value: tool.value || "default",
-              label: tool.label,
-            }))}
           />
         </SettingRow>
         <Advanced>

@@ -66,7 +66,6 @@ vi.mock("@/shell/layout/use-layout", () => ({
     tabRefreshButton: true,
     tabCloseButton: true,
     openInTree: false,
-    firstTool: "",
     startPage: "credentials",
   }),
   setLayout: layoutApi.setLayout,
