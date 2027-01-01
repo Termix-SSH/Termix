@@ -38,7 +38,12 @@ jobs:
         id: pick
         env:
           PLATFORMS: ${{ inputs.platforms }}
+          GH_TOKEN: ${{ github.token }}
         run: |
+          # A beta only counts while the stable version after it is not out.
+          BETA="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=50" --jq \
+            '[.[] | select(.draft | not) | select(.tag_name | startswith("v"))] | max_by(.published_at) | select(.prerelease) | .tag_name')"
+          export BETA
           node -e '
             const all = [
               {"os":"windows","arch":"x64","runner":"windows-2025","format":"nsis"},
@@ -58,9 +63,11 @@ jobs:
             if (!include.length) throw new Error("no smoke jobs for " + want);
             console.log("matrix=" + JSON.stringify({ include }));
             console.log("linux=" + include.some((j) => j.os === "linux"));
-            const update = include.filter(
-              (j) => j.arch === "x64" && j.os !== "macos" && j.format !== "portable",
-            );
+            const old = [["stable", "latest/download"]];
+            if (process.env.BETA) old.push(["beta", "download/" + process.env.BETA]);
+            const update = include
+              .filter((j) => j.arch === "x64" && j.os !== "macos" && j.format !== "portable")
+              .flatMap((j) => old.map(([from, release]) => ({ ...j, from, release })));
             console.log("update=" + JSON.stringify(update));
           ' >> "$GITHUB_OUTPUT"
 
@@ -185,12 +192,12 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
-  # The last stable version, then this build over it the way the app's own
-  # updater does it. What was saved has to be there after.
+  # The last stable version or beta, then this build over it the way the app's
+  # own updater does it. What was saved has to be there after.
   update:
     needs: plan
     if: needs.plan.outputs.update != '[]'
-    name: update ${{ matrix.format }}
+    name: update ${{ matrix.format }} from ${{ matrix.from }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     permissions:
@@ -201,7 +208,7 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.update) }}
     env:
-      LATEST: https://github.com/Termix-SSH/Termix/releases/latest/download
+      OLD: https://github.com/Termix-SSH/Termix/releases/${{ matrix.release }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -228,14 +235,14 @@ jobs:
         run: |
           if [[ "$FORMAT" == deb ]]; then
             old="$RUNNER_TEMP/old.deb"
-            curl -fsSL -o "$old" "$LATEST/termix_linux_x64_deb.deb"
+            curl -fsSL -o "$old" "$OLD/termix_linux_x64_deb.deb"
             sudo apt-get install -y "$old"
             APP="$(readlink -f "$(command -v termix)")"
             install_new() { sudo dpkg -i package/*.deb; }
           else
             sudo apt-get install -y libfuse2t64
             APP="$RUNNER_TEMP/Termix.AppImage"
-            curl -fsSL -o "$APP" "$LATEST/termix_linux_x64_appimage.AppImage"
+            curl -fsSL -o "$APP" "$OLD/termix_linux_x64_appimage.AppImage"
             chmod +x "$APP"
             install_new() { chmod +x package/*.AppImage && mv -f package/*.AppImage "$APP"; }
           fi
@@ -251,12 +258,18 @@ jobs:
         run: |
           function Install($file, $options) {
             $setup = if ($env:FORMAT -eq 'msi') {
-              Start-Process msiexec.exe -ArgumentList "/i `"$file`" /qn /norestart $options" -PassThru
+              # Without Disable it closes every program that holds a file, and
+              # GitHub's own runner agent sometimes reads one.
+              Start-Process msiexec.exe -ArgumentList "/i `"$file`" /qn /norestart MSIRESTARTMANAGERCONTROL=Disable $options" -PassThru
             } else {
               Start-Process $file -ArgumentList "/S $options" -PassThru
             }
             $null = $setup.Handle
-            if (-not $setup.WaitForExit(300000)) { throw "$file hangs" }
+            if (-not $setup.WaitForExit(300000)) {
+              # Left running, it holds the output open and the job never ends.
+              taskkill /f /t /pid $setup.Id
+              throw "$file hangs"
+            }
             if ($setup.ExitCode) { throw "$file ended with $($setup.ExitCode)" }
           }
           function Exercise($mode) {
@@ -267,14 +280,14 @@ jobs:
           $env:APP = "$dest\Termix.exe"
           if ($env:FORMAT -eq 'msi') {
             $old = Join-Path $env:RUNNER_TEMP "old.msi"
-            curl.exe -fsSL -o $old "$env:LATEST/termix_windows_x64_msi.msi"
+            curl.exe -fsSL -o $old "$env:OLD/termix_windows_x64_msi.msi"
             if ($LASTEXITCODE) { throw "No old installer" }
             Install $old "APPLICATIONFOLDER=`"$dest`""
             Exercise before
             Install (Get-Item package/*.msi).FullName "APPLICATIONFOLDER=`"$dest`""
           } else {
             $old = Join-Path $env:RUNNER_TEMP "old.exe"
-            curl.exe -fsSL -o $old "$env:LATEST/termix_windows_x64_nsis.exe"
+            curl.exe -fsSL -o $old "$env:OLD/termix_windows_x64_nsis.exe"
             if ($LASTEXITCODE) { throw "No old installer" }
             Install $old "/D=$dest"
             Exercise before
