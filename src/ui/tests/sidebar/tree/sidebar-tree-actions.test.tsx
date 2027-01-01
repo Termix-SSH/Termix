@@ -480,8 +480,16 @@ describe("SidebarTree states", () => {
     const nextSearch = screen.getByLabelText("hosts.speedSearch");
     fireEvent.change(nextSearch, { target: { value: "no-tab" } });
     fireEvent.keyDown(nextSearch, { key: "Enter" });
-    expect(onOpenTab).toHaveBeenCalledTimes(1);
-    fireEvent.keyDown(nextSearch, { key: "Escape" });
+    // No way to connect, so its overview opens.
+    expect(onOpenTab).toHaveBeenLastCalledWith(
+      expect.objectContaining({ name: "no-tab" }),
+      "host-overview",
+      { forceNewTab: true },
+    );
+    fireEvent.keyDown(list, { key: "/" });
+    const lastSearch = screen.getByLabelText("hosts.speedSearch");
+    fireEvent.change(lastSearch, { target: { value: "no-tab" } });
+    fireEvent.keyDown(lastSearch, { key: "Escape" });
     expect(screen.queryByLabelText("hosts.speedSearch")).toBeNull();
     // The focus goes to the match.
     expect(document.activeElement?.getAttribute("role")).toBe("treeitem");

@@ -52,9 +52,9 @@ export function useSpeedMatches({
   const open = (index: number) => {
     const host = matches[index]?.row.item;
     if (!host || isFolder(host)) return;
-    const type = resolveHostTabType(host);
-    if (type)
-      openTab(host, type, { forceNewTab: hostClickBehavior === "newTab" });
+    openTab(host, resolveHostTabType(host) ?? "host-overview", {
+      forceNewTab: hostClickBehavior === "newTab",
+    });
   };
   const focus = () => {
     const row = active?.row;

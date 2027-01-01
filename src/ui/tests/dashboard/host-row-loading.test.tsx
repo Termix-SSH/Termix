@@ -119,3 +119,20 @@ it("redraws only the row whose host changed, with the newest click", () => {
   fireEvent.click(getByText("Host 1"));
   expect(newest).toHaveBeenCalledTimes(1);
 });
+
+it("opens the overview of a host that has no way to connect", () => {
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+  const host = { id: "1", name: "Test" } as Host;
+  const onOpenTab = vi.fn();
+  const { getByText } = render(
+    <HostsCard hosts={[host]} activity={[]} show="all" onOpenTab={onOpenTab} />,
+  );
+  fireEvent.click(getByText("Test"));
+  expect(onOpenTab).toHaveBeenCalledWith(host, "host-overview");
+});

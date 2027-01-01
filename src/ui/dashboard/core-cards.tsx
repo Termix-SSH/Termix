@@ -312,8 +312,7 @@ export function HostsCard({
   );
   const { shown, end, more } = useChunkedRows(list);
   const connect = (host: Host) => {
-    const type = getDefaultConnectionTab(host);
-    if (type) onOpenTab(host, type);
+    onOpenTab(host, getDefaultConnectionTab(host) ?? "host-overview");
   };
   // The all hosts view opened a host's stats first, as Host status did.
   const overview = (host: Host) => {
@@ -321,7 +320,7 @@ export function HostsCard({
     const target =
       actions.find((action) => action.overview)?.tabType ??
       defaultConnectAction(actions, host)?.tabType;
-    if (target) onOpenTab(host, target);
+    onOpenTab(host, target ?? "host-overview");
   };
   // Rows only redraw when their host changes, so they get one function.
   const open = show === "all" ? overview : connect;
