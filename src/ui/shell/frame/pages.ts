@@ -79,6 +79,9 @@ const NOT_PAGES = new Set([
   "vault-unlock",
 ]);
 
+/** Whether a rail item is a page that can be pinned. */
+export const isPage = (id: string) => !NOT_PAGES.has(id);
+
 /** Order of the first core pages in the page menu. */
 const CORE_ORDER = ["dashboard", "hosts", "credentials"];
 
@@ -99,7 +102,7 @@ export function usePages(): PageDef[] {
     const pages: PageDef[] = [];
     const seen = new Set<string>();
     const add = (page: PageDef) => {
-      if (seen.has(page.id) || NOT_PAGES.has(page.id)) return;
+      if (seen.has(page.id) || !isPage(page.id)) return;
       seen.add(page.id);
       pages.push(page);
     };

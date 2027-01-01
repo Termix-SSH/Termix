@@ -29,6 +29,12 @@ vi.mock("@/sidebar/rail-items", async (importOriginal) => ({
       simplePreset: true,
     },
     { id: "docker", labelKey: "Docker", pluginId: "docker" },
+    {
+      id: "alerts",
+      labelKey: "Alerts",
+      pluginId: "alerts",
+      simplePreset: true,
+    },
   ],
 }));
 vi.mock("@/shell/interface-defaults", () => ({
@@ -67,6 +73,12 @@ describe("InterfaceDefaultsSettings", () => {
       },
       roles: {},
     });
+  });
+
+  it("leaves out alerts, which are on the bell and can't be pinned", () => {
+    render(<EveryoneDefaults />);
+    expect(screen.getAllByRole("checkbox")).toHaveLength(2);
+    expect(screen.queryByRole("checkbox", { name: "Alerts" })).toBeNull();
   });
 
   it("gives a role its own defaults, starting from everyone's", async () => {

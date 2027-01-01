@@ -15,6 +15,7 @@ import {
   type InterfacePreset,
   type InterfaceTemplate,
 } from "@/shell/interface-defaults";
+import { isPage } from "@/shell/frame/pages";
 import { Block, Muted, PlaceLoading, SettingRow } from "../parts";
 
 const EVERYONE = "";
@@ -53,7 +54,9 @@ export function EveryoneDefaults() {
   const pages = React.useMemo(
     () =>
       railItems
-        .filter((item) => item.pluginId && !item.alwaysVisible)
+        .filter(
+          (item) => item.pluginId && !item.alwaysVisible && isPage(item.id),
+        )
         .map((item) => ({ id: item.id, label: t(item.labelKey) }))
         .sort((a, b) => a.label.localeCompare(b.label)),
     [railItems, t],
@@ -64,7 +67,7 @@ export function EveryoneDefaults() {
     const base: InterfaceTemplate = {
       preset: "balanced",
       pins: railItems
-        .filter((item) => item.pluginId && item.simplePreset)
+        .filter((item) => item.pluginId && item.simplePreset && isPage(item.id))
         .map((item) => item.id),
       locked: false,
     };
