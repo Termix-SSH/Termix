@@ -114,9 +114,6 @@ export function useTabPersistence({
     if (!hostsLoaded || !userPrefsLoaded || !pluginsSettled) return;
     if (restoreAttemptedRef.current) return;
     restoreAttemptedRef.current = true;
-    const openedBefore = store
-      .get()
-      .tabs.some((tab) => isPersistentTabType(tab.type));
 
     async function loadSavedTabs() {
       try {
@@ -132,8 +129,15 @@ export function useTabPersistence({
         );
 
         if (userPrefs.reopenTabsOnLogin) {
-          if (openedBefore) return;
-          const restored = tabsFromRecords(savedTabs, hosts, sessions);
+          // What was opened while this page still loaded stays in front.
+          const { tabs: now, activeId } = store.get();
+          const open = new Set(now.map((tab) => tab.instanceId));
+          const early = now.some((tab) => isPersistentTabType(tab.type));
+          const restored = tabsFromRecords(
+            savedTabs.filter((saved) => !open.has(saved.id)),
+            hosts,
+            sessions,
+          );
           if (restored.length === 0) return;
           for (const { id, tabOrder, tabGroup } of savedTabs)
             savedPlaces.current.set(id, placeOf(tabOrder, tabGroup));
@@ -141,9 +145,10 @@ export function useTabPersistence({
           store.dispatch({
             type: "restore",
             tabs: restored,
-            front: [...store.get().tabs, ...restored].find(
-              (tab) => tab.instanceId === front,
-            )?.id,
+            front: early
+              ? activeId
+              : [...now, ...restored].find((tab) => tab.instanceId === front)
+                  ?.id,
           });
           restoredRef.current = true;
           return;

@@ -374,6 +374,7 @@
 - An upload to a host without space left says so
 - Opening a host that has no way to connect turned on shows its overview instead of doing nothing
 - A reload comes back on the tab that was in front, not on the first one
+- Opening a host while the page still loads no longer leaves out the tabs from last time
 - Putting a certificate on a server behind a reverse proxy no longer sends everyone to a port that may be closed
 - An update cut off by a power loss or a full disk is finished by the next start, also on MySQL
 - The server starts again after a power loss in the middle of an encryption key change

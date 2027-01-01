@@ -146,4 +146,53 @@ describe("useTabPersistence", () => {
     act(() => store.dispatch({ type: "activate", id: "a" }));
     expect(localStorage.getItem("termix_frontTab")).toBe("a");
   });
+
+  it("brings saved tabs back behind one opened while the page still loaded", async () => {
+    const saved = (id: string, tabOrder: number) => ({
+      id,
+      tabType: "notes",
+      hostId: null,
+      label: id,
+      tabOrder,
+      backendSessionId: null,
+      tabGroup: null,
+      createdAt: "2027-01-01T00:00:00Z",
+    });
+    localStorage.setItem("termix_frontTab", "b");
+    // The early one is saved by now too, and must not come back twice.
+    api.getOpenTabs.mockResolvedValueOnce([
+      saved("a", 0),
+      saved("b", 1),
+      saved("early", 0),
+    ]);
+    const store = createTabsStore(initialTabs(dashboardTab("Home")));
+    store.dispatch({
+      type: "open",
+      tab: tab("early"),
+      naming: { by: "title", title: "early" },
+      now: 1,
+    });
+    const hosts: never[] = [];
+    renderHook(() =>
+      useTabPersistence({
+        store,
+        tabs: store.get().tabs,
+        splitsRestored: false,
+        hosts,
+        hostsLoaded: true,
+        userPrefs: { reopenTabsOnLogin: true } as never,
+        userPrefsLoaded: true,
+        pluginsSettled: true,
+        layoutDeps: [],
+      }),
+    );
+    await act(async () => {});
+    expect(
+      store
+        .get()
+        .tabs.slice(1)
+        .map((entry) => entry.instanceId),
+    ).toEqual(["early", "a", "b"]);
+    expect(store.get().activeId).toBe("early");
+  });
 });
