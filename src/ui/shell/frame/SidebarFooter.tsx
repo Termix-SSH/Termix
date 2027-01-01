@@ -40,6 +40,7 @@ import { ComponentSlot } from "../ActionSlot";
 import { useShell } from "@/shell/controller/shell-context";
 import { useLayout } from "../layout/use-layout";
 import { BellButton } from "./BellButton";
+import { HostName } from "./HostName";
 import { JobsIndicator } from "@/shell/frame/JobsButton";
 import { PageMenu } from "./PageMenu";
 import { whatsNewUrl } from "@/shell/frame/whats-new-url";
@@ -220,6 +221,9 @@ export function PhoneHeader({
   navigate: () => void;
 }) {
   const openPalette = useShell((shell) => shell.palette.open);
+  const host = useShell(
+    ({ tabs }) => tabs.list.find((tab) => tab.id === tabs.activeId)?.host,
+  );
   const { t } = useTranslation();
   return (
     <Pane
@@ -233,7 +237,10 @@ export function PhoneHeader({
           <ArrowLeftIcon />
         </IconButton>
       )}
-      <div className="flex-1" />
+      {/* A phone has no tab bar, so this says which host you are on. */}
+      <div className="min-w-0 flex-1">
+        {!tree && host && <HostName host={host} />}
+      </div>
       {/* The host list has its own search box. */}
       {!tree && (
         <IconButton label={t("frame.findAnything")} onClick={openPalette}>

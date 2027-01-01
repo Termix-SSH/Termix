@@ -166,14 +166,13 @@ describe("HostTools row", () => {
     expect(plain.container.querySelector("[data-careful]")).toBeNull();
   });
 
-  it("names every host on a phone, which has no tab bar", () => {
-    const plain = render(<HostTools side={false} />);
-    expect(plain.container.textContent).not.toContain("Testing");
-    cleanup();
+  it("leaves the name to the header on a phone, so the tools keep room", () => {
+    setCarefulHosts([{ id: 9, name: "Testing", careful: true }]);
     m.phone = true;
-    const phone = render(<HostTools side={false} />);
+    const { container } = render(<HostTools side={false} />);
     m.phone = false;
-    expect(phone.container.textContent).toContain("Testing");
+    setCarefulHosts([]);
+    expect(container.querySelector("[data-careful]")).toBeNull();
   });
 
   it("shows a tool for every protocol the host has on, in a set order", () => {

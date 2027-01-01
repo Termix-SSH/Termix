@@ -3,8 +3,6 @@ import { useToolDrag } from "./tool-drag";
 import { useTranslation } from "@/app-api";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Button, IconButton } from "@/components/button";
-import { ColorMark } from "@/components/color-mark";
-import { CarefulMark } from "@/components/careful-mark";
 import { useIsCareful } from "@/lib/careful-hosts";
 import { useHostColor } from "@/sidebar/host-colors";
 import { ToolTab } from "@/components/frame-kit";
@@ -43,6 +41,7 @@ import {
 } from "@/registry/host-contributions";
 import { canOpenHostEditor } from "@/hosts/editor/host-permissions";
 import type { Host, Tab } from "@/types/ui-types";
+import { HostName } from "./HostName";
 import { useLayout } from "../layout/use-layout";
 import { useShellController } from "@/shell/controller/shell-context";
 import { SplitLayoutMenu } from "../split/SplitLayoutMenu";
@@ -81,20 +80,14 @@ function WithTabMenu({ tab, children }: { tab?: Tab; children: ReactNode }) {
 
 /**
  * A marked host is named in its row, so it can't be mistaken for another. A
- * phone has no tab bar, so there every host is.
+ * phone names every host in its header.
  */
-function HostName({ host }: { host: Host }) {
+function MarkedHost({ host }: { host: Host }) {
   const color = useHostColor(host.id);
   const careful = useIsCareful(host.id);
   const phone = useIsMobile();
-  if (!color && !careful && !phone) return null;
-  return (
-    <div className="flex shrink-0 items-center gap-1 px-1 text-small text-fg">
-      <ColorMark color={color} />
-      <span className="max-w-tab truncate">{host.name}</span>
-      <CarefulMark host={host} />
-    </div>
-  );
+  if (phone || (!color && !careful)) return null;
+  return <HostName host={host} className="shrink-0" />;
 }
 
 /** Scrolls to the tool in front, again when the name beside it came. */
@@ -364,7 +357,7 @@ export function HostTools({ side }: { side: boolean }) {
   if (side)
     return (
       <Pane className="flex w-list shrink-0 flex-col gap-1 overflow-y-auto p-2">
-        <HostName host={host} />
+        <MarkedHost host={host} />
         <div
           role="tablist"
           onKeyDown={moveBetweenTabs}
@@ -381,7 +374,7 @@ export function HostTools({ side }: { side: boolean }) {
     );
   return (
     <ToolRow>
-      <HostName host={host} />
+      <MarkedHost host={host} />
       <div
         role="tablist"
         onKeyDown={moveBetweenTabs}

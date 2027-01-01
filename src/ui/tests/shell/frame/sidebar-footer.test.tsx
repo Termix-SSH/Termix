@@ -37,7 +37,12 @@ vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
     isElectron: m.isElectron,
     isMobile: m.isMobile,
     logout: m.logout,
-    tabs: { openSingleton: m.openSingleton },
+    tabs: {
+      openSingleton: m.openSingleton,
+      activeId: "t1",
+      list: [{ id: "t1", host: { id: "9", name: "web-01" } }],
+    },
+    palette: { open: () => {} },
     callbacks: { openRailView: m.openRailView },
     regions: { left: { open: m.leftOpen, setOpen: m.setOpen } },
   })),
@@ -66,6 +71,7 @@ vi.mock("@/api/user-pictures-api", () => ({
   getUserPicture: async () => new Blob(["x"]),
   setUserPictureShown: async () => {},
 }));
+vi.mock("@/shell/frame/PageMenu", () => ({ PageMenu: () => null }));
 vi.mock("@/shell/ActionSlot", () => ({ ComponentSlot: () => null }));
 vi.mock("@/look/use-theme", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -78,7 +84,7 @@ vi.mock("@/settings/appearance/appearance-controls", () => ({
   useThemeGroups: () => [{ options: m.themes }],
 }));
 
-import { Footer } from "@/shell/frame/SidebarFooter";
+import { Footer, PhoneHeader } from "@/shell/frame/SidebarFooter";
 import { whatsNewUrl } from "@/shell/frame/whats-new-url";
 
 function openAccount() {
@@ -238,5 +244,18 @@ describe("sidebar footer", () => {
     openAccount();
     await screen.findByText("settings.place.account");
     expect(screen.queryByRole("menuitem", { name: "nav.settings" })).toBeNull();
+  });
+});
+
+describe("PhoneHeader", () => {
+  it("names the host in front, but not over the host list", () => {
+    m.isMobile = true;
+    const header = (tree: boolean) => (
+      <PhoneHeader tree={tree} back={() => {}} navigate={() => {}} />
+    );
+    const { rerender } = render(header(false));
+    expect(screen.getByText("web-01")).toBeTruthy();
+    rerender(header(true));
+    expect(screen.queryByText("web-01")).toBeNull();
   });
 });
