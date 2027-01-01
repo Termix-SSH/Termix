@@ -117,7 +117,8 @@ describe.skipIf(!hasTmux)("with a real tmux", () => {
   };
 
   it("finds a session by its odd name and takes the mouse keys", async () => {
-    const name = "it's $HOME; a|b";
+    // No $ in it: tmux 3.4 renames such a session.
+    const name = "it's (HOME); a|b";
     await real.exec(
       tmuxCommand("posix", ["new-session", "-d", "-s", name, "sleep 60"]),
     );
