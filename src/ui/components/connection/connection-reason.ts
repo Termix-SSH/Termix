@@ -61,10 +61,18 @@ export function needsKeyCheck(
   );
 }
 
+/** True when the owner shared the host without a login for this user. */
+function needsLogin(texts: readonly (string | null | undefined)[]): boolean {
+  return texts.some((text) =>
+    /no login for this shared host/i.test(text ?? ""),
+  );
+}
+
 /**
  * True when trying again gets the same answer until a person does something:
  * the login or the RemoteApp program was refused, the server ended the session
- * (a sign out), or the host's key has to be checked first.
+ * (a sign out), the host's key has to be checked first, or a shared host has
+ * no login yet.
  */
 export function waitsForPerson(error: unknown): boolean {
   const { message, connectionLogs } = (error ?? {}) as {
@@ -78,5 +86,9 @@ export function waitsForPerson(error: unknown): boolean {
       .map((entry) => entry.message),
   ];
   const reason = connectionReasonCode(texts);
-  return (reason !== null && WAITS.has(reason)) || needsKeyCheck(texts);
+  return (
+    (reason !== null && WAITS.has(reason)) ||
+    needsKeyCheck(texts) ||
+    needsLogin(texts)
+  );
 }

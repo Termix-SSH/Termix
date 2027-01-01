@@ -9,6 +9,7 @@ import {
   connectionTarget,
   editHostAction,
 } from "../../../components/connection/connection-status";
+import { HOST_LOGIN_REQUIRED_MESSAGE } from "../../../../backend/features/shared/host-identity";
 import type { LogEntry } from "@/types/connection-log";
 
 function line(stage: string, type: LogEntry["type"] = "info"): LogEntry {
@@ -107,6 +108,14 @@ describe("connectionReasonCode", () => {
         "Handshake failed: no matching host key format. Termix supports none of the server's host key types",
       ]),
     ).toBe("hostKeyType");
+  });
+
+  it("does not try again on a shared host the user has no login for", () => {
+    expect(
+      waitsForPerson({
+        message: `Could not connect to SSH: ${HOST_LOGIN_REQUIRED_MESSAGE}`,
+      }),
+    ).toBe(true);
   });
 
   it("reads the texts in order and skips empty ones", () => {
