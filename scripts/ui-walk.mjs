@@ -25,7 +25,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import playwright from "playwright";
-import { analyzeBoxes, extractBoxes } from "./lib/borders-core.mjs";
+import {
+  analyzeBoxes,
+  extractBoxes,
+  FORCED_SKIP,
+} from "./lib/borders-core.mjs";
 import { findOverlaps, textBoxesScript } from "./lib/overlap-core.mjs";
 import { translatePage } from "./ui-walk/translate.mjs";
 import { SCREENS } from "./ui-walk/screens.mjs";
@@ -304,6 +308,10 @@ async function walkOne(browser, state, look, sizeText, screen) {
   let faults = [];
   try {
     faults = analyzeBoxes(await page.evaluate(extractBoxes));
+    // The system picks the colors there, so only shapes are judged.
+    if (FORCED.forcedColors) {
+      faults = faults.filter((f) => !FORCED_SKIP.has(f.kind));
+    }
     faults.push(...findOverlaps(await page.evaluate(textBoxesScript)));
   } catch (e) {
     faults = [{ kind: "checker", message: String(e.message || e) }];

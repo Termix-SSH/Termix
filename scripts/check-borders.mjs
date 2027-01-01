@@ -22,7 +22,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
-import { analyzeBoxes, extractBoxes } from "./lib/borders-core.mjs";
+import {
+  analyzeBoxes,
+  extractBoxes,
+  FORCED_SKIP,
+} from "./lib/borders-core.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const FIXTURES = path.join(here, "__fixtures__", "borders");
@@ -48,15 +52,6 @@ async function settle(page) {
       ),
   );
 }
-
-/** Rules about theme colors, which forced colors replaces. */
-const FORCED_SKIP = new Set([
-  "line-color",
-  "background",
-  "field-background",
-  "area-background",
-  "shadow",
-]);
 
 /** The biggest scroll box on the page, or null. */
 function findScroller() {

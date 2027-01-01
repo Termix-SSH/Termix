@@ -760,6 +760,15 @@ function menuFaults(menus, add) {
   }
 }
 
+/** Rules about theme colors, which forced colors replaces. */
+export const FORCED_SKIP = new Set([
+  "line-color",
+  "background",
+  "field-background",
+  "area-background",
+  "shadow",
+]);
+
 /**
  * The faults in what extractBoxes read, each one once. A fault is
  * { kind, message }.
