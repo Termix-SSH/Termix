@@ -1,6 +1,7 @@
-// The main jobs with no mouse at all: sign in, add a host, connect, open its
-// Files, leave the terminal and change a setting. Every stop on the way must
-// be in view, not under another part (WCAG 2.4.11), and show its focus.
+// The main jobs with no mouse at all: sign in, add a host, connect, leave the
+// terminal, work with its files, send one up, run a snippet, split the screen,
+// share the host and change a setting. Every stop on the way must be in view,
+// not under another part (WCAG 2.4.11), and show its focus.
 import path from "node:path";
 
 const NAME = `Keys ${Date.now() % 10000}`;
@@ -148,7 +149,7 @@ export async function walkKeyboard(browser, app, { USER, PASS, OUT }) {
       await tabTo(page.getByRole("grid"));
       for (let i = 0; i < 12; i++) {
         if (await picked()) break;
-        await press("ArrowDown");
+        await press("ArrowRight");
       }
       if (!(await picked()))
         throw new Error("the arrow keys did not pick a file");
@@ -168,6 +169,76 @@ export async function walkKeyboard(browser, app, { USER, PASS, OUT }) {
       await page.keyboard.type("notes.txt");
       await press("Enter");
       await notes.waitFor();
+    },
+    async "transfer a file"() {
+      const upload = page
+        .locator("main")
+        .getByRole("button", { name: /^Upload/ })
+        .first();
+      // Listening early: the browser needs a moment before it reports choosers.
+      const chooser = page.waitForEvent("filechooser", { timeout: 60_000 });
+      await tabTo(upload, { key: "Shift+Tab" });
+      await press("Enter");
+      const item = page.getByRole("menuitem", { name: /^Upload file/ });
+      if (await item.isVisible()) await press("Enter");
+      await (
+        await chooser
+      ).setFiles({
+        name: "keys.txt",
+        mimeType: "text/plain",
+        buffer: Buffer.from("sent by keyboard\n"),
+      });
+      await page.locator('[data-file-path$="/keys.txt"]').waitFor();
+    },
+    async "run a snippet"() {
+      // Back to the terminal over the tool tabs, one tab stop with arrows.
+      await tabTo(page.getByRole("tab", { name: "Files", exact: true }), {
+        key: "Shift+Tab",
+      });
+      await press("ArrowLeft", "Enter");
+      await page.waitForFunction(() =>
+        document.activeElement?.matches(".xterm-helper-textarea"),
+      );
+      await press("Control+Shift+F6", "Control+k");
+      await page.keyboard.type("Say hello");
+      await page.getByRole("option", { name: /Say hello/ }).waitFor();
+      await press("Enter");
+      await page.getByText(/Ran "Say hello"/).waitFor();
+    },
+    async "split the screen"() {
+      await tabTo(
+        page.getByRole("button", { name: "Split screen", exact: true }),
+      );
+      await press("Enter");
+      const right = page.getByRole("menuitem", { name: /Split right/ });
+      await right.waitFor();
+      for (let i = 0; i < 8 && !(await focused(right)); i++)
+        await press("ArrowDown");
+      await press("Enter");
+      await page.locator("[data-split-pane-id]").nth(1).waitFor();
+    },
+    async "share a host"() {
+      await tabTo(page.locator("[role=treeitem][tabindex='0']"));
+      await page.keyboard.type(NAME);
+      await page.waitForTimeout(200);
+      // The type to search box has focus. Escape puts it on the match.
+      await press("Escape");
+      const row = page.getByRole("treeitem", { name: new RegExp(NAME) });
+      await page.waitForTimeout(300);
+      if (!(await focused(row)))
+        throw new Error("Escape did not put the focus on the match");
+      await press("Shift+F10");
+      const share = page.getByRole("menuitem", { name: /^Share/ });
+      await share.waitFor();
+      for (let i = 0; i < 20 && !(await focused(share)); i++)
+        await press("ArrowDown");
+      await press("Enter");
+      await tabTo(page.getByRole("button", { name: /guest/ }));
+      await press("Enter");
+      await tabTo(page.getByRole("button", { name: "Share (1)" }));
+      await press("Enter");
+      await page.getByText("Host shared successfully").waitFor();
+      await press("Escape");
     },
     async "change a setting"() {
       await press("Control+Shift+F6");

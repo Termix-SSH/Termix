@@ -178,6 +178,43 @@ async function seed(base, ip) {
       replace: [],
     });
   await host({ name: "Offline", ip: "127.0.0.1", port: 9, folder: "Away" });
+  // A saved login with no password asks for one when connecting.
+  const asks = await call("POST", "/credentials", {
+    name: "Asks for the password",
+    authType: "password",
+    username: "walk",
+  });
+  await host({
+    name: "No password",
+    folder: "Away",
+    authType: "credential",
+    credentialId: asks.data.id,
+    password: undefined,
+  });
+  const careful = await host({
+    name: "Careful",
+    folder: "Away",
+    careful: true,
+  });
+  await call("PUT", `/plugins/ssh-terminal/settings/host/${careful.data.id}`, {
+    showTimes: true,
+  });
+  await call("PUT", `/plugins/web-endpoint/settings/host/${first.data.id}`, {
+    enableWebUi: true,
+    webUiConfig: {
+      endpoints: [
+        {
+          id: "router",
+          label: "Router",
+          scheme: "https",
+          port: 443,
+          path: "/",
+          access: "termix",
+          render: "embedded",
+        },
+      ],
+    },
+  });
   const desktop = await host({
     name: "S27 RDP fixture",
     ip: "127.0.0.1",
@@ -188,6 +225,15 @@ async function seed(base, ip) {
     call("PUT", `/plugins/${id}/settings/host/${desktop.data.id}`, values);
   await settings("remote-desktop", { enableRdp: true });
   await settings("ssh-terminal", { enableTerminal: false });
+  // Someone to share with and something to run, for the keyboard walk.
+  await call("POST", "/users/create", {
+    username: "guest",
+    password: "guest-Passw0rd!",
+  });
+  await call("POST", "/plugin-api/snippets", {
+    name: "Say hello",
+    content: "echo keyboard-ran",
+  });
   await call("POST", "/credentials", {
     name: "Lab login",
     authType: "password",

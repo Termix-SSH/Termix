@@ -274,16 +274,22 @@ async function walkOne(browser, state, look, sizeText, screen) {
     if (screen.run) await screen.run(h);
     await settle(page, screen.wait ?? 300);
     await page.waitForFunction(
-      ({ look, content, lang }) => {
+      ({ look, content, lang, signedOut }) => {
         const root = document.documentElement;
         return (
           (!lang || root.lang === lang) &&
           root.classList.contains(look.endsWith("light") ? "light" : "dark") &&
           (look !== "stress" ||
+            signedOut ||
             root.style.getPropertyValue("--tmx-content").trim() === content)
         );
       },
-      { look, content: stress.tokens.content, lang: LANG },
+      {
+        look,
+        content: stress.tokens.content,
+        lang: LANG,
+        signedOut: screen.signedOut,
+      },
       { timeout: 10000 },
     );
   } catch (e) {
