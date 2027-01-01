@@ -70,7 +70,7 @@ describe("recent activity provider", () => {
     ).resolves.toEqual({ status: "invalid_type" });
   });
 
-  it("rate limits the same entry within a second", async () => {
+  it("keeps one entry when the same host opens again right away", async () => {
     const entry = { type: "terminal", hostId: 1, hostName: "a" };
     expect((await provider().record("user-1", entry)).status).toBe("logged");
     expect((await provider().record("user-1", entry)).status).toBe(

@@ -16,7 +16,8 @@ export interface ActivityRow {
   timestamp: string;
 }
 
-const RATE_LIMIT_MS = 1000;
+// A reload opens every tab again, which is not new activity.
+const RATE_LIMIT_MS = 5 * 60_000;
 const KEEP_PER_USER = 100;
 const MAX_LIST = 200;
 
@@ -87,6 +88,8 @@ export function createActivityProvider(
     },
 
     deleteByUserId: async (userId) => {
+      for (const key of lastLogged.keys())
+        if (key.startsWith(`${userId}:`)) lastLogged.delete(key);
       const drizzle = db.client();
       await drizzle.delete(table).where(eq(table.userId, userId));
     },
