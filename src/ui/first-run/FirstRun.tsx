@@ -12,6 +12,7 @@ import { isElectron } from "@/lib/electron";
 import { isEmbeddedAuthFrame, isInElectronWebView } from "@/lib/embedded-frame";
 import { IMPORT_FROM_APP } from "@/hosts/import-action";
 import { invokeAction } from "@/registry/action-registry";
+import { TITLE_BAR_OFFSET } from "@/shell/TitleBar";
 import { useShell } from "@/shell/controller/shell-context";
 import { sshHostToHost } from "@/sidebar/HostManagerData";
 import { clearFirstRun, isFirstRunMarked } from "@/lib/stored-login";
@@ -119,6 +120,7 @@ export function FirstRun() {
       aria-label={t("firstRun.label")}
       data-slot="first-run"
       className="screen-fill z-40 flex"
+      style={{ paddingTop: TITLE_BAR_OFFSET }}
     >
       {screen === "done" || screen === "linked" ? (
         <ShortFormLayout
@@ -146,7 +148,7 @@ export function FirstRun() {
           <RestoreBackup />
         </ShortFormLayout>
       ) : (
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
           <FirstHostForm
             header={
               <div className="flex flex-col gap-3">

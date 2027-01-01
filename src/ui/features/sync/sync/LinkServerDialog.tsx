@@ -36,6 +36,13 @@ interface LinkServerDialogProps {
   standalone?: boolean;
 }
 
+/** A brand new app has these too, so they are no data to ask about. */
+const SETTINGS = new Set([
+  "hostDefaults",
+  "userPreferences",
+  "pluginUserSettings",
+]);
+
 export function LinkServerDialog({
   open,
   onOpenChange,
@@ -126,7 +133,11 @@ export function LinkServerDialog({
       return;
     }
     setToken(sessionToken);
-    const preview = await getLinkPreview().catch(() => ({}));
+    const preview = Object.fromEntries(
+      Object.entries(await getLinkPreview().catch(() => ({}))).filter(
+        ([type]) => !SETTINGS.has(type),
+      ),
+    );
     setCounts(preview);
     const total = Object.values(preview).reduce((sum, count) => sum + count, 0);
     if (total === 0) {

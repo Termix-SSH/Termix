@@ -103,6 +103,17 @@ describe("linking a server", () => {
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
+  it("does not ask about the settings every new app has", async () => {
+    api.probeServer.mockResolvedValue({ ok: true });
+    api.getLinkPreview.mockResolvedValue({ hosts: 0, userPreferences: 4 });
+    api.completeLink.mockResolvedValue({ linked: true });
+    const { onLinked } = open();
+    check("https://termix.lan");
+    await signInFrame("https://termix.lan");
+    await login.success("one");
+    expect(onLinked).toHaveBeenCalled();
+  });
+
   it("asks what to do with data on this device, and shows why it failed", async () => {
     api.probeServer.mockResolvedValue({ ok: true });
     api.getLinkPreview.mockResolvedValue({ hosts: 2, snippets: 1 });

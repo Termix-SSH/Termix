@@ -3,6 +3,7 @@ import { getActiveSessions } from "@/api/open-tabs-api";
 import { useEffect, useMemo, useState } from "react";
 import { appendTile } from "@/components/card-grid/layout";
 import { useUiPreferencesContext } from "@/contexts/ui-preferences";
+import { credentialsChanged } from "@/lib/change-events";
 import { getUserInfo } from "@/api/auth-api";
 import {
   getUptime,
@@ -148,18 +149,24 @@ export function useDashboardData(isVisible: boolean) {
       .finally(() => {
         if (mounted) markLoaded("activity");
       });
-    const credentials = getCredentials()
-      .then((res) => {
-        if (!mounted) return;
-        setCredentialCount(
-          Array.isArray(res)
-            ? res.length
-            : Array.isArray(res?.credentials)
-              ? res.credentials.length
-              : 0,
-        );
-      })
-      .catch(() => {});
+    const loadCredentials = () =>
+      getCredentials()
+        .then((res) => {
+          if (!mounted) return;
+          setCredentialCount(
+            Array.isArray(res)
+              ? res.length
+              : Array.isArray(res?.credentials)
+                ? res.credentials.length
+                : 0,
+          );
+        })
+        .catch(() => {});
+    const credentials = loadCredentials();
+    // A sync or an import brings some while this is open.
+    const stopCredentials = credentialsChanged.subscribe(
+      () => void loadCredentials(),
+    );
     void Promise.all([terminals, uptime, version, database, credentials]).then(
       () => {
         if (mounted) markLoaded("fleet");
@@ -169,6 +176,7 @@ export function useDashboardData(isVisible: boolean) {
     return () => {
       mounted = false;
       stopPolling();
+      stopCredentials();
     };
   }, [isVisible]);
 

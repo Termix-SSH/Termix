@@ -5,6 +5,7 @@ const api = vi.hoisted(() => ({
   user: vi.fn(async () => ({ is_admin: true })),
   sessions: vi.fn(async () => [{}, {}]),
   uptime: vi.fn(async () => ({ formatted: "1d" })),
+  credentials: vi.fn(async () => [{}]),
 }));
 vi.mock("@/api/auth-api", async (original) => ({
   ...(await original<object>()),
@@ -26,7 +27,7 @@ vi.mock("@/api/system-status-api", async (original) => ({
 }));
 vi.mock("@/api/credentials-api", async (original) => ({
   ...(await original<object>()),
-  getCredentials: async () => [{}],
+  getCredentials: api.credentials,
 }));
 vi.mock("@/lib/server-status", async (original) => ({
   ...(await original<object>()),
@@ -34,6 +35,7 @@ vi.mock("@/lib/server-status", async (original) => ({
 }));
 
 import { useDashboardData } from "@/dashboard/dashboard-data";
+import { credentialsChanged } from "@/lib/change-events";
 import { setShellHosts } from "@/registry/shell-bridge";
 import type { Host } from "@/types/ui-types";
 
@@ -53,6 +55,14 @@ it("shows the hosts the sidebar has, with their live status", async () => {
   await waitFor(() => expect(result.current.loaded.fleet).toBe(true));
   expect(result.current.server.activeTerminals).toBe(2);
   expect(result.current.credentialCount).toBe(1);
+});
+
+it("counts the credentials again when a sync brought some", async () => {
+  const { result } = renderHook(() => useDashboardData(true));
+  await waitFor(() => expect(result.current.credentialCount).toBe(1));
+  api.credentials.mockResolvedValueOnce([{}, {}, {}]);
+  act(() => credentialsChanged.notify());
+  await waitFor(() => expect(result.current.credentialCount).toBe(3));
 });
 
 it("asks for nothing while hidden, and again when it comes back", async () => {
