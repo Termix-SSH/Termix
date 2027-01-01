@@ -26,9 +26,11 @@ const done = (b) =>
 
 try {
   const u = new URL(url);
+  // A URL keeps an IPv6 address in brackets, the socket calls want it bare.
+  const host = u.hostname.replace(/^\[|\]$/g, "");
   const payload = Buffer.from(data);
   if (proto === 0) {
-    const s = net.connect(Number(u.port) || 88, u.hostname);
+    const s = net.connect(Number(u.port) || 88, host);
     let buf = Buffer.alloc(0);
     s.setTimeout(10000, () => {
       s.destroy();
@@ -49,7 +51,7 @@ try {
     });
     s.on("error", fail);
   } else if (proto === 1) {
-    const s = dgram.createSocket(u.hostname.includes(":") ? "udp6" : "udp4");
+    const s = dgram.createSocket(host.includes(":") ? "udp6" : "udp4");
     const t = setTimeout(() => {
       s.close();
       fail("timeout");
@@ -59,7 +61,7 @@ try {
       s.close();
       done(m);
     });
-    s.send(payload, Number(u.port) || 88, u.hostname, (e) => e && fail(e));
+    s.send(payload, Number(u.port) || 88, host, (e) => e && fail(e));
   } else {
     fetch(url, {
       method: "POST",

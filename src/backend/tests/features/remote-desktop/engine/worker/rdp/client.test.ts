@@ -166,6 +166,14 @@ describe("normalizeKdcUrl", () => {
     expect(normalizeKdcUrl("udp://10.0.0.5")).toBe("udp://10.0.0.5:88");
   });
 
+  it("keeps an IPv6 address in one pair of brackets", () => {
+    expect(normalizeKdcUrl("[fd00::5]")).toBe("tcp://[fd00::5]:88");
+    expect(normalizeKdcUrl("udp://[::1]:8888")).toBe("udp://[::1]:8888");
+    expect(normalizeKdcUrl("https://[::1]/KdcProxy")).toBe(
+      "https://[::1]/KdcProxy",
+    );
+  });
+
   it("keeps a proxy url and drops junk", () => {
     expect(normalizeKdcUrl("https://proxy.example.com/KdcProxy")).toBe(
       "https://proxy.example.com/KdcProxy",

@@ -19,6 +19,13 @@ const tcp = net.createServer((socket) => {
   });
 });
 const udp = dgram.createSocket("udp4");
+const tcp6 = net.createServer((socket) => {
+  socket.once("data", (data) => {
+    const head = Buffer.alloc(4);
+    head.writeUInt32BE(data.length);
+    socket.end(Buffer.concat([head, data]));
+  });
+});
 udp.on("message", (msg, from) => udp.send(Buffer.from(msg).reverse(), from.port, from.address));
 // A KDC proxy, whose /endless answer never stops.
 const web = http.createServer((req, res) => {
@@ -31,18 +38,22 @@ const web = http.createServer((req, res) => {
 tcp.listen(0, "127.0.0.1", () => {
   udp.bind(0, "127.0.0.1", () => {
     web.listen(0, "127.0.0.1", () => {
-      parentPort.postMessage({
+      const ready = (tcp6Port) => parentPort.postMessage({
         tcp: tcp.address().port,
         udp: udp.address().port,
         web: web.address().port,
+        tcp6: tcp6Port,
       });
+      // Some build machines have no IPv6 at all.
+      tcp6.once("error", () => ready(0));
+      tcp6.listen(0, "::1", () => ready(tcp6.address().port));
     });
   });
 });
 `;
 
 let kdc: Worker;
-let ports = { tcp: 0, udp: 0, web: 0 };
+let ports = { tcp: 0, udp: 0, web: 0, tcp6: 0 };
 
 beforeAll(async () => {
   kdc = new Worker(KDC, { eval: true });
@@ -60,6 +71,16 @@ describe("kerberosRequest", () => {
     );
     const body = Buffer.from(reply).subarray(4).toString("latin1");
     expect(body).toBe("tcp:\u0001\u0002\u0003");
+  });
+
+  it("reaches a KDC at an IPv6 address", (test) => {
+    if (!ports.tcp6) return test.skip();
+    const reply = kerberosRequest(
+      0,
+      `tcp://[::1]:${ports.tcp6}`,
+      new Uint8Array([7, 8]),
+    );
+    expect([...reply].slice(4)).toEqual([7, 8]);
   });
 
   it("does a UDP round trip", () => {

@@ -7,7 +7,7 @@ export function normalizeKdcUrl(raw: string): string {
     const url = new URL(withScheme);
     if (!url.hostname) return "";
     const port = url.port || (url.protocol === "https:" ? "" : "88");
-    return `${url.protocol}//${url.hostname.includes(":") ? `[${url.hostname}]` : url.hostname}${port ? `:${port}` : ""}${url.pathname === "/" ? "" : url.pathname}`;
+    return `${url.protocol}//${url.hostname}${port ? `:${port}` : ""}${url.pathname === "/" ? "" : url.pathname}`;
   } catch {
     return "";
   }
