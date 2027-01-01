@@ -36,11 +36,9 @@ export class RobustClipboardProvider implements IClipboardProvider {
     this.pendingWrite = null;
   }
 
-  readText(_selection: ClipboardSelectionType): string | Promise<string> {
-    if (window.electronClipboard) {
-      return window.electronClipboard.readText();
-    }
-    return navigator.clipboard?.readText?.() ?? "";
+  /** Programs on a host may fill the clipboard, never look into it. */
+  readText(_selection: ClipboardSelectionType): string {
+    return "";
   }
 
   async writeText(
