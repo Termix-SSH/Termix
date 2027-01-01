@@ -206,6 +206,9 @@ beforeEach(() => {
   Object.defineProperty(window, "location", {
     configurable: true,
     value: {
+      get href() {
+        return originalLocation.href;
+      },
       get origin() {
         return originalLocation.origin;
       },
@@ -606,5 +609,30 @@ describe("signing out", () => {
     await signedIn();
     await vi.waitFor(() => expect(mocks.logoutUser).toHaveBeenCalled());
     expect(assign).not.toHaveBeenCalled();
+  });
+});
+
+describe("the app's code", () => {
+  const loaded = vi.fn();
+  beforeEach(() => {
+    vi.doMock("@/boot/SignedInApp", () => {
+      loaded();
+      return { default: () => null };
+    });
+  });
+  afterEach(() => vi.doUnmock("@/boot/SignedInApp"));
+
+  it("is fetched while the sign-in form is up", async () => {
+    await openPage("/");
+    await screen.findByText("sign in");
+    await vi.waitFor(() => expect(loaded).toHaveBeenCalled());
+    expect(screen.getByText("sign in")).toBeTruthy();
+  });
+
+  it("is left out when signing in for the phone app", async () => {
+    await openPage("/?return_to=termix-mobile://login");
+    await screen.findByText("sign in");
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(loaded).not.toHaveBeenCalled();
   });
 });

@@ -64,7 +64,8 @@ const Gallery = import.meta.env.DEV
   : null;
 
 // The login page loads none of these; each comes when it is needed.
-const LoginPage = lazy(() => import("@/auth/LoginPage"));
+const loadLoginPage = () => import("@/auth/LoginPage");
+const LoginPage = lazy(loadLoginPage);
 // Loaded while the app loads, so it draws at once with no second suspend.
 const SignedInApp = lazyPart(() =>
   import("@/boot/SignedInApp").then((m) => m.default),
@@ -221,6 +222,14 @@ function App() {
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- loadAndOpen only sets state
   }, [phase, retries]);
+
+  // Someone typing a password gives a slow line time to fetch the app.
+  useEffect(() => {
+    if (phase !== "login" || appReturn) return;
+    void loadLoginPage()
+      .then(warmSignedInApp)
+      .catch(() => {});
+  }, [phase, appReturn]);
 
   function handleLogin(name: string) {
     loggingOutRef.current = false;
