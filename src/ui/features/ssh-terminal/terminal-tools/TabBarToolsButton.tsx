@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import { BellIcon, SearchIcon, SyncIcon, ToolsIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import {
@@ -41,6 +41,11 @@ export function TabBarToolsButton({
   const watchCount = useWatchCount(session?.id);
   const broadcasting = broadcast.members.length > 0;
   const label = t("terminalToolbar.tools");
+  // A pick runs once the menu is gone, or closing takes the focus from it.
+  const picked = useRef<(() => void) | null>(null);
+  const pick = (run: () => void) => {
+    picked.current = run;
+  };
 
   return (
     <DropdownMenu>
@@ -69,12 +74,24 @@ export function TabBarToolsButton({
         </Button>
       </DropdownMenuTrigger>
       {session && (
-        <DropdownMenuContent align="end" className="min-w-menu">
+        <DropdownMenuContent
+          align="end"
+          className="min-w-menu"
+          onCloseAutoFocus={(event) => {
+            const run = picked.current;
+            picked.current = null;
+            run?.();
+            if (document.activeElement !== document.body)
+              event.preventDefault();
+          }}
+        >
           <DropdownMenuLabel className="truncate text-small text-fg-dim">
             {sessionLabel(session)}
           </DropdownMenuLabel>
           <DropdownMenuItem
-            onSelect={() => getSessionHandle(session.id)?.openTool("find")}
+            onSelect={() =>
+              pick(() => getSessionHandle(session.id)?.openTool("find"))
+            }
           >
             <SearchIcon className="size-icon" />
             {t("terminal.find")}
@@ -87,7 +104,9 @@ export function TabBarToolsButton({
           </DropdownMenuItem>
           {watchCount > 0 && (
             <DropdownMenuItem
-              onSelect={() => getSessionHandle(session.id)?.openTool("watch")}
+              onSelect={() =>
+                pick(() => getSessionHandle(session.id)?.openTool("watch"))
+              }
             >
               <BellIcon className="size-icon" />
               {t("terminalTools.watch.active", { count: watchCount })}
@@ -98,6 +117,7 @@ export function TabBarToolsButton({
             sessionId={session.id}
             hostName={session.hostName || session.ip || ""}
             handle={() => getSessionHandle(session.id)}
+            onPick={pick}
           />
         </DropdownMenuContent>
       )}

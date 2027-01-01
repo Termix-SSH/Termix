@@ -67,11 +67,20 @@ export function ToolsMenuItems({
  * One terminal's tools. Built when its menu opens, so they show what the
  * session can do by then.
  */
-export function SessionTools(session: Parameters<typeof buildToolEntries>[1]) {
+export function SessionTools({
+  onPick = (run) => run(),
+  ...session
+}: Parameters<typeof buildToolEntries>[1] & {
+  /** Runs the picked tool, once the menu is out of the way. */
+  onPick?(run: () => void): void;
+}) {
   const { t } = useTranslation();
   return (
     <ToolsMenuItems
-      entries={buildToolEntries(t, session)}
+      entries={buildToolEntries(t, session).map((entry) => ({
+        ...entry,
+        run: () => onPick(entry.run),
+      }))}
       sendKeyLabel={t("terminalTools.keys.title")}
     />
   );
