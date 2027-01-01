@@ -106,6 +106,18 @@ export function connectionReasonCode(
   return null;
 }
 
+/** True when the host refused the login, from an error and the log it carries. */
+export function signInRefused(error: unknown): boolean {
+  const { message, connectionLogs } = (error ?? {}) as {
+    message?: string;
+    connectionLogs?: readonly Pick<LogEntry, "type" | "message">[];
+  };
+  const logged = (connectionLogs ?? [])
+    .filter((entry) => entry.type === "error")
+    .map((entry) => entry.message);
+  return connectionReasonCode([message, ...logged]) === "auth";
+}
+
 /** True when the host's key is new or changed, which only a terminal asks about. */
 export function needsKeyCheck(
   texts: readonly (string | null | undefined)[],

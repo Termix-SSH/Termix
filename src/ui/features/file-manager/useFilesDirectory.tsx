@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { toast } from "sonner";
+import { signInRefused } from "@/components/connection/connection-status";
 import { listSSHFiles, resolveSSHPath } from "./api/ssh-file-operations-api";
 import { filterAndSortFiles } from "./file-list.ts";
 import {
@@ -88,7 +89,9 @@ export function useFilesDirectory(
         if (closed.current) return;
         try {
           await ensureSSHConnection();
-        } catch {
+        } catch (error) {
+          // More tries with a refused login can lock the account.
+          if (signInRefused(error)) break;
           continue;
         }
         setIsReconnecting(false);

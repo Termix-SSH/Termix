@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { signInRefused } from "@/components/connection/connection-status";
 
 // ---------------------------------------------------------------------------
 // Connection retry
@@ -22,7 +23,8 @@ interface UseConnectionRetryResult {
   maxAttempts: number;
   nextRetryInMs: number | null;
   markConnected: () => void;
-  markFailed: () => void;
+  /** Pass the error: a refused login waits for the person, as more tries can lock the account. */
+  markFailed: (error?: unknown) => void;
   retryNow: () => void;
   reset: () => void;
 }
@@ -74,7 +76,7 @@ export function useConnectionRetry({
     null,
   );
   const isMountedRef = useRef(true);
-  const markFailedRef = useRef<() => void>(() => {});
+  const markFailedRef = useRef<(error?: unknown) => void>(() => {});
 
   const clearTimers = useCallback(() => {
     if (retryTimeoutRef.current) {
@@ -91,11 +93,11 @@ export function useConnectionRetry({
     if (!isMountedRef.current) return;
     setStatus("connecting");
     try {
-      void Promise.resolve(connectRef.current()).catch(() => {
-        markFailedRef.current();
+      void Promise.resolve(connectRef.current()).catch((error: unknown) => {
+        markFailedRef.current(error);
       });
-    } catch {
-      markFailedRef.current();
+    } catch (error) {
+      markFailedRef.current(error);
     }
   }, []);
 
@@ -137,16 +139,26 @@ export function useConnectionRetry({
     if (isMountedRef.current) setStatus("connected");
   }, [clearTimers]);
 
-  const markFailed = useCallback(() => {
-    clearTimers();
-    if (!isMountedRef.current) return;
-    setStatus("error");
-    if (enabledRef.current) {
-      scheduleRetry();
-    } else {
-      setNextRetryInMs(null);
-    }
-  }, [clearTimers, scheduleRetry]);
+  const markFailed = useCallback(
+    (error?: unknown) => {
+      clearTimers();
+      if (!isMountedRef.current) return;
+      if (signInRefused(error)) {
+        attemptRef.current = 0;
+        setAttempt(0);
+        setNextRetryInMs(null);
+        setStatus("disconnected");
+        return;
+      }
+      setStatus("error");
+      if (enabledRef.current) {
+        scheduleRetry();
+      } else {
+        setNextRetryInMs(null);
+      }
+    },
+    [clearTimers, scheduleRetry],
+  );
   markFailedRef.current = markFailed;
 
   const retryNow = useCallback(() => {

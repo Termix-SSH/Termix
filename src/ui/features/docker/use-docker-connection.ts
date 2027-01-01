@@ -165,7 +165,7 @@ export function useDockerConnection({
         message: error instanceof Error ? error.message : fallback,
       });
     }
-    retryRef.current?.markFailed();
+    retryRef.current?.markFailed(error);
   };
 
   const connect = async (credentials?: Credentials) => {

@@ -482,6 +482,7 @@
 - A host made on a linked desktop with RDP, VNC, Telnet or a file protocol on keeps it on after syncing to the server
 - Switching a saved login from a key to a password no longer keeps signing in with the old key
 - A password typed after a saved login fails is now the one used to sign in, in terminals and files
+- Files, Docker and host stats stop after the host refuses the login, instead of trying the same password up to eight more times, which could lock the account
 - Docker works on Windows hosts whose SSH shell is PowerShell
 - A container shell uses the full window size from the start. A size sent while Docker was still opening the shell got lost, so long lines wrapped in the wrong place
 - White, green, yellow and cyan text, like what you type in PowerShell, is readable in terminals with the light look

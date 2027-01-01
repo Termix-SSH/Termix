@@ -224,7 +224,7 @@ export function useMetricsConnection({
                 : t("hostMetrics.connectionFailed"),
           });
         }
-        retry.markFailed();
+        retry.markFailed(error);
       } finally {
         setResuming(false);
       }

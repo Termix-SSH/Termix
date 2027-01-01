@@ -145,7 +145,7 @@ export function useFilesSession(
     null,
   );
   const handleCloseWithError = useCallback(
-    (errorMessage: string) => {
+    (errorMessage: string, error?: unknown) => {
       setHasConnectionError(true);
       setLastConnectionError(errorMessage);
       addLog({
@@ -153,7 +153,7 @@ export function useFilesSession(
         stage: "connection",
         message: errorMessage,
       });
-      connectRetryRef.current?.markFailed();
+      connectRetryRef.current?.markFailed(error);
     },
     [addLog, setHasConnectionError],
   );
@@ -342,6 +342,7 @@ export function useFilesSession(
         t("fileManager.failedToConnect") +
           ": " +
           getErrorMessage(error, String(error)),
+        error,
       );
     } finally {
       setIsLoading(false);

@@ -322,7 +322,7 @@ function ConsoleTerminalInner({
               );
               addLog({ type: "error", stage: "error", message });
               if (refused) retryRef.current.reset();
-              else retryRef.current.markFailed();
+              else retryRef.current.markFailed({ message });
               break;
             }
           }
@@ -379,7 +379,7 @@ function ConsoleTerminalInner({
       });
       toast.error(message);
       addLog({ type: "error", stage: "error", message });
-      retryRef.current.markFailed();
+      retryRef.current.markFailed(error);
     }
   }, [
     terminal,
