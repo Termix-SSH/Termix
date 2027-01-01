@@ -5,3 +5,6 @@
  */
 
 import "@termix-ssh/plugin-sdk/testing/setup";
+
+// The release job sets VERSION for its own steps. Tests set the version they need.
+delete process.env.VERSION;
