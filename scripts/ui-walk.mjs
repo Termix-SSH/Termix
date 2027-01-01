@@ -61,6 +61,21 @@ const BROWSER = arg("--browser", "chromium");
 const CLOCK = arg("--clock", "");
 const LANG = arg("--lang", "");
 const FORCED = flag("--forced-colors") ? { forcedColors: "active" } : {};
+
+/** A button row scrolls with no scrollbar, so what runs past it is lost. */
+function clippedRows() {
+  return [
+    ...document.querySelectorAll(
+      '[data-slot="action-row"], [data-slot="form-action-row"]',
+    ),
+  ]
+    .filter((row) => row.checkVisibility() && row.clientWidth > 0)
+    .filter((row) => row.scrollWidth > row.clientWidth + 2)
+    .map((row) => ({
+      kind: "clipped-row",
+      message: `a button row cuts off ${row.scrollWidth - row.clientWidth}px: "${row.textContent.trim().slice(0, 80)}"`,
+    }));
+}
 const KEY = process.env.TERMIX_API_KEY;
 
 async function api(method, route, body) {
@@ -313,6 +328,7 @@ async function walkOne(browser, state, look, sizeText, screen) {
       faults = faults.filter((f) => !FORCED_SKIP.has(f.kind));
     }
     faults.push(...findOverlaps(await page.evaluate(textBoxesScript)));
+    faults.push(...(await page.evaluate(clippedRows)));
   } catch (e) {
     faults = [{ kind: "checker", message: String(e.message || e) }];
   }

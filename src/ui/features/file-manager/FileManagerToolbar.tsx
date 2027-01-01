@@ -257,7 +257,7 @@ export function FileManagerToolbar({
         </ActionRow>
       )}
       {mobile && (
-        <ActionRow edge="top" className="order-last h-touch">
+        <ActionRow edge="top" className="order-last min-h-touch">
           {actions}
         </ActionRow>
       )}

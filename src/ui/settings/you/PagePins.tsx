@@ -29,8 +29,8 @@ export function PagePins() {
             key={page.id}
             className="flex items-center justify-between gap-2"
           >
-            <span>{page.label}</span>
-            <div className="flex items-center gap-2">
+            <span className="min-w-0 truncate">{page.label}</span>
+            <div className="flex shrink-0 items-center gap-2">
               {index >= 0 && (
                 <>
                   <IconButton

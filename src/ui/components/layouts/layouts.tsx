@@ -41,8 +41,7 @@ export function FullLayout({
  * keeps a width you can read what you typed in.
  */
 const PHONE_ACTION_ROW = cn(
-  "h-auto min-h-action-row flex-wrap py-1",
-  "*:data-[slot=action-end]:grow *:data-[slot=action-end]:flex-wrap *:data-[slot=action-end]:justify-end",
+  "*:data-[slot=action-end]:grow",
   "[&_[data-slot=search-box]]:w-auto [&_[data-slot=search-box]]:grow [&_[data-slot=search-box]]:basis-compact-list",
 );
 
