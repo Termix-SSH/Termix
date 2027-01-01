@@ -13,7 +13,7 @@ import {
   takeManageRequest,
 } from "@/manage/manage-requests";
 import { useHostPolicy } from "@/hosts/use-host-policy";
-import { useShell } from "@/shell/controller/shell-context";
+import { useShell, useShellReader } from "@/shell/controller/shell-context";
 import { sshHostToHost } from "@/sidebar/HostManagerData";
 import { useHostProtocols } from "@/registry/host-protocols";
 import { useHostEditorSections } from "@/registry/host-editor-sections";
@@ -202,6 +202,7 @@ export function AddHostPage({ tab }: TabProps) {
     open: shell.tabs.open,
     connectHost: shell.tabs.connectHost,
   }));
+  const readShell = useShellReader();
   // Read without taking: React may throw a first render away and run it
   // again, which must find the draft still there. The effect takes it.
   const [draft, setDraft] = useState<{ value?: HostDraft; round: number }>(
@@ -243,10 +244,12 @@ export function AddHostPage({ tab }: TabProps) {
       tabId={tab.id}
       onDone={(saved, connect) => {
         const host = sshHostToHost({ ...saved, status: "unknown" });
+        // Someone who went on to another page while it saved stays there.
+        const inFront = readShell()?.tabs.activeId === tab.id;
         // Close first, so the new tab stays the one in front.
         void tabs.close(tab.id).then(() => {
           if (connect) tabs.connectHost(host);
-          else tabs.open(host, "host-overview");
+          else if (inFront) tabs.open(host, "host-overview");
         });
       }}
       onCancel={() => void tabs.close(tab.id)}

@@ -6,10 +6,32 @@ import type { HostDraft, TabProps } from "@/app-api";
 // Like the real form, which waits for code on its first load: React then
 // throws the whole first render away and runs it again.
 const code = vi.hoisted(() => ({ ready: Promise.resolve() }));
+const shell = vi.hoisted(() => ({
+  hosts: { list: [] },
+  tabs: {
+    activeId: "add-host",
+    close: vi.fn(async () => {}),
+    open: vi.fn(),
+    connectHost: vi.fn(),
+  },
+}));
 vi.mock("@/hosts/editor/HostEditView", () => ({
-  HostEditView: ({ draft }: { draft?: HostDraft }) => {
+  HostEditView: ({
+    draft,
+    onSaved,
+  }: {
+    draft?: HostDraft;
+    onSaved: (saved: object, connect: boolean) => void;
+  }) => {
     use(code.ready);
-    return <p>address:{draft?.ip ?? ""}</p>;
+    return (
+      <>
+        <p>address:{draft?.ip ?? ""}</p>
+        <button onClick={() => onSaved({ id: 5, name: "new" }, false)}>
+          Save
+        </button>
+      </>
+    );
   },
 }));
 vi.mock("@/hosts/editor/use-unsaved-guard", async (importOriginal) => ({
@@ -21,10 +43,7 @@ vi.mock("@/hosts/use-host-policy", () => ({
 }));
 vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  ...(await import("../../shell/mock-shell")).mockShellContext(() => ({
-    hosts: { list: [] },
-    tabs: {},
-  })),
+  ...(await import("../../shell/mock-shell")).mockShellContext(() => shell),
 }));
 
 import { AddHostPage } from "@/hosts/editor/AddHostPage";
@@ -59,5 +78,17 @@ describe("add host page", () => {
       openHostLink("termix://add-host#v=1&address=second.lan");
     });
     expect(await screen.findByText("address:second.lan")).toBeTruthy();
+  });
+
+  it("opens the new host, unless you went to another page meanwhile", async () => {
+    await page();
+    await screen.findByText("Save");
+    await act(async () => screen.getByText("Save").click());
+    expect(shell.tabs.open).toHaveBeenCalledTimes(1);
+
+    shell.tabs.activeId = "hosts";
+    await act(async () => screen.getByText("Save").click());
+    expect(shell.tabs.close).toHaveBeenCalledTimes(2);
+    expect(shell.tabs.open).toHaveBeenCalledTimes(1);
   });
 });
