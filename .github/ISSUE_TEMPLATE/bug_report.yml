@@ -7,6 +7,32 @@ body:
     attributes:
       value: |
         If you came from Report a bug in Termix, your versions are already filled in. A problem with a community plugin goes to its author, linked on the plugin's page in Termix.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part of Termix?
+      options:
+        - "SSH terminal and snippets"
+        - "File manager"
+        - "Remote desktop (RDP, VNC, Telnet, RustDesk, Moonlight)"
+        - "Docker and Podman"
+        - "Tunnels"
+        - "Host stats and online status"
+        - "Hosts, folders and credentials"
+        - "Import, export and host sources"
+        - "Sharing, users and roles"
+        - "Sign in (SSO, LDAP, passkeys, two step)"
+        - "Session recording and audit log"
+        - "Alerts and dashboard"
+        - "Web pages, serial and Wake on LAN"
+        - "Password managers, SSH certificates and OPKSSH"
+        - "Sync between apps"
+        - "Workspaces, layout and looks"
+        - "Install, update, database and backup"
+        - "Plugins"
+        - "Something else"
+    validations:
+      required: true
   - type: textarea
     id: what-happened
     attributes:
