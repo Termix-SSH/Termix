@@ -31,7 +31,7 @@ import { BroadcastTargets } from "./BroadcastTargets";
 import { kit } from "@/components/kit-looks";
 const BAR_BUTTON = `inline-flex h-6 shrink-0 items-center gap-1 px-1 text-small text-fg-dim hover:text-fg focus-visible:outline-none data-[state=open]:text-fg ${kit.hover} ${kit.focusRing} ${kit.openHover}`;
 
-/** Sits on top of every terminal in the group while a broadcast runs. */
+/** The row above every terminal in the group while a broadcast runs. */
 export function BroadcastBar({
   tabId,
   composing,
@@ -69,7 +69,7 @@ export function BroadcastBar({
   return (
     <div
       data-broadcast-bar
-      className={`absolute inset-x-0 top-0 z-[110] ${kit.content}`}
+      className={`shrink-0 ${kit.lineBottom} ${kit.content}`}
     >
       <div className="flex flex-wrap items-center gap-1 px-1 py-0">
         <span
@@ -91,7 +91,13 @@ export function BroadcastBar({
               {t("terminalTools.broadcast.members", { count: members.length })}
             </button>
           </PopoverTrigger>
-          <PopoverContent align="start" className="w-auto p-2">
+          <PopoverContent
+            align="start"
+            className="w-auto p-2"
+            // The menu that started this gives the focus back to the terminal,
+            // which must not close the list. A click beside it does.
+            onFocusOutside={(event) => event.preventDefault()}
+          >
             <BroadcastTargets tabId={tabId} members={members} />
           </PopoverContent>
         </Popover>

@@ -15,7 +15,11 @@ import type { useTerminalSession } from "./use-terminal-session";
 import type { SessionProps } from "../session/session-types";
 import { useSessionState } from "./use-session-state";
 import { TerminalConnection } from "./TerminalConnection";
-import { BroadcastMark, SessionOverlays } from "./SessionOverlays";
+import {
+  BroadcastEdge,
+  SessionBroadcast,
+  SessionOverlays,
+} from "./SessionOverlays";
 import { SessionPrompts } from "./SessionPrompts";
 import { SessionCommandBox } from "./SessionCommandBox";
 import { ScreenReaderOffer } from "./ScreenReaderOffer";
@@ -70,6 +74,7 @@ export function SessionView({
   return (
     <div className="flex h-full min-w-0">
       <div className="flex min-w-0 flex-1 flex-col">
+        <SessionBroadcast session={session} inBroadcast={inBroadcast} />
         <div
           className="relative min-h-0 flex-1 bg-cover bg-center bg-no-repeat"
           data-check-bg="skip"
@@ -117,7 +122,7 @@ export function SessionView({
             backgroundColor={backgroundColor}
             inBroadcast={inBroadcast}
           />
-          <BroadcastMark session={session} inBroadcast={inBroadcast} />
+          <BroadcastEdge on={inBroadcast} />
           {st.connected && (
             <RecordingMark recording={st.recording} tabId={tabId} />
           )}

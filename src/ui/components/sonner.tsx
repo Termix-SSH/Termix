@@ -7,11 +7,11 @@ import { useDirection } from "@/i18n/direction";
 
 type ToasterProps = React.ComponentProps<typeof Sonner>;
 
-// Clear of the status bar by one spacing step.
+// Clear of the status bar and of the row of buttons a page can have above it.
 const OFFSET = {
   top: "calc(var(--tmx-space-4) + env(safe-area-inset-top))",
   bottom:
-    "calc(var(--tmx-status-bar) + var(--tmx-space-4) + env(safe-area-inset-bottom))",
+    "calc(var(--tmx-status-bar) + var(--tmx-action-row) + var(--tmx-space-2) + env(safe-area-inset-bottom))",
   right: "var(--tmx-space-4)",
   left: "var(--tmx-space-4)",
 };

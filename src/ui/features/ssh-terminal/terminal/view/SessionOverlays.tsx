@@ -164,8 +164,13 @@ function Completion({ session }: { session: TerminalSession }) {
   );
 }
 
-/** The pane's broadcast bar and the mark around it while typing goes out. */
-export function BroadcastMark({
+/** The mark around a terminal while typing in it goes out to others. */
+export function BroadcastEdge({ on }: { on: boolean }) {
+  return on ? <PaneMark tone="warn" /> : null;
+}
+
+/** The broadcast bar, while typing here goes out to others. */
+export function SessionBroadcast({
   session,
   inBroadcast,
 }: {
@@ -176,18 +181,15 @@ export function BroadcastMark({
   const open = useSessionState(session, (s) => ({ box: s.commandBox })).box;
   if (!inBroadcast || !tabId) return null;
   return (
-    <>
-      <BroadcastBar
-        tabId={tabId}
-        composing={!!open}
-        onCompose={() => {
-          if (open) session.set({ commandBox: 0 });
-          else openToolView(session, "commandBox");
-        }}
-        onCustomKey={() => openToolView(session, "sendKey")}
-      />
-      <PaneMark tone="warn" />
-    </>
+    <BroadcastBar
+      tabId={tabId}
+      composing={!!open}
+      onCompose={() => {
+        if (open) session.set({ commandBox: 0 });
+        else openToolView(session, "commandBox");
+      }}
+      onCustomKey={() => openToolView(session, "sendKey")}
+    />
   );
 }
 
