@@ -153,6 +153,10 @@ jobs:
           else
             node scripts/desktop-smoke/smoke.mjs
           fi
+      - name: Try the TLS of the shipped Node
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        shell: bash
+        run: node scripts/desktop-smoke/node-tls.mjs
       - name: Uninstall Windows package
         if: ${{ !cancelled() && runner.os == 'Windows' && matrix.format != 'portable' }}
         shell: pwsh
