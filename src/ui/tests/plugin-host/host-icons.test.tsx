@@ -7,6 +7,8 @@ import {
   shellIconToWire,
 } from "@/plugin-host/frames/host-icons";
 import { decodeIcon } from "@/plugin-frame/frame-icons";
+import { withIconBoundary } from "@/plugin-host/scope";
+import type { LucideIcon } from "lucide-react";
 import { TerminalIcon } from "@/components/icons";
 
 describe("plugin icons in the shell", () => {
@@ -40,6 +42,17 @@ describe("icons handed on to another frame", () => {
     expect(
       rowIconToWire(decodeHostIconValue({ $icon: "Power", node: other })),
     ).toEqual({ $icon: "Power", node: other });
+  });
+
+  it("finds the shapes behind a plugin's error boundary", () => {
+    const Wrapped = withIconBoundary(
+      "demo",
+      decodeHostIconValue({
+        $icon: "Power",
+        node,
+      }) as LucideIcon,
+    );
+    expect(rowIconToWire(Wrapped)).toEqual({ $icon: "Power", node });
   });
 
   it("keeps the name of one sent without shapes", () => {

@@ -22,7 +22,7 @@ import { decodeIconValue } from "@/plugin-frame/frame-icons";
 import { PluginIcon } from "@/plugin-frame/frame-plugin-icon";
 import { hasPluginIcon } from "@/plugin-frame/has-plugin-icon";
 import { isWireIcon, type WireIcon } from "@/plugin-frame/protocol";
-import { iconToWire, lucideName } from "@/plugin-frame/wire";
+import { iconToWire, lucideName, WRAPPED_ICON } from "@/plugin-frame/wire";
 
 const named = new Map<string, LucideIcon>();
 /** The shapes a frame sent with its icon, to hand on to other frames. */
@@ -75,10 +75,14 @@ const FOR_FRAMES: Record<string, LucideIcon> = {
 
 /** An icon the shell holds, as another frame can draw it. */
 export function shellIconToWire(icon: unknown): WireIcon | undefined {
-  const name = lucideName(icon);
-  const node = name ? sentShapes.get(icon as object) : undefined;
+  // A plugin's icons are kept inside an error boundary.
+  const drawn =
+    (icon as { [WRAPPED_ICON]?: unknown } | null | undefined)?.[WRAPPED_ICON] ??
+    icon;
+  const name = lucideName(drawn);
+  const node = name ? sentShapes.get(drawn as object) : undefined;
   if (name && node) return { $icon: name, node };
-  return iconToWire((name && FOR_FRAMES[name]) || icon);
+  return iconToWire((name && FOR_FRAMES[name]) || drawn);
 }
 
 /**
