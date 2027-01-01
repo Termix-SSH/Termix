@@ -295,6 +295,8 @@ fs.writeFileSync(
     },
   ]),
 );
+const listed = fs.mkdtempSync(path.join(os.homedir(), "termix-smoke-"));
+process.on("exit", () => fs.rmSync(listed, { recursive: true, force: true }));
 const launchedAt = Date.now();
 const child = spawn(
   APP,
@@ -529,6 +531,20 @@ if (ready) {
           fs.existsSync(file) && right(fs.readFileSync(file, "utf8").trim()),
       );
     });
+  // The home folder in the two file panes, as the local server reads it.
+  await check("local-files", async () => {
+    await openPage("SFTP");
+    await page
+      .getByRole("button")
+      .filter({ hasText: /^This computer$/ })
+      .first()
+      .click();
+    await page
+      .getByText(path.basename(listed), { exact: true })
+      .filter({ visible: true })
+      .first()
+      .waitFor();
+  });
   const hostTable = () => page.locator("table[aria-label='Hosts']");
   async function openHosts() {
     await page

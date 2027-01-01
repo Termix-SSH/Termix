@@ -90,7 +90,9 @@ export function checkRegistered({ app, resources, format, desktopFile }) {
   if (process.platform === "win32") {
     if (format !== "portable") onWindows(app);
   } else if (process.platform === "darwin") onMac(resources);
-  else onLinux(desktopFile, format === "deb" || format === "rpm");
+  // The plain archive tells the system nothing.
+  else if (format !== "portable")
+    onLinux(desktopFile, format === "deb" || format === "rpm");
 }
 
 function checkRemoved({ desktopFile }) {

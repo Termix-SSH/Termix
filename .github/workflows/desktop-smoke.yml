@@ -296,12 +296,12 @@ jobs:
           }
           Exercise after
 
-  # The rpm on the systems it is for, each from a fresh image.
-  rpm:
+  # Each Linux package on a system it is for, from a fresh image.
+  systems:
     needs: plan
     if: needs.plan.outputs.linux == 'true'
-    name: rpm ${{ matrix.arch }} ${{ matrix.system }}
-    runs-on: ${{ matrix.runner }}
+    name: ${{ matrix.system }} ${{ matrix.arch }} ${{ matrix.format }}
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 20
     permissions:
       contents: read
@@ -309,30 +309,73 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        system: [fedora, rocky]
-        arch: [x64, arm64]
         include:
+          - system: debian
+            image: debian:13
+            format: deb
+            arch: x64
+          - system: debian
+            image: debian:13
+            format: deb
+            arch: arm64
+          - system: ubuntu
+            image: ubuntu:22.04
+            format: deb
+            arch: x64
           - system: fedora
             image: quay.io/fedora/fedora:44
+            format: rpm
+            arch: x64
+          - system: fedora
+            image: quay.io/fedora/fedora:44
+            format: rpm
+            arch: arm64
           - system: rocky
             image: rockylinux/rockylinux:9
-          - arch: x64
-            runner: ubuntu-24.04
-          - arch: arm64
-            runner: ubuntu-24.04-arm
+            format: rpm
+            arch: x64
+          - system: rocky
+            image: rockylinux/rockylinux:9
+            format: rpm
+            arch: arm64
+          - system: arch
+            image: archlinux:latest
+            format: portable
+            arch: x64
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           run-id: ${{ inputs.electron_run_id }}
           github-token: ${{ github.token }}
-          name: termix_linux_${{ matrix.arch }}_rpm
+          name: termix_linux_${{ matrix.arch }}_${{ matrix.format }}
           path: package
-      - name: Install and start
+      - name: Install smoke tools
+        run: node scripts/desktop-smoke/install.mjs
+      - name: Exercise package
         env:
+          ARCH: ${{ matrix.arch }}
+          FORMAT: ${{ matrix.format }}
           IMAGE: ${{ matrix.image }}
         run: |
-          docker run --rm --volume "$PWD:/work:ro" --workdir /work "$IMAGE" \
-            sh scripts/desktop-smoke/rpm-start.sh
+          mkdir desktop-result
+          docker run --rm --privileged --shm-size 1g \
+            --env ARCH --env FORMAT --env NODE=/node --env TOOLS=/tools --env OUT=/out \
+            --volume "$(dirname "$(dirname "$(which node)")"):/node:ro" \
+            --volume "$RUNNER_TEMP:/tools:ro" \
+            --volume "$PWD/desktop-result:/out" \
+            --volume "$PWD:/work:ro" --workdir /work "$IMAGE" \
+            sh scripts/desktop-smoke/container.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: ${{ !cancelled() }}
+        with:
+          name: desktop-smoke-${{ matrix.system }}-${{ matrix.arch }}-${{ matrix.format }}
+          path: desktop-result/
+          retention-days: 14
+          if-no-files-found: error
