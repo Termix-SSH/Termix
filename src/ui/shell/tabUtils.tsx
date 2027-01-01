@@ -14,13 +14,18 @@ import { PluginViewPlaceholder } from "@/plugin-host/PluginViewPlaceholder";
 import { LoadingState } from "@/components/loading-state";
 import {
   getTabType,
+  useTabTypes,
   type TabShellCallbacks,
   type TabTypeDef,
 } from "@/registry/tab-registry";
-import { listRegisteredRailItems, RAIL_ITEMS } from "@/sidebar/rail-items";
+import {
+  listRegisteredRailItems,
+  RAIL_ITEMS,
+  useRailItems,
+} from "@/sidebar/rail-items";
 import { pluginIcon } from "@/shell/plugin-icon-component";
 import { pageIcon } from "./frame/pages";
-import { getPanel, type PanelDef } from "@/registry/panel-registry";
+import { getPanel, usePanels, type PanelDef } from "@/registry/panel-registry";
 import { TerminalSideList } from "./TerminalSideList";
 import {
   markAdaptiveResourceUsed,
@@ -211,6 +216,13 @@ interface TabRenderContext {
   isVisible?: boolean;
   isFocusedPane?: boolean;
   inSplit?: boolean;
+}
+
+/** A plugin may add its tab or panel after one of them is already open. */
+export function useViewRegistrations() {
+  useTabTypes();
+  usePanels();
+  useRailItems();
 }
 
 export function renderTabContent(tab: Tab, context: TabRenderContext) {

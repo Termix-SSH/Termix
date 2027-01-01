@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import type { Host, Tab } from "@/types/ui-types";
 import type { TabShellCallbacks } from "@/registry/tab-registry";
-import { renderTabContent } from "@/shell/tabUtils";
+import { renderTabContent, useViewRegistrations } from "@/shell/tabUtils";
 import { withShellHost } from "@/registry/shell-bridge";
 
 interface HostTabEmbedProps {
@@ -26,6 +26,7 @@ export function HostTabEmbed({
   isVisible = true,
   shell,
 }: HostTabEmbedProps) {
+  useViewRegistrations();
   const tab = useMemo<Tab>(
     () => ({
       id: `embed-${type}-${host.id}`,

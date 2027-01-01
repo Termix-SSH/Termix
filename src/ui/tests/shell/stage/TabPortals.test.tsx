@@ -184,4 +184,23 @@ describe("TabPortals", () => {
     );
     check();
   });
+
+  it("draws a tab whose type is registered after it is already open", async () => {
+    render(<App />);
+    await waitFor(() => expect(shell).not.toBeNull());
+    let id = "";
+    act(() => {
+      id = shell!.tabs.openMultiInstance("late-tool");
+    });
+    expect(screen.queryByTestId(`term-${id}`)).toBeNull();
+
+    act(() => {
+      registerTabType({
+        id: "late-tool",
+        component: FakeTerminal,
+        hostless: true,
+      });
+    });
+    expect(await screen.findByTestId(`term-${id}`)).not.toBeNull();
+  });
 });

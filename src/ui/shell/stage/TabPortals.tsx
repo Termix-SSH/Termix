@@ -5,7 +5,7 @@ import { SurfaceScope } from "@/components/surface/surface-scope";
 import { setPageTitle } from "@/lib/page-title";
 import { tabLabel } from "@/shell/split/tab-label";
 import { getTabType } from "@/registry/tab-registry";
-import { renderTabContent } from "@/shell/tabUtils";
+import { renderTabContent, useViewRegistrations } from "@/shell/tabUtils";
 import type { Tab } from "@/types/ui-types";
 import { useTabStageStore, useShell } from "@/shell/controller/shell-context";
 
@@ -27,6 +27,7 @@ export function TabPortals() {
     callbacks: shell.callbacks,
   }));
   const store = useTabStageStore();
+  useViewRegistrations();
   // Pane elements and the stage's container come and go with the layout.
   useSyncExternalStore(store.subscribe, store.version, store.version);
   const {
