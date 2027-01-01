@@ -2672,6 +2672,7 @@
   "settings.keywords.secret-sources.privateEndpoints": "f285ebce5dfd",
   "settings.keywords.tailscale.privateHosts": "a0b447635f2c",
   "settings.keywords.plugins.developerMode": "658fc8057db6",
+  "settings.keywords.data.backup": "95cd3e41876e",
   "settings.keywords.data.database": "d04ef95a9ed6",
   "settings.keywords.sync.sites": "767bbe2ee9ec",
   "settings.keywords.session-sharing.globallyEnabled": "4690443b9a29",
