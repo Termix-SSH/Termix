@@ -128,6 +128,8 @@ async function within(work: unknown, limitMs: number): Promise<void> {
   }
 }
 
+const BATCH = 50_000;
+
 class TooSlow extends Error {}
 class TooBig extends Error {}
 
@@ -221,34 +223,49 @@ export function fuzz(target: FuzzTarget): void {
           ? crypto.randomInt(2 ** 31)
           : 1;
       const started = Date.now();
+      const end = started + seconds * 1000;
       let details: fc.RunDetails<[Buffer]> | undefined;
-      await fc.assert(fc.asyncProperty(target.input, once), {
-        seed,
-        numRuns: MINUTES ? 2 ** 31 - 1 : (target.runs ?? 300),
-        // Our own report: fast-check's would print the input.
-        noDefaultPlugins: true,
-        plugins: [
-          () => ({
-            onAllRunsComplete: (run: fc.RunDetails<[Buffer]>) => {
-              details = run;
-            },
-          }),
-          ...(MINUTES ? [fc.interruptAfterTimeLimit(seconds * 1000)] : []),
-        ],
-      });
+      let runs = 0;
+      let batchSeed = seed;
+      let broke = false;
+      // fast-check holds on to every run until it returns, which the memory
+      // check would blame on the parser, so a long run goes in batches.
+      for (let batch = 0; ; batch++) {
+        batchSeed = (seed + batch) | 0;
+        await fc.assert(fc.asyncProperty(target.input, once), {
+          seed: batchSeed,
+          numRuns: MINUTES ? BATCH : (target.runs ?? 300),
+          // Our own report: fast-check's would print the input.
+          noDefaultPlugins: true,
+          plugins: [
+            () => ({
+              onAllRunsComplete: (run: fc.RunDetails<[Buffer]>) => {
+                details = run;
+              },
+            }),
+            ...(MINUTES
+              ? [fc.interruptAfterTimeLimit(Math.max(0, end - Date.now()))]
+              : []),
+          ],
+        });
+        runs += details!.numRuns;
+        // A batch cut off before its first run is not a failure.
+        broke = details!.failed && (!!details!.counterexample || !runs);
+        if (broke || !MINUTES || Date.now() > end - 1000) break;
+      }
       const result = details!;
       record({
         name: target.name,
-        ok: !result.failed,
-        runs: result.numRuns,
+        ok: !broke,
+        runs,
         seconds: Math.round((Date.now() - started) / 1000),
-        seed,
+        seed: broke ? batchSeed : seed,
       });
-      if (result.failed) {
+      if (broke) {
         const error = result.errorInstance as Error;
         const input = result.counterexample?.[0] ?? Buffer.alloc(0);
         const what = error?.stack ?? `threw ${typeof error}: ${String(error)}`;
-        const note = `seed ${seed} path ${result.counterexamplePath}\n${what}`;
+        const note = `seed ${batchSeed} path ${result.counterexamplePath}\n${what}`;
         const file = save(target.name, input, note);
         throw new Error(
           `${target.name} broke, input saved in ${file}. Copy it to ` +
