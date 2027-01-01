@@ -130,4 +130,35 @@ describe("HostTerminalSettings", () => {
     });
     expect(screen.getByText("hosts.shellIntegrationTmux")).toBeTruthy();
   });
+
+  it.each([
+    ["hosts.enableAutoTmux", "autoTmux"],
+    ["hosts.autoReconnectLabel", "autoReconnect"],
+    ["hosts.keepOpenOnExitLabel", "keepOpenOnExit"],
+    ["hosts.passwordPromptAutoFillLabel", "passwordPromptAutoFill"],
+    ["hosts.sudoPasswordAutoFillLabel", "sudoPasswordAutoFill"],
+    ["hosts.suPasswordAutoFillLabel", "suPasswordAutoFill"],
+    ["hosts.useSSHTitleLabel", "useSSHTitle"],
+    ["terminalLook.kittyKeyboard", "kittyKeyboard"],
+  ])("the switch %s changes only %s", (label, key) => {
+    const { current } = renderSettings();
+    const before = switchFor(label).getAttribute("aria-checked") === "true";
+    fireEvent.click(switchFor(label));
+    expect(current().pluginSettings).toEqual({
+      "ssh-terminal": { [key]: !before },
+    });
+  });
+
+  it.each([
+    ["hosts.linkClickBehaviorLabel", "linkClickBehavior", "direct"],
+    ["hosts.localEchoLabel", "localEcho", "on"],
+    ["hosts.fastScrollModifierLabel", "fastScrollModifier", "ctrl"],
+  ])("the choice %s changes only %s", (label, key, value) => {
+    const { current } = renderSettings();
+    const row = screen.getByText(label).closest("[data-slot='form-row']")!;
+    fireEvent.change(row.querySelector("select")!, { target: { value } });
+    expect(current().pluginSettings).toEqual({
+      "ssh-terminal": { [key]: value },
+    });
+  });
 });
