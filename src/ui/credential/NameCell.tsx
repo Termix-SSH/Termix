@@ -31,8 +31,9 @@ export function NameCell({
       {mobile ? (
         <div className="min-w-0 flex-1">
           <div className="truncate">{item.name}</div>
-          <div className="flex min-w-0 gap-2 text-small text-fg-dim">
-            <span className="shrink-0">
+          {/* The row has two lines, so the kind and user make room here. */}
+          <div className="flex min-w-0 gap-2 overflow-hidden text-small text-fg-dim">
+            <span className="min-w-0 truncate">
               {t(`credentials.kind.${kindOf(item)}`)}
             </span>
             {item.username && (
@@ -45,7 +46,9 @@ export function NameCell({
                 count: used,
               })}
             </span>
-            <AttentionBadges items={attention} />
+            <span className="flex shrink-0 gap-2">
+              <AttentionBadges items={attention} plain />
+            </span>
           </div>
         </div>
       ) : (

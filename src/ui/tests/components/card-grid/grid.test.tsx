@@ -338,6 +338,9 @@ describe("TileGrid", () => {
       .getByTestId("part")
       .closest<HTMLElement>("[data-tg-stacked]")!;
     expect(tile.style.height).not.toBe("");
+    // Without this a long card grows past its height, onto the next one.
+    const card = tile.querySelector<HTMLElement>("[data-tg-card]")!;
+    expect(card.className).toContain("min-h-0");
   });
 
   it("lets a grow tile fit its content when stacked", () => {

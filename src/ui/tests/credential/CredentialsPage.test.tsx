@@ -174,6 +174,16 @@ describe("CredentialsPage", () => {
     expect(screen.queryByText("Main Key")).toBeNull();
   });
 
+  it("keeps a badge whole on a phone", async () => {
+    m.mobile = true;
+    m.health = { 2: { warnings: ["reused"], reusedOn: 3 } };
+    render(<CredentialsPage />);
+    const badge = await screen.findByText("credentialChecks.reused");
+    const line = badge.closest("div");
+    expect(line?.className).not.toContain("flex-wrap");
+    expect(badge.closest("div > span")?.className).toContain("shrink-0");
+  });
+
   it("has no filter button when nothing is wrong", async () => {
     render(<CredentialsPage />);
     await screen.findByText("Main Key");

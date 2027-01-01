@@ -1,6 +1,7 @@
 import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -258,5 +259,38 @@ describe("path", () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+});
+
+describe("a narrow pane", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("gives the path its own row, so the last buttons stay on screen", () => {
+    // The path bar watches its own size too, so keep every callback.
+    const callbacks: Array<() => void> = [];
+    const measure = () => callbacks.forEach((callback) => callback());
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(run: () => void) {
+          callbacks.push(run);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    render(<FileManagerToolbar {...props} />);
+    expect(screen.getAllByRole("toolbar")).toHaveLength(1);
+    const row = screen.getByRole("toolbar");
+    Object.defineProperty(row, "clientWidth", {
+      value: 518,
+      configurable: true,
+    });
+    act(() => measure());
+    expect(screen.getAllByRole("toolbar")).toHaveLength(2);
+    // A tab in the background measures nothing and keeps its shape.
+    Object.defineProperty(row, "clientWidth", { value: 0 });
+    act(() => measure());
+    expect(screen.getAllByRole("toolbar")).toHaveLength(2);
   });
 });

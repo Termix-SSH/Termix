@@ -37,6 +37,16 @@ export function FullLayout({
 }
 
 /**
+ * A phone gets more rows instead of buttons past the edge, and the search box
+ * keeps a width you can read what you typed in.
+ */
+const PHONE_ACTION_ROW = cn(
+  "h-auto min-h-action-row flex-wrap py-1",
+  "*:data-[slot=action-end]:grow *:data-[slot=action-end]:flex-wrap *:data-[slot=action-end]:justify-end",
+  "[&_[data-slot=search-box]]:w-auto [&_[data-slot=search-box]]:grow [&_[data-slot=search-box]]:basis-40",
+);
+
+/**
  * b. Table: one action row (main button first, other buttons, then filter
  * and view options at the right), then a table edge to edge. Places, like
  * the file manager's, sit in a list at the left.
@@ -61,11 +71,7 @@ export function TableLayout({
   const isMobile = useIsMobile();
   const main = (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <ActionRow
-        end={end}
-        // A phone gets a second row instead of buttons past the edge.
-        className={isMobile ? "h-auto min-h-action-row flex-wrap py-1" : ""}
-      >
+      <ActionRow end={end} className={isMobile ? PHONE_ACTION_ROW : ""}>
         {actions}
       </ActionRow>
       {band && (
@@ -300,7 +306,7 @@ export function SideList({
         area="float"
         edge="top"
         aria-label={title}
-        className="fixed inset-x-0 bottom-0 z-40 flex h-1/2 flex-col shadow-dialog"
+        className="fixed inset-x-0 bottom-0 z-40 flex h-1/2 flex-col pb-[env(safe-area-inset-bottom)] shadow-dialog"
       >
         {body}
       </Pane>

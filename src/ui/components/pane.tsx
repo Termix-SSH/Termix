@@ -131,7 +131,12 @@ export function ActionRow({
     >
       {children}
       {end && (
-        <div className="ms-auto flex min-w-0 items-center gap-2">{end}</div>
+        <div
+          data-slot="action-end"
+          className="ms-auto flex min-w-0 items-center gap-2"
+        >
+          {end}
+        </div>
       )}
     </Pane>
   );

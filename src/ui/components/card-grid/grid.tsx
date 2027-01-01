@@ -704,7 +704,8 @@ function Tile({
         className={cn(
           "relative flex min-w-0 flex-col",
           !stacked && "tg-card",
-          fixed && "min-h-0",
+          // A card held to a height must not grow with what is in it.
+          (fixed || stacked?.height !== undefined) && "min-h-0",
         )}
         data-tg-card={id}
         data-fixed-height={fixed}

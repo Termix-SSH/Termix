@@ -3,7 +3,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { SearchBox } from "@/components/search-box";
 import { ToolbarSelect } from "@/components/panel-layout";
 import type { SearchScope } from "./hooks/useFileSearch";
-import React, { useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -18,6 +18,27 @@ import { PathBar } from "./toolbar-path";
 import type { FileManagerToolbarProps } from "./toolbar-props";
 
 /** Ctrl+F (Cmd+F) goes to the search box of the pane in view. */
+/** Below this width the path and the buttons no longer share one row. */
+const ONE_ROW_WIDTH = 680;
+
+/** Whether the element of the returned ref is narrower than `width`. */
+function useNarrowerThan(width: number) {
+  const [narrow, setNarrow] = useState(false);
+  const ref = useCallback(
+    (node: HTMLElement | null) => {
+      if (!node || typeof ResizeObserver === "undefined") return;
+      const sizes = new ResizeObserver(() =>
+        // A hidden tab measures 0: keep what it had.
+        setNarrow((was) => (node.clientWidth ? node.clientWidth < width : was)),
+      );
+      sizes.observe(node);
+      return () => sizes.disconnect();
+    },
+    [width],
+  );
+  return [ref, narrow] as const;
+}
+
 function useSearchShortcut(inputRef: React.RefObject<HTMLInputElement | null>) {
   useEffect(() => {
     const handleSearchShortcut = (event: KeyboardEvent) => {
@@ -128,8 +149,10 @@ export function FileManagerToolbar({
       handleCopyFiles={handleCopyFiles}
     />
   );
-  // Narrow places (phones, the two SFTP sides) give the path its own row.
-  const pathOwnRow = compact || mobile;
+  // Narrow places (phones, tablets, split panes, the two SFTP sides) give the
+  // path its own row, so the buttons at the end stay on screen.
+  const [rowRef, narrow] = useNarrowerThan(ONE_ROW_WIDTH);
+  const pathOwnRow = compact || mobile || narrow;
   const scopeSelect = setSearchScope && sshSessionId && (
     <ToolbarSelect<SearchScope>
       value={searchScope}
@@ -178,7 +201,10 @@ export function FileManagerToolbar({
   );
   return (
     <>
-      <ActionRow className="max-sm:h-auto max-sm:min-h-action-row max-sm:flex-wrap max-sm:py-1">
+      <ActionRow
+        ref={rowRef}
+        className="max-sm:h-auto max-sm:min-h-action-row max-sm:flex-wrap max-sm:py-1"
+      >
         {!compact &&
           nav("fileManager.toggleSidebar", <SidebarCollapseIcon />, () => {
             if (!mobile) onToggleSidebar?.();
