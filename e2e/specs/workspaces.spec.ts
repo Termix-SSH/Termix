@@ -2,7 +2,13 @@ import { expect, test, type Page } from "playwright/test";
 import { HOSTS, normal } from "../lib/env.ts";
 import { stateFile } from "../lib/session.ts";
 import { shot } from "../lib/shot.ts";
-import { inDialog, menuItem, openHost } from "../lib/ui.ts";
+import {
+  inDialog,
+  menuItem,
+  openHost,
+  readTerminal,
+  terminalLines,
+} from "../lib/ui.ts";
 
 test.use({ storageState: stateFile(normal.username) });
 
@@ -11,28 +17,11 @@ const barTab = (page: Page, name: string | RegExp) =>
   page
     .locator("[data-slot=bar-tab]")
     .getByRole("tab", { name, exact: true, includeHidden: true });
-const screen = (page: Page) => page.locator(".xterm-accessibility-tree");
 
 async function openWorkspaces(page: Page) {
   await page.getByRole("button", { name: "All tabs" }).click();
   await menuItem(page, "Workspaces").click();
   await expect(page.getByRole("dialog", { name: "Workspaces" })).toBeVisible();
-}
-
-/** The text copy of the terminal, which stays on once it is turned on. */
-async function readTerminal(page: Page) {
-  const input = page.getByRole("textbox", { name: "Terminal input" });
-  await expect(input).toBeAttached();
-  await input.focus();
-  const turnOn = page.getByRole("button", {
-    name: "Turn on screen reader mode",
-  });
-  if ((await screen(page).count()) === 0) {
-    await turnOn.focus();
-    await page.keyboard.press("Enter");
-  }
-  await expect(screen(page)).toContainText("$");
-  await input.focus();
 }
 
 test("a split with a group comes back, with the terminal in its folder", async ({
@@ -45,7 +34,7 @@ test("a split with a group comes back, with the terminal in its folder", async (
   await openHost(page, HOSTS.ssh, "Terminal");
   await readTerminal(page);
   await page.keyboard.type("cd /var/log && echo moved-$((6*7))\n");
-  await expect(screen(page)).toContainText("moved-42");
+  await expect(terminalLines(page)).toContainText("moved-42");
 
   await barTab(page, HOSTS.ssh).last().click({ button: "right" });
   await menuItem(page, "Split right").click();
@@ -91,7 +80,7 @@ test("a split with a group comes back, with the terminal in its folder", async (
   await expect(group).toBeVisible();
   await readTerminal(page);
   await page.keyboard.type("echo at-$PWD\n");
-  await expect(screen(page)).toContainText("at-/var/log");
+  await expect(terminalLines(page)).toContainText("at-/var/log");
 
   // A host that is gone and a tool this app doesn't have are left out.
   await page.route(/\/plugin-api\/saved-workspaces\/\d+$/, async (route) => {

@@ -60,3 +60,27 @@ export const inDialog = (page: Page, name: string | RegExp) =>
     .locator("[role=dialog],[role=alertdialog]")
     .last()
     .getByRole("button", { name });
+
+export const terminalInput = (page: Page) =>
+  page.getByRole("textbox", { name: "Terminal input" });
+export const terminalLines = (page: Page) =>
+  page.locator(".xterm-accessibility-tree");
+
+/** Turns on screen reader mode, which keeps the lines on screen as text. */
+export async function readTerminal(page: Page) {
+  const input = terminalInput(page);
+  await expect(input).toBeAttached();
+  await input.focus();
+  // Each account keeps this choice, so it can be on already.
+  const turnOn = page.getByRole("button", {
+    name: "Turn on screen reader mode",
+  });
+  await expect(turnOn.or(terminalLines(page)).first()).toBeAttached();
+  if ((await terminalLines(page).count()) === 0) {
+    await turnOn.focus();
+    await page.keyboard.press("Enter");
+  }
+  await expect(terminalLines(page)).toContainText("$");
+  await input.focus();
+  await expect(input).toBeFocused();
+}

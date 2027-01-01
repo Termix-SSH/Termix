@@ -1,35 +1,22 @@
 import { expect, test, type Page } from "playwright/test";
-import { HOSTS, normal } from "../lib/env.ts";
+import { admin, HOSTS, normal } from "../lib/env.ts";
 import { stateFile } from "../lib/session.ts";
 import { shot } from "../lib/shot.ts";
-import { home, menuItem, openHost } from "../lib/ui.ts";
+import {
+  home,
+  menuItem,
+  openHost,
+  readTerminal,
+  terminalInput,
+  terminalLines,
+} from "../lib/ui.ts";
 
 test.use({ storageState: stateFile(normal.username) });
-
-const input = (page: Page) =>
-  page.getByRole("textbox", { name: "Terminal input" });
-const lines = (page: Page) => page.locator(".xterm-accessibility-tree");
 
 /** Opens a terminal whose lines can be read as text. */
 async function openShell(page: Page) {
   await openHost(page, HOSTS.ssh, "Terminal");
-  await readable(page);
-}
-
-async function readable(page: Page) {
-  await expect(input(page)).toBeAttached();
-  await input(page).focus();
-  // Each account keeps this choice, so it can be on already.
-  const turnOn = page.getByRole("button", {
-    name: "Turn on screen reader mode",
-  });
-  await expect(turnOn.or(lines(page)).first()).toBeAttached();
-  if (!(await lines(page).count())) {
-    await turnOn.focus();
-    await page.keyboard.press("Enter");
-  }
-  await expect(lines(page)).toContainText("$");
-  await input(page).focus();
+  await readTerminal(page);
 }
 
 async function tools(page: Page, item: RegExp | string) {
@@ -54,9 +41,9 @@ test("a guest with the link watches a recorded session", async ({
 }) => {
   await openShell(page);
   await tools(page, /Record this session/);
-  await expect(input(page)).toBeFocused();
+  await expect(terminalInput(page)).toBeFocused();
   await page.keyboard.type("echo seen-$((6*7))\n");
-  await expect(lines(page)).toContainText("seen-42");
+  await expect(terminalLines(page)).toContainText("seen-42");
 
   await tools(page, /^Share/);
   const dialog = page.getByRole("dialog");
@@ -88,12 +75,14 @@ test("a guest with the link watches a recorded session", async ({
 test("a shell keeps running after the browser is closed", async ({
   browser,
 }) => {
-  const options = { storageState: stateFile(normal.username) };
+  // Opening a session takes it from the window that has it, so this uses the
+  // account no other test opens a terminal with.
+  const options = { storageState: stateFile(admin.username) };
   const first = await browser.newContext(options);
   const before = await first.newPage();
   await openShell(before);
   await before.keyboard.type("KEPT=e2e-kept; echo set-$((1+1))\n");
-  await expect(lines(before)).toContainText("set-2");
+  await expect(terminalLines(before)).toContainText("set-2");
   await first.close();
 
   const second = await browser.newContext(options);
@@ -106,9 +95,9 @@ test("a shell keeps running after the browser is closed", async ({
       .getByText(new RegExp(`${HOSTS.ssh}.*still running`))
       .last()
       .click();
-    await readable(page);
+    await readTerminal(page);
     await page.keyboard.type("echo got-$KEPT\n");
-    await expect(lines(page)).toContainText("got-e2e-kept");
+    await expect(terminalLines(page)).toContainText("got-e2e-kept");
     await page.keyboard.type("exit\n");
   } finally {
     await second.close();

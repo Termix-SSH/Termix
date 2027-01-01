@@ -3,23 +3,14 @@ import { HOSTS, normal } from "../lib/env.ts";
 import { stateFile } from "../lib/session.ts";
 import { shot } from "../lib/shot.ts";
 import { onHost, REMOTE } from "../lib/target.ts";
-import { openHost } from "../lib/ui.ts";
+import { openHost, readTerminal, terminalLines } from "../lib/ui.ts";
 
 test.use({ storageState: stateFile(normal.username) });
 
 test("a command runs on the host and its answer shows", async ({ page }) => {
   await openHost(page, HOSTS.ssh, "Terminal");
-  const input = page.getByRole("textbox", { name: "Terminal input" });
-  await expect(input).toBeAttached();
-  // Screen reader mode keeps the lines on screen as text to read.
-  await input.focus();
-  await page
-    .getByRole("button", { name: "Turn on screen reader mode" })
-    .focus();
-  await page.keyboard.press("Enter");
-  const lines = page.locator(".xterm-accessibility-tree");
-  await expect(lines).toContainText("$");
-  await input.focus();
+  await readTerminal(page);
+  const lines = terminalLines(page);
   await page.keyboard.type(
     `mkdir -p ~/${REMOTE.folder} && echo typed > ~/${REMOTE.folder}/terminal && echo answer-$((6*7))\n`,
   );
