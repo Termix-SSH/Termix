@@ -83,7 +83,7 @@ export interface TerminalSocketDeps {
   ctx: FeatureContext;
   log: FeatureLogger;
   sessionManager: TerminalSessionManager;
-  /** The optional tmux.sessions service, as the acting user. */
+  /** tmux on the host. Null only in tests. */
   getTmux: () => Promise<TmuxSessionsV1 | null>;
   /** Trades a shared session's ticket for a place in it. */
   admitViewer: (ticket: string) => Promise<ShareVisit | null>;

@@ -4,9 +4,11 @@
  * Provided: "sessions.live" as its "ssh" provider (live SSH sessions, for
  * session sharing; remote desktop provides the other session types) and
  * "terminal.history" (command history, for the AI assistant).
- * Consumed, optional: "tmux.sessions" (tmux-monitor). The terminal keeps
- * working without it, there is just no tmux attach.
+ * Consumed, optional: "tmux.sessions" from an installed Tmux Monitor plugin,
+ * which has its own settings. Without it tmux-sessions.ts does the work.
  */
+
+import type { TmuxShellHandle } from "./tmux-handle.js";
 
 export interface LiveSessionInfo {
   id: string;
@@ -69,25 +71,24 @@ interface TmuxSessionInfo {
   attachedClients: number;
 }
 
-interface TmuxDetection {
+export interface TmuxDetection {
   available: boolean;
   sessions: TmuxSessionInfo[];
 }
 
 /**
- * What the terminal asks of the tmux plugin. Clients are ssh2 objects. Every
- * method is async to a consumer: a service call goes through the permission
- * check and the audit line first.
+ * What the terminal needs from tmux. The handle stands for one connection and
+ * its shell.
  */
 export interface TmuxSessionsV1 {
-  detect: (client: unknown) => Promise<TmuxDetection>;
+  detect: (handle: TmuxShellHandle) => Promise<TmuxDetection>;
   /** Writes the attach (or new-session) command into a shell stream. */
   attachOrCreate: (
-    stream: unknown,
+    handle: TmuxShellHandle,
     name?: string,
     newName?: string,
     hostId?: number,
   ) => Promise<void>;
   /** Waits for a new session to exist and returns its confirmed name. */
-  waitForSession: (client: unknown, name: string) => Promise<string>;
+  waitForSession: (handle: TmuxShellHandle, name: string) => Promise<string>;
 }

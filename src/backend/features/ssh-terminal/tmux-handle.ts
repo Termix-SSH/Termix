@@ -7,7 +7,7 @@ import type { Client, ClientChannel } from "ssh2";
  * The key stays the same for one connection, so the service can keep what it
  * learned about the host's shell.
  */
-interface TmuxShellHandle {
+export interface TmuxShellHandle {
   termixShellKey: string;
   exec: (
     command: string,

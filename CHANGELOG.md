@@ -219,6 +219,7 @@
 - Secret managers are built in, and a password, key or username can point to one
 - Audit log forwarding and export are built in, under Settings, Security
 - Automatic HTTPS certificates are built in and keep renewing, except ones proven through the DNS plugin
+- Auto-Tmux works on every install, without the Tmux Monitor plugin
 - Tailscale SSH, Warpgate and OPKSSH logins are on every install and saved hosts keep working
 - Usage statistics are built in with one switch and a preview of the report, and stay off where they were off
 - There is one Docker image and one desktop installer per platform, and the -full and -minimal tags now point at that image

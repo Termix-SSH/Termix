@@ -9,7 +9,7 @@ import {
   tmuxCaptureScript,
 } from "./tmux-capture.js";
 
-import { tmuxHandle } from "./tmux-handle.js";
+import { tmuxHandle, type TmuxShellHandle } from "./tmux-handle.js";
 import { sessionOf } from "./connection-state.js";
 import type { TerminalConnection } from "./terminal-connection.js";
 
@@ -19,11 +19,11 @@ import type { TerminalConnection } from "./terminal-connection.js";
  */
 export async function tmuxCreatedAt(
   tmux: TmuxSessionsV1,
-  client: unknown,
+  handle: TmuxShellHandle,
   name: string,
 ): Promise<number | undefined> {
   try {
-    const { sessions } = await tmux.detect(client);
+    const { sessions } = await tmux.detect(handle);
     return sessions.find((s) => s.name === name)?.created;
   } catch {
     return undefined;

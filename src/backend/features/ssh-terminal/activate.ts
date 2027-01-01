@@ -14,6 +14,7 @@ import {
   TerminalSessionManager,
 } from "./session-manager.js";
 import { type TerminalHistoryV1, type TmuxSessionsV1 } from "./services.js";
+import { tmuxSessions } from "./tmux-sessions.js";
 import { ADMIN_KEYS } from "./settings.js";
 import { commandHistory, type CommandHistoryRow } from "./tables.js";
 import { createTerminalSocket } from "./terminal-socket.js";
@@ -77,7 +78,9 @@ export async function activate(ctx: FeatureContext) {
     cloudflareClaims: cloudflare.claims,
     log,
     sessionManager,
-    getTmux: () => optionalService<TmuxSessionsV1>(ctx, "tmux.sessions"),
+    getTmux: async () =>
+      (await optionalService<TmuxSessionsV1>(ctx, "tmux.sessions")) ??
+      tmuxSessions,
     admitViewer,
   });
 
