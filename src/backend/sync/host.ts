@@ -251,6 +251,29 @@ async function reachableHostIds(
   );
 }
 
+// What every 26.x app ships. Desktop 26.10 only turns its own copy of one back
+// on when the server calls it bundled, not builtin.
+const SHIPPED_WITH_OLD_DESKTOPS: ReadonlySet<string> = new Set([
+  "alerts",
+  "classic-layout",
+  "classic-themes",
+  "docker",
+  "file-manager",
+  "host-metrics",
+  "host-status",
+  "import-export",
+  "remote-desktop",
+  "serial",
+  "snippets",
+  "ssh-terminal",
+  "sso",
+  "sync",
+  "telemetry",
+  "totp",
+  "tunnels",
+  "webauthn",
+]); // plugin-id-ok: the ids released desktops match on
+
 async function listPluginsForDesktop() {
   const records = new Map(
     (await createCurrentPluginRepository().listAll()).map((record) => [
@@ -270,7 +293,10 @@ async function listPluginsForDesktop() {
       id: plugin.id,
       name: plugin.manifest.name,
       version: plugin.manifest.version,
-      source: plugin.source,
+      source:
+        plugin.source === "builtin" && SHIPPED_WITH_OLD_DESKTOPS.has(plugin.id)
+          ? "bundled"
+          : plugin.source,
       // A bundled plugin updated from a signed .tmxplug can be mirrored.
       artifact: !!plugin.artifact,
       enabled: records.get(plugin.id)?.state === "enabled",

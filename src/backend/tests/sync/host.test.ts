@@ -118,7 +118,13 @@ vi.mock("../../sync/client/plugins.js", () => ({
   mirrorPlugins: vi.fn(),
 }));
 
+vi.mock("../../plugins/registries.js", () => ({
+  customRegistryKeys: async () => [],
+}));
+
 const { createSyncHost } = await import("../../sync/host.js");
+const { loadedPlugins } = await import("../../plugins/loaded.js");
+const repositories = await import("../../database/repositories/factory.js");
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -272,5 +278,34 @@ describe("host.entities.idsOf", () => {
     expect(await createSyncHost().entities.idsOf!("x", "u", ["a"])).toEqual({});
     mocks.getEntity.mockReturnValue({ type: "y", load: vi.fn() });
     expect(await createSyncHost().entities.idsOf!("y", "u", ["a"])).toEqual({});
+  });
+});
+
+describe("host.plugins.listForDesktop", () => {
+  it("calls what old desktops ship with bundled, and the rest builtin", async () => {
+    const feature = (id: string) => ({
+      id,
+      source: "builtin",
+      state: "active",
+      manifest: { id, name: id, version: "1.0.0", capabilities: [] },
+    });
+    vi.mocked(loadedPlugins).mockReturnValue({
+      list: () => [feature("docker"), feature("proxmox")],
+    } as never);
+    vi.mocked(repositories.createCurrentPluginRepository).mockReturnValue({
+      listAll: async () => [],
+    } as never);
+    vi.mocked(
+      repositories.createCurrentPluginPermissionGrantRepository,
+    ).mockReturnValue({ listAll: async () => [] } as never);
+
+    const { plugins } = (await createSyncHost().plugins.listForDesktop()) as {
+      plugins: { id: string; source: string }[];
+    };
+
+    expect(plugins.map((plugin) => [plugin.id, plugin.source])).toEqual([
+      ["docker", "bundled"],
+      ["proxmox", "builtin"],
+    ]);
   });
 });
