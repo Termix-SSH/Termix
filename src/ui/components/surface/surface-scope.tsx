@@ -1,4 +1,5 @@
 import {
+  createContext,
   useCallback,
   useContext,
   useEffect,
@@ -7,6 +8,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import type React from "react";
 import { createPortal } from "react-dom";
@@ -17,6 +19,7 @@ import { Pane } from "@/components/pane";
 import { SubPageHeader } from "@/components/sub-page";
 import { WarningLine } from "@/components/careful-mark";
 import { useBrowserBack } from "@/components/use-sub-page";
+import { createListeners } from "@/lib/listeners";
 import {
   PROMPT_BUTTON,
   PROMPT_DESTRUCTIVE_BUTTON,
@@ -385,6 +388,47 @@ export function PanePrompt({
   );
 }
 
+/** The main area's surface, for views opened by code drawn outside it. */
+let lent: ScopeValue | null = null;
+const lentChanged = createListeners();
+const lendSurface = (scope: ScopeValue | null) => {
+  lent = scope;
+  lentChanged.emit();
+};
+
+/** Rendered inside the surface that takes those views. */
+export function LendSurface(): null {
+  const scope = useContext(ScopeContext);
+  useLayoutEffect(() => lendSurface(scope), [scope]);
+  useLayoutEffect(() => () => lendSurface(null), []);
+  return null;
+}
+
+const BorrowedContext = createContext<{
+  scope: ScopeValue | null;
+  place: string;
+} | null>(null);
+
+/**
+ * Inline views under this have no surface of their own and open in the lent
+ * one. They close when `place` changes, so they never hide a newer page.
+ */
+export function BorrowedSurface({
+  place,
+  children,
+}: {
+  place: string;
+  children: React.ReactNode;
+}) {
+  const scope = useSyncExternalStore(lentChanged.subscribe, () => lent);
+  const value = useMemo(() => ({ scope, place }), [scope, place]);
+  return (
+    <BorrowedContext.Provider value={value}>
+      {children}
+    </BorrowedContext.Provider>
+  );
+}
+
 /**
  * A view that takes over the surface it was opened
  * from, with a Back button.
@@ -422,7 +466,9 @@ export function InlineView({
   className?: string;
   children: React.ReactNode;
 }) {
-  const scope = useContext(ScopeContext);
+  const own = useContext(ScopeContext);
+  const borrowed = useContext(BorrowedContext);
+  const scope = own ?? borrowed?.scope ?? null;
   const id = useId();
   const { openView, closeView } = scope ?? {};
 
@@ -453,6 +499,14 @@ export function InlineView({
     onOpenChange(false);
   }, [onBeforeClose, onOpenChange]);
   useBrowserBack(open, () => void requestClose());
+
+  const place = borrowed?.place;
+  const openedAt = useRef(place);
+  useEffect(() => {
+    const moved = open && place !== openedAt.current;
+    openedAt.current = place;
+    if (moved) void requestClose();
+  }, [open, place, requestClose]);
 
   // Focus moves into the view so Escape works at once. It is hidden until
   // the scope makes it the top view, and a hidden box can't take focus.
@@ -544,8 +598,17 @@ export function InlineView({
 
   if (scope?.overlay) return createPortal(view, scope.overlay);
   if (scope) return null;
+  // No surface to sit in, so it is a dialog over everything.
   return createPortal(
-    <div className="fixed inset-0 z-50 bg-content">{view}</div>,
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={typeof title === "string" ? title : undefined}
+      className="screen-fill z-50 bg-content"
+      onKeyDown={keepTabInside}
+    >
+      {view}
+    </div>,
     document.body,
   );
 }

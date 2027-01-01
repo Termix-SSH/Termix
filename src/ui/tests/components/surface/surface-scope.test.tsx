@@ -13,7 +13,9 @@ vi.mock("react-i18next", () => ({
 }));
 
 import {
+  BorrowedSurface,
   InlineView,
+  LendSurface,
   PanePrompt,
   SurfaceScope,
 } from "@/components/surface/surface-scope";
@@ -316,5 +318,38 @@ describe("the page under a view", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+function Shell({ place }: { place: string }) {
+  return (
+    <>
+      <SurfaceScope kind="tab">
+        <LendSurface />
+        <span>hosts table</span>
+      </SurfaceScope>
+      <BorrowedSurface place={place}>
+        <Editor />
+      </BorrowedSurface>
+    </>
+  );
+}
+
+describe("views opened outside any surface", () => {
+  it("open in the lent surface and close when the place changes", async () => {
+    const { rerender } = render(<Shell place="hosts" />);
+    await act(async () => fireEvent.click(screen.getByText("open")));
+    const surface = screen.getByText("hosts table").closest("[data-surface]");
+    expect(surface?.contains(screen.getByText("folder form"))).toBe(true);
+
+    await act(async () => rerender(<Shell place="terminal" />));
+    expect(screen.queryByText("folder form")).toBeNull();
+  });
+
+  it("are a modal dialog when nothing is lent", async () => {
+    render(<Editor />);
+    await act(async () => fireEvent.click(screen.getByText("open")));
+    const dialog = screen.getByRole("dialog", { name: "Edit folder" });
+    expect(dialog.getAttribute("aria-modal")).toBe("true");
   });
 });

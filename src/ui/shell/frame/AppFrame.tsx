@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pane } from "@/components/pane";
-import { SurfaceScope } from "@/components/surface/surface-scope";
+import { SurfaceScope, LendSurface } from "@/components/surface/surface-scope";
 import { InterfaceDefaultsSync } from "@/shell/InterfaceDefaultsSync";
 import { TabBar } from "@/shell/tab-bar/TabBar";
 import { ComponentSlot } from "../ActionSlot";
@@ -133,6 +133,8 @@ export function AppFrame() {
         >
           <SurfaceScope kind="tab" className="overflow-hidden">
             <ShellConfirmCapture />
+            {/* A phone showing the list has no main area to lend. */}
+            {!tree && <LendSurface />}
             {layout.tabBar === "top" && tabBar}
             <div
               className={

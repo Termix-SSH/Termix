@@ -322,6 +322,7 @@ export function WorkspacesDialog({ actions }: { actions: WorkspaceActions }) {
         actions={
           <Button
             type="button"
+            variant="ghost"
             aria-label={t("openNamed", { name: workspace.name })}
             onClick={() => open(workspace, true)}
           >

@@ -8535,8 +8535,8 @@
           "security": "Security",
           "onlySecurity": "Security updates only",
           "packagesOf": "Updates for {{host}}",
-          "kernel": "This includes a new kernel, which needs a restart after: {{names}}",
-          "self": "Termix seems to run on this host and may restart while it updates. The update goes on: {{names}}",
+          "kernel": "A new kernel is included. Restart these afterwards: {{names}}",
+          "self": "Termix seems to run on {{names}} and may restart during the update. The update keeps going.",
           "held_one": "{{count}} more is held back by the package manager and stays as it is",
           "held_other": "{{count}} more are held back by the package manager and stay as they are"
         },
@@ -8549,7 +8549,7 @@
             "confirm_other": "Restart {{count}} hosts",
             "started_one": "Restarting {{name}}",
             "started_other": "Restarting {{count}} hosts",
-            "self": "Termix seems to run on this host and will be gone until it is back: {{names}}"
+            "self": "Termix seems to run on {{names}} and is unavailable until it is back."
           },
           "shutdown": {
             "title_one": "Shut down {{name}}?",
@@ -8559,7 +8559,7 @@
             "confirm_other": "Shut down {{count}} hosts",
             "started_one": "Shutting down {{name}}",
             "started_other": "Shutting down {{count}} hosts",
-            "self": "Termix seems to run on this host and will be gone too: {{names}}"
+            "self": "Termix seems to run on {{names}} and will go down with it."
           }
         },
         "sudo": {
@@ -12458,7 +12458,7 @@
     "noTemperature": "No temperature sensor found",
     "macTemperature": "macOS only shows temperatures with extra tools",
     "needsAdmin": "Needs an administrator or root login on this host",
-    "noLoginRecords": "This host has no last command, so it keeps no list of sign ins",
+    "noLoginRecords": "The \"last\" command is not on this host, so there is no list of sign ins",
     "windowsChecks": "On Windows only script checks work",
     "battery": "Battery",
     "charging": "{{percent}}% | charging",
