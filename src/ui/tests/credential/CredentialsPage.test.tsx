@@ -184,7 +184,7 @@ describe("CredentialsPage", () => {
     const line = warning.closest("div");
     expect(line?.className).not.toContain("flex-wrap");
     expect(warning.closest("[data-slot=badge]")).toBeNull();
-    expect(warning.parentElement?.className).toContain("truncate");
+    expect(warning.className).toContain("truncate");
     expect(line?.textContent).not.toContain("credentials.kind.");
   });
 
