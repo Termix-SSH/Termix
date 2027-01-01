@@ -295,7 +295,8 @@ fs.writeFileSync(
     },
   ]),
 );
-const listed = fs.mkdtempSync(path.join(os.homedir(), "termix-smoke-"));
+// Named to come first: a long list only draws the rows in view.
+const listed = fs.mkdtempSync(path.join(os.homedir(), ".0-termix-smoke-"));
 process.on("exit", () => fs.rmSync(listed, { recursive: true, force: true }));
 const launchedAt = Date.now();
 const child = spawn(

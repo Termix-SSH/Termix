@@ -364,6 +364,9 @@ jobs:
           FORMAT: ${{ matrix.format }}
           IMAGE: ${{ matrix.image }}
         run: |
+          # The runner's own Ubuntu keeps the app's sandbox from starting in a
+          # container. The systems tested here have no such rule.
+          sudo sysctl -q kernel.apparmor_restrict_unprivileged_userns=0
           mkdir desktop-result
           docker run --rm --privileged --shm-size 1g \
             --env ARCH --env FORMAT --env NODE=/node --env TOOLS=/tools --env OUT=/out \
