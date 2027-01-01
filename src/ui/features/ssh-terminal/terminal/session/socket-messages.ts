@@ -102,24 +102,6 @@ function onError(s: SessionBase, msg: Msg): void {
     return;
   }
   if (
-    lower.includes("connection") ||
-    lower.includes("timeout") ||
-    lower.includes("network")
-  ) {
-    if (s.keepScrollback && !s.stopped) {
-      // The host is still unreachable; try again after the backoff.
-      s.connecting = false;
-      s.wasDisconnectedBySSH = false;
-      s.attemptReconnection();
-      return;
-    }
-    s.setError(message);
-    s.set({ isConnected: false, isConnecting: false });
-    s.term?.clear();
-    s.wasDisconnectedBySSH = false;
-    return;
-  }
-  if (
     (lower.includes("auth") && lower.includes("failed")) ||
     lower.includes("permission denied") ||
     (lower.includes("invalid") &&
@@ -127,6 +109,24 @@ function onError(s: SessionBase, msg: Msg): void {
     lower.includes("incorrect password")
   ) {
     stopFor(s, message);
+    return;
+  }
+  if (s.keepScrollback && !s.stopped) {
+    // A retry failed, whatever the wording. Try again after the backoff.
+    s.connecting = false;
+    s.wasDisconnectedBySSH = false;
+    s.attemptReconnection();
+    return;
+  }
+  if (
+    lower.includes("connection") ||
+    lower.includes("timeout") ||
+    lower.includes("network")
+  ) {
+    s.setError(message);
+    s.set({ isConnected: false, isConnecting: false });
+    s.term?.clear();
+    s.wasDisconnectedBySSH = false;
     return;
   }
   s.setError(message);

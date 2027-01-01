@@ -61,3 +61,29 @@ it("does not connect beside a planned retry, which would end the retries", () =>
   vi.advanceTimersByTime(1000);
   expect(connect).toHaveBeenCalledTimes(1);
 });
+
+it.each([
+  "SSH error: connect EHOSTUNREACH 10.0.0.2:22",
+  "SSH error: Timed out while waiting for handshake",
+  "SSH error: Could not resolve hostname or connect to server.",
+])("retries again after a failed retry (%s)", (error) => {
+  const { session, message } = fixture();
+  const retry = vi
+    .spyOn(session, "attemptReconnection")
+    .mockImplementation(() => {});
+  session.keepScrollback = true;
+  message("error", { message: error });
+  expect(retry).toHaveBeenCalled();
+});
+
+it("stops retrying when the login is refused", () => {
+  const { session, message } = fixture();
+  const retry = vi.spyOn(session, "attemptReconnection");
+  session.keepScrollback = true;
+  message("error", {
+    message:
+      "SSH error: Authentication failed. Please check your username and password/key.",
+  });
+  expect(retry).not.toHaveBeenCalled();
+  expect(session.shouldNotReconnect).toBe(true);
+});
