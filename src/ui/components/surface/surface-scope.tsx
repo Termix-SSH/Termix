@@ -1,5 +1,4 @@
 import {
-  createContext,
   useCallback,
   useContext,
   useEffect,
@@ -28,6 +27,7 @@ import {
 import {
   type SurfaceKind,
   type ConfirmOptions,
+  BorrowedContext,
   ScopeContext,
   type ScopeValue,
   questionAsked,
@@ -403,11 +403,6 @@ export function LendSurface(): null {
   useLayoutEffect(() => () => lendSurface(null), []);
   return null;
 }
-
-const BorrowedContext = createContext<{
-  scope: ScopeValue | null;
-  place: string;
-} | null>(null);
 
 /**
  * Inline views under this have no surface of their own and open in the lent

@@ -45,6 +45,12 @@ export interface ScopeValue {
 
 export const ScopeContext = createContext<ScopeValue | null>(null);
 
+/** The lent surface, for code that renders outside any. */
+export const BorrowedContext = createContext<{
+  scope: ScopeValue | null;
+  place: string;
+} | null>(null);
+
 /** Which kind of surface this code renders in, or null outside any. */
 export function useSurfaceKind(): SurfaceKind | null {
   return useContext(ScopeContext)?.kind ?? null;
@@ -79,7 +85,9 @@ export function useSurfaceClose(): (() => void) | null {
  * and Esc cancels, before a terminal can see the key.
  */
 export function useConfirm(): (options: ConfirmOptions) => Promise<boolean> {
-  const scope = useContext(ScopeContext);
+  const own = useContext(ScopeContext);
+  const borrowed = useContext(BorrowedContext);
+  const scope = own ?? borrowed?.scope ?? null;
   return useCallback(
     (options: ConfirmOptions) => {
       if (scope) return scope.confirm(options);

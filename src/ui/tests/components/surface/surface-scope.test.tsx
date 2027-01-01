@@ -346,6 +346,23 @@ describe("views opened outside any surface", () => {
     expect(screen.queryByText("folder form")).toBeNull();
   });
 
+  it("ask their questions there too, not in a browser box", async () => {
+    const browserBox = vi.spyOn(window, "confirm");
+    render(
+      <>
+        <SurfaceScope kind="tab">
+          <LendSurface />
+        </SurfaceScope>
+        <BorrowedSurface place="hosts">
+          <Asker options={{ title: "Update them?" }} onResult={() => {}} />
+        </BorrowedSurface>
+      </>,
+    );
+    await act(async () => fireEvent.click(screen.getByText("ask")));
+    expect(screen.getByText("Update them?")).toBeTruthy();
+    expect(browserBox).not.toHaveBeenCalled();
+  });
+
   it("are a modal dialog when nothing is lent", async () => {
     render(<Editor />);
     await act(async () => fireEvent.click(screen.getByText("open")));
