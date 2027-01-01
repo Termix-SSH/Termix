@@ -30,6 +30,7 @@ const m = vi.hoisted(() => {
     sideOpen: null as null | string,
     folder: null as null | string,
     invoke: vi.fn(async () => {}),
+    focus: vi.fn(),
     host,
     tool,
     split: {
@@ -65,7 +66,7 @@ vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
       reconnectAll: vi.fn(),
       close: m.close,
       open: vi.fn(),
-      handleFor: () => ({ shellFolder: () => m.folder }),
+      handleFor: () => ({ shellFolder: () => m.folder, focus: m.focus }),
     },
     split: m.split,
     hosts: { edit: vi.fn(), list: [m.host] },
@@ -177,6 +178,12 @@ describe("HostTools row", () => {
       "Packages",
       "notes.txt",
     ]);
+  });
+
+  it("gives the keys back to the terminal when its own tool is clicked", () => {
+    render(<HostTools side={false} />);
+    fireEvent.click(within(row()).getAllByRole("tab")[1]);
+    expect(m.focus).toHaveBeenCalledOnce();
   });
 
   it("shows a second terminal and an opened file as tabs with a close", () => {

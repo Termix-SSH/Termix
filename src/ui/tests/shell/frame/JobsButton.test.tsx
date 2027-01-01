@@ -104,6 +104,23 @@ describe("jobs in the bottom bar", () => {
     expect(m.act).toHaveBeenCalledWith("a", "stop");
   });
 
+  it("shows the running job next to one that failed, which has no percent", () => {
+    const failed = job("old", {
+      state: "failed",
+      percent: 100,
+      endedReceivedAt: Date.now(),
+    });
+    m.jobs = [failed];
+    const { rerender } = render(<JobsButton />);
+    const text = () => screen.getByRole("button").textContent;
+    expect(text()).toContain("jobs.bar.failed");
+    expect(text()).not.toContain("%");
+    m.jobs = [failed, job("site")];
+    rerender(<JobsButton phone={false} />);
+    expect(text()).toContain("jobs.bar.failed");
+    expect(text()).toMatch(/\| .*site.* 40%/);
+  });
+
   it("does not call a job the user stopped a failed one", () => {
     m.jobs = [
       job("x", { state: "stopped", endedReceivedAt: Date.now() - 1000 }),

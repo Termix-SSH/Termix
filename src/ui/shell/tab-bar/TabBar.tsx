@@ -136,6 +136,18 @@ export function TabBar({
       el?.querySelector<HTMLElement>("[role=tab]")?.focus();
     }
   }, [activeTabId, tabs.length]);
+  // A tab that got wider, like by a mark, or a smaller window must not push
+  // the front one out.
+  useEffect(() => {
+    if (typeof ResizeObserver === "undefined") return;
+    const watch = new ResizeObserver(() =>
+      tabEls.current
+        .get(activeTabId)
+        ?.scrollIntoView?.({ block: "nearest", inline: "nearest" }),
+    );
+    for (const el of tabEls.current.values()) watch.observe(el);
+    return () => watch.disconnect();
+  }, [activeTabId, tabs.length]);
   useEffect(() => {
     const el = tabBarRef.current;
     if (!el) return;

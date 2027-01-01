@@ -22,17 +22,16 @@ export function useBarJobs(phone = false) {
   const { running, recent, failed: unseen } = barJobs(jobs, now);
   // A stopped job stays until opened, but it did not fail.
   const failed = unseen.filter((j) => j.state === "failed");
+  /** The running one to show, also next to one that failed. */
+  const active = running.find((j) => j.state === "needs_answer") ?? running[0];
   const job: ClientJob | undefined =
-    failed[0] ??
-    running.find((j) => j.state === "needs_answer") ??
-    running[0] ??
-    unseen[0] ??
-    (phone ? undefined : recent[0]);
+    failed[0] ?? active ?? unseen[0] ?? (phone ? undefined : recent[0]);
   return {
     jobs,
     running,
     failed,
     unseen,
+    active,
     job,
     busy: running.length + recent.length + unseen.length > 0,
   };

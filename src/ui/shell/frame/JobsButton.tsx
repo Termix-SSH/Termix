@@ -139,26 +139,32 @@ export function JobsStatus() {
   );
 }
 
+/** What follows a job's name in the bar. The label of a failed one says it. */
+function barState(t: (key: string) => string, job: ClientJob): string | null {
+  if (job.state === "needs_answer" || job.state === "stopped")
+    return t(`jobs.state.${job.state}`);
+  if (job.state === "done") return t("jobs.bar.done");
+  if (job.state !== "running" || job.percent === null) return null;
+  return `${job.percent}%`;
+}
+
 /** Jobs in the bottom bar: the front job, its progress, and the jobs menu. */
 export function JobsButton({ phone = false }: { phone?: boolean }) {
   const { t } = useTranslation();
   const menu = useJobsMenu(phone);
-  const { job, failed, label } = menu;
+  const { job, active, failed, label } = menu;
   if (!job && !menu.open && menu.jobs.length === 0) return null;
+  const shown = active ?? job;
   return (
     <Popover open={menu.open} onOpenChange={menu.onOpenChange}>
       <PopoverTrigger asChild>
         <BarButton tone={failed.length ? "error" : undefined}>
-          {label}{" "}
-          {job &&
-            (job.state === "needs_answer" || job.state === "stopped"
-              ? t(`jobs.state.${job.state}`)
-              : job.state === "done"
-                ? t("jobs.bar.done")
-                : job.percent !== null && `${job.percent}%`)}
-          {job && job.state === "running" && (
+          {label}
+          {active && failed.length > 0 && ` | ${jobTitle(t, active)}`}{" "}
+          {shown && barState(t, shown)}
+          {shown?.state === "running" && (
             <span className="w-control">
-              <JobProgress percent={job.percent} label={label} />
+              <JobProgress percent={shown.percent} label={jobTitle(t, shown)} />
             </span>
           )}
         </BarButton>

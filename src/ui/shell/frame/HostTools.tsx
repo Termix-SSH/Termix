@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useToolDrag } from "./tool-drag";
 import { useTranslation } from "@/app-api";
 import { Button, IconButton } from "@/components/button";
@@ -78,6 +78,18 @@ function WithTabMenu({ tab, children }: { tab?: Tab; children: ReactNode }) {
   );
 }
 
+/** Scrolls to the tool in front, again when something beside it grew. */
+function useToolInView(active: Tab | undefined, beside: string) {
+  const list = useRef<HTMLDivElement>(null);
+  const id = active?.id;
+  useEffect(() => {
+    list.current
+      ?.querySelector("[role=tab][aria-selected=true]")
+      ?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }, [id, beside]);
+  return list;
+}
+
 export function HostTools({ side }: { side: boolean }) {
   const { t } = useTranslation();
   const { tabs, split, hosts, callbacks } = useShellController();
@@ -90,6 +102,8 @@ export function HostTools({ side }: { side: boolean }) {
   const color = useHostColor(host?.id);
   const careful = useIsCareful(host?.id);
   const closeButton = useLayout().tabCloseButton;
+  // The name of a marked host takes room, so it moves the tools too.
+  const toolList = useToolInView(active, `${color} ${careful}`);
   const sideLists = active
     ? lists.filter((def) => companionApplies(def, active))
     : [];
@@ -147,8 +161,12 @@ export function HostTools({ side }: { side: boolean }) {
   const select = (slot: ToolSlot) => {
     const action = slot.type === "files" ? inShellFolder(slot) : slot.action;
     if (paneId) split.showTool(paneId, host, { type: slot.type }, action);
-    else if (slot.open) tabs.setActive(slot.open.id);
-    else if (action) runHostAction(action, host, callbacks);
+    else if (slot.open) {
+      tabs.setActive(slot.open.id);
+      // Its own tool again: nothing switches, so the keys go back to it here.
+      if (slot.open.id === active.id)
+        (tabs.handleFor(active.id) as { focus?: () => void } | null)?.focus?.();
+    } else if (action) runHostAction(action, host, callbacks);
     else tabs.open(host, "host-overview");
   };
   const show = (tab: Tab) => {
@@ -260,7 +278,7 @@ export function HostTools({ side }: { side: boolean }) {
   );
   // A marked host is named in its row, so it can't be mistaken for another.
   const marked = (color || careful) && (
-    <div className="flex min-w-0 shrink-0 items-center gap-1 px-1 text-small text-fg">
+    <div className="flex shrink-0 items-center gap-1 px-1 text-small text-fg">
       <ColorMark color={color} />
       <span className="max-w-tab truncate">{host.name}</span>
       <CarefulMark host={host} />
@@ -358,7 +376,9 @@ export function HostTools({ side }: { side: boolean }) {
         role="tablist"
         onKeyDown={moveBetweenTabs}
         aria-label={t("frame.tools")}
-        className="flex shrink-0 items-center gap-1"
+        // Only the tools scroll, so the buttons after them stay in reach.
+        ref={toolList}
+        className="flex min-w-0 items-center gap-1 overflow-x-auto scrollbar-none"
       >
         {toolButtons}
         {looseButtons}
