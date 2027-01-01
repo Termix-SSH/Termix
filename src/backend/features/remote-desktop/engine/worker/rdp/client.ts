@@ -363,8 +363,12 @@ export function timezoneBias(zone: string, now = new Date()): number {
   }
 }
 
+/** STATUS_PASSWORD_EXPIRED and STATUS_PASSWORD_MUST_CHANGE. */
+const PASSWORD_EXPIRED = /0xc0000071|0xc0000224/i;
+
 const KIND_STATUS: Record<string, [string, number]> = {
   auth: ["Authentication failed", Status.CLIENT_UNAUTHORIZED],
+  expired: ["The password has expired", Status.CLIENT_UNAUTHORIZED],
   negotiation: [
     "The server refused the security settings",
     Status.UPSTREAM_ERROR,
@@ -862,8 +866,11 @@ export class RdpClient implements RemoteClient, PixelSource {
         if (!this.stopped) this.host.closed();
         break;
       case "error": {
-        const [message, status] =
-          KIND_STATUS[event.kind] ?? KIND_STATUS.protocol;
+        const kind =
+          event.kind === "auth" && PASSWORD_EXPIRED.test(event.message)
+            ? "expired"
+            : event.kind;
+        const [message, status] = KIND_STATUS[kind] ?? KIND_STATUS.protocol;
         this.host.log("warn", "RDP error", {
           kind: event.kind,
           error: event.message,

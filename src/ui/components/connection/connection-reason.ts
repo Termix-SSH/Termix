@@ -2,6 +2,7 @@ import type { LogEntry } from "../../../types/connection-log.js";
 
 export type ConnectionReasonCode =
   | "auth"
+  | "passwordExpired"
   | "refused"
   | "timeout"
   | "notFound"
@@ -16,6 +17,7 @@ const REASONS: [ConnectionReasonCode, RegExp][] = [
     "auth",
     /authentication failed|authentication methods failed|permission denied/i,
   ],
+  ["passwordExpired", /password has expired/i],
   ["refused", /ECONNREFUSED|connection refused/i],
   ["notFound", /ENOTFOUND|EAI_AGAIN|could not resolve/i],
   ["unreachable", /ENETUNREACH|EHOSTUNREACH|unreachable/i],
@@ -63,5 +65,8 @@ export function waitsForPerson(error: unknown): boolean {
       .filter((entry) => entry.type === "error")
       .map((entry) => entry.message),
   ];
-  return connectionReasonCode(texts) === "auth" || needsKeyCheck(texts);
+  const reason = connectionReasonCode(texts);
+  return (
+    reason === "auth" || reason === "passwordExpired" || needsKeyCheck(texts)
+  );
 }

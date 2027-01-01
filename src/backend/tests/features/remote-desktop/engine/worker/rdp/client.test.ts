@@ -457,11 +457,12 @@ describe("H.264 graphics", () => {
   });
 });
 
-describe("server screen sizes", () => {
+describe("what the server answers", () => {
   function client() {
     const host = {
       settings: new Settings({}),
       fail: vi.fn(),
+      log: vi.fn(),
       ready: vi.fn(),
       display: { resize: vi.fn(), setSource: vi.fn() },
     };
@@ -486,6 +487,16 @@ describe("server screen sizes", () => {
     handle({ k: "connected", w: 16384, h: 16384 });
     expect(host.fail).toHaveBeenCalled();
     expect(host.ready).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["STATUS_PASSWORD_MUST_CHANGE [0xc0000224]", "The password has expired"],
+    ["STATUS_PASSWORD_EXPIRED [0xc0000071]", "The password has expired"],
+    ["STATUS_LOGON_FAILURE [0xc000006d]", "Authentication failed"],
+  ])("says what is wrong with the login: %s", (status, said) => {
+    const { host, handle } = client();
+    handle({ k: "error", kind: "auth", message: `status is ${status}` });
+    expect(host.fail).toHaveBeenCalledWith(said, expect.any(Number));
   });
 
   it("takes normal sizes", () => {

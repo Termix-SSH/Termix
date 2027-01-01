@@ -77,6 +77,9 @@ describe("connectionReasonCode", () => {
     expect(
       connectionReasonCode(["All configured authentication methods failed"]),
     ).toBe("auth");
+    expect(
+      connectionReasonCode(["Connection error", "The password has expired"]),
+    ).toBe("passwordExpired");
     expect(connectionReasonCode(["getaddrinfo ENOTFOUND web-1"])).toBe(
       "notFound",
     );
