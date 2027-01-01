@@ -325,7 +325,7 @@
 - The Docker image and desktop app no longer ship plugins. Old plugins that held no data stay off, and nothing is deleted
 - There is one Docker image. The -full and -minimal tags (like latest-full) now point at it, so compose files need no change
 - The Docker image uses less disk space. OPKSSH downloads its verified helper on first use
-- The first visit downloads about 40% less code, in 8 files where it was over 200, so signing in on a slow phone connection takes less than half the time
+- The first visit downloads about 40% less code, in 8 files where it was over 200, so signing in on a slow phone connection takes less than half the time. The rest loads while you type your password, and terminals open sooner on a slow line
 - The terminal's Nerd Font downloads at less than half the size
 - There is one desktop installer per platform. Full installs update to it by themselves
 - The terminal fills its pane with no toolbar or frame
