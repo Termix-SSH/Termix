@@ -242,7 +242,7 @@ export function InstalledSection({
     {
       id: "version",
       header: t("plugins.manager.table.version"),
-      width: 84,
+      width: 96,
       dim: true,
       cell: (p) => p.version ?? "-",
     },
@@ -258,7 +258,7 @@ export function InstalledSection({
           {
             id: "memory",
             header: t("plugins.manager.table.memory"),
-            width: 84,
+            width: 100,
             align: "end" as const,
             sortValue: (p: PluginEntry) =>
               memory.plugins.find((entry) => entry.pluginId === p.id)?.rssMb,
@@ -271,7 +271,7 @@ export function InstalledSection({
     {
       id: "on",
       header: t("plugins.manager.table.on"),
-      width: 56,
+      width: 64,
       cell: (p) => (
         <span
           onClick={(event) => event.stopPropagation()}

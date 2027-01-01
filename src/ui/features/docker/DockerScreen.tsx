@@ -71,7 +71,8 @@ function useStatusLine(
     running,
     stopped: containers.length - running,
   });
-  if (!version) return counts;
+  // Until the list is there, 0 running would be wrong.
+  if (!version) return containers.length > 0 ? counts : "";
   return `${counts} | ${t("docker.version", {
     runtime: runtime === "podman" ? "Podman" : "Docker",
     version,

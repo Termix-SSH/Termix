@@ -13,6 +13,7 @@ import {
   RowMenuButton,
   type RowAction,
 } from "@/components/row-actions";
+import { useInCard } from "@/components/card-context";
 import { insideRow } from "@/components/inside-row";
 import { cn } from "@/lib/utils";
 import type {
@@ -21,6 +22,20 @@ import type {
   TableSort,
 } from "@/components/table-model";
 
+/** The last column stays in view when the table is wider than its place. */
+const PINNED = "sticky end-0";
+
+/** The row's own color without what scrolls behind it. */
+function pinnedCell(inCard: boolean) {
+  return cn(
+    PINNED,
+    inCard ? "bg-frame" : "bg-content",
+    "group-data-unread:bg-linear-to-r group-data-unread:from-unread group-data-unread:to-unread",
+    "group-hover:bg-hover group-hover:bg-none group-focus-visible:bg-hover group-focus-visible:bg-none",
+    "group-data-selected:bg-selected group-data-selected:bg-none",
+  );
+}
+
 function ColumnHead<T>({
   column,
   resizable,
@@ -28,9 +43,11 @@ function ColumnHead<T>({
   onSort,
   onResizeStart,
   widthActions,
+  pinned,
 }: {
   column: TableColumn<T>;
   resizable: boolean;
+  pinned: string | undefined;
   sort: TableSort | null;
   onSort: (column: TableColumn<T>) => void;
   onResizeStart: (event: React.PointerEvent, column: TableColumn<T>) => void;
@@ -53,6 +70,7 @@ function ColumnHead<T>({
         }
         className={cn(
           "relative line-b px-3 font-normal text-fg-dim",
+          pinned,
           column.align === "end" ? "text-end" : "text-start",
         )}
       >
@@ -112,10 +130,9 @@ export function TableHead<T>({
   inCard: boolean;
 }) {
   const { t } = useTranslation();
+  const head = inCard ? "bg-frame" : "bg-content";
   return (
-    <thead
-      className={cn("sticky top-0 z-10", inCard ? "bg-frame" : "bg-content")}
-    >
+    <thead className={cn("sticky top-0 z-10", head)}>
       <tr className="h-table-head">
         {selection.on && (
           <th className="line-b px-3 text-start align-middle">
@@ -137,16 +154,26 @@ export function TableHead<T>({
             onSort={onSort}
             onResizeStart={onResizeStart}
             widthActions={widthActions}
+            pinned={
+              !actionColumn && isButtonColumn(column)
+                ? cn(PINNED, head)
+                : undefined
+            }
           />
         ))}
         {actionColumn && (
-          <th scope="col" className="line-b">
+          <th scope="col" className={cn("line-b", PINNED, head)}>
             <span className="sr-only">{t("common.actions")}</span>
           </th>
         )}
       </tr>
     </thead>
   );
+}
+
+/** A column a page draws its own buttons in. */
+function isButtonColumn<T>(column: TableColumn<T>) {
+  return column.header === "";
 }
 
 /** The last cell of a row: its action buttons or its menu button. */
@@ -166,12 +193,19 @@ function ActionCell<T>({
   height: string;
 }) {
   const { t } = useTranslation();
+  const inCard = useInCard();
   // An action without a slot would be lost, so such a row keeps its menu.
   const slots = actions?.every((action) => buttonIds?.includes(action.id))
     ? buttonIds
     : undefined;
   return (
-    <td className={cn(line, "px-1 text-end pointer-coarse:px-0")}>
+    <td
+      className={cn(
+        line,
+        "px-1 text-end pointer-coarse:px-0",
+        pinnedCell(inCard),
+      )}
+    >
       <div className={cn("flex items-center justify-end", height)}>
         {onRowMenu && (
           <IconButton
@@ -260,13 +294,16 @@ function Cell<T>({
   column,
   line,
   height,
+  pinned,
 }: {
   row: T;
   column: TableColumn<T>;
+  pinned: boolean;
   line: string;
   height: string;
 }) {
   const content = column.cell(row);
+  const inCard = useInCard();
   const tip =
     column.title?.(row) ??
     (typeof content === "string" || typeof content === "number"
@@ -280,6 +317,7 @@ function Cell<T>({
         column.align === "end" && "text-end",
         column.mono && "font-mono",
         column.dim && "text-fg-dim group-data-selected:text-selected-fg",
+        pinned && pinnedCell(inCard),
       )}
     >
       <div
@@ -405,6 +443,7 @@ export function DataRow<T>({
             column={column}
             line={line}
             height={height}
+            pinned={!actionColumn && isButtonColumn(column)}
           />
         ))}
         {actionColumn && (

@@ -151,7 +151,8 @@ export function ContainersView({
     {
       id: "image",
       header: t("docker.image"),
-      width: 200,
+      fill: true,
+      minWidth: 200,
       mono: true,
       dim: true,
       sortValue: (item) => item.image,

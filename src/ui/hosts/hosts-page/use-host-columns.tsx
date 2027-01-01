@@ -16,6 +16,7 @@ import {
   statSort,
   tags,
 } from "../host-columns";
+import { CarefulMark } from "@/components/careful-mark";
 import { useHasHostUptime, useHostUptime } from "../host-uptime";
 import { NameCell, RowStatsSlot, StatusStatCell } from "./HostCells";
 import type { ViewSettings } from "./use-view-settings";
@@ -55,7 +56,8 @@ export function useHostColumns({
   const nameColumn: TableColumn<Host> = {
     id: "name",
     header: t("hostsPage.name"),
-    width: 160,
+    fill: true,
+    minWidth: 160,
     sortValue: nameOf,
     cell: (h) => (
       <div className="flex min-w-0 items-center gap-2">
@@ -72,6 +74,7 @@ export function useHostColumns({
             </div>
           )}
         </NameCell>
+        <CarefulMark host={h} />
       </div>
     ),
   };
@@ -117,14 +120,14 @@ export function useHostColumns({
     {
       id: "stats",
       header: t("hostsPage.stats"),
-      minWidth: 96,
+      width: 106,
       cell: (h) => onScreen(h) && <RowStatsSlot host={h} />,
     },
   ];
   const onlineColumn: TableColumn<Host> = {
     id: "online",
     header: t("hostsPage.online30"),
-    width: 130,
+    width: 150,
     sortValue: (h) => uptime[h.id] ?? -1,
     cell: (h) => formatPercent(uptime[h.id] ?? null),
   };

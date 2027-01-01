@@ -429,3 +429,25 @@ it("keeps the range start on its row when the list is filtered", () => {
   fireEvent.click(screen.getByText("d"), { shiftKey: true });
   expect(change).toHaveBeenLastCalledWith(new Set(["c", "d"]));
 });
+
+it("keeps the buttons of a row in view in a table wider than its place", () => {
+  const name = { id: "name", header: "Name", cell: keyOf };
+  const own = { id: "go", header: "", cell: () => "go" };
+  const pinned = () =>
+    screen
+      .getAllByRole("cell")
+      .filter((cell) => cell.className.includes("sticky"))
+      .map((cell) => cell.textContent);
+  const { rerender } = render(<Table {...props} columns={[name, own]} />);
+  expect(pinned()).toEqual(["go", "go", "go"]);
+  rerender(
+    <Table
+      {...props}
+      columns={[name]}
+      rowActions={() => [{ id: "x", label: "X", onSelect: () => {} }]}
+    />,
+  );
+  expect(pinned()).toHaveLength(3);
+  rerender(<Table {...props} columns={[name]} />);
+  expect(pinned()).toEqual([]);
+});

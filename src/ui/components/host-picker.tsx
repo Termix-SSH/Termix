@@ -2,6 +2,7 @@ import { Fragment, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/button";
+import { CarefulMark } from "@/components/careful-mark";
 import { Checkbox } from "@/components/checkbox";
 import { FileDirectoryIcon, ServerIcon } from "@/components/icons";
 import { List, ListGroup, ListRow } from "@/components/list";
@@ -115,7 +116,12 @@ export function HostPickerView({
         checked={single ? undefined : checked}
         icon={single ? <ServerIcon /> : undefined}
         title={host.name || host.ip}
-        detail={host.name ? <span className="font-mono">{host.ip}</span> : null}
+        detail={
+          <span className="flex min-w-0 items-center gap-2">
+            {host.name && <span className="font-mono">{host.ip}</span>}
+            <CarefulMark host={host} />
+          </span>
+        }
       />
     );
   };

@@ -19,7 +19,8 @@ export function useCredentialColumns(
     {
       id: "name",
       header: t("credentials.columnName"),
-      width: 142,
+      fill: true,
+      minWidth: 142,
       sortValue: (item) => item.name.toLocaleLowerCase(),
       cell: (item) => (
         <NameCell
@@ -70,7 +71,7 @@ export function useCredentialColumns(
     {
       id: "folder",
       header: t("hostsPage.folder"),
-      minWidth: 88,
+      width: 88,
       sortValue: (item) => item.folder ?? "",
       cell: (item) => item.folder || "-",
       dim: true,

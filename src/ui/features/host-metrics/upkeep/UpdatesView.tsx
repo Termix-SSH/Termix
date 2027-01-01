@@ -180,7 +180,7 @@ export function UpdatesView({
           : "",
       sortValue: (row) => row.check?.packages.length,
       align: "end",
-      width: 90,
+      width: 110,
     },
     {
       id: "security",
@@ -189,7 +189,7 @@ export function UpdatesView({
         row.check?.security ? String(row.check.security.length) : "",
       sortValue: (row) => row.check?.security?.length,
       align: "end",
-      width: 90,
+      width: 110,
     },
     {
       id: "note",
