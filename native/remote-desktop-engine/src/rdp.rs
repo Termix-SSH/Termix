@@ -39,7 +39,7 @@ use serde::Deserialize;
 use wasm_bindgen::prelude::*;
 
 use crate::clipboard::{ClipboardBackend, SharedClip};
-use crate::drive::{DriveBackend, DriveHost};
+use crate::drive::{DeviceChannel, DriveBackend, DriveHost};
 use crate::encode;
 use crate::graphics::{BrowserGraphics, Canvas, GraphicsEvent, Switch};
 use crate::microphone::{Microphone, MicrophoneEvent};
@@ -565,12 +565,12 @@ impl RdpClient {
                 }
             }
         }
-        if let Some(rdpdr) = session.stage.get_svc_processor_mut::<ironrdp::rdpdr::Rdpdr>() {
-            if let Ok(messages) = rdpdr.poll_deferred_messages() {
+        if let Some(rdpdr) = session.stage.get_svc_processor_mut::<DeviceChannel>() {
+            if let Ok(messages) = rdpdr.0.poll_deferred_messages() {
                 if !messages.is_empty() {
                     if let Ok(frame) = session
                         .stage
-                        .process_svc_processor_messages(ironrdp_svc::SvcProcessorMessages::<ironrdp::rdpdr::Rdpdr>::new(messages))
+                        .process_svc_processor_messages(ironrdp_svc::SvcProcessorMessages::<DeviceChannel>::new(messages))
                     {
                         frames.push(frame);
                     }
@@ -746,7 +746,7 @@ impl RdpClient {
                     .unwrap_or_else(|| "Microsoft Print To PDF".to_owned());
                 rdpdr = rdpdr.with_printer_driver(2, name, driver);
             }
-            connector.attach_static_channel(rdpdr);
+            connector.attach_static_channel(DeviceChannel(rdpdr));
         }
         connector.attach_static_channel(dynamic_channels(
             self.config.display_control,

@@ -10,9 +10,11 @@ use ironrdp::pdu::PduResult;
 use ironrdp::rdpdr::backend::RdpdrBackend;
 use ironrdp::rdpdr::pdu::efs::*;
 use ironrdp::rdpdr::pdu::esc::{ScardCall, ScardIoCtlCode};
+use ironrdp::pdu::gcc::ChannelName;
 use ironrdp::rdpdr::pdu::RdpdrPdu;
+use ironrdp::rdpdr::Rdpdr;
 use ironrdp_core::impl_as_any;
-use ironrdp_svc::SvcMessage;
+use ironrdp_svc::{CompressionCondition, SvcClientProcessor, SvcMessage, SvcProcessor};
 use js_sys::{Array, Function, Object, Reflect, Uint8Array};
 use wasm_bindgen::{JsCast, JsValue};
 
@@ -134,6 +136,65 @@ impl DriveBackend {
 }
 
 impl_as_any!(DriveBackend);
+
+/// The RDPDR channel. IronRDP announces a drive's name as UTF-16, but Windows
+/// reads 8 bit text there and shows only the first letter.
+#[derive(Debug)]
+pub struct DeviceChannel(pub Rdpdr);
+
+impl_as_any!(DeviceChannel);
+
+impl SvcClientProcessor for DeviceChannel {}
+
+impl SvcProcessor for DeviceChannel {
+    fn channel_name(&self) -> ChannelName {
+        self.0.channel_name()
+    }
+
+    fn compression_condition(&self) -> CompressionCondition {
+        self.0.compression_condition()
+    }
+
+    fn process(&mut self, payload: &[u8]) -> PduResult<Vec<SvcMessage>> {
+        let messages = self.0.process(payload)?;
+        Ok(messages
+            .into_iter()
+            .map(|message| {
+                let renamed = message.encode_unframed_pdu().ok().and_then(|pdu| plain_drive_names(&pdu));
+                renamed.map_or(message, SvcMessage::from)
+            })
+            .collect())
+    }
+}
+
+/// A device list announce with its drive names as 8 bit text. None for any
+/// other message.
+fn plain_drive_names(pdu: &[u8]) -> Option<Vec<u8>> {
+    const DEVICE_LIST_ANNOUNCE: &[u8] = b"rDAD";
+    const FILESYSTEM: [u8; 4] = [8, 0, 0, 0];
+    let mut rest = pdu.strip_prefix(DEVICE_LIST_ANNOUNCE)?;
+    let mut out = DEVICE_LIST_ANNOUNCE.to_vec();
+    let (count, devices) = rest.split_at_checked(4)?;
+    out.extend(count);
+    rest = devices;
+    while !rest.is_empty() {
+        // Type, id and DOS name, then the length of the data.
+        let (head, after) = rest.split_at_checked(16)?;
+        let (len, after) = after.split_first_chunk::<4>()?;
+        let (data, after) = after.split_at_checked(u32::from_le_bytes(*len) as usize)?;
+        let mut data = data.to_vec();
+        if head.starts_with(&FILESYSTEM) {
+            let units: Vec<u16> = data.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect();
+            // Windows refuses a drive with one of these in its name.
+            data = String::from_utf16_lossy(&units).replace(['<', '>', '"', '/', '\\', '|', ':'], "_").into_bytes();
+        }
+        out.extend(head);
+        out.extend((data.len() as u32).to_le_bytes());
+        out.extend(data);
+        rest = after;
+    }
+    Some(out)
+}
 
 fn msg(pdu: RdpdrPdu) -> PduResult<Vec<SvcMessage>> {
     Ok(vec![SvcMessage::from(pdu)])
@@ -507,5 +568,38 @@ impl DriveBackend {
             device_io_reply: DeviceIoResponse::new(r.device_io_request, status),
             buffer,
         }))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ironrdp::rdpdr::NoopRdpdrBackend;
+
+    #[test]
+    fn announces_the_drive_name_as_windows_reads_it() {
+        let mut channel = DeviceChannel(
+            Rdpdr::new(Box::new(NoopRdpdrBackend), "desk".into())
+                .with_drives(Some(vec![(1, "Shared é/Drive".into())]))
+                .with_printer_driver(2, "Printer".into(), "Driver".into()),
+        );
+        let mut capabilities = vec![0x72, 0x44, 0x50, 0x53, 3, 0, 0, 0, 1, 0, 44, 0, 2, 0, 0, 0];
+        capabilities.extend([2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0x0c, 0, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0]);
+        capabilities.extend([0; 12]);
+        capabilities.extend([2, 0, 8, 0, 1, 0, 0, 0, 4, 0, 8, 0, 2, 0, 0, 0]);
+        let mut sent = Vec::new();
+        for message in [
+            &[0x72, 0x44, 0x6e, 0x49, 1, 0, 0x0c, 0, 1, 0, 0, 0][..],
+            &capabilities,
+            &[0x72, 0x44, 0x43, 0x43, 1, 0, 0x0c, 0, 1, 0, 0, 0],
+            &[0x72, 0x44, 0x4c, 0x55],
+        ] {
+            sent.extend(channel.process(message).unwrap());
+        }
+        let announce = sent.last().unwrap().encode_unframed_pdu().unwrap();
+        assert!(announce.starts_with(b"rDAD\x02\0\0\0\x08\0\0\0\x01\0\0\0Shared \0\x10\0\0\0"));
+        assert_eq!(&announce[28..44], "Shared é_Drive\0".as_bytes());
+        let printer: Vec<u8> = "Printer\0".encode_utf16().flat_map(u16::to_le_bytes).collect();
+        assert!(announce.ends_with(&printer));
     }
 }

@@ -603,9 +603,11 @@ fn drive_and_printer_requests() {
         with(&[device_request(1, 0x0a, 0, &[7, 0, 0, 0]), device_request(1, 0x0e, 0, &[0; 32])]),
     ];
     fuzz("drive", &samples, None, |input| {
-        let mut channel = ironrdp::rdpdr::Rdpdr::new(Box::new(ironrdp::rdpdr::NoopRdpdrBackend), "desk".into())
-            .with_drives(Some(vec![(1, "files".into())]))
-            .with_printer_driver(2, "printer".into(), "driver".into());
+        let mut channel = crate::drive::DeviceChannel(
+            ironrdp::rdpdr::Rdpdr::new(Box::new(ironrdp::rdpdr::NoopRdpdrBackend), "desk".into())
+                .with_drives(Some(vec![(1, "files".into())]))
+                .with_printer_driver(2, "printer".into(), "driver".into()),
+        );
         for message in messages_in(input) {
             let _ = channel.process(message);
         }
