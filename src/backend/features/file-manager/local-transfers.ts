@@ -88,6 +88,26 @@ export function registerLocalTransfers(
    *     description: Desktop app only. A server answers 404.
    *     tags:
    *       - File Manager
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [transferId, localPath]
+   *             properties:
+   *               transferId:
+   *                 type: string
+   *               localPath:
+   *                 type: string
+   *               fileName:
+   *                 type: string
+   *               url:
+   *                 type: string
+   *                 description: Where on the server to send the file
+   *               fields:
+   *                 type: object
+   *                 description: Extra form fields
    *     responses:
    *       200: { description: Done. }
    *       400: { description: Missing or invalid parameters. }
@@ -186,6 +206,32 @@ export function registerLocalTransfers(
    *     description: Desktop app only. A server answers 404.
    *     tags:
    *       - File Manager
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [transferId, destPath]
+   *             properties:
+   *               transferId:
+   *                 type: string
+   *               destPath:
+   *                 type: string
+   *               rootPath:
+   *                 type: string
+   *               url:
+   *                 type: string
+   *                 description: Where on the server to read from
+   *               body:
+   *                 type: object
+   *                 description: Sent with that request
+   *               overwrite:
+   *                 type: boolean
+   *               expectedSize:
+   *                 type: integer
+   *               modified:
+   *                 type: number
    *     responses:
    *       200: { description: Done. }
    *       400: { description: Missing or invalid parameters. }
@@ -276,6 +322,16 @@ export function registerLocalTransfers(
    *     description: Desktop app only. A server answers 404.
    *     tags:
    *       - File Manager
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [transferId]
+   *             properties:
+   *               transferId:
+   *                 type: string
    *     responses:
    *       200: { description: Done. }
    *       400: { description: Missing or invalid parameters. }

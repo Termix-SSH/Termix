@@ -110,6 +110,15 @@ export function registerPasskeyRoutes(
    *     description: While the security key step is on it needs a security key assertion from proof-options in the body.
    *     tags:
    *       - Passkeys
+   *     requestBody:
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               userVerification:
+   *                 type: string
+   *                 enum: [required, preferred, discouraged]
    *     responses:
    *       200:
    *         description: Registration options and challenge id.
@@ -141,6 +150,21 @@ export function registerPasskeyRoutes(
    *     summary: Finish passkey registration
    *     tags:
    *       - Passkeys
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [challengeId, response]
+   *             properties:
+   *               challengeId:
+   *                 type: string
+   *               response:
+   *                 type: object
+   *                 description: The browser's registration response
+   *               name:
+   *                 type: string
    *     responses:
    *       200:
    *         description: Passkey registered.
@@ -200,6 +224,15 @@ export function registerPasskeyRoutes(
    *     description: Public. Authentication options, the same for everyone. The assertion is then sent to /users/auth/passkey/verify.
    *     tags:
    *       - Passkeys
+   *     requestBody:
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               userVerification:
+   *                 type: string
+   *                 enum: [required, preferred, discouraged]
    *     responses:
    *       200:
    *         description: Authentication options and challenge id.

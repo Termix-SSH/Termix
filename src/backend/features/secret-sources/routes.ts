@@ -85,6 +85,25 @@ export function registerSecretSourceRoutes(
    *       stored encrypted on the server and never returned.
    *     tags:
    *       - Secret Sources
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [name, baseUrl, token]
+   *             properties:
+   *               name:
+   *                 type: string
+   *               kind:
+   *                 type: string
+   *                 description: onepassword-connect (default) or another supported kind
+   *               baseUrl:
+   *                 type: string
+   *               token:
+   *                 type: string
+   *               shared:
+   *                 type: boolean
    *     responses:
    *       200:
    *         description: Done.
@@ -170,6 +189,21 @@ export function registerSecretSourceRoutes(
    *     summary: Update a secret source (owner only; omit token to keep it)
    *     tags:
    *       - Secret Sources
+   *     requestBody:
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               name:
+   *                 type: string
+   *               baseUrl:
+   *                 type: string
+   *               token:
+   *                 type: string
+   *                 description: Leave out to keep the saved one
+   *               shared:
+   *                 type: boolean
    *     responses:
    *       200:
    *         description: Done.
@@ -289,6 +323,16 @@ export function registerSecretSourceRoutes(
    *     description: Uses the same source a connection would use. Answers 200 with a status of found, invalid, no_source, not_found, denied, locked or connection.
    *     tags:
    *       - Secret Sources
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [reference]
+   *             properties:
+   *               reference:
+   *                 type: string
    *     responses:
    *       200:
    *         description: Done.

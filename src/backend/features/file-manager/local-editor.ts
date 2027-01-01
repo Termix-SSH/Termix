@@ -81,6 +81,21 @@ export function registerLocalEditor(
    *     description: Desktop app only. A server answers 404.
    *     tags:
    *       - File Manager
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [fileName, content]
+   *             properties:
+   *               fileName:
+   *                 type: string
+   *               content:
+   *                 type: string
+   *               encoding:
+   *                 type: string
+   *                 description: base64 for binary content
    *     responses:
    *       200: { description: Done. }
    *       400: { description: Missing or invalid parameters. }
@@ -143,6 +158,16 @@ export function registerLocalEditor(
    *     description: Desktop app only. A server answers 404.
    *     tags:
    *       - File Manager
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [editId]
+   *             properties:
+   *               editId:
+   *                 type: string
    *     responses:
    *       200: { description: Done. }
    *       400: { description: Missing or invalid parameters. }

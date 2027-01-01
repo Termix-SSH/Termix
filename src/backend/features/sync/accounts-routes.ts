@@ -377,6 +377,16 @@ export function createAccountsRouter(
    *     description: Server only. Sets the sign in cookie to that account's session. The app should reload after this.
    *     tags:
    *       - Sync
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [userId]
+   *             properties:
+   *               userId:
+   *                 type: string
    *     responses:
    *       200:
    *         description: Switched.

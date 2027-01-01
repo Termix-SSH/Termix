@@ -18,6 +18,16 @@ export function registerSessionRoutes(
    *     summary: Disconnect from SSH
    *     tags:
    *       - File Manager
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [sessionId]
+   *             properties:
+   *               sessionId:
+   *                 type: string
    *     responses:
    *       200:
    *         description: SSH connection disconnected.
@@ -35,6 +45,18 @@ export function registerSessionRoutes(
    *     summary: Set sudo password for session
    *     tags:
    *       - File Manager
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [sessionId, password]
+   *             properties:
+   *               sessionId:
+   *                 type: string
+   *               password:
+   *                 type: string
    *     responses:
    *       200:
    *         description: Sudo password set successfully.
@@ -82,6 +104,16 @@ export function registerSessionRoutes(
    *     summary: Keep SSH session alive
    *     tags:
    *       - File Manager
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [sessionId]
+   *             properties:
+   *               sessionId:
+   *                 type: string
    *     responses:
    *       200:
    *         description: Session keepalive successful.

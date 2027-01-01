@@ -89,7 +89,7 @@
   },
   {
     "name": "File Manager",
-    "description": "Remote files and transfers"
+    "description": "Remote files and transfers. FTP, SMB, WebDAV and container file sources take the same calls under /plugin-api/file-manager/ftp, /smb, /webdav and /container."
   },
   {
     "name": "Docker",

@@ -30,6 +30,25 @@ export function registerCredentialShareRoutes(router: Router): void {
    *     description: Recipients get a copy of the secrets re-encrypted under their own key. "use" lets them attach it to hosts and connect; "manage" also lets them edit and re-share. Owner or a "manage" recipient only.
    *     tags:
    *       - RBAC
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [targets]
+   *             properties:
+   *               targets:
+   *                 type: array
+   *                 items:
+   *                   type: object
+   *                 description: Users and roles, each with type (user or role) and id
+   *               durationHours:
+   *                 type: number
+   *                 description: Leave out for no end
+   *               permissionLevel:
+   *                 type: string
+   *                 description: use (default) or a higher level
    *     responses:
    *       200:
    *         description: Done.

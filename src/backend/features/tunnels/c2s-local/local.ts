@@ -126,6 +126,11 @@ export async function registerC2SLocal(
    *     description: Desktop app only. Refuses two auto-start tunnels on one address.
    *     tags:
    *       - Tunnels
+   *     requestBody:
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
    *     responses:
    *       200:
    *         description: Saved, or a reason it was not.
@@ -186,6 +191,16 @@ export async function registerC2SLocal(
    *     description: Desktop app only. Tells https from http on a running tunnel's port on this computer.
    *     tags:
    *       - Tunnels
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [tunnelName]
+   *             properties:
+   *               tunnelName:
+   *                 type: string
    *     responses:
    *       200:
    *         description: The scheme, or null.
@@ -232,6 +247,18 @@ export async function registerC2SLocal(
    *     description: Desktop app only. Needs this computer linked to a server.
    *     tags:
    *       - Tunnels
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [tunnel]
+   *             properties:
+   *               tunnel:
+   *                 type: object
+   *               index:
+   *                 type: integer
    *     responses:
    *       200:
    *         description: The tunnel name, or the reason it did not start.
@@ -254,6 +281,18 @@ export async function registerC2SLocal(
    *     description: Desktop app only.
    *     tags:
    *       - Tunnels
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [tunnel]
+   *             properties:
+   *               tunnel:
+   *                 type: object
+   *               index:
+   *                 type: integer
    *     responses:
    *       200:
    *         description: Whether the tunnel works.
@@ -273,6 +312,16 @@ export async function registerC2SLocal(
    *     description: Desktop app only.
    *     tags:
    *       - Tunnels
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [tunnelName]
+   *             properties:
+   *               tunnelName:
+   *                 type: string
    *     responses:
    *       200:
    *         description: Stopped.
@@ -316,6 +365,17 @@ export async function registerC2SLocal(
    *     description: Desktop app only. Answers a code or password the endpoint host asked for. A null answer cancels.
    *     tags:
    *       - Tunnels
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [id]
+   *             properties:
+   *               id:
+   *                 type: string
+   *               answer: {}
    *     responses:
    *       200:
    *         description: Whether the prompt was still waiting.

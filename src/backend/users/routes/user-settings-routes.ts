@@ -52,6 +52,17 @@ export function registerUserSettingsRoutes(
    *     description: Sets the log verbosity level.
    *     tags:
    *       - Users
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [level]
+   *             properties:
+   *               level:
+   *                 type: string
+   *                 enum: [debug, info, warn, error]
    *     responses:
    *       200:
    *         description: Log level updated.
@@ -130,6 +141,17 @@ export function registerUserSettingsRoutes(
    *     description: Sets the session timeout in hours.
    *     tags:
    *       - Users
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [timeoutHours]
+   *             properties:
+   *               timeoutHours:
+   *                 type: integer
+   *                 description: 1 to 720
    *     responses:
    *       200:
    *         description: Session timeout updated.

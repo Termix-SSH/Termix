@@ -144,6 +144,21 @@ export function registerLdapRoutes(
    *         required: true
    *         schema:
    *           type: integer
+   *     requestBody:
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               name:
+   *                 type: string
+   *               enabled:
+   *                 type: boolean
+   *               displayOrder:
+   *                 type: integer
+   *               config:
+   *                 type: object
+   *                 description: The same fields as when creating one
    *     responses:
    *       200:
    *         description: Directory updated.

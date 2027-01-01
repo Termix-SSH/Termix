@@ -69,6 +69,21 @@ export function registerBrowseRoutes({
    *     tags: [File Manager]
    *     parameters:
    *       - { in: path, name: protocol, required: true, schema: { type: string } }
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [sessionId, path, query]
+   *             properties:
+   *               sessionId:
+   *                 type: string
+   *               path:
+   *                 type: string
+   *                 description: Folder to search
+   *               query:
+   *                 type: string
    *     responses:
    *       200: { description: The id of the search task. }
    *       400: { description: Bad session, folder or search text. }
@@ -100,6 +115,18 @@ export function registerBrowseRoutes({
    *     tags: [File Manager]
    *     parameters:
    *       - { in: path, name: protocol, required: true, schema: { type: string } }
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [sessionId, path]
+   *             properties:
+   *               sessionId:
+   *                 type: string
+   *               path:
+   *                 type: string
    *     responses:
    *       200: { description: The id of the follow task. }
    *       400: { description: Bad session or path. }
@@ -192,6 +219,23 @@ export function registerBrowseRoutes({
    *     tags: [File Manager]
    *     parameters:
    *       - { in: path, name: protocol, required: true, schema: { type: string } }
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [sessionId, path, from, bytes]
+   *             properties:
+   *               sessionId:
+   *                 type: string
+   *               path:
+   *                 type: string
+   *               from:
+   *                 type: integer
+   *               bytes:
+   *                 type: string
+   *                 description: Bytes to find, base64
    *     responses:
    *       200: { description: The id of the search task. }
    *       400: { description: Bad session, path or bytes. }

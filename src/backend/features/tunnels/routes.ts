@@ -556,6 +556,22 @@ export function registerTunnelRoutes(
    *         required: true
    *         schema:
    *           type: integer
+   *     requestBody:
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               name:
+   *                 type: string
+   *               config:
+   *                 type: array
+   *                 items:
+   *                   type: object
+   *               platform:
+   *                 type: string
+   *               computerName:
+   *                 type: string
    *     responses:
    *       200:
    *         description: Preset updated.

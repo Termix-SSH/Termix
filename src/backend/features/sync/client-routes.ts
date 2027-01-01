@@ -90,7 +90,7 @@ export function createClientRouter(
 
   /**
    * @openapi
-   * /sync/link/status:
+   * /plugin-api/sync/link/status:
    *   get:
    *     summary: This desktop's link to a server
    *     description: Desktop only. Whether the app is linked, to which server and account, how syncing is going, and which kinds of data sync.
@@ -111,12 +111,32 @@ export function createClientRouter(
 
   /**
    * @openapi
-   * /sync/link/probe:
+   * /plugin-api/sync/link/probe:
    *   post:
    *     summary: Check a server address before linking
    *     description: Desktop only. Tries the server with the given proxy settings and says what is in the way, if anything. On success the proxy settings are also applied to the desktop's browser session so the sign-in page loads.
    *     tags:
    *       - Sync
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [serverUrl]
+   *             properties:
+   *               serverUrl:
+   *                 type: string
+   *               customHeaders:
+   *                 type: array
+   *                 items:
+   *                   type: object
+   *               basicAuth:
+   *                 type: object
+   *               allowInvalidCertificate:
+   *                 type: boolean
+   *               clientCert:
+   *                 type: object
    *     responses:
    *       200:
    *         description: The server's name and version, or the problem found.
@@ -185,7 +205,7 @@ export function createClientRouter(
 
   /**
    * @openapi
-   * /sync/link/preview:
+   * /plugin-api/sync/link/preview:
    *   get:
    *     summary: How much this desktop has that would sync
    *     description: Desktop only. Row counts per kind of data, shown before choosing whether to merge this desktop's data into the account or replace it.
@@ -201,12 +221,42 @@ export function createClientRouter(
 
   /**
    * @openapi
-   * /sync/link/complete:
+   * /plugin-api/sync/link/complete:
    *   post:
    *     summary: Link this desktop to a server account
    *     description: Desktop only. Takes the session from signing in to the server, trades it for a long-lived desktop session, and starts syncing. "merge" uploads this desktop's data into the account; "replace" deletes it here first and takes the account's.
    *     tags:
    *       - Sync
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [serverUrl, token]
+   *             properties:
+   *               serverUrl:
+   *                 type: string
+   *               token:
+   *                 type: string
+   *                 description: The session token from signing in on the server
+   *               mode:
+   *                 type: string
+   *                 enum: [merge, replace]
+   *               deviceName:
+   *                 type: string
+   *               serverName:
+   *                 type: string
+   *               customHeaders:
+   *                 type: array
+   *                 items:
+   *                   type: object
+   *               basicAuth:
+   *                 type: object
+   *               allowInvalidCertificate:
+   *                 type: boolean
+   *               clientCert:
+   *                 type: object
    *     responses:
    *       200:
    *         description: Linked; the new status.
@@ -279,12 +329,22 @@ export function createClientRouter(
 
   /**
    * @openapi
-   * /sync/link/relogin:
+   * /plugin-api/sync/link/relogin:
    *   post:
    *     summary: Sign this desktop back in after its session ended
    *     description: Desktop only. Takes a new sign-in session for the same account and resumes syncing where it stopped.
    *     tags:
    *       - Sync
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [token]
+   *             properties:
+   *               token:
+   *                 type: string
    *     responses:
    *       200:
    *         description: Signed in again; the new status.
@@ -333,12 +393,21 @@ export function createClientRouter(
 
   /**
    * @openapi
-   * /sync/link/unlink:
+   * /plugin-api/sync/link/unlink:
    *   post:
    *     summary: Unlink this desktop from its server
    *     description: Desktop only. Ends the desktop's session on the server when it can be reached. With keepData the synced data stays on this device as its own; otherwise it is deleted. Copies of what others shared with the account are always removed.
    *     tags:
    *       - Sync
+   *     requestBody:
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               keepData:
+   *                 type: boolean
+   *                 description: Defaults to true
    *     responses:
    *       200:
    *         description: Unlinked.
@@ -366,7 +435,7 @@ export function createClientRouter(
 
   /**
    * @openapi
-   * /sync/link/sync:
+   * /plugin-api/sync/link/sync:
    *   post:
    *     summary: Sync now
    *     description: Desktop only. Runs a sync pass and waits for it.
@@ -384,12 +453,32 @@ export function createClientRouter(
 
   /**
    * @openapi
-   * /sync/link/settings:
+   * /plugin-api/sync/link/settings:
    *   put:
    *     summary: Change what syncs and how the server is reached
    *     description: Desktop only. disabledTypes lists the kinds of data that stay on this device. Proxy headers, basic auth and the client certificate left blank keep their saved values.
    *     tags:
    *       - Sync
+   *     requestBody:
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               disabledTypes:
+   *                 type: array
+   *                 items:
+   *                   type: string
+   *               customHeaders:
+   *                 type: array
+   *                 items:
+   *                   type: object
+   *               basicAuth:
+   *                 type: object
+   *               allowInvalidCertificate:
+   *                 type: boolean
+   *               clientCert:
+   *                 type: object
    *     responses:
    *       200:
    *         description: The new status.
@@ -483,7 +572,7 @@ export function createClientRouter(
 
   /**
    * @openapi
-   * /sync/link/conflicts:
+   * /plugin-api/sync/link/conflicts:
    *   get:
    *     summary: Local edits that lost to a newer edit on the server
    *     description: Desktop only. The server's version was kept; each entry holds this device's version so it can be restored. The name is null for data there is only one of, like the preferences.
@@ -521,7 +610,7 @@ export function createClientRouter(
 
   /**
    * @openapi
-   * /sync/link/conflicts/{id}:
+   * /plugin-api/sync/link/conflicts/{id}:
    *   post:
    *     summary: Settle a conflict
    *     description: Desktop only. keep "mine" puts this device's version back, and the next sync sends it to the server. keep "server" drops it.
@@ -533,6 +622,17 @@ export function createClientRouter(
    *         required: true
    *         schema:
    *           type: integer
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [keep]
+   *             properties:
+   *               keep:
+   *                 type: string
+   *                 enum: [mine, server]
    *     responses:
    *       200:
    *         description: Settled.
@@ -587,7 +687,7 @@ export function createClientRouter(
 
   /**
    * @openapi
-   * /sync/link/conflicts:
+   * /plugin-api/sync/link/conflicts:
    *   post:
    *     summary: Settle every conflict
    *     description: Desktop only. keep "mine" puts this device's version of each one back, and the next sync sends them to the server. keep "server" drops them all.
@@ -638,7 +738,7 @@ export function createClientRouter(
 
   /**
    * @openapi
-   * /sync/link/errors:
+   * /plugin-api/sync/link/errors:
    *   get:
    *     summary: What did not sync
    *     description: Desktop only. Each entry names the kind of data, the record and why it did not sync. The name is null when the record is not on this device. An empty syncId means a whole kind could not be read. A change the server refused is not sent again until it changes or is retried.
@@ -689,7 +789,7 @@ export function createClientRouter(
 
   /**
    * @openapi
-   * /sync/link/errors/retry:
+   * /plugin-api/sync/link/errors/retry:
    *   post:
    *     summary: Try again what did not sync
    *     description: Desktop only. Clears every error, reads everything again and sends refused changes again.
@@ -712,7 +812,7 @@ export function createClientRouter(
 
   /**
    * @openapi
-   * /sync/link/session:
+   * /plugin-api/sync/link/session:
    *   get:
    *     summary: The linked server and session, for connecting to it directly
    *     description: Desktop only. Used when a host is set to connect through the server rather than from this device.

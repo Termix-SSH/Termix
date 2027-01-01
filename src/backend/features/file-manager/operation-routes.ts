@@ -58,6 +58,26 @@ export function registerFileOperationRoutes(
    *     summary: Copy or move a batch within a host
    *     description: Applies the chosen names and overwrite choices in order. Work continues if the client disconnects.
    *     tags: [File Manager]
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [sessionId, operation, directory, items]
+   *             properties:
+   *               sessionId:
+   *                 type: string
+   *               operation:
+   *                 type: string
+   *                 enum: [copy, move]
+   *               directory:
+   *                 type: string
+   *                 description: Where the items go
+   *               items:
+   *                 type: array
+   *                 items:
+   *                   type: object
    *     responses:
    *       200: { description: Success flags in request order. }
    *       400: { description: Invalid session or transfer plan. }
@@ -195,6 +215,30 @@ export function registerFileOperationRoutes(
    *     description: Moves up to 500 paths per call (100,000 with background set to true), or deletes them permanently when permanent is true. Each path succeeds or fails on its own and is reported in results.
    *     tags:
    *       - File Manager
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [sessionId, paths]
+   *             properties:
+   *               sessionId:
+   *                 type: string
+   *               paths:
+   *                 type: array
+   *                 items:
+   *                   type: string
+   *               directories:
+   *                 type: array
+   *                 items:
+   *                   type: string
+   *                 description: Which of the paths are folders
+   *               permanent:
+   *                 type: boolean
+   *               background:
+   *                 type: boolean
+   *                 description: Run as a job and return at once
    *     responses:
    *       200: { description: Per-path results, in request order. }
    *       400: { description: Bad session or paths. }

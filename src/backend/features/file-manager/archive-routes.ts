@@ -25,6 +25,20 @@ export function registerArchiveRoutes(
    *     description: Extracts an archive file (.tar, .tar.gz, .tgz, .zip, .tar.bz2, .tbz2, .tar.xz, .txz) to a specified or default location on the remote host.
    *     tags:
    *       - File Manager
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [sessionId, archivePath]
+   *             properties:
+   *               sessionId:
+   *                 type: string
+   *               archivePath:
+   *                 type: string
+   *               extractPath:
+   *                 type: string
    *     responses:
    *       200:
    *         description: Archive extracted successfully.
@@ -95,6 +109,25 @@ export function registerArchiveRoutes(
    *     description: Compresses files and/or directories on the remote host.
    *     tags:
    *       - File Manager
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [sessionId, paths, archiveName]
+   *             properties:
+   *               sessionId:
+   *                 type: string
+   *               paths:
+   *                 type: array
+   *                 items:
+   *                   type: string
+   *               archiveName:
+   *                 type: string
+   *               format:
+   *                 type: string
+   *                 description: zip (default), tar, tar.gz and so on
    *     responses:
    *       200:
    *         description: Files compressed successfully.

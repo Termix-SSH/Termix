@@ -375,6 +375,14 @@ router.post("/runs/:id/cancel", authenticateJWT, async (req, res) => {
  *         required: true
  *         schema:
  *           type: string
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               confirmed:
+ *                 type: boolean
  *     responses:
  *       200:
  *         description: The new run.

@@ -157,6 +157,21 @@ export function createSitesRouter(
    *         required: true
    *         schema:
    *           type: integer
+   *     requestBody:
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               name:
+   *                 type: string
+   *               apiKey:
+   *                 type: string
+   *                 description: Leave out to keep the saved one
+   *               shareRoles:
+   *                 type: array
+   *                 items:
+   *                   type: integer
    *     responses:
    *       200:
    *         description: The site.

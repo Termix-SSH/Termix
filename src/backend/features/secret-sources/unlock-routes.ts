@@ -173,6 +173,31 @@ export function registerUnlockRoutes(
    *         required: true
    *         schema:
    *           type: string
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [method, password]
+   *             properties:
+   *               method:
+   *                 type: string
+   *                 enum: [password, apikey]
+   *               password:
+   *                 type: string
+   *               email:
+   *                 type: string
+   *                 description: For the password method
+   *               twoFactorCode:
+   *                 type: string
+   *               twoFactorProvider:
+   *                 type: integer
+   *               clientId:
+   *                 type: string
+   *                 description: For the apikey method
+   *               clientSecret:
+   *                 type: string
    *     responses:
    *       200:
    *         description: Unlocked.

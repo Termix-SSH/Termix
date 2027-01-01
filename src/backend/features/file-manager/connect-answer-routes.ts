@@ -99,6 +99,18 @@ export function registerConnectAnswerRoutes(
    *     description: Verifies the TOTP code and completes the SSH connection for file manager.
    *     tags:
    *       - File Manager
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [sessionId, totpCode]
+   *             properties:
+   *               sessionId:
+   *                 type: string
+   *               totpCode:
+   *                 type: string
    *     responses:
    *       200:
    *         description: TOTP verified, SSH connection established.

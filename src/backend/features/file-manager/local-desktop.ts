@@ -129,6 +129,16 @@ export function registerLocalDesktop(app: Express, ctx: FeatureContext) {
    *     description: Desktop app only. A server answers 404.
    *     tags:
    *       - File Manager
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [path]
+   *             properties:
+   *               path:
+   *                 type: string
    *     responses:
    *       200: { description: Done. }
    *       400: { description: Missing or invalid parameters. }
@@ -146,6 +156,18 @@ export function registerLocalDesktop(app: Express, ctx: FeatureContext) {
    *     description: Desktop app only. A server answers 404.
    *     tags:
    *       - File Manager
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [parent, name]
+   *             properties:
+   *               parent:
+   *                 type: string
+   *               name:
+   *                 type: string
    *     responses:
    *       200: { description: Done. }
    *       400: { description: Missing or invalid parameters. }
@@ -165,6 +187,18 @@ export function registerLocalDesktop(app: Express, ctx: FeatureContext) {
    *     description: Desktop app only. A server answers 404.
    *     tags:
    *       - File Manager
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [parent, name]
+   *             properties:
+   *               parent:
+   *                 type: string
+   *               name:
+   *                 type: string
    *     responses:
    *       200: { description: Done. }
    *       400: { description: Missing or invalid parameters. }
@@ -184,6 +218,18 @@ export function registerLocalDesktop(app: Express, ctx: FeatureContext) {
    *     description: Desktop app only. A server answers 404.
    *     tags:
    *       - File Manager
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [path, name]
+   *             properties:
+   *               path:
+   *                 type: string
+   *               name:
+   *                 type: string
    *     responses:
    *       200: { description: Done. }
    *       400: { description: Missing or invalid parameters. }
@@ -203,6 +249,18 @@ export function registerLocalDesktop(app: Express, ctx: FeatureContext) {
    *     description: Desktop app only. A server answers 404.
    *     tags:
    *       - File Manager
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [paths]
+   *             properties:
+   *               paths:
+   *                 type: array
+   *                 items:
+   *                   type: string
    *     responses:
    *       200: { description: Done. }
    *       400: { description: Missing or invalid parameters. }
@@ -220,6 +278,19 @@ export function registerLocalDesktop(app: Express, ctx: FeatureContext) {
    *     description: Desktop app only. A server answers 404.
    *     tags:
    *       - File Manager
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [path]
+   *             properties:
+   *               path:
+   *                 type: string
+   *               root:
+   *                 type: string
+   *                 description: The folder it must stay in
    *     responses:
    *       200: { description: Done. }
    *       400: { description: Missing or invalid parameters. }
@@ -239,6 +310,18 @@ export function registerLocalDesktop(app: Express, ctx: FeatureContext) {
    *     description: Desktop app only. A server answers 404.
    *     tags:
    *       - File Manager
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [paths]
+   *             properties:
+   *               paths:
+   *                 type: array
+   *                 items:
+   *                   type: string
    *     responses:
    *       200: { description: Done. }
    *       400: { description: Missing or invalid parameters. }
@@ -258,6 +341,18 @@ export function registerLocalDesktop(app: Express, ctx: FeatureContext) {
    *     description: Desktop app only. A server answers 404.
    *     tags:
    *       - File Manager
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [paths]
+   *             properties:
+   *               paths:
+   *                 type: array
+   *                 items:
+   *                   type: string
    *     responses:
    *       200: { description: Done. }
    *       400: { description: Missing or invalid parameters. }
@@ -288,6 +383,21 @@ export function registerLocalDesktop(app: Express, ctx: FeatureContext) {
    *     description: Desktop app only. A server answers 404. Gives the type, size and time of everything in the folder. Links are listed and not followed.
    *     tags:
    *       - File Manager
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [path]
+   *             properties:
+   *               path:
+   *                 type: string
+   *               ignore:
+   *                 type: array
+   *                 items:
+   *                   type: string
+   *                 description: Names to leave out
    *     responses:
    *       200: { description: Done. }
    *       400: { description: Missing or invalid parameters. }
@@ -317,6 +427,18 @@ export function registerLocalDesktop(app: Express, ctx: FeatureContext) {
    *     description: Desktop app only. A server answers 404.
    *     tags:
    *       - File Manager
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [paths]
+   *             properties:
+   *               paths:
+   *                 type: array
+   *                 items:
+   *                   type: string
    *     responses:
    *       200: { description: Done. }
    *       400: { description: Missing or invalid parameters. }
@@ -344,6 +466,16 @@ export function registerLocalDesktop(app: Express, ctx: FeatureContext) {
    *     description: Desktop app only. A server answers 404.
    *     tags:
    *       - File Manager
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [path]
+   *             properties:
+   *               path:
+   *                 type: string
    *     responses:
    *       200: { description: Done. }
    *       400: { description: Missing or invalid parameters. }
@@ -363,6 +495,16 @@ export function registerLocalDesktop(app: Express, ctx: FeatureContext) {
    *     description: Desktop app only. A server answers 404.
    *     tags:
    *       - File Manager
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [path]
+   *             properties:
+   *               path:
+   *                 type: string
    *     responses:
    *       200: { description: Done. }
    *       400: { description: Missing or invalid parameters. }

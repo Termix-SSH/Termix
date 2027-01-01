@@ -392,6 +392,22 @@ export function registerBookmarkRoutes(
    *     summary: Save a recent transfer destination
    *     tags:
    *       - File Manager
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [sourceHostId, destHostId, destPath]
+   *             properties:
+   *               sourceHostId:
+   *                 type: integer
+   *               destHostId:
+   *                 type: integer
+   *               destPath:
+   *                 type: string
+   *               destPathLabel:
+   *                 type: string
    *     responses:
    *       200:
    *         description: Recent destination saved.

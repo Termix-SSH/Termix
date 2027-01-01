@@ -48,6 +48,16 @@ export function registerSharedHostAuthRoutes(router: Router): void {
    *     summary: Set personal authentication for a shared host protocol
    *     description: Selects one of the authenticated recipient's own credentials, or clears the selection with null. The protocol is "ssh" or one a plugin declares.
    *     tags: [RBAC]
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [credentialId]
+   *             properties:
+   *               credentialId:
+   *                 type: integer
    *     responses:
    *       200:
    *         description: Done.

@@ -407,6 +407,34 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *         required: true
    *         schema:
    *           type: integer
+   *     requestBody:
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               name:
+   *                 type: string
+   *               match:
+   *                 type: string
+   *                 description: '"*", "automations.*" or an exact category.'
+   *               minSeverity:
+   *                 type: string
+   *                 enum: [info, success, warning, critical]
+   *               channelIds:
+   *                 type: array
+   *                 items:
+   *                   type: integer
+   *               enabled:
+   *                 type: boolean
+   *               repeatMinutes:
+   *                 type: integer
+   *                 description: Repeat until read. 0 is off.
+   *               repeatCount:
+   *                 type: integer
+   *               escalateChannelId:
+   *                 type: integer
+   *                 description: Sent here if still unread after the repeats.
    *     responses:
    *       200:
    *         description: The updated rule.

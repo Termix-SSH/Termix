@@ -101,6 +101,15 @@ export function registerStepUpRoutes(
    *         required: true
    *         schema:
    *           type: string
+   *     requestBody:
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               code:
+   *                 type: string
+   *                 description: What the factor asks for, like the TOTP code. Other factors take their own fields
    *     responses:
    *       200:
    *         description: Proved.
