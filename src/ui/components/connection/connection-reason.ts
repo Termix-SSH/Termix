@@ -1,0 +1,52 @@
+import type { LogEntry } from "../../../types/connection-log.js";
+
+export type ConnectionReasonCode =
+  | "auth"
+  | "refused"
+  | "timeout"
+  | "notFound"
+  | "unreachable"
+  | "reset"
+  | "hostKeyType"
+  | "algorithms";
+
+/** Common failures, matched in what any tool or its log says. */
+const REASONS: [ConnectionReasonCode, RegExp][] = [
+  [
+    "auth",
+    /authentication failed|authentication methods failed|permission denied/i,
+  ],
+  ["refused", /ECONNREFUSED|connection refused/i],
+  ["notFound", /ENOTFOUND|EAI_AGAIN|could not resolve/i],
+  ["unreachable", /ENETUNREACH|EHOSTUNREACH|unreachable/i],
+  ["timeout", /ETIMEDOUT|timed out/i],
+  ["reset", /ECONNRESET|EPIPE|connection was reset|reset by peer/i],
+  ["hostKeyType", /no matching host key format/i],
+  ["algorithms", /no (?:matching|compatible) (?:key exchange|cipher|mac)/i],
+];
+
+/**
+ * The known failure in these texts, first text first, so every tool says it
+ * the same way. Null when none matches.
+ */
+export function connectionReasonCode(
+  texts: readonly (string | null | undefined)[],
+): ConnectionReasonCode | null {
+  for (const text of texts) {
+    if (!text) continue;
+    for (const [code, pattern] of REASONS) if (pattern.test(text)) return code;
+  }
+  return null;
+}
+
+/** True when the host refused the login, from an error and the log it carries. */
+export function signInRefused(error: unknown): boolean {
+  const { message, connectionLogs } = (error ?? {}) as {
+    message?: string;
+    connectionLogs?: readonly Pick<LogEntry, "type" | "message">[];
+  };
+  const logged = (connectionLogs ?? [])
+    .filter((entry) => entry.type === "error")
+    .map((entry) => entry.message);
+  return connectionReasonCode([message, ...logged]) === "auth";
+}

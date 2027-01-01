@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { toast } from "sonner";
-import { signInRefused } from "@/components/connection/connection-status";
+import { signInRefused } from "@/components/connection/connection-reason";
 import { listSSHFiles, resolveSSHPath } from "./api/ssh-file-operations-api";
 import { filterAndSortFiles } from "./file-list.ts";
 import {

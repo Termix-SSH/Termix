@@ -1,3 +1,4 @@
+import type { ConnectionReasonCode } from "@/components/connection/connection-reason";
 import type React from "react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -8,10 +9,7 @@ import { PencilIcon, SyncIcon, TerminalIcon } from "@/components/icons";
 import { AdvancedBlock } from "@/components/section-card";
 import { ConnectionLog } from "@/components/connection/ConnectionLog";
 import type { LogEntry } from "@/types/connection-log";
-import type {
-  ConnectionReasonCode,
-  ConnectionStatus,
-} from "@/components/connection/connection-status";
+import type { ConnectionStatus } from "@/components/connection/connection-status";
 import type { ConnectionPhase } from "@/components/connection/connection-screen-state";
 
 /** Failures of the login itself, which no look at the network explains. */

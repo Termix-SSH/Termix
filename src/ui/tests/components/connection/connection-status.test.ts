@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
+import { connectionReasonCode } from "../../../components/connection/connection-reason";
 import {
   connectionReason,
-  connectionReasonCode,
   connectionStage,
   connectionTarget,
   editHostAction,

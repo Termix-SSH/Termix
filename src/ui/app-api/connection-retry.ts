@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { signInRefused } from "@/components/connection/connection-status";
+import { signInRefused } from "../components/connection/connection-reason.js";
 
 // ---------------------------------------------------------------------------
 // Connection retry
