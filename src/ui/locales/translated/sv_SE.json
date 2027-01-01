@@ -9114,6 +9114,7 @@
         "addAccount": "Lägg till ett konto",
         "removeTitle": "Ta bort det här kontot?",
         "removeDescription": "{{name}} och dess kopia av datan på den här enheten kommer att tas bort. Servern behåller sin data, men ändringar som inte skickats till den ännu går förlorade.",
+        "removeLocalDescription": "Dess värdar, autentiseringsuppgifter och allt annat i det tas bort från den här enheten. Ingen server har en kopia.",
         "notLinked": "Inte länkad till en server ännu",
         "signedIn": "Inloggad",
         "signedInHere": "Även inloggad i den här webbläsaren",

@@ -3233,6 +3233,7 @@
         "browserAlerts": "naršyklės pranešimai push"
       },
       "users": {
+        "list": "pridėti naudotojų paskyras",
         "roles": "leidimai rbac",
         "adminHostAccess": "administratoriaus prieiga kitų vartotojų hostams"
       },
