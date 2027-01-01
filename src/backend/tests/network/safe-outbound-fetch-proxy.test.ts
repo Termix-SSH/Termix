@@ -51,4 +51,9 @@ describe("safeOutboundFetch and the proxy", () => {
     await safeOutboundFetch("http://10.0.0.5/api", {}, ["10.0.0.5"]);
     expect(h.calls[0].dispatcher).not.toBe(h.proxy);
   });
+
+  it("allows an IPv6 host listed with the brackets a URL keeps", async () => {
+    await safeOutboundFetch("http://[fd00::5]/api", {}, ["[fd00::5]"]);
+    expect(h.calls).toHaveLength(1);
+  });
 });

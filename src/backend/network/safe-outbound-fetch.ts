@@ -268,9 +268,11 @@ export async function safeOutboundFetch(
     throw new Error("Invalid outbound URL");
   }
 
-  const hostname = url.hostname.replace(/^\[|\]$/g, "");
+  const bare = (host: string) => host.trim().replace(/^\[|\]$/g, "");
+  const hostname = bare(url.hostname);
+  // Callers may pass a URL's hostname, which keeps IPv6 in brackets.
   const allowPrivate = allowedPrivateHosts.some(
-    (host) => host.trim().toLowerCase() === hostname.toLowerCase(),
+    (host) => bare(host).toLowerCase() === hostname.toLowerCase(),
   );
   // A proxy resolves the name itself, so the names are refused here too.
   if (
