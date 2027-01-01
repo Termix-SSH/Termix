@@ -16,6 +16,7 @@ const tokens = {
   primary: [74, 77, 85, 1] as Color,
   ok: [111, 185, 120, 1] as Color,
   warn: [242, 197, 92, 1] as Color,
+  unread: [53, 116, 240, 0.08] as Color,
   fg: [223, 225, 229, 1] as Color,
   "fg-dim": [168, 171, 179, 1] as Color,
   link: [107, 155, 250, 1] as Color,
@@ -350,6 +351,35 @@ describe("check-borders analysis", () => {
     expect(run([332, 332, 333])).toEqual([]);
     expect(run([332, 308, 332])).toEqual(["menu-align"]);
     expect(run([308])).toEqual([]);
+  });
+
+  it("knows the tint of an unread row, and no other see through color", () => {
+    const row = (bg: Color) => kinds([box([0, 0, 300, 30], { bg })]);
+    expect(row(tokens.unread)).toEqual([]);
+    expect(row([53, 116, 240, 0.4])).toEqual(["background"]);
+  });
+
+  it("takes the window edge as the line of a sheet as wide as the window", () => {
+    const viewport = { left: 0, top: 0, right: 390, bottom: 844 };
+    const run = (rect: [number, number, number, number]) =>
+      analyzeBoxes({
+        tokens,
+        boxes: [
+          box(rect, {
+            area: "float",
+            layer: "float",
+            bg: tokens.frame,
+            borders: [line("top")],
+            radius: [0, 0, 0, 0],
+          }),
+        ],
+        viewport,
+      }).map((fault) => fault.kind);
+    expect(run([0, 422, 390, 844])).toEqual([]);
+    // One that stops short of the edges still needs its lines and corners.
+    expect(run([10, 422, 380, 844])).toEqual(
+      expect.arrayContaining(["float-line", "square-corner"]),
+    );
   });
 
   it("reads two lines close by only inside one float", () => {

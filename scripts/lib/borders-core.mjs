@@ -24,6 +24,14 @@ export function extractBoxes() {
       const n = parseInt(out.slice(1), 16);
       return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 1];
     }
+    // Chromium keeps a color-mix as color(srgb r g b / a), from 0 to 1.
+    const mixed = out.match(/color\(srgb ([^)]+)\)/);
+    if (mixed) {
+      const [r, g, b, a = 1] = mixed[1].split(/[\s/]+/).map(Number);
+      return [r * 255, g * 255, b * 255, a].map((x, i) =>
+        i < 3 ? Math.round(x) : x,
+      );
+    }
     const m = out.match(/rgba?\(([^)]+)\)/);
     if (!m) return [0, 0, 0, 0];
     const p = m[1].split(",").map((x) => parseFloat(x));
@@ -66,6 +74,9 @@ export function extractBoxes() {
     lineWidth: parseFloat(getComputedStyle(probe).borderTopWidth),
   };
   for (const name of COLOR_TOKENS) tokens[name] = tokenColor(name);
+  // The tint of an unread row, --color-unread in theme.css.
+  probe.style.color = "color-mix(in srgb, var(--tmx-accent) 8%, transparent)";
+  tokens.unread = rgba(getComputedStyle(probe).color);
   probe.remove();
 
   const viewport = {
@@ -478,6 +489,7 @@ function covered(from, to, spans) {
 }
 
 const PALETTE = [
+  "unread",
   "content",
   "frame",
   "hover",
@@ -572,9 +584,27 @@ function needsCorners(box) {
   return box.control && filled ? "a control" : null;
 }
 
-function cornerFaults(box, add) {
+/**
+ * The sides of a float that sit on the window's edge, when it runs the whole
+ * width of it (a sheet on a phone). The window ends there, so no line.
+ */
+function sheetSides(box, viewport) {
+  const sides = new Set();
+  if (!viewport || box.area !== "float") return sides;
+  const { rect } = box;
+  const left = rect.left <= viewport.left + 0.5;
+  const right = rect.right >= viewport.right - 0.5;
+  if (!left || !right) return sides;
+  sides.add("left").add("right");
+  if (rect.top <= viewport.top + 0.5) sides.add("top");
+  if (rect.bottom >= viewport.bottom - 0.5) sides.add("bottom");
+  return sides;
+}
+
+function cornerFaults(box, viewport, add) {
   const square = box.radius?.some((r) => r < 0.5);
   if (!square || box.fillsParent || box.inGroup) return;
+  if (sheetSides(box, viewport).size) return;
   const what = needsCorners(box);
   if (what) {
     add(
@@ -695,12 +725,13 @@ function missingLineFaults(boxes, segs, add) {
   }
 }
 
-function floatFaults(boxes, add) {
+function floatFaults(boxes, viewport, add) {
   for (const box of boxes) {
     if (box.area !== "float") continue;
     const sides = sidesOf(box);
+    const edges = sheetSides(box, viewport);
     for (const side of ["top", "right", "bottom", "left"]) {
-      if (!sides.has(side))
+      if (!sides.has(side) && !edges.has(side))
         add("float-line", `${box.desc}: a float with no ${side} line`);
     }
   }
@@ -733,7 +764,13 @@ function menuFaults(menus, add) {
  * The faults in what extractBoxes read, each one once. A fault is
  * { kind, message }.
  */
-export function analyzeBoxes({ tokens, boxes, fields = [], menus = [] }) {
+export function analyzeBoxes({
+  tokens,
+  boxes,
+  viewport,
+  fields = [],
+  menus = [],
+}) {
   const faults = new Map();
   const add = (kind, message) =>
     faults.set(`${kind}|${message}`, { kind, message });
@@ -742,7 +779,7 @@ export function analyzeBoxes({ tokens, boxes, fields = [], menus = [] }) {
     lineFaults(box, tokens, add);
     shadowFaults(box, tokens, add);
     backgroundFaults(box, tokens, add);
-    cornerFaults(box, add);
+    cornerFaults(box, viewport, add);
   }
   const segs = segments(boxes);
   doubleLineFaults(segs, add);
@@ -750,6 +787,6 @@ export function analyzeBoxes({ tokens, boxes, fields = [], menus = [] }) {
   missingLineFaults(boxes, segs, add);
   fieldFaults(fields, add);
   menuFaults(menus, add);
-  floatFaults(boxes, add);
+  floatFaults(boxes, viewport, add);
   return [...faults.values()];
 }
