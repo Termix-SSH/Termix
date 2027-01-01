@@ -5,7 +5,7 @@ import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 import { Switch } from "@/components/switch";
 import { FormActions } from "@/components/form-row";
-import { Segmented } from "@/components/panel-layout";
+import { Segmented, ToolbarSelect } from "@/components/panel-layout";
 import { getRoles } from "@/api/rbac-api";
 import { roleLabel } from "@/lib/role-label";
 import { useRailItems } from "@/sidebar/rail-items";
@@ -18,6 +18,8 @@ import {
 import { Block, Muted, PlaceLoading, SettingRow } from "../parts";
 
 const EVERYONE = "";
+/** A select can't hold an empty value, and no role is named like this. */
+const ALL = "*";
 
 /** Admins: what new people see first, for everyone and for each role. */
 export function EveryoneDefaults() {
@@ -104,12 +106,13 @@ export function EveryoneDefaults() {
           }
         >
           <div className="flex flex-wrap items-center gap-2">
-            <Segmented
-              value={scope}
-              onChange={setScope}
+            <ToolbarSelect
+              value={scope || ALL}
+              label={t("settings.interfaceDefaults.setFor")}
+              onChange={(next) => setScope(next === ALL ? EVERYONE : next)}
               options={[
                 {
-                  value: EVERYONE,
+                  value: ALL,
                   label: t("settings.interfaceDefaults.everyone"),
                 },
                 ...roles.map((role) => ({

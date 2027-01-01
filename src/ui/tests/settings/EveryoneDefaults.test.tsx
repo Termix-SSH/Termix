@@ -72,7 +72,12 @@ describe("InterfaceDefaultsSettings", () => {
   it("gives a role its own defaults, starting from everyone's", async () => {
     render(<EveryoneDefaults />);
     await userEvent.click(
-      await screen.findByRole("radio", { name: "Operator" }),
+      screen.getByRole("combobox", {
+        name: "settings.interfaceDefaults.setFor",
+      }),
+    );
+    await userEvent.click(
+      await screen.findByRole("option", { name: "Operator" }),
     );
     expect(
       screen.getByText("settings.interfaceDefaults.inherits"),
