@@ -3165,6 +3165,7 @@
         "developerMode": "fejlesztő sideload"
       },
       "data": {
+        "backup": "restore export",
         "database": "postgres mysql sqlite mariadb"
       },
       "sync": {
