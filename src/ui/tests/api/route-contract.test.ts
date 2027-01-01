@@ -50,7 +50,11 @@ vi.mock("@/api/remote-server-api", () => ({
   resolveRemoteHostId: async () => 1,
 }));
 
-const modules = import.meta.glob("../../api/*.ts");
+// pending-requests asks for nothing, and would call a placeholder from a timer.
+const modules = import.meta.glob([
+  "../../api/*.ts",
+  "!../../api/pending-requests.ts",
+]);
 
 const routes = Object.keys(authz.routes).map((key) => {
   const [method, path] = key.split(" ");
