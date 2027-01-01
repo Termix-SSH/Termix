@@ -893,6 +893,7 @@
 - The desktop app only finishes a browser sign in with the answer to that sign in, and a stray request no longer ends it
 - An IPv6 address works as the Kerberos server for RDP
 - Single sign-on, Vault and secret sources work with a server on a private IPv6 address
+- The desktop app starts on a fresh Debian. The deb now installs the sound library it needs
 
 ### Removed
 
