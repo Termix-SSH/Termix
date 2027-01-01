@@ -499,6 +499,20 @@ describe("what the server answers", () => {
     expect(host.fail).toHaveBeenCalledWith(said, expect.any(Number));
   });
 
+  it("says why a RemoteApp or a session ended", () => {
+    const { host, handle } = client();
+    handle({ k: "error", kind: "remoteapp", message: "FileNotFound (2)" });
+    expect(host.fail).toHaveBeenLastCalledWith(
+      "The server could not start the program",
+      expect.any(Number),
+    );
+    handle({ k: "terminated", reason: "forced logoff" });
+    expect(host.fail).toHaveBeenLastCalledWith(
+      "The server ended the session",
+      expect.any(Number),
+    );
+  });
+
   it("takes normal sizes", () => {
     const { host, handle } = client();
     handle({ k: "resize", w: 7680, h: 4320 });

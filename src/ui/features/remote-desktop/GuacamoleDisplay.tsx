@@ -597,13 +597,14 @@ export const GuacamoleDisplay = forwardRef<
     wasConnectedRef.current = false;
     // onLost starts the next connection, so this one's errors come too late.
     let lost = false;
+    let failure: string | undefined;
     tunnelWatchRef.current?.stop();
     tunnelWatchRef.current = watchTunnel(tunnel, () => {
       if (!isMountedRef.current || clientRef.current !== client) return;
       if (!wasConnectedRef.current) return;
       setIsReady(false);
       lost = true;
-      onLostRef.current?.();
+      onLostRef.current?.(failure);
     });
 
     const display = client.getDisplay();
@@ -731,6 +732,7 @@ export const GuacamoleDisplay = forwardRef<
       if (!isMountedRef.current || clientRef.current !== client) return;
       const anyErrorMessage =
         error.message || t("remoteDesktop.connectionError");
+      failure = error.message;
       setIsReady(false);
       setHasError(true);
       isConnectingRef.current = false;

@@ -104,7 +104,7 @@ vi.mock("@/features/remote-desktop/GuacamoleDisplay.tsx", async () => {
         connectionConfig,
       }: {
         connectionConfig: { connectionOrigin: string };
-        onLost: () => void;
+        onLost: (failure?: string) => void;
         onConnect: () => void;
         onRecording: (state: { active: boolean; required: boolean }) => void;
         onViewOnlyChange: (on: boolean) => void;
@@ -130,7 +130,10 @@ vi.mock("@/features/remote-desktop/GuacamoleDisplay.tsx", async () => {
           >
             Connected
           </button>
-          <button onClick={onLost}>Lose session</button>
+          <button onClick={() => onLost()}>Lose session</button>
+          <button onClick={() => onLost("The server ended the session")}>
+            Sign out
+          </button>
           <button onClick={() => onFilesystem({})}>Mount drive</button>
           <button
             onClick={() => onRecording({ active: true, required: false })}
@@ -210,6 +213,25 @@ describe("RDP automatic reconnection", () => {
     fireEvent.click(retry);
     await waitFor(() => expect(state.token).toHaveBeenCalledTimes(2));
     expect(state.retry).toHaveBeenCalledTimes(1);
+  });
+
+  it("stays signed out when the server ended the session", async () => {
+    await connect();
+    fireEvent.click(screen.getByText("Sign out"));
+    expect(await screen.findByText("disconnected")).toBeTruthy();
+    expect(state.retry).not.toHaveBeenCalled();
+  });
+
+  it("gives up on a session that keeps dropping right after it opens", async () => {
+    await connect();
+    for (let i = 0; i < 3; i++) {
+      fireEvent.click(screen.getByText("Lose session"));
+      fireEvent.click(await screen.findByText("Connected"));
+    }
+    expect(state.retry).toHaveBeenCalledTimes(3);
+    fireEvent.click(screen.getByText("Lose session"));
+    expect(await screen.findByText("disconnected")).toBeTruthy();
+    expect(state.retry).toHaveBeenCalledTimes(3);
   });
 
   it("does not disable reconnection for another protocol on the same host", async () => {

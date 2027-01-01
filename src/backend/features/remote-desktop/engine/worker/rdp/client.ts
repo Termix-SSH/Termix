@@ -369,6 +369,10 @@ const PASSWORD_EXPIRED = /0xc0000071|0xc0000224/i;
 const KIND_STATUS: Record<string, [string, number]> = {
   auth: ["Authentication failed", Status.CLIENT_UNAUTHORIZED],
   expired: ["The password has expired", Status.CLIENT_UNAUTHORIZED],
+  remoteapp: [
+    "The server could not start the program",
+    Status.RESOURCE_NOT_FOUND,
+  ],
   negotiation: [
     "The server refused the security settings",
     Status.UPSTREAM_ERROR,
@@ -863,7 +867,8 @@ export class RdpClient implements RemoteClient, PixelSource {
         break;
       case "terminated":
         this.host.log("info", "RDP session ended", { reason: event.reason });
-        if (!this.stopped) this.host.closed();
+        if (!this.stopped)
+          this.host.fail("The server ended the session", Status.SESSION_CLOSED);
         break;
       case "error": {
         const kind =

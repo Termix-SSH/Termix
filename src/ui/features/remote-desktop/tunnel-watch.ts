@@ -11,6 +11,9 @@ const ALIVE_CHECK_MS = 8000;
 /** Reconnects in a row before the error shows instead. */
 export const MAX_AUTO_RECONNECTS = 3;
 
+/** A session that held this long starts that count over. */
+export const STEADY_SESSION_MS = 60_000;
+
 interface WatchedTunnel {
   state?: number;
   oninstruction?: ((opcode: string, args: string[]) => void) | null;

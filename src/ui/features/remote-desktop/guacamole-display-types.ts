@@ -66,8 +66,8 @@ export interface GuacamoleDisplayProps {
   onDropUnavailable?: () => void;
   onStageChange?: (stage: ConnectionStage) => void;
   onZoomChange?: (zoom: number) => void;
-  /** The tunnel died after the session was up, or stayed silent after the page came back. */
-  onLost?: () => void;
+  /** The tunnel died after the session was up, or stayed silent after the page came back. `failure` is what the server said. */
+  onLost?: (failure?: string) => void;
   /** This is someone else's session, watched or also controlled. */
   viewer?: "watch" | "control";
 }

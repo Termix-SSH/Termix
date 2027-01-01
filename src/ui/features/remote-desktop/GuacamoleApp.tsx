@@ -47,7 +47,8 @@ import type { CopiedFiles } from "./session-clipboard.ts";
 import { RemoteSidePanel, type RemoteSidePanelState } from "./RemoteSidePanel";
 import { canUploadToRdpDrive } from "./guacamole-file-drop.ts";
 import { needsRdpCredentialPrompt } from "./rdp-credential-prompt";
-import { MAX_AUTO_RECONNECTS } from "./tunnel-watch";
+import { MAX_AUTO_RECONNECTS, STEADY_SESSION_MS } from "./tunnel-watch";
+import { waitsForPerson } from "@/components/connection/connection-reason";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
 import { Pane } from "@/components/pane";
 import { type PromptedLogin } from "./RemoteLoginPrompt.tsx";
@@ -477,29 +478,39 @@ const GuacamoleAppInner = React.forwardRef<
 
   // A session lost while the tab was hidden comes back on its own (issue #104).
   const autoReconnects = useRef(0);
-  const handleLost = useCallback(() => {
-    if (
-      (resolvedProtocolForConnect === "rdp" &&
-        hostConfig.rdpAutoReconnect === false) ||
-      autoReconnects.current >= MAX_AUTO_RECONNECTS
-    ) {
-      setConnectionError(t("remoteDesktop.connectionLost"));
-      return;
-    }
-    autoReconnects.current += 1;
-    addLog({
-      type: "warning",
-      stage: "connection",
-      message: t("remoteDesktop.reconnectingAfterLost"),
-    });
-    handleReconnect();
-  }, [
-    resolvedProtocolForConnect,
-    hostConfig.rdpAutoReconnect,
-    handleReconnect,
-    addLog,
-    t,
-  ]);
+  const connectedAt = useRef(0);
+  const handleLost = useCallback(
+    (failure?: string) => {
+      if (failure && waitsForPerson({ message: failure })) {
+        setConnectionError(failure);
+        return;
+      }
+      if (Date.now() - connectedAt.current > STEADY_SESSION_MS)
+        autoReconnects.current = 0;
+      if (
+        (resolvedProtocolForConnect === "rdp" &&
+          hostConfig.rdpAutoReconnect === false) ||
+        autoReconnects.current >= MAX_AUTO_RECONNECTS
+      ) {
+        setConnectionError(t("remoteDesktop.connectionLost"));
+        return;
+      }
+      autoReconnects.current += 1;
+      addLog({
+        type: "warning",
+        stage: "connection",
+        message: t("remoteDesktop.reconnectingAfterLost"),
+      });
+      handleReconnect();
+    },
+    [
+      resolvedProtocolForConnect,
+      hostConfig.rdpAutoReconnect,
+      handleReconnect,
+      addLog,
+      t,
+    ],
+  );
 
   // A token opens one display, so a new touch mode needs a fresh one.
   const handleTouchModeChange = useCallback(
@@ -699,7 +710,7 @@ const GuacamoleAppInner = React.forwardRef<
             filesystem !== null,
           )}
           onConnect={() => {
-            autoReconnects.current = 0;
+            connectedAt.current = Date.now();
             setConnectionError(null);
             setIsDisplayReady(true);
             if (wantsViewOnly.current) displayRef.current?.setViewOnly(true);

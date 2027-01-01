@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { connectionReasonCode } from "../../../components/connection/connection-reason";
+import { connectionReasonCode, waitsForPerson } from "../../../components/connection/connection-reason";
 import {
   connectionReason,
   connectionStage,
@@ -80,6 +80,13 @@ describe("connectionReasonCode", () => {
     expect(
       connectionReasonCode(["Connection error", "The password has expired"]),
     ).toBe("passwordExpired");
+    for (const [said, code] of [
+      ["The server could not start the program", "program"],
+      ["The server ended the session", "ended"],
+    ]) {
+      expect(connectionReasonCode([said])).toBe(code);
+      expect(waitsForPerson({ message: said })).toBe(true);
+    }
     expect(connectionReasonCode(["getaddrinfo ENOTFOUND web-1"])).toBe(
       "notFound",
     );

@@ -3,6 +3,8 @@ import type { LogEntry } from "../../../types/connection-log.js";
 export type ConnectionReasonCode =
   | "auth"
   | "passwordExpired"
+  | "program"
+  | "ended"
   | "refused"
   | "timeout"
   | "notFound"
@@ -18,6 +20,8 @@ const REASONS: [ConnectionReasonCode, RegExp][] = [
     /authentication failed|authentication methods failed|permission denied/i,
   ],
   ["passwordExpired", /password has expired/i],
+  ["program", /could not start the program/i],
+  ["ended", /server ended the session/i],
   ["refused", /ECONNREFUSED|connection refused/i],
   ["notFound", /ENOTFOUND|EAI_AGAIN|could not resolve/i],
   ["unreachable", /ENETUNREACH|EHOSTUNREACH|unreachable/i],
@@ -26,6 +30,13 @@ const REASONS: [ConnectionReasonCode, RegExp][] = [
   ["hostKeyType", /no matching host key format/i],
   ["algorithms", /no (?:matching|compatible) (?:key exchange|cipher|mac)/i],
 ];
+
+const WAITS = new Set<ConnectionReasonCode>([
+  "auth",
+  "passwordExpired",
+  "program",
+  "ended",
+]);
 
 /**
  * The known failure in these texts, first text first, so every tool says it
@@ -52,7 +63,8 @@ export function needsKeyCheck(
 
 /**
  * True when trying again gets the same answer until a person does something:
- * the login was refused, or the host's key has to be checked first.
+ * the login or the RemoteApp program was refused, the server ended the session
+ * (a sign out), or the host's key has to be checked first.
  */
 export function waitsForPerson(error: unknown): boolean {
   const { message, connectionLogs } = (error ?? {}) as {
@@ -66,7 +78,5 @@ export function waitsForPerson(error: unknown): boolean {
       .map((entry) => entry.message),
   ];
   const reason = connectionReasonCode(texts);
-  return (
-    reason === "auth" || reason === "passwordExpired" || needsKeyCheck(texts)
-  );
+  return (reason !== null && WAITS.has(reason)) || needsKeyCheck(texts);
 }

@@ -633,6 +633,8 @@
 - RDP hosts set to 8-bit color connect, in 16-bit
 - The shared drive of an RDP session has its full name on Windows, not only the first letter
 - RDP says when the password has expired
+- Signing out of Windows over RDP no longer signs you back in
+- A RemoteApp the server can't start says so instead of connecting over and over
 - RDP servers built on FreeRDP, like freerdp-shadow, no longer show a black screen
 - An IPv6 address works as the Kerberos server for RDP
 - RustDesk direct IP sessions no longer end with a bare Offline error
