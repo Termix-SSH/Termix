@@ -34,6 +34,7 @@ function box(
     borders: { side: string; width: number; color: Color }[];
     shadows: object[];
     layer: string;
+    floatRoot: number;
     scroll: object | null;
     stickyHead: boolean;
     radius: number[];
@@ -50,6 +51,7 @@ function box(
     rect: { left, top, right, bottom },
     clip: VIEW,
     layer: extra.layer ?? "base",
+    floatRoot: extra.floatRoot,
     area: extra.area ?? null,
     areaBg: extra.area ? bg : null,
     bg,
@@ -348,5 +350,18 @@ describe("check-borders analysis", () => {
     expect(run([332, 332, 333])).toEqual([]);
     expect(run([332, 308, 332])).toEqual(["menu-align"]);
     expect(run([308])).toEqual([]);
+  });
+
+  it("reads two lines close by only inside one float", () => {
+    const float = (left: number, floatRoot: number) =>
+      box([left, 10, left + 200, 100], {
+        layer: "float",
+        floatRoot,
+        borders: [line("left")],
+      });
+    expect(kinds([float(100, 0), float(101.5, 0)])).toContain("double-line");
+    expect(kinds([float(100, 0), float(101.5, 1)])).not.toContain(
+      "double-line",
+    );
   });
 });

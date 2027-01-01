@@ -25,7 +25,10 @@ export async function runAxe(page, file = AXE_FILE) {
         !document.querySelector(node.target[0])?.closest("[data-area=float]") &&
         node.failureSummary.includes("partially obscured")) ||
       (rule === "aria-hidden-focus" &&
-        node.html.includes('data-aria-hidden="true"'));
+        node.html.includes('data-aria-hidden="true"')) ||
+      // Menus are drawn outside the page's landmarks and are gone on close.
+      (rule === "region" &&
+        node.html.includes("data-radix-popper-content-wrapper"));
     const found = violations
       .map((v) => ({
         ...v,

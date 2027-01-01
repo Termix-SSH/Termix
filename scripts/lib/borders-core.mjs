@@ -240,6 +240,24 @@ export function extractBoxes() {
     rect.bottom <= clip.top ||
     rect.top >= clip.bottom;
 
+  const floats = new Map();
+  /** Which float an element is in, by its outermost one, or -1 for none. */
+  function floatRootOf(el) {
+    let root = null;
+    for (
+      let node = el.closest("[data-area=float], [data-sonner-toast]");
+      node;
+      node = node.parentElement?.closest(
+        "[data-area=float], [data-sonner-toast]",
+      )
+    ) {
+      root = node;
+    }
+    if (!root) return -1;
+    if (!floats.has(root)) floats.set(root, floats.size);
+    return floats.get(root);
+  }
+
   /** What one element draws, or null when that is nothing to check. */
   function readBox(el) {
     if (el.closest("[data-check-borders=skip], .xterm, svg, canvas"))
@@ -274,9 +292,8 @@ export function extractBoxes() {
         bottom: rect.bottom,
       },
       clip,
-      layer: el.closest("[data-area=float], [data-sonner-toast]")
-        ? "float"
-        : "base",
+      layer: floatRootOf(el) < 0 ? "base" : "float",
+      floatRoot: floatRootOf(el),
       area,
       areaBg: area ? backgroundFrom(el) : null,
       bg,
@@ -567,9 +584,12 @@ function cornerFaults(box, add) {
   }
 }
 
+/** One float lies over another, so their lines are not drawn side by side. */
+const sameLayer = (a, b) => a.layer === b.layer && a.floatRoot === b.floatRoot;
+
 function doubleLineFaults(segs, add) {
   const isDouble = (a, b) =>
-    a.box.layer === b.box.layer &&
+    sameLayer(a.box, b.box) &&
     !(a.box === b.box && a.side === b.side) &&
     overlap(a.from, a.to, b.from, b.to) > 1 &&
     !byChance(a, b);
@@ -590,7 +610,7 @@ function doubleLineFaults(segs, add) {
 
 /** Could this pair meet at a corner that stays put while the page scrolls? */
 function canMeet(v, h) {
-  if (v.box === h.box || v.box.layer !== h.box.layer) return false;
+  if (v.box === h.box || !sameLayer(v.box, h.box)) return false;
   // Lines in different scroll boxes only meet by chance.
   if ((v.box.scroll?.id ?? -1) !== (h.box.scroll?.id ?? -1)) return false;
   // So do a sticky header and what scrolls under it.

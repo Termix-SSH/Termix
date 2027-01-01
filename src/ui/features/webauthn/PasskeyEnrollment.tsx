@@ -120,7 +120,9 @@ export function PasskeyEnrollment() {
         </>
       )}
 
-      <div className={`flex flex-col ${kit.lineBox} ${kit.linesBetween}`}>
+      <div
+        className={`flex flex-col rounded-card ${kit.lineBox} ${kit.linesBetween}`}
+      >
         {passkeys.length === 0 ? (
           <div className="py-4 text-center text-small text-fg-dim">
             {t("none")}
