@@ -9,6 +9,14 @@ import { isEngineProtocol, mergeSettings } from "./defaults.js";
 import { DISPLAY_MAX_PAYLOAD, encode, Status } from "./protocol.js";
 import type { EngineConfig, EngineProtocol } from "./messages.js";
 import { DesktopRecorder } from "./recording.js";
+import {
+  isElectronIpcAvailable,
+  requestFromElectronMain,
+} from "../../../utils/electron-ipc-bridge.js";
+import {
+  hasAnonymousTls,
+  TLS_NODE_SETTING,
+} from "./worker/vnc/anonymous-tls.js";
 import { REQUIRED_MESSAGE } from "../../session-recording/policy.js";
 import {
   EngineSession,
@@ -81,6 +89,15 @@ export function spawnWorker(
     workerData: { wasm, memoryLimit },
     resourceLimits: WORKER_LIMITS,
   }) as unknown as EngineWorker;
+}
+
+/** The app's own OpenSSL Node, when this process has no anonymous TLS. */
+async function tlsNode(): Promise<string> {
+  if (hasAnonymousTls() || !isElectronIpcAvailable()) return "";
+  return requestFromElectronMain<string | null>("bundled-node", {}).then(
+    (node) => node ?? "",
+    () => "",
+  );
 }
 
 interface BuiltinEngineDeps {
@@ -198,6 +215,7 @@ export class BuiltinEngine {
     if (protocol === "rdp" && settings["enable-drive"] === "true" && userId) {
       config.drivePath = rdpDrivePath(userId);
     }
+    if (protocol === "vnc") settings[TLS_NODE_SETTING] = await tlsNode();
     // Every token names who made it, and they own the recording.
     const recorder =
       userId &&

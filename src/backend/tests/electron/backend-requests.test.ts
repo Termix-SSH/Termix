@@ -16,6 +16,7 @@ function harness() {
     embeddedViews: { addGrant: vi.fn(() => ({ grant: "g" })) },
     settingsFile: { externalEditor: vi.fn(() => null) },
     isLocked: vi.fn(() => false),
+    bundledNode: vi.fn(() => "/runtime/node"),
     log: vi.fn(),
   };
   const handle = createBackendRequests(deps);
@@ -155,6 +156,15 @@ describe("what the backend may ask of main", () => {
 });
 
 describe("alerts for the system to show", () => {
+  it("names the checked Node, also while locked", async () => {
+    const h = harness();
+    h.isLocked.mockReturnValue(true);
+    expect(await h.ask("bundled-node")).toEqual({
+      ok: true,
+      result: "/runtime/node",
+    });
+  });
+
   it("passes them on, also while locked, and clears by origin", async () => {
     const made = harness();
     const notify = { show: vi.fn(() => true), clear: vi.fn() };

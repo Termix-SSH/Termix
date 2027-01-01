@@ -127,8 +127,11 @@ function createBackendService({
     clearPidFile();
   }
 
+  /** @type {ReturnType<typeof checkRuntime> | null} */
+  let runtime = null;
+  // Checking it reads all of it, so once.
   const getRuntime = () =>
-    findRuntime({
+    (runtime ??= findRuntime({
       isPackaged: app.isPackaged,
       resourcesPath: process.resourcesPath,
       appRoot,
@@ -136,7 +139,7 @@ function createBackendService({
         process.platform === "darwin" && app.isPackaged
           ? path.resolve(process.execPath, "..", "..", "..")
           : null,
-    });
+    }));
 
   /**
    * Whether the backend will convert a database, which needs the plugin
@@ -373,6 +376,9 @@ function createBackendService({
   return {
     start,
     stop,
+
+    /** The checked Node that plugins run on, or null when it can't be used. */
+    bundledNode: () => getRuntime().node ?? null,
 
     /**
      * Holds the quit back until the backend is gone, or it and its plugins

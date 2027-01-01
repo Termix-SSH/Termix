@@ -46,6 +46,7 @@ const SHOWS_SOMETHING = new Set([
  *   embeddedViews: Pick<import("./types").EmbeddedViews, "addGrant">,
  *   settingsFile: Pick<import("./types").SettingsFile, "externalEditor">,
  *   isLocked: () => boolean,
+ *   bundledNode: () => string | null,
  *   notify?: {
  *     show: (payload: unknown) => boolean,
  *     clear: (origin: "local" | "linked" | null) => void,
@@ -59,6 +60,7 @@ function createBackendRequests({
   embeddedViews,
   settingsFile,
   isLocked,
+  bundledNode,
   notify,
   log,
 }) {
@@ -110,6 +112,8 @@ function createBackendRequests({
       linkedServer.setLinkedServer(payload);
       return { success: true };
     },
+    // The checked Node that plugins run on, for TLS that Electron's lacks.
+    "bundled-node": () => bundledNode(),
     // The system's proxy for a request the backend makes (WinINET, macOS
     // System Configuration, --proxy-server).
     "resolve-proxy": async (payload) => {

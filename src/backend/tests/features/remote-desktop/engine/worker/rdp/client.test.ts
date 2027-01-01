@@ -557,10 +557,16 @@ describe("legacy TLS retry (#76)", () => {
     const reset = Object.assign(new Error("read ECONNRESET"), {
       code: "ECONNRESET",
     });
-    expect(retryWithLegacyTls(reset, false)).toBe(true);
+    expect(retryWithLegacyTls(reset, false, true)).toBe(true);
     expect(retryWithLegacyTls(reset, true)).toBe(false);
+    // The desktop app's TLS throws on the security level the retry asks for.
+    expect(retryWithLegacyTls(reset, false, false)).toBe(false);
     expect(
-      retryWithLegacyTls(new Error("ssl routines:unsupported protocol"), false),
+      retryWithLegacyTls(
+        new Error("ssl routines:unsupported protocol"),
+        false,
+        true,
+      ),
     ).toBe(true);
     expect(
       retryWithLegacyTls(new Error("certificate has expired"), false),

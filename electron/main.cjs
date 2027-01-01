@@ -155,6 +155,7 @@ const handleBackendRequest = createBackendRequests({
   embeddedViews,
   settingsFile,
   isLocked,
+  bundledNode: () => backend.bundledNode(),
   notify: {
     show: (payload) => system?.notifications.show(payload) === true,
     clear: (origin) => system?.notifications.clear(origin),

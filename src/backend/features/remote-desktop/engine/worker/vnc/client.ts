@@ -16,6 +16,7 @@ import { ByteReader } from "./reader.js";
 import { vncAuthResponse } from "./des.js";
 import { HOST_NAME } from "../rdp/host-certificate.js";
 import { trustsServer } from "./certificate.js";
+import { startAnonymousTls, TLS_NODE_SETTING } from "./anonymous-tls.js";
 import { ardResponse, msLogonResponse, plainCredentials } from "./auth.js";
 import {
   DEFAULT_ENCODINGS,
@@ -641,24 +642,12 @@ export class VncClient implements RemoteClient, Framebuffer {
       throw new VncError("Unexpected data before TLS", Status.UPSTREAM_ERROR);
     raw.removeAllListeners("data");
     this.reader = new ByteReader();
-    const s = this.host.settings;
-    // Behind a jump host "hostname" is only the tunnel.
-    const hostname = s.get(HOST_NAME) || s.get("hostname");
-    const secure = tls.connect({
-      socket: raw,
-      host: hostname,
-      // checkCertificate decides, once it is here.
-      rejectUnauthorized: false,
-      ...(net.isIP(hostname) ? {} : { servername: hostname }),
-      // TLSNone/TLSVnc/TLSPlain are anonymous Diffie-Hellman.
-      ...(x509
-        ? {}
-        : { ciphers: "aNULL:ADH:@SECLEVEL=0", maxVersion: "TLSv1.2" as const }),
-    });
+    const secure = x509 ? this.certificateTls(raw) : this.anonymousTls(raw);
     this.socket = secure;
     secure.on("data", (chunk: Buffer) => this.reader.push(chunk));
     secure.on("error", (error) => this.reader.close(error));
     secure.on("close", () => this.reader.close(new Error("closed")));
+    if (!(secure instanceof tls.TLSSocket)) return;
     await new Promise<void>((resolve, reject) => {
       secure.once("secureConnect", () => resolve());
       secure.once("error", (error) =>
@@ -669,6 +658,31 @@ export class VncClient implements RemoteClient, Framebuffer {
       secure.once("close", () => reject(new Error("closed")));
     });
     if (x509) this.checkCertificate(secure);
+  }
+
+  private certificateTls(raw: net.Socket): tls.TLSSocket {
+    const s = this.host.settings;
+    // Behind a jump host "hostname" is only the tunnel.
+    const hostname = s.get(HOST_NAME) || s.get("hostname");
+    return tls.connect({
+      socket: raw,
+      host: hostname,
+      // checkCertificate decides, once it is here.
+      rejectUnauthorized: false,
+      ...(net.isIP(hostname) ? {} : { servername: hostname }),
+    });
+  }
+
+  private anonymousTls(raw: net.Socket): net.Socket | tls.TLSSocket {
+    const secure = startAnonymousTls(
+      raw,
+      this.host.settings.get(TLS_NODE_SETTING),
+    );
+    if (secure) return secure;
+    throw new VncError(
+      "This VNC server wants TLS without a certificate, which this app can't do",
+      Status.UNSUPPORTED,
+    );
   }
 
   private async result(minor: number): Promise<void> {

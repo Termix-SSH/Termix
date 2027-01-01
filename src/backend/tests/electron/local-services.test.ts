@@ -55,6 +55,13 @@ function started() {
 afterEach(() => vi.useRealTimers());
 
 describe("the embedded backend's start", () => {
+  it("checks the bundled Node once", () => {
+    const { backend, findRuntime } = service();
+    expect(backend.bundledNode()).toBe("/verified/node");
+    expect(backend.bundledNode()).toBe("/verified/node");
+    expect(findRuntime).toHaveBeenCalledOnce();
+  });
+
   it("hands the backend this launch's secret, its port and data folder", () => {
     const { options, dataDir } = started();
     expect(options.env).toMatchObject({

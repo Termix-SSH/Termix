@@ -200,8 +200,7 @@ export const RSA_KEY_EXCHANGE = {
 } as const;
 
 /**
- * Plugin processes run on Node's OpenSSL, whose default security level
- * refuses TLS 1.0 and 1.1. Older Windows Servers only speak those, so they
+ * Node's OpenSSL refuses TLS 1.0 and 1.1. Older Windows Servers only speak those, so they
  * reset the connection (Plugin-Remote-Desktop#76).
  */
 export const LEGACY_TLS = {
@@ -209,12 +208,16 @@ export const LEGACY_TLS = {
   ciphers: "DEFAULT:@SECLEVEL=0",
 } as const;
 
-/** Once, when the handshake broke off before any certificate check. */
+/**
+ * Once, when the handshake broke off before any certificate check. BoringSSL
+ * has no security levels: it allowed the old versions the first time.
+ */
 export function retryWithLegacyTls(
   error: Error & { code?: string },
   alreadyTried: boolean,
+  hasLevels = !process.versions.electron,
 ): boolean {
-  if (alreadyTried) return false;
+  if (alreadyTried || !hasLevels) return false;
   return (
     error.code === "ECONNRESET" ||
     /ECONNRESET|unsupported protocol|no protocols available|wrong version number|handshake failure|tlsv1 alert protocol version/i.test(
