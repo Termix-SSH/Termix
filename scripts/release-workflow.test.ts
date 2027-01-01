@@ -52,6 +52,12 @@ describe("release workflow", () => {
     expect(publish).toContain("needs.restore-check.result == 'success'");
   });
 
+  it("gives its own commits the titles the release gate knows", () => {
+    const text = workflow("release.yml");
+    expect(text).toContain("chore: update translations and plugin pins");
+    expect(text).toContain("chore: lint, format, and bump version to ");
+  });
+
   it("keeps the release gate", () => {
     const text = workflow("release.yml");
     expect(text).toContain(

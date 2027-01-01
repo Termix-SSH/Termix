@@ -262,7 +262,8 @@ jobs:
             gh auth setup-git
             git config user.name "LukeGus"
             git config user.email "bugattiguy527@gmail.com"
-            git commit -q -m "chore: update translations"
+            # The release gate only knows this exact title.
+            git commit -q -m "chore: update translations and plugin pins"
             BUILD=$(git rev-parse HEAD)
             if [ "$CHANNEL" = "Beta" ]; then
               git push -f origin "$BUILD:refs/heads/beta-snapshot"
