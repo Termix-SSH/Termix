@@ -1,3 +1,4 @@
+import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const api = vi.hoisted(() => ({
@@ -18,12 +19,26 @@ vi.mock("@/i18n/i18n", () => ({
   changeAppLanguage: vi.fn(),
   consumeLoginLanguage: vi.fn(() => null),
 }));
-vi.mock("@/lib/db-health-monitor", () => ({ dbHealthMonitor: {} }));
+const health = vi.hoisted(() => new EventTarget());
+vi.mock("@/lib/db-health-monitor", () => ({
+  dbHealthMonitor: {
+    on: (name: string, run: () => void) => health.addEventListener(name, run),
+    off: (name: string, run: () => void) =>
+      health.removeEventListener(name, run),
+  },
+}));
+const toast = vi.hoisted(() => ({
+  dismiss: vi.fn(),
+  loading: vi.fn(),
+  success: vi.fn(),
+}));
+vi.mock("sonner", () => ({ toast }));
 vi.mock("@/hooks/use-permissions", () => ({ resetPermissionsCache: vi.fn() }));
 
 import {
   applyCloudPreferences,
   resolveStorageMode,
+  useShellLifecycle,
 } from "@/shell/controller/use-shell-lifecycle";
 
 const cloud = {
@@ -119,4 +134,19 @@ describe("applyCloudPreferences: synced values", () => {
     expect(localStorage.getItem("pinAppRail")).toBe("false");
     expect(changed).toHaveBeenCalledOnce();
   });
+});
+
+it("takes the connected again toast away when the server is gone again", async () => {
+  api.getUserInfo.mockResolvedValue({});
+  api.getUserPreferences.mockResolvedValue({});
+  renderHook(() => useShellLifecycle({ onLogout: vi.fn() }));
+  await act(async () => {});
+  act(() => {
+    health.dispatchEvent(new Event("database-connection-degraded-cleared"));
+  });
+  const { id } = toast.success.mock.calls[0][1] as { id: string };
+  act(() => {
+    health.dispatchEvent(new Event("database-connection-degraded"));
+  });
+  expect(toast.dismiss).toHaveBeenCalledWith(id);
 });

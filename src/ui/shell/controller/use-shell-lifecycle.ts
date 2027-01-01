@@ -23,6 +23,8 @@ import {
 import { deviceTimeZone, setDateFormatPrefs } from "@/lib/format";
 import { parseDateFormat } from "@/types/date-format";
 
+const RESTORED_TOAST = "db-connection-restored";
+
 /** Keys a cloud-synced profile overwrites, snapshotted first so they can come back. */
 const SNAPSHOT_KEYS = [
   "termix-accent",
@@ -239,6 +241,7 @@ export function useShellLifecycle({
 
   useEffect(() => {
     const handleDegraded = () => {
+      toast.dismiss(RESTORED_TOAST);
       toast.loading(t("common.connectionDegraded"), {
         id: "db-connection-degraded",
         duration: Infinity,
@@ -252,7 +255,10 @@ export function useShellLifecycle({
 
     const handleRestored = () => {
       toast.dismiss("db-connection-degraded");
-      toast.success(t("common.backendReconnected"), { duration: 8000 });
+      toast.success(t("common.backendReconnected"), {
+        id: RESTORED_TOAST,
+        duration: 8000,
+      });
     };
 
     dbHealthMonitor.on("database-connection-degraded", handleDegraded);

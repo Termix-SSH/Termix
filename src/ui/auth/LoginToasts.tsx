@@ -21,6 +21,8 @@ export function LoginToasts({
   const { t } = useTranslation();
   useEffect(() => {
     if (sessionEnded) {
+      // What the pages said on the way out is the same news.
+      toast.dismiss();
       toast.info(t("errors.sessionExpiredLogin"), { id: ENDED_TOAST });
     }
   }, [sessionEnded, t]);
