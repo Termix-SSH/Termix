@@ -23,6 +23,20 @@ import type { useFilesDirectory } from "./useFilesDirectory";
 import type { useFilesSession } from "./useFilesSession";
 import type { useFilesState } from "./useFilesState";
 
+/** Every folder in these paths, each parent before its children. */
+function foldersOf(paths: string[]): string[] {
+  const dirs = new Set<string>();
+  for (const path of paths) {
+    const parts = path.split("/");
+    for (let i = 1; i < parts.length; i++) {
+      dirs.add(parts.slice(0, i).join("/"));
+    }
+  }
+  return Array.from(dirs).sort(
+    (a, b) => a.split("/").length - b.split("/").length || a.localeCompare(b),
+  );
+}
+
 export function useFilesTransfers(
   conflictsActions: ReturnType<typeof useFilesConflicts>,
   stateActions: ReturnType<typeof useFilesState>,
@@ -213,6 +227,19 @@ export function useFilesTransfers(
 
     const failed: string[] = [];
     let full = false;
+    const fail = () => {
+      if (!full) {
+        job.fail({
+          key: "jobs.detail.filesFailed",
+          params: { failed: failed.length, total: files.length },
+        });
+        return;
+      }
+      job.fail({ key: "jobs.detail.hostFull" });
+      toast.error(
+        t("fileManager.uploads.hostFull", { name: currentHost?.name }),
+      );
+    };
     let reconnecting: Promise<void> | null = null;
     const reconnect = () =>
       (reconnecting ??= ensureSSHConnection().finally(() => {
@@ -230,22 +257,10 @@ export function useFilesTransfers(
 
       const base = targetDir.endsWith("/") ? targetDir : targetDir + "/";
 
-      const dirs = new Set<string>();
-      for (const relativePath of [
+      const sortedDirs = foldersOf([
         ...files.map((f) => f.relativePath),
         ...emptyDirs.map((d) => `${d}/`),
-      ]) {
-        const parts = relativePath.split("/");
-        for (let i = 1; i < parts.length; i++) {
-          dirs.add(parts.slice(0, i).join("/"));
-        }
-      }
-
-      // Shallowest first so each parent exists before its children.
-      const sortedDirs = Array.from(dirs).sort(
-        (a, b) =>
-          a.split("/").length - b.split("/").length || a.localeCompare(b),
-      );
+      ]);
       for (const dir of sortedDirs) {
         controller.signal.throwIfAborted();
         const parentDir = dir.split("/").slice(0, -1).join("/");
@@ -274,10 +289,9 @@ export function useFilesTransfers(
           concurrency,
           async ({ file, relativePath, overwrite }) => {
             controller.signal.throwIfAborted();
-            const dirPart = relativePath.includes("/")
-              ? relativePath.substring(0, relativePath.lastIndexOf("/"))
-              : "";
-            const uploadPath = dirPart ? `${base}${dirPart}/` : base;
+            // The path up to its last slash, or nothing for a loose file.
+            const uploadPath =
+              base + relativePath.slice(0, relativePath.lastIndexOf("/") + 1);
 
             const name = relativePath.split("/").pop()!;
             try {
@@ -327,18 +341,7 @@ export function useFilesTransfers(
       if (failed.length === 0) {
         job.done();
       } else {
-        job.fail(
-          full
-            ? { key: "jobs.detail.hostFull" }
-            : {
-                key: "jobs.detail.filesFailed",
-                params: { failed: failed.length, total: files.length },
-              },
-        );
-        if (full)
-          toast.error(
-            t("fileManager.uploads.hostFull", { name: currentHost?.name }),
-          );
+        fail();
       }
       handleRefreshDirectory();
     } catch (error) {
