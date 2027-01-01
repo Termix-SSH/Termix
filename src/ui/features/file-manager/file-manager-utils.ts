@@ -5,12 +5,13 @@ export function formatFileSize(bytes?: number): string {
   return formatBytes(bytes);
 }
 
-/** Size for a preview header; "Unknown size" when it is missing or 0. */
+/** Size for a preview header; "Unknown size" when it is missing. */
 export function formatPreviewSize(
   bytes?: number,
   t?: (key: string) => string,
 ): string {
-  if (!bytes) return t ? t("fileManager.unknownSize") : "Unknown size";
+  if (bytes === undefined)
+    return t ? t("fileManager.unknownSize") : "Unknown size";
   return formatBytes(bytes, { digits: 1 });
 }
 

@@ -59,7 +59,7 @@ function ChannelDetail({
           }
           saveLabel={t("actions.save")}
           saving={state.saving}
-          dirty={state.dirty}
+          dirty={channelId !== "new" && state.dirty}
           onDelete={onDelete}
           deleteLabel={t("actions.delete")}
           extra={

@@ -188,7 +188,10 @@ function PaneMenu({
           <KebabHorizontalIcon />
         </IconButton>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-menu">
+      <DropdownMenuContent
+        align="end"
+        className="w-auto min-w-menu max-w-side-list"
+      >
         {!ctx.isMobile && (
           <>
             <DropdownMenuItem

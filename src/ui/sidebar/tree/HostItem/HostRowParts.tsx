@@ -80,8 +80,11 @@ export function RowName({
   const tone = markOpen ? "text-link" : dimmed ? "text-fg-dim" : "text-fg";
   return (
     <TooltipProvider delayDuration={300}>
-      {/* Hidden while the host menu is open so it never covers it. */}
-      <Tooltip open={hovered && !menuOpen} onOpenChange={setHovered}>
+      {/* Never over the host menu, nor over what its actions open. */}
+      <Tooltip
+        open={hovered && !menuOpen}
+        onOpenChange={(open) => setHovered(open && !menuOpen)}
+      >
         <TooltipTrigger asChild>
           <span
             data-open={markOpen || undefined}

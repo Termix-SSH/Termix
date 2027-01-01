@@ -255,7 +255,7 @@ export function RulesView({
                 onSave={() => void save()}
                 saveLabel={t("actions.save")}
                 saving={saving}
-                dirty={dirty}
+                dirty={selected !== "new" && dirty}
                 onDelete={current ? () => void remove(current) : undefined}
                 deleteLabel={t("actions.delete")}
               />

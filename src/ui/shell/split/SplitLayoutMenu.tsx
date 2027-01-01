@@ -122,7 +122,10 @@ export function SplitLayoutMenu({
           <SplitViewIcon />
         </IconButton>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-sidebar">
+      <DropdownMenuContent
+        align="end"
+        className="w-auto min-w-sidebar max-w-side-list"
+      >
         <DropdownMenuItem
           disabled={!canAddPane}
           title={fullTitle}

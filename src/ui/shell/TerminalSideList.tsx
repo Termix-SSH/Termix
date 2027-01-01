@@ -232,7 +232,8 @@ function CompanionLayout({
     ? { height: "50%" }
     : vertical
       ? { height: clamped }
-      : { width: clamped };
+      : // In a narrow split pane the tab itself keeps half.
+        { width: clamped, maxWidth: dragSize ? undefined : "50%" };
   const SideIcon = sideIcon(side);
 
   return (

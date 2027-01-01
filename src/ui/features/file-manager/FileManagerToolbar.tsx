@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { RefreshIcon } from "@/components/spinner";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { SearchBox } from "@/components/search-box";
@@ -231,7 +232,10 @@ export function FileManagerToolbar({
               : t("fileManager.wideSearch.pressEnter")
           }
           onEnter={searchScope === "folder" ? undefined : onSearch}
-          className="min-w-short-field flex-1"
+          className={cn(
+            "min-w-short-field flex-1",
+            !pathOwnRow && "max-w-menu",
+          )}
         />
         {!pathOwnRow && scopeSelect}
         {protocolSwitch}

@@ -57,10 +57,16 @@ export function ToolSettings({
 }) {
   const { t } = useTranslation();
   const ref = useRef<HTMLDivElement>(null);
+  const picked = useRef(false);
   useEffect(() => {
     if (open && open === initialGroup) ref.current?.scrollIntoView();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only the group the caller opened scrolls into view
   }, []);
+  // The fields open under the buttons, which are often at the bottom edge.
+  useEffect(() => {
+    if (open && picked.current) ref.current?.scrollIntoView?.();
+    picked.current = false;
+  }, [open]);
   const shown = groups.filter((group) => render(group) !== null);
   if (shown.length === 0) return null;
   const current = shown.find((group) => group.id === open);
@@ -73,7 +79,10 @@ export function ToolSettings({
           label: t(group.labelKey, { defaultValue: group.label ?? group.id }),
         }))}
         activeTab={current?.id ?? ""}
-        onTabChange={(id) => onOpen(id === open ? "" : id)}
+        onTabChange={(id) => {
+          picked.current = id !== open;
+          onOpen(id === open ? "" : id);
+        }}
       />
       {current && (
         <fieldset

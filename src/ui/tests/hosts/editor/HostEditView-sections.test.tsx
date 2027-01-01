@@ -61,11 +61,15 @@ describe("Edit host save with errors", () => {
     const network = () =>
       document.querySelector('[data-host-editor-group="network"]');
     fireEvent.click(tab);
+    // The fields open under the buttons, so a picked group comes into view.
+    expect(seen).toHaveLength(1);
     fireEvent.change(document.querySelector('[id$="-mac"]')!, {
       target: { value: "nonsense" },
     });
     fireEvent.click(tab);
     expect(network()).toBeNull();
+    expect(seen).toHaveLength(1);
+    seen.length = 0;
     fireEvent.click(save);
     await waitFor(() => expect(seen.length).toBe(1));
     expect(network()?.contains(seen[0])).toBe(true);

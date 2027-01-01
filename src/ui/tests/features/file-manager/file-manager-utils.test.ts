@@ -37,11 +37,12 @@ describe("formatFileSize", () => {
 });
 
 describe("formatPreviewSize", () => {
-  it("says unknown for a missing or zero size", () => {
+  it("says unknown for a missing size, not for an empty file", () => {
     expect(formatPreviewSize(undefined)).toBe("Unknown size");
-    expect(formatPreviewSize(0, (key) => `t:${key}`)).toBe(
+    expect(formatPreviewSize(undefined, (key) => `t:${key}`)).toBe(
       "t:fileManager.unknownSize",
     );
+    expect(formatPreviewSize(0)).toBe("0 B");
   });
 
   it("always shows one decimal", () => {

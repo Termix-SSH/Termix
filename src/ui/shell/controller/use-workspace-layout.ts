@@ -84,7 +84,8 @@ export function useWorkspaceLayout(
       );
 
       if (target.kind === "skip") {
-        skippedTabs.push(snapshot.hostNameSnapshot || snapshot.label);
+        const name = snapshot.hostNameSnapshot || snapshot.label;
+        if (!skippedTabs.includes(name)) skippedTabs.push(name);
         continue;
       }
 
