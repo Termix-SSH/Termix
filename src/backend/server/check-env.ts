@@ -48,7 +48,7 @@ const RULES: Rule[] = [
   {
     valid: /^(true|false|1|0|yes|no)$/i,
     expected: "true or false",
-    names: ["ALLOW_EMPTY_DATA_DIR", "TERMIX_SAFE_LAYOUT", "TERMIX_SAFE_MODE"],
+    names: ["ALLOW_EMPTY_DATA_DIR", "TERMIX_SAFE_MODE"],
   },
   {
     valid: NUMBER,
