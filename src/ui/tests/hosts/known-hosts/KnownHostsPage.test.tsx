@@ -78,6 +78,8 @@ const rows = [
 ];
 
 beforeEach(() => {
+  // The app's Normal size; jsdom starts at 16px.
+  document.documentElement.style.fontSize = "14px";
   m.mobile = false;
   vi.clearAllMocks();
   m.confirm.mockResolvedValue(true);

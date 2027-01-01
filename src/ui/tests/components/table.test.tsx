@@ -5,13 +5,18 @@ import {
   screen,
   within,
 } from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Table } from "@/components/table";
 import { Card } from "@/components/card";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
+
+beforeEach(() => {
+  // The app's Normal size; jsdom starts at 16px.
+  document.documentElement.style.fontSize = "14px";
+});
 
 afterEach(() => {
   cleanup();
@@ -187,6 +192,17 @@ it("changes a column width from the head's menu", async () => {
   fireEvent.contextMenu(head);
   fireEvent.click(await screen.findByText("common.columnWider"));
   expect(document.querySelector("col")?.style.width).toBe("250px");
+});
+
+it("grows starting widths with the interface size", () => {
+  const columns = [
+    { id: "cpu", header: "CPU", cell: keyOf, width: 70 },
+    { id: "name", header: "Name", cell: keyOf, width: 140 },
+  ];
+  document.documentElement.style.fontSize = "20px";
+  render(<Table rows={["a"]} columns={columns} rowKey={keyOf} label="Hosts" />);
+  expect(document.querySelector("col")?.style.width).toBe("100px");
+  expect(document.querySelector("table")?.style.minWidth).toBe("300px");
 });
 
 it("keeps the given order when presorted and still reports header clicks", () => {

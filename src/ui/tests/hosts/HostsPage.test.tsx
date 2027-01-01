@@ -151,6 +151,8 @@ function openMenu(name: string) {
 }
 
 beforeEach(() => {
+  // The app's Normal size; jsdom starts at 16px.
+  document.documentElement.style.fontSize = "14px";
   vi.stubGlobal(
     "IntersectionObserver",
     class {

@@ -1,4 +1,5 @@
 import { inlineSign } from "@/i18n/direction";
+import { remScale } from "@/lib/rem";
 import { remToPx } from "@/theme/length";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
@@ -11,7 +12,7 @@ export interface TableColumn<T> {
   cell: (row: T) => React.ReactNode;
   /** The value to sort by. Without it the column can't be sorted. */
   sortValue?: (row: T) => string | number | null | undefined;
-  /** Starting width in pixels. The last column fills what is left, or the one marked `fill`. */
+  /** Starting width in pixels at the Normal interface size. The last column fills what is left, or the one marked `fill`. */
   width?: number;
   minWidth?: number;
   /** Takes the space that is left, in place of the last column. */
@@ -323,16 +324,19 @@ export function useColumnWidths<T>(
   const [widths, setWidths] = React.useState<Record<string, number>>({});
   const marked = columns.findIndex((column) => column.fill);
   const fillIndex = marked < 0 ? columns.length - 1 : marked;
+  // A starting width follows the interface size; a width the person set is
+  // real pixels already.
+  const scale = remScale();
+  const scaled = (width: number) => Math.round(width * scale);
+  const startOf = (column: TableColumn<T>) => column.width ?? DEFAULT_WIDTH;
   const widthOf = (column: TableColumn<T>, index: number) =>
-    index === fillIndex && widths[column.id] === undefined
-      ? undefined
-      : (widths[column.id] ?? column.width ?? DEFAULT_WIDTH);
+    widths[column.id] ??
+    (index === fillIndex ? undefined : scaled(startOf(column)));
   const columnsWidth = columns.reduce(
     (sum, column, index) =>
       sum +
       (widthOf(column, index) ??
-        column.minWidth ??
-        Math.min(column.width ?? DEFAULT_WIDTH, DEFAULT_WIDTH)),
+        scaled(column.minWidth ?? Math.min(startOf(column), DEFAULT_WIDTH))),
     0,
   );
   const set = (column: TableColumn<T>, width: number) =>

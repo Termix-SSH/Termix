@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 const api = vi.hoisted(() => ({
@@ -56,6 +56,11 @@ function view(onOpen = vi.fn(), onRefresh = vi.fn()) {
 }
 
 describe("ContainersView", () => {
+  // The app's Normal size; jsdom starts at 16px.
+  beforeEach(() => {
+    document.documentElement.style.fontSize = "14px";
+  });
+
   it("asks the host for numbers only while its tab is in front", async () => {
     api.allStats.mockClear();
     const page = (front: boolean) => (

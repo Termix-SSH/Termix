@@ -90,6 +90,8 @@ import { deployKeyCommand } from "@/credential/credential-columns";
 const publicKey = "ssh-ed25519 test-public-key";
 
 beforeEach(() => {
+  // The app's Normal size; jsdom starts at 16px.
+  document.documentElement.style.fontSize = "14px";
   m.pages = [];
   m.health = {};
   m.mobile = false;
