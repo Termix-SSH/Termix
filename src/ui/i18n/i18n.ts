@@ -113,6 +113,23 @@ export function loadLaterEnglish(): Promise<unknown> {
   return laterEnglish;
 }
 
+const askedFeatures = new Set<string>();
+
+/**
+ * Loads a text that is not here. A screen can show the text of a feature that
+ * never started on it, like the recording mark for the guest of a session.
+ */
+function loadMissingText(key: string): void {
+  const id = /^features\.([\w-]+)\./.exec(key)?.[1];
+  if (id && !askedFeatures.has(id)) {
+    askedFeatures.add(id);
+    void englishFeatureStrings(id).then(
+      (strings) => strings && i18n.emit("loaded", {}),
+    );
+  }
+  void loadLaterEnglish();
+}
+
 const supportedLngs = ["en", ...Object.keys(localeLoaders)];
 const PENDING_LOGIN_LANGUAGE_KEY = "termix-pending-login-language";
 
@@ -246,7 +263,7 @@ i18n
 
     parseMissingKeyHandler: (key: string, defaultValue?: string) => {
       if (defaultValue !== undefined) return defaultValue;
-      if (import.meta.env.MODE !== "test") void loadLaterEnglish();
+      if (import.meta.env.MODE !== "test") loadMissingText(key);
       return key;
     },
 

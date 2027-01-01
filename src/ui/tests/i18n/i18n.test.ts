@@ -97,4 +97,21 @@ describe("English feature strings", () => {
       i18n.off("loaded", loaded);
     }
   });
+
+  it("come in when another feature's screen shows one", async () => {
+    const { default: i18n } = await import("../../i18n/i18n");
+    await changeAppLanguage("en");
+    const key = "features.session-recording.live.on";
+    const loaded = vi.fn();
+    i18n.on("loaded", loaded);
+    vi.stubEnv("MODE", "development");
+    try {
+      expect(i18n.t(key)).toBe(key);
+      await vi.waitFor(() => expect(loaded).toHaveBeenCalled());
+      expect(i18n.t(key)).toBe("Recording");
+    } finally {
+      vi.unstubAllEnvs();
+      i18n.off("loaded", loaded);
+    }
+  });
 });
