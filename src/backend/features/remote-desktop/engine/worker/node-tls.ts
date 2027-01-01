@@ -24,8 +24,11 @@ export interface PeerCertificate {
   authorizationError: string;
 }
 
-export function hasAnonymousTls(ciphers = tls.getCiphers()): boolean {
-  return ciphers.some((name) => name.startsWith("adh-"));
+/** Node's OpenSSL does it, though tls.getCiphers() never lists it. */
+export function hasAnonymousTls(
+  electron = "electron" in process.versions,
+): boolean {
+  return !electron;
 }
 
 /** Runs in the other Node: what is inside on fd 3, TLS on fd 4. */

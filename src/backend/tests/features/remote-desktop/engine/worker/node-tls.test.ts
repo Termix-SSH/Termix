@@ -44,8 +44,20 @@ const gone = (raw: net.Socket) =>
 
 describe("anonymous TLS", () => {
   it("knows OpenSSL from Electron's BoringSSL", () => {
-    expect(hasAnonymousTls(["adh-aes256-gcm-sha384"])).toBe(true);
-    expect(hasAnonymousTls(["ecdhe-rsa-aes256-gcm-sha384"])).toBe(false);
+    expect(hasAnonymousTls(true)).toBe(false);
+  });
+
+  it("needs no other Node on a server", async () => {
+    const raw = await connected();
+    const secure = startAnonymousTls(raw, "")!;
+    expect(secure).toBeInstanceOf(tls.TLSSocket);
+    secure.write("hello");
+    const back = await new Promise<Buffer>((done, fail) => {
+      secure.once("data", done);
+      secure.once("error", fail);
+    });
+    expect(back.toString()).toBe("hello");
+    secure.destroy();
   });
 
   it("goes through another Node, both ways and much of it", async () => {
