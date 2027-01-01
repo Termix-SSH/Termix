@@ -57,6 +57,7 @@ vi.mock("@/features/file-manager/SudoPasswordDialog", () => ({
 }));
 
 interface ViewerProps {
+  file: FileItem;
   content: string;
   savedContent: string;
   onSave: (content: string) => Promise<void>;
@@ -215,6 +216,22 @@ describe("FileDocument", () => {
       await vi.advanceTimersByTimeAsync(60_000);
     });
     expect(api.writeSSHFile.mock.calls[0][2]).toBe("a\r\nc\r\n");
+  });
+
+  it("shows the new size after a save, not the old size and date", async () => {
+    render(
+      <FileDocument
+        onClose={() => {}}
+        file={{ ...file, size: 5, modified: "Jan 1 14:32" }}
+        sshSessionId="s"
+        sshHost={host}
+      />,
+    );
+    await waitFor(() => expect(viewer?.savedContent).toBe("hello"));
+    expect(viewer?.file).toMatchObject({ size: 5, modified: "Jan 1 14:32" });
+    await act(async () => viewer!.onSave("hello there"));
+    expect(viewer?.file.size).toBe(11);
+    expect(viewer?.file.modified).toBeUndefined();
   });
 
   it("asks before saving over a change made on the host", async () => {

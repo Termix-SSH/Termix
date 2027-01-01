@@ -1,7 +1,7 @@
 import { useTranslation } from "@/app-api";
 import { useSaveCheck } from "@/components/editor-lint/use-save-check";
 import { useConfirm } from "@/components/surface/surface-hooks";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { fileManagerApi } from "../api/client";
 import { reconnectHost } from "../reconnect-host";
@@ -110,6 +110,15 @@ export function FileDocument({
   // null means no unsaved edit, so an emptied file still counts as a change.
   const [pendingContent, setPendingContent] = useState<string | null>(null);
   const [resetKey, setResetKey] = useState(0);
+  // The list's size and date are old once the file is saved here.
+  const [savedSize, setSavedSize] = useState<number | null>(null);
+  const shownFile = useMemo(
+    () =>
+      savedSize === null
+        ? file
+        : { ...file, size: savedSize, modified: undefined },
+    [file, savedSize],
+  );
   useEffect(() => {
     onDirtyChange?.(pendingContent !== null && pendingContent !== content);
   }, [onDirtyChange, content, pendingContent]);
@@ -313,6 +322,7 @@ export function FileDocument({
         await write();
       }
       lastRead.current = encoded;
+      setSavedSize(editorBytes(encoded.content, encoded.encoding).length);
       setContent(text);
       setPendingContent((current) => (current === newContent ? null : current));
 
@@ -496,7 +506,7 @@ export function FileDocument({
   return (
     <>
       <FileViewer
-        file={file}
+        file={shownFile}
         content={pendingContent ?? content}
         savedContent={content}
         loadError={loadError}
