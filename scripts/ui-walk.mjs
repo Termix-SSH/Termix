@@ -76,6 +76,15 @@ function clippedRows() {
       message: `a button row cuts off ${row.scrollWidth - row.clientWidth}px: "${row.textContent.trim().slice(0, 80)}"`,
     }));
 }
+
+function crashedParts() {
+  return [...document.querySelectorAll('[data-testid="plugin-crash"]')].map(
+    (box) => ({
+      kind: "crash",
+      message: `a part of ${box.dataset.plugin} crashed`,
+    }),
+  );
+}
 const KEY = process.env.TERMIX_API_KEY;
 
 async function api(method, route, body) {
@@ -275,6 +284,12 @@ async function walkOne(browser, state, look, sizeText, screen) {
   if (CLOCK) await page.clock.setFixedTime(new Date(CLOCK));
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message.slice(0, 300)));
+  // The boundary around a feature catches these, so no page error is raised.
+  page.on("console", (m) => {
+    if (m.text().includes("crashed while rendering")) {
+      errors.push(m.text().slice(0, 600));
+    }
+  });
   const csp = new Set();
   await page.exposeBinding("reportPolicyFault", (_source, text) =>
     csp.add(text),
@@ -329,6 +344,7 @@ async function walkOne(browser, state, look, sizeText, screen) {
     }
     faults.push(...findOverlaps(await page.evaluate(textBoxesScript)));
     faults.push(...(await page.evaluate(clippedRows)));
+    faults.push(...(await page.evaluate(crashedParts)));
   } catch (e) {
     faults = [{ kind: "checker", message: String(e.message || e) }];
   }

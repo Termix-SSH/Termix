@@ -128,7 +128,9 @@ export function ActionRow({
         floating
           ? "h-action-row max-w-full rounded-card line-box px-2 shadow-menu pointer-coarse:h-auto pointer-coarse:min-h-action-row pointer-coarse:py-1"
           : // A narrow place gets more rows instead of buttons past the edge.
-            "min-h-action-row flex-wrap py-1 *:data-[slot=action-end]:flex-wrap *:data-[slot=action-end]:justify-end",
+            // The end group only breaks up on a phone: elsewhere its search
+            // box shrinks instead.
+            "min-h-action-row flex-wrap py-1 max-sm:*:data-[slot=action-end]:flex-wrap max-sm:*:data-[slot=action-end]:justify-end",
         className,
       )}
       {...props}
