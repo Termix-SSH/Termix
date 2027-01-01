@@ -371,6 +371,7 @@
 ### Fixed
 
 - With saving passwords and keys turned off, hosts and credentials can still use a login from a secret manager
+- A trusted proxy role mapped to `admin` makes the user an admin, and losing that role takes it away again. The last admin stays one
 - The passkey settings say that a passkey is only a second step when you sign in through an identity provider
 - With `SERVE_OPENAPI` on, the server answers its API spec again instead of an empty one
 - Signing in and saving say when the disk of the Termix server is full, instead of only that it failed
@@ -745,7 +746,7 @@
 - The Proxmox and Cloud Providers stats and cloud tabs, dashboard cards, alerts, snapshots and new guests
 - The Web Endpoint side panel, dashboard card, down alerts and wildcard addresses
 - The Tailscale dashboard card and alerts
-- Layout and theme plugins, since community themes are now plain theme files in Look
+- Layout and theme plugins, and `TERMIX_SAFE_LAYOUT` with them, since community themes are now plain theme files in Look
 - Plugins made for plugin API 1 are no longer offered or accepted
 - The plugin picker in onboarding and the bundled plugin tiers
 - The terminal toolbar and its panels, with image upload and tmux detach in the terminal menu

@@ -121,6 +121,23 @@ export async function syncAdmin(
   return updated;
 }
 
+/** Like syncAdmin, but the last admin stays one. */
+export async function followAdmin(
+  user: UserRecord,
+  isAdmin: boolean,
+): Promise<UserRecord> {
+  try {
+    return await syncAdmin(user, isAdmin);
+  } catch (error) {
+    if (!(error instanceof AccountError)) throw error;
+    authLogger.warn("The last admin stays one against the provider", {
+      operation: "external_admin_sync",
+      userId: user.id,
+    });
+    return user;
+  }
+}
+
 /**
  * Adds and removes the roles a provider's group map manages. Roles assigned
  * by hand, and roles outside the map, are never touched.
@@ -462,17 +479,7 @@ export async function findOrProvisionExternalUser(
     }
 
     const wantsAdmin = adminFromIdentity(identity);
-    if (wantsAdmin !== undefined) {
-      try {
-        user = await syncAdmin(user, wantsAdmin);
-      } catch (error) {
-        if (!(error instanceof AccountError)) throw error;
-        authLogger.warn("The last admin stays one against the provider", {
-          operation: "external_admin_sync",
-          userId: user.id,
-        });
-      }
-    }
+    if (wantsAdmin !== undefined) user = await followAdmin(user, wantsAdmin);
   }
 
   if (identity.roleSync) {

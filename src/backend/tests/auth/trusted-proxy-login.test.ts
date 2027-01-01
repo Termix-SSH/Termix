@@ -115,6 +115,53 @@ describe("trusted proxy login", () => {
     expect(h.manager.generateJWTToken).not.toHaveBeenCalled();
   });
 
+  it("makes a user an admin while the proxy's roles map to admin", async () => {
+    const map = new Map([
+      ["bosses", ["admin"]],
+      ["staff", ["user"]],
+    ]);
+    const as = (role: string) =>
+      loginProxyUser(
+        fakeRequest() as never,
+        { roleMap: map } as never,
+        "alice",
+        [role],
+      );
+    h.state.users.set("u0", {
+      id: "u0",
+      username: "root",
+      passwordHash: "x",
+      isAdmin: true,
+    });
+    h.state.roles.push(
+      { userId: "u0", roleName: "admin" },
+      { userId: "u0", roleName: "user" },
+    );
+    expect(await as("admin")).toMatchObject({ userRecord: { isAdmin: true } });
+    expect(h.state.users.get("u1")!.isAdmin).toBe(true);
+    expect(await as("user")).toMatchObject({ userRecord: { isAdmin: false } });
+    expect(h.state.users.get("u1")!.isAdmin).toBe(false);
+  });
+
+  it("keeps the last admin", async () => {
+    h.state.users.get("u1")!.isAdmin = true;
+    h.state.roles.push({ userId: "u1", roleName: "admin" });
+    h.state.roles.push({ userId: "someone", roleName: "user" });
+    const result = await loginProxyUser(
+      fakeRequest() as never,
+      {
+        roleMap: new Map([
+          ["bosses", ["admin"]],
+          ["staff", ["user"]],
+        ]),
+      } as never,
+      "alice",
+      ["user"],
+    );
+    expect(result).toHaveProperty("token");
+    expect(h.state.users.get("u1")!.isAdmin).toBe(true);
+  });
+
   it("refuses a user nobody made here", async () => {
     h.state.users.clear();
     expect(await login()).toMatchObject({ status: 403 });

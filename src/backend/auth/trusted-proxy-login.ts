@@ -1,8 +1,6 @@
 import type { Request } from "express";
 import { authLogger } from "../logging/logger.js";
 import { logAudit, getRequestMeta } from "../audit/audit-logger.js";
-import { PermissionManager } from "../rbac/permission-manager.js";
-import { takeRoleFromUser } from "../rbac/role-grants.js";
 import {
   createCurrentRoleRepository,
   createCurrentUserAuthRepository,
@@ -19,6 +17,7 @@ import { adminAddressRefused } from "../http/allowed-addresses.js";
 import { recordLogin } from "./login-history.js";
 import { syncSharedCredentialsForUserRoles } from "./session-issuer.js";
 import { evaluateAuthPolicy } from "./policy.js";
+import { applyRoleSync, followAdmin } from "./provisioning.js";
 import { assertAccountEnabled } from "./login-pipeline.js";
 import { LoginMethodError } from "./types.js";
 import { emitInternalEvent } from "../hosts/internal-events.js";
@@ -43,10 +42,8 @@ export async function loginProxyUser(
   username: string,
   mappedRoles: string[],
 ): Promise<ProxyLogin> {
-  const [externalMethods, userRecord] = await Promise.all([
-    listExternalLoginMethods(),
-    createCurrentUserRepository().findByUsername(username),
-  ]);
+  const externalMethods = await listExternalLoginMethods();
+  let userRecord = await createCurrentUserRepository().findByUsername(username);
   if (externalMethods.length > 0) {
     return {
       status: 409,
@@ -61,12 +58,6 @@ export async function loginProxyUser(
   } catch (error) {
     if (!(error instanceof LoginMethodError)) throw error;
     return { status: error.status, error: error.message };
-  }
-  if (await adminAddressRefused(req, userRecord.id)) {
-    return {
-      status: 403,
-      error: "Admin accounts can't sign in from this address",
-    };
   }
   if (
     userRecord.isExternal ||
@@ -91,26 +82,20 @@ export async function loginProxyUser(
     }
   }
 
-  const currentRoles = await roleRepository.listUserRoles(userRecord.id);
-  const currentNames = new Set(currentRoles.map((role) => role.roleName));
-  for (const roleName of mappedRoles) {
-    if (!currentNames.has(roleName)) {
-      await roleRepository.assignRoleNameToUser({
-        userId: userRecord.id,
-        roleName,
-        grantedBy: userRecord.id,
-      });
-    }
+  if (managedRoles.has("admin")) {
+    userRecord = await followAdmin(userRecord, mappedRoles.includes("admin"));
   }
-  for (const role of currentRoles) {
-    if (
-      managedRoles.has(role.roleName) &&
-      !mappedRoles.includes(role.roleName)
-    ) {
-      await takeRoleFromUser(role.roleId, userRecord.id);
-    }
+  await applyRoleSync(userRecord.id, {
+    desired: mappedRoles,
+    managed: [...managedRoles],
+  });
+  // Checked after the roles, since this sign in may have made them an admin.
+  if (await adminAddressRefused(req, userRecord.id)) {
+    return {
+      status: 403,
+      error: "Admin accounts can't sign in from this address",
+    };
   }
-  PermissionManager.getInstance().invalidateUserPermissionCache(userRecord.id);
 
   const deviceInfo = parseUserAgent(req);
   if (!(await authManager.unlockWithSystemKey(userRecord.id))) {
