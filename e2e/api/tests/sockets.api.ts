@@ -197,6 +197,11 @@ describe("a recording sent by the page", () => {
         await user().get("/plugin-api/session-recording"),
       ).includes(name);
     await expect.poll(saved, { timeout: 15_000 }).toBe(true);
+    const { logs } = await user().get("/plugin-api/session-recording");
+    const { id } = logs.find((log) => JSON.stringify(log).includes(name));
+    const one = `/plugin-api/session-recording/${id}`;
+    expect(await user().get(one)).toMatchObject({ log: { id } });
+    await user().get(`${one}/index`);
   });
 });
 

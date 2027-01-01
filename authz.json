@@ -1033,6 +1033,9 @@
       "access": "user",
       "allow": ["setup"]
     },
+    "GET /plugin-api/tailscale/devices": {
+      "access": "user"
+    },
     "GET /plugin-api/totp/status": {
       "access": "user",
       "allow": ["setup"]

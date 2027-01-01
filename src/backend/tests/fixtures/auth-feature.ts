@@ -1,8 +1,9 @@
 /**
- * Starts a built-in feature that only registers auth hooks, with the
- * smallest context it needs. stop() runs what it added to its disposables.
+ * Starts a built-in feature for its auth hooks, with the smallest context it
+ * needs. stop() runs what it added to its disposables.
  */
 
+import express from "express";
 import type { PluginManifest } from "../../plugins/manifest.js";
 import { createFeatureAuth } from "../../features/auth.js";
 import type { FeatureContext } from "../../features/types.js";
@@ -26,6 +27,7 @@ export async function startAuthFeature(
   const ctx = {
     ...base,
     auth: createFeatureAuth(base),
+    http: { router: () => express.Router() },
   } as unknown as FeatureContext;
   await start(ctx);
   return {

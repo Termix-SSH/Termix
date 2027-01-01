@@ -212,9 +212,13 @@ describe("the server and its features", () => {
     expect(
       (await user().call("GET", "/plugin-api/vault/profiles")).status,
     ).toBe(200);
-    // Tailnet devices are a host source now. The app reads this as "none here".
+    // The app's device list, read from the caller's tailnet host sources.
+    expect(await user().get("/plugin-api/tailscale/devices")).toEqual({
+      devices: [],
+      hasApiKey: false,
+    });
     expect((await fetch(`${base()}/plugin-api/tailscale/devices`)).status).toBe(
-      404,
+      401,
     );
   });
 });

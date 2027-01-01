@@ -452,6 +452,7 @@
 - A plugin whose id would share tables with another installed plugin is refused at install, also when that one is off
 - Web pages on other addresses can't read the Termix API unless their address is in CORS_ALLOWED_ORIGINS. The apps, scripts with an API key and plugins work as before
 - Usage reports ask PostHog not to look up a location or make a person profile
+- The phone app's Tailscale list shows the devices of your own Tailscale and Headscale sources, not those of one API key for the whole server
 
 ### Fixed
 

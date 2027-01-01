@@ -101,6 +101,9 @@ export function registerConnectRoutes<S>(
    *       200: { description: Connected. }
    *       400: { description: Missing or invalid parameters, or a Quick Connect address that may not be reached. }
    *       401: { description: Authentication required. }
+   *       403: { description: No access to the saved host or the container session. }
+   *       404: { description: No such host. }
+   *       500: { description: The saved host could not be read. }
    *       422: { description: Refused by a limit in Termix, or the server took too long. The error says which. }
    *       502: { description: The server refused the connection or the login. }
    */

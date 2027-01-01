@@ -22,6 +22,8 @@ function load(): [RegExp, Record<string, Operation>, number][] {
     new RegExp(
       `^${route
         .replace(/[.*+?^$()|[\]\\]/g, "\\$&")
+        // A plugin file's {path} is the rest of the address, slashes and all.
+        .replace(/^(\/plugin-assets\/.*)\{path\}$/, "$1.+")
         .replace(/\{[^}]+\}/g, "[^/]+")}/?$`,
     ),
     operations,

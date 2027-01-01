@@ -187,6 +187,10 @@ describe("files and folders", () => {
       sessionId,
     });
     expect(await trashed()).toBeUndefined();
+    await onHost(`echo x > ${path}`);
+    await remove();
+    await user().delete(`${FILES}/trash`, { sessionId });
+    expect((await get("trash")).items).toEqual([]);
   });
 
   it("changes permissions, finds link targets and resolves paths", async () => {

@@ -36,6 +36,7 @@ import {
   sendManageError,
 } from "./shared.js";
 import type { LoadedPlugin } from "../loaded.js";
+import { withPhoneEntries } from "./phone-entries.js";
 import type { PluginRecord } from "../../database/repositories/plugin-repository.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 
@@ -226,7 +227,7 @@ export function registerListRoutes(router: Router): void {
         }),
       );
 
-      res.json(plugins);
+      res.json(withPhoneEntries(req.get("User-Agent"), plugins));
     } catch (error) {
       databaseLogger.error("Failed to list plugins", error, {
         operation: "plugin_list",

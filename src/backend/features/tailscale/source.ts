@@ -81,6 +81,26 @@ async function privateHosts(
   return parseAllowlist((await ctx.settings.get<string>("privateHosts")) ?? "");
 }
 
+export type TailnetType = "tailscale" | "headscale";
+
+type ReadInput = Pick<ListInput, "userId" | "config" | "secrets" | "signal">;
+
+/** The devices of one source, as the tailnet's own API lists them. */
+export async function tailnetDevices(
+  ctx: SourceContext,
+  type: TailnetType,
+  { userId, config, secrets, signal }: ReadInput,
+): Promise<Device[]> {
+  const request = { fetch: ctx.fetch, key: secrets.apiKey ?? "", signal };
+  if (type === "tailscale") return tailscaleDevices(request);
+  const url = headscaleUrl(text(config.url));
+  return headscaleDevices({
+    ...request,
+    url,
+    allowPrivateHosts: await privateHosts(ctx, userId, url),
+  });
+}
+
 const field = (
   key: string,
   options: Partial<SourceField> = {},
@@ -144,12 +164,8 @@ export function tailscaleSource(ctx: SourceContext): SourceType {
       choice("address", ["ip", "name"]),
       choice("ssh", ["auto", "off"]),
     ],
-    async ({ secrets, signal }) => ({
-      devices: await tailscaleDevices({
-        fetch: ctx.fetch,
-        key: secrets.apiKey ?? "",
-        signal,
-      }),
+    async (input) => ({
+      devices: await tailnetDevices(ctx, "tailscale", input),
       // A device id is the same in every tailnet, so two keys can't clash.
       scope: "tailscale",
     }),
@@ -172,19 +188,10 @@ export function headscaleSource(ctx: SourceContext): SourceType {
         hintKey: "features.tailscale.hints.headscaleKey",
       }),
     ],
-    async ({ userId, config, secrets, signal }) => {
-      const url = headscaleUrl(text(config.url));
-      return {
-        devices: await headscaleDevices({
-          fetch: ctx.fetch,
-          key: secrets.apiKey ?? "",
-          signal,
-          url,
-          allowPrivateHosts: await privateHosts(ctx, userId, url),
-        }),
-        // Every server counts its nodes from 1.
-        scope: url.href,
-      };
-    },
+    async (input) => ({
+      devices: await tailnetDevices(ctx, "headscale", input),
+      // Every server counts its nodes from 1.
+      scope: headscaleUrl(text(input.config.url)).href,
+    }),
   );
 }

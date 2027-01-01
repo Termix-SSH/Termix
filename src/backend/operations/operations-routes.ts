@@ -467,6 +467,8 @@ router.get("/approvals", authenticateJWT, async (req, res) => {
  *         description: The run's outcome.
  *       403:
  *         description: The caller may not decide this.
+ *       404:
+ *         description: No such request.
  *       409:
  *         description: Already decided, expired, or the host changed.
  */
