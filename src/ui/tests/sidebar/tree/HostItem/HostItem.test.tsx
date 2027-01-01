@@ -695,6 +695,15 @@ describe("HostItem click behavior", () => {
     }
   });
 
+  it("opens the overview of a host that has no way to connect", () => {
+    const { onOpenTab, row, dispose } = setup("newTab");
+    act(() => dispose());
+    fireEvent.click(row);
+    expect(onOpenTab).toHaveBeenCalledWith("host-overview", {
+      forceNewTab: true,
+    });
+  });
+
   it("switches to the open tab when set to focus existing", () => {
     const { onOpenTab, row, dispose } = setup("focusExisting");
     try {

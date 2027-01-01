@@ -111,6 +111,15 @@ describe("ShellControllerProvider", () => {
     });
   });
 
+  it("opens the overview of a host that has no way to connect", async () => {
+    mount();
+    await waitFor(() => expect(shell).not.toBeNull());
+    const host = { id: "4", name: "web", ip: "10.0.0.4" };
+    act(() => shell!.tabs.connectHost(host as never));
+    const { list, activeId } = shell!.tabs;
+    expect(list.find((tab) => tab.id === activeId)?.type).toBe("host-overview");
+  });
+
   it("connects an open session again after Save and connect, when it is down", async () => {
     registerTabType({ id: "shell-x", component: () => null, session: true });
     mount();

@@ -141,7 +141,7 @@ export function useHostRowActions(
       opener.openInPage(HOST_PAGE_TAB, "overview");
       return;
     }
-    if (!click.entry) opener.openTab(connectAction, options);
+    if (!click.entry) opener.openTab(connectAction || "host-overview", options);
     else if (options?.forceNewTab && click.entry.tabType)
       opener.openTab(click.entry.tabType, options);
     else click.entry.run();

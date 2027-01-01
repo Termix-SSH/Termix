@@ -169,8 +169,8 @@ export function createOpenActions(
     preferredType?: TabType,
     options?: OpenTabOptions,
   ): void {
-    const type = resolveHostTabType(host, preferredType);
-    if (!type) return;
+    // A host with no way to connect still has its overview to show.
+    const type = resolveHostTabType(host, preferredType) ?? "host-overview";
     const before = store.get().tabs;
     const id = openTab(host, type, undefined, options);
     if (!options?.retry || !before.some((tab) => tab.id === id)) return;
