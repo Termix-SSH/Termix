@@ -97,6 +97,13 @@ export function ToolRow({
   );
 }
 
+/** The end group breaks up too, and its search box keeps a readable width. */
+const END_WRAPS = cn(
+  "*:data-[slot=action-end]:grow *:data-[slot=action-end]:flex-wrap *:data-[slot=action-end]:justify-end",
+  "*:data-[slot=action-end]:*:data-[slot=search-box]:w-auto *:data-[slot=action-end]:*:data-[slot=search-box]:max-w-list",
+  "*:data-[slot=action-end]:*:data-[slot=search-box]:grow *:data-[slot=action-end]:*:data-[slot=search-box]:basis-compact-list",
+);
+
 /**
  * The row above a table or cards: the main button first, then other
  * buttons, then filter and view options pushed to the right with `end`.
@@ -128,9 +135,7 @@ export function ActionRow({
         floating
           ? "h-action-row max-w-full rounded-card line-box px-2 shadow-menu pointer-coarse:h-auto pointer-coarse:min-h-action-row pointer-coarse:py-1"
           : // A narrow place gets more rows instead of buttons past the edge.
-            // The end group only breaks up on a phone: elsewhere its search
-            // box shrinks instead.
-            "min-h-action-row flex-wrap py-1 max-sm:*:data-[slot=action-end]:flex-wrap max-sm:*:data-[slot=action-end]:justify-end",
+            cn("min-h-action-row flex-wrap py-1", END_WRAPS),
         className,
       )}
       {...props}

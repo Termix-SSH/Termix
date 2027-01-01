@@ -9,9 +9,7 @@ describe("ActionRow", () => {
     expect(row.classList.contains("flex-wrap")).toBe(true);
     expect(row.classList.contains("min-h-action-row")).toBe(true);
     expect(row.classList.contains("h-action-row")).toBe(false);
-    expect(row.className).toContain(
-      "max-sm:*:data-[slot=action-end]:flex-wrap",
-    );
+    expect(row.className).toContain("data-[slot=action-end]:flex-wrap");
   });
 
   it("stays one line as a floating box", () => {
