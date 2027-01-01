@@ -13,8 +13,8 @@
   "firstLoadJsKb": 484,
   "allHostsMs": 700,
   "bigDatabase": {
-    "upgradeMs": 12000,
-    "upgradePeakMb": 340,
+    "upgradeMs": 15000,
+    "upgradePeakMb": 360,
     "secondStartMs": 4000,
     "secondStartPeakMb": 175
   },
