@@ -82,4 +82,21 @@ describe("credential storage switch", () => {
       key: null,
     });
   });
+
+  it("keeps a secret manager reference while off", () => {
+    setting.value = "false";
+    const host = {
+      password: "vault://secret/web#password",
+      sudoPassword: "op://Ops/web/sudo",
+      jumpHosts: [{ password: "bws://id" }],
+    };
+    expect(storedSecretFields("ssh_data", host)).toEqual([]);
+    expect(stripSecrets("ssh_data", host)).toEqual(host);
+    expect(
+      storedSecretFields("protocol_auth", {
+        password: "azkv://rdp",
+        secretFields: { token: "t", other: "gcpsm://p/s" },
+      }),
+    ).toEqual(["token"]);
+  });
 });

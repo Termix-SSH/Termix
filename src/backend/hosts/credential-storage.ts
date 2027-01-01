@@ -1,5 +1,6 @@
 import type { Response } from "express";
 import { getCurrentSettingValue } from "../database/repositories/current-settings.js";
+import { isSecretManagerReference } from "../../types/secret-reference.js";
 
 /** Admin setting: "false" stops Termix from saving passwords and keys. */
 export const CREDENTIAL_STORAGE_SETTING = "allow_credential_storage";
@@ -37,8 +38,13 @@ export function credentialStorageAllowed(): boolean {
   }
 }
 
-function filled(value: unknown): boolean {
-  return typeof value === "string" && value.length > 0;
+/** A secret manager reference only says where the secret is, so it can stay. */
+export function isSecretValue(value: unknown): boolean {
+  return (
+    typeof value === "string" &&
+    value.length > 0 &&
+    !isSecretManagerReference(value)
+  );
 }
 
 function parseList(value: unknown): unknown[] {
@@ -59,18 +65,18 @@ export function storedSecretFields(
 ): string[] {
   const found: string[] = [];
   if (table === "protocol_auth") {
-    if (filled(record.password)) found.push("password");
+    if (isSecretValue(record.password)) found.push("password");
     const secrets = record.secretFields;
     if (secrets && typeof secrets === "object") {
       for (const [field, value] of Object.entries(secrets)) {
-        if (filled(value)) found.push(field);
+        if (isSecretValue(value)) found.push(field);
       }
     }
     return found;
   }
   const fields = table === "ssh_data" ? HOST_SECRETS : CREDENTIAL_SECRETS;
   for (const field of fields) {
-    if (filled(record[field])) found.push(field);
+    if (isSecretValue(record[field])) found.push(field);
   }
   if (table === "ssh_data") {
     for (const field of ["socks5ProxyChain", "jumpHosts"]) {
@@ -78,7 +84,7 @@ export function storedSecretFields(
         (node) =>
           !!node &&
           typeof node === "object" &&
-          filled((node as Record<string, unknown>).password),
+          isSecretValue((node as Record<string, unknown>).password),
       );
       if (hasPassword) found.push(field);
     }
@@ -104,7 +110,7 @@ function stripNodePasswords(value: unknown): unknown {
         node &&
         typeof node === "object" &&
         !Array.isArray(node) &&
-        filled((node as Record<string, unknown>).password)
+        isSecretValue((node as Record<string, unknown>).password)
       ) {
         const { password: _pw, ...rest } = node as Record<string, unknown>;
         return rest;
@@ -133,7 +139,7 @@ export function stripSecrets(
   const out = { ...record };
   const fields = table === "ssh_data" ? HOST_SECRETS : CREDENTIAL_SECRETS;
   for (const field of fields) {
-    if (filled(out[field])) out[field] = null;
+    if (isSecretValue(out[field])) out[field] = null;
   }
   if (table === "ssh_data") {
     for (const field of ["socks5ProxyChain", "jumpHosts"]) {

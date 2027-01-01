@@ -37,10 +37,11 @@ function readSpec(file: string): Spec | null {
   }
 }
 
-/** Core's spec next to the built backend, or null in a source checkout. */
-function coreSpecPath(): string {
-  const here = path.dirname(fileURLToPath(import.meta.url));
-  return path.join(here, "openapi.json");
+/** The build writes core's spec one folder above this file. */
+export function coreSpecPath(
+  here = path.dirname(fileURLToPath(import.meta.url)),
+): string {
+  return path.join(here, "..", "openapi.json");
 }
 
 /** A plugin's paths only count under its own /plugin-api/<id>/ prefix. */

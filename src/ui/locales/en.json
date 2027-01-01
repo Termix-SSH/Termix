@@ -1379,7 +1379,7 @@
       "saved": "Role permissions saved",
       "count_other": "{{count}} permissions"
     },
-    "credentialStorageOff": "Saving passwords and keys is turned off on this server. Leave them empty and Termix asks when you connect.",
+    "credentialStorageOff": "Saving passwords and keys is turned off on this server. Leave them empty and Termix asks when you connect, or use one from a secret manager.",
     "hostTags": "Predefined host tags",
     "accessAnyRole": "Any role",
     "accessAnyUser": "Any user",
@@ -1455,7 +1455,7 @@
     "credentialDeleteFailed": "Could not delete credential",
     "credentialDeletedSuccess": "Credential deleted",
     "credentialStorage": "Allow saving passwords and keys",
-    "credentialStorageDesc": "Off, nobody can save a password or private key on a host or credential, and Termix asks for them when connecting. Logins already saved stay until they are removed.",
+    "credentialStorageDesc": "Off, nobody can save a password or private key on a host or credential, and Termix asks for them when connecting. Logins from a secret manager still work, and logins already saved stay until they are removed.",
     "customBadge": "Custom",
     "dataLockedBadge": "Locked",
     "dataLockedNotice": "{{username}}'s data stays locked until they next sign in. Their hosts, credentials and snippets cannot be viewed or edited until then.",
@@ -3421,6 +3421,7 @@
         "discouraged": "Discouraged"
       },
       "add": "Add passkey",
+      "stepOnly": "You sign in through your identity provider, so a passkey here only works as a second step.",
       "none": "No passkeys yet",
       "added": "Passkey added",
       "addFailed": "Could not add passkey",

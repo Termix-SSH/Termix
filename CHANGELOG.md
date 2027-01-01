@@ -370,6 +370,9 @@
 
 ### Fixed
 
+- With saving passwords and keys turned off, hosts and credentials can still use a login from a secret manager
+- The passkey settings say that a passkey is only a second step when you sign in through an identity provider
+- With `SERVE_OPENAPI` on, the server answers its API spec again instead of an empty one
 - Signing in and saving say when the disk of the Termix server is full, instead of only that it failed
 - An upload to a host without space left says so
 - Opening a host that has no way to connect turned on shows its overview instead of doing nothing

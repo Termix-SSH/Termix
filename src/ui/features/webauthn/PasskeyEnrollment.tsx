@@ -16,6 +16,7 @@ import {
 
 import { kit } from "@/components/kit-looks";
 import { keyProblem, keyProblemText } from "@/auth/key-problems";
+import { getUserInfo } from "@/api/auth-api";
 
 /** Settings > Security: register and remove passkeys. */
 export function PasskeyEnrollment() {
@@ -28,6 +29,14 @@ export function PasskeyEnrollment() {
   const [name, setName] = useState("");
   const [userVerification, setUserVerification] =
     useState<WebAuthnUserVerification>("preferred");
+  const [stepOnly, setStepOnly] = useState(false);
+
+  useEffect(() => {
+    // The server refuses a passkey alone for an account without a password.
+    getUserInfo()
+      .then((info) => setStepOnly(!!info.is_external && !info.is_dual_auth))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     const load = () =>
@@ -78,7 +87,9 @@ export function PasskeyEnrollment() {
   const problem = keyProblem();
   return (
     <div className="flex flex-col gap-3">
-      <span className="text-small text-fg-dim">{t("description")}</span>
+      <span className="text-small text-fg-dim">
+        {t(stepOnly ? "stepOnly" : "description")}
+      </span>
 
       {problem ? (
         <p className="text-small text-fg-dim">{keyProblemText(problem, t)}</p>

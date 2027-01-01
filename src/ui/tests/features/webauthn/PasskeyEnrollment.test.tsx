@@ -7,15 +7,22 @@ import {
   waitFor,
 } from "@testing-library/react";
 
-const { api, passkeys, confirm, toast, keyProblem } = vi.hoisted(() => ({
-  keyProblem: vi.fn((): string | null => null),
-  api: {},
-  passkeys: { list: vi.fn(), register: vi.fn(), remove: vi.fn() },
-  confirm: vi.fn(),
-  toast: { success: vi.fn(), error: vi.fn() },
-}));
+const { api, passkeys, confirm, toast, keyProblem, userInfo } = vi.hoisted(
+  () => ({
+    userInfo: vi.fn(),
+    keyProblem: vi.fn((): string | null => null),
+    api: {},
+    passkeys: { list: vi.fn(), register: vi.fn(), remove: vi.fn() },
+    confirm: vi.fn(),
+    toast: { success: vi.fn(), error: vi.fn() },
+  }),
+);
 
 vi.mock("sonner", () => ({ toast }));
+vi.mock("@/api/auth-api", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getUserInfo: userInfo,
+}));
 vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/app-api")>()),
   usePluginApi: () => api,
@@ -37,6 +44,7 @@ vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
 import { PasskeyEnrollment } from "@/features/webauthn/PasskeyEnrollment";
 
 beforeEach(() => {
+  userInfo.mockResolvedValue({ is_external: false });
   passkeys.list.mockResolvedValue([
     { id: "a", name: "Laptop", deviceType: "singleDevice", backedUp: false },
     { id: "b", name: "Phone", deviceType: "multiDevice", backedUp: true },
@@ -48,6 +56,18 @@ afterEach(() => {
 });
 
 describe("PasskeyEnrollment", () => {
+  it("says a passkey can't sign in an account of an identity provider", async () => {
+    userInfo.mockResolvedValue({ is_external: true });
+    render(<PasskeyEnrollment />);
+    expect(await screen.findByText("t:stepOnly")).toBeTruthy();
+    cleanup();
+    // With a password too, the passkey alone is enough.
+    userInfo.mockResolvedValue({ is_external: true, is_dual_auth: true });
+    render(<PasskeyEnrollment />);
+    await screen.findByText("Laptop");
+    expect(screen.getByText("t:description")).toBeTruthy();
+  });
+
   it("names the passkey type in words", async () => {
     render(<PasskeyEnrollment />);
     expect(await screen.findByText("t:singleDevice")).toBeTruthy();

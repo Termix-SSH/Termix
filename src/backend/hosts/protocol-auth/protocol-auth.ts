@@ -12,6 +12,7 @@ import type { AuthOverrideProtocol } from "../../../types/auth-protocols.js";
 import {
   CredentialStorageError,
   credentialStorageAllowed,
+  isSecretValue,
 } from "../credential-storage.js";
 import { createCurrentHostProtocolAuthRepository } from "../../database/repositories/factory.js";
 import {
@@ -176,14 +177,13 @@ export function readProtocolAuthPayload(
 
 /** Whether a patch holds a password or secret field to save. */
 export function protocolPatchHasSecret(patch: ProtocolAuthPatch): boolean {
-  const filled = (value: unknown) => typeof value === "string" && !!value;
   for (const [protocolId, input] of patch) {
     if (!input) continue;
-    if (filled(input.password)) return true;
+    if (isSecretValue(input.password)) return true;
     const protocol = findHostProtocol(protocolId);
     if (!protocol) continue;
     const secrets = secretFieldKeys(protocol);
-    if (secrets.some((key) => filled(input.fields?.[key]))) return true;
+    if (secrets.some((key) => isSecretValue(input.fields?.[key]))) return true;
   }
   return false;
 }

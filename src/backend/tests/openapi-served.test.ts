@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { mergeSpecs, servedSpec } from "../openapi-served.js";
+import { coreSpecPath, mergeSpecs, servedSpec } from "../openapi-served.js";
 
 const dirs: string[] = [];
 afterEach(() => {
@@ -17,6 +17,18 @@ function tmp(): string {
 }
 
 describe("served OpenAPI spec", () => {
+  it("looks for core's spec where the build writes it", () => {
+    const root = path.resolve(import.meta.dirname, "../../..");
+    const scripts = fs.readFileSync(path.join(root, "package.json"), "utf8");
+    const written = /generate-openapi\.mjs (dist\/\S+\.json)/.exec(
+      scripts,
+    )?.[1];
+    expect(written).toBeTruthy();
+    expect(coreSpecPath(path.join(root, "dist/backend/backend"))).toBe(
+      path.join(root, written ?? ""),
+    );
+  });
+
   it("merges plugin paths only under their own prefix and sets servers", () => {
     const spec = mergeSpecs(
       {
