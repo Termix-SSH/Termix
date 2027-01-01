@@ -456,6 +456,7 @@
 
 ### Fixed
 
+- A plugin that reads a request body itself, like SCIM Provisioning, no longer answers Not authenticated to some of its requests
 - The Docker image starts with HTTPS on, and installs plugins, when the data folder is on a share that refuses file mode changes, like SMB
 - The permission list of a plugin says that it answers web requests under Termix's address, not that it opens a port on the server
 - Exporting hosts to a file keeps the RDP, VNC and Telnet logins, the domain, the SSH port, the SSH switch, the parent host and port knocking

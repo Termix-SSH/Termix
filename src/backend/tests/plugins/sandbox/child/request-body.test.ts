@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import http from "node:http";
 import { PassThrough } from "node:stream";
 import multer from "multer";
@@ -54,5 +55,29 @@ describe("streamRequestBody", () => {
     const failed = new Promise<Error>((resolve) => req.on("error", resolve));
     bodyPort.destroy(new Error("core went away"));
     expect((await failed).message).toBe("core went away");
+  });
+
+  // A plugin reading the body itself still has to know whose request it is.
+  it("runs the body's events as part of the request it feeds", async () => {
+    const request = new AsyncLocalStorage<string>();
+    const req = new http.IncomingMessage(new PassThrough() as never);
+    const bodyPort = new PassThrough();
+    const seen: (string | undefined)[] = [];
+    const done = request.run("this request", () => {
+      streamRequestBody(req, bodyPort);
+      return new Promise<void>((resolve) => {
+        req.on("data", () => seen.push(request.getStore()));
+        req.on("end", () => {
+          seen.push(request.getStore());
+          resolve();
+        });
+      });
+    });
+    // The bytes arrive later, from the channel to core.
+    await new Promise((resolve) => setImmediate(resolve));
+    bodyPort.end("{}");
+    await done;
+
+    expect(seen).toEqual(["this request", "this request"]);
   });
 });
