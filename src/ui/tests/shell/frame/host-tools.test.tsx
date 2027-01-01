@@ -170,9 +170,13 @@ describe("HostTools row", () => {
     setCarefulHosts([{ id: 9, name: "Testing", careful: true }]);
     m.phone = true;
     const { container } = render(<HostTools side={false} />);
-    m.phone = false;
     setCarefulHosts([]);
     expect(container.querySelector("[data-careful]")).toBeNull();
+    const edit = "hosts.editHostAction";
+    expect(screen.queryByRole("button", { name: edit })).toBeNull();
+    openMore();
+    m.phone = false;
+    expect(screen.getByRole("menuitem", { name: edit })).toBeTruthy();
   });
 
   it("shows a tool for every protocol the host has on, in a set order", () => {

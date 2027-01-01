@@ -90,8 +90,28 @@ function MarkedHost({ host }: { host: Host }) {
   return <HostName host={host} className="shrink-0" />;
 }
 
-/** Scrolls to the tool in front, again when the name beside it came. */
-function useToolInView(active: Tab | undefined) {
+/** A button, but on a phone the row has only room for the tools. */
+function EditHost({ host, inMenu = false }: { host: Host; inMenu?: boolean }) {
+  const { t } = useTranslation();
+  const { hosts } = useShellController();
+  const phone = useIsMobile();
+  if (phone !== inMenu || !canOpenHostEditor(host)) return null;
+  const label = t("hosts.editHostAction");
+  const edit = () => hosts.edit(host);
+  return inMenu ? (
+    <DropdownMenuItem onSelect={edit}>
+      <PencilIcon />
+      {label}
+    </DropdownMenuItem>
+  ) : (
+    <IconButton label={label} onClick={edit}>
+      <PencilIcon />
+    </IconButton>
+  );
+}
+
+/** Scrolls to the tool in front, again when something beside it came. */
+function useToolInView(active: Tab | undefined, tools: number) {
   const list = useRef<HTMLDivElement>(null);
   const id = active?.id;
   const color = useHostColor(active?.host?.id);
@@ -100,7 +120,7 @@ function useToolInView(active: Tab | undefined) {
     list.current
       ?.querySelector("[role=tab][aria-selected=true]")
       ?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-  }, [id, color, careful]);
+  }, [id, color, careful, tools]);
   return list;
 }
 
@@ -114,7 +134,8 @@ export function HostTools({ side }: { side: boolean }) {
   const drag = useToolDrag(tabs.list);
   const sideList = useCompanionState(active ? companionKey(active) : "");
   const closeButton = useLayout().tabCloseButton;
-  const toolList = useToolInView(active);
+  const phone = useIsMobile();
+  const toolList = useToolInView(active, all.length);
   const sideLists = active
     ? lists.filter((def) => companionApplies(def, active))
     : [];
@@ -270,6 +291,7 @@ export function HostTools({ side }: { side: boolean }) {
           <SyncIcon />
           {t("frame.reconnect")}
         </DropdownMenuItem>
+        <EditHost host={host} inMenu />
         <TabSlotItems
           tab={active}
           menu="dropdown"
@@ -319,7 +341,7 @@ export function HostTools({ side }: { side: boolean }) {
           }}
         />
       )}
-      {splitMenu}
+      {(!phone || split.active) && splitMenu}
       {active.type === "terminal" && sideLists.length > 0 ? (
         <Tooltip>
           <TooltipTrigger asChild>
@@ -344,14 +366,7 @@ export function HostTools({ side }: { side: boolean }) {
           <CodeSquareIcon />
         </IconButton>
       )}
-      {canOpenHostEditor(host) && (
-        <IconButton
-          label={t("hosts.editHostAction")}
-          onClick={() => hosts.edit(host)}
-        >
-          <PencilIcon />
-        </IconButton>
-      )}
+      <EditHost host={host} />
     </div>
   );
   if (side)
