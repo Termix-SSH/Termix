@@ -71,6 +71,7 @@ import { revocationReason } from "./revocation-state.js";
 import { getPluginRunner } from "./sandbox/runner.js";
 import { waitForRequirements } from "./service-registry.js";
 import { withTimeout } from "../utils/with-timeout.js";
+import { setModeIfSupported } from "../utils/sync-to-disk.js";
 import { getErrorMessage } from "../utils/error-message.js";
 
 /** Defaults for the runtime error budget. Both are configurable. */
@@ -520,8 +521,8 @@ export class PluginLoader {
       // The plugin's own user must be able to read its code, and get to it:
       // the plugins folder is made here on a first install, private.
       if (process.platform !== "win32") {
-        await fs.promises.chmod(path.dirname(unpackedRoot), 0o755);
-        await fs.promises.chmod(unpackedRoot, 0o755);
+        setModeIfSupported(path.dirname(unpackedRoot), 0o755);
+        setModeIfSupported(unpackedRoot, 0o755);
       }
       await makeTreeReadable(staging);
 

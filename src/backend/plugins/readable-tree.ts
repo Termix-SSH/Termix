@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { setModeIfSupported } from "../utils/sync-to-disk.js";
 
 /**
  * Opens an unpacked plugin's code to every user: folders 0755, files 0644.
@@ -9,10 +10,10 @@ import path from "node:path";
  */
 export async function makeTreeReadable(dir: string): Promise<void> {
   if (process.platform === "win32") return;
-  await fs.promises.chmod(dir, 0o755);
+  setModeIfSupported(dir, 0o755);
   for (const entry of await fs.promises.readdir(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) await makeTreeReadable(full);
-    else if (entry.isFile()) await fs.promises.chmod(full, 0o644);
+    else if (entry.isFile()) setModeIfSupported(full, 0o644);
   }
 }

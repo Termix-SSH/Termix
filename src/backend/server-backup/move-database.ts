@@ -11,7 +11,7 @@ import { SystemCrypto } from "../crypto/system-crypto.js";
 import type { DatabaseDialect } from "../database/db/dialect.js";
 import type { PortableDatabase } from "../database/repositories/database-context.js";
 import { LAST_VERSION_KEY } from "../upgrade/before-upgrade.js";
-import { publishFile } from "../utils/sync-to-disk.js";
+import { publishFile, setModeIfSupported } from "../utils/sync-to-disk.js";
 import { RowsHash } from "./compare-rows.js";
 import { MOVE_DIR } from "./files.js";
 import { BackupProblem } from "./problem.js";
@@ -125,7 +125,7 @@ async function sqliteTarget(dataDir: string): Promise<Target> {
           throw failed("The new database is not whole");
         }
         db.close();
-        fs.chmodSync(file, 0o600);
+        setModeIfSupported(file, 0o600);
         publishFile(file, sqliteFile(dataDir));
         await drop();
       },

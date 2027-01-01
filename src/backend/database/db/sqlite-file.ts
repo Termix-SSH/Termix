@@ -5,7 +5,7 @@ import { spawnSync } from "node:child_process";
 import { SystemCrypto } from "../../crypto/system-crypto.js";
 import { assertDataDirIsNotMisconfigured, assertDataDirWritable } from "../data-dir-guard.js";
 import { databaseLogger } from "../../logging/logger.js";
-import { publishFile } from "../../utils/sync-to-disk.js";
+import { publishFile, setModeIfSupported } from "../../utils/sync-to-disk.js";
 import { copyNameFor, LAST_VERSION_KEY } from "../../upgrade/before-upgrade.js";
 import { assertDatabaseNotTooOld, sqliteVersionProbe } from "./upgrade-guard.js";
 import { convertDatabase, forgetSource, markSource, snapshotChanged } from "./sqlite-convert.js";
@@ -102,7 +102,7 @@ async function stageDatabase(dir: string, keys: Buffer[], source?: string): Prom
   } finally {
     check.close();
   }
-  fs.chmodSync(temp, 0o600);
+  setModeIfSupported(temp, 0o600);
   return temp;
 }
 

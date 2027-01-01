@@ -12,6 +12,7 @@ import { Worker } from "node:worker_threads";
 import Database from "better-sqlite3";
 import type { DatabaseDialect } from "../database/db/dialect.js";
 import { onDisk } from "../utils/on-disk.js";
+import { setModeIfSupported } from "../utils/sync-to-disk.js";
 import {
   openRemoteSession,
   remoteFlavor,
@@ -167,7 +168,7 @@ export async function openSqliteReader(options: {
   let db: Database.Database | null = null;
   try {
     await copySqlite(options.live, copy, options.key);
-    fs.chmodSync(copy, 0o600);
+    setModeIfSupported(copy, 0o600);
     db = new Database(copy, { readonly: true, fileMustExist: true });
     if (options.key) db.key(options.key);
     const opened = db;

@@ -273,8 +273,8 @@ EOF
 
         openssl req -new -x509 -key "$SSL_KEY_PATH" -out "$SSL_CERT_PATH" -days 365 -config "$SSL_OPENSSL_CONF" -extensions v3_req
 
-        chmod 600 "$SSL_KEY_PATH"
-        chmod 644 "$SSL_CERT_PATH"
+        chmod 600 "$SSL_KEY_PATH" 2>/dev/null || true
+        chmod 644 "$SSL_CERT_PATH" 2>/dev/null || true
 
         rm -f "$SSL_OPENSSL_CONF"
         

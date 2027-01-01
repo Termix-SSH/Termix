@@ -26,3 +26,13 @@ export function publishFile(from: string, to: string): void {
     fs.closeSync(folder);
   }
 }
+
+/** Storage without file modes (SMB, FAT and some NAS shares) refuses a chmod. */
+export function setModeIfSupported(file: string, mode: number): void {
+  try {
+    fs.chmodSync(file, mode);
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code ?? "";
+    if (!["EPERM", "ENOTSUP", "ENOSYS", "EINVAL"].includes(code)) throw error;
+  }
+}

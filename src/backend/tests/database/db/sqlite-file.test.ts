@@ -41,6 +41,22 @@ async function snapshot(extra: string[] = []) {
 }
 
 describe("SQLite page storage", () => {
+  it("starts on storage that refuses a chmod, like an SMB or FAT share", async () => {
+    const refuse = vi.spyOn(fs, "chmodSync").mockImplementation(() => {
+      throw Object.assign(new Error("not permitted"), { code: "EPERM" });
+    });
+    try {
+      for (const encrypted of [true, false]) {
+        const { db, isNew } = await openSqliteFile(dir, encrypted);
+        expect(isNew).toBe(true);
+        db.close();
+        fs.rmSync(path.join(dir, "db.sqlite.pages"), { force: true });
+      }
+    } finally {
+      refuse.mockRestore();
+    }
+  });
+
   it("converts the snapshot once and keeps later edits across starts", async () => {
     const original = await snapshot();
     const { db, file } = await openSqliteFile(dir, true);

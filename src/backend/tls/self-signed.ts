@@ -5,6 +5,7 @@ import path from "path";
 import { systemLogger } from "../logging/logger.js";
 import { readCertificateInfo } from "./certificate.js";
 import { persistSSLEnv } from "./nginx-reload.js";
+import { setModeIfSupported } from "../utils/sync-to-disk.js";
 
 const RENEW_WINDOW_MS = 30 * 86_400_000;
 
@@ -164,8 +165,8 @@ IP.3 = 0.0.0.0
         },
       );
 
-      await fs.chmod(this.KEY_FILE, 0o600);
-      await fs.chmod(this.CERT_FILE, 0o644);
+      setModeIfSupported(this.KEY_FILE, 0o600);
+      setModeIfSupported(this.CERT_FILE, 0o644);
 
       await fs.unlink(configFile);
 

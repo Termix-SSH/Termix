@@ -13,7 +13,7 @@ import type { DatabaseDialect } from "../database/db/dialect.js";
 import type { PortableDatabase } from "../database/repositories/database-context.js";
 import { makeTreeReadable } from "../plugins/readable-tree.js";
 import { isOlderVersion } from "../upgrade/before-upgrade.js";
-import { syncFile } from "../utils/sync-to-disk.js";
+import { setModeIfSupported, syncFile } from "../utils/sync-to-disk.js";
 import { freeBytes, isLeftOut, RESTORE_DIR } from "./files.js";
 import { keyId, mergeSettingsFile } from "./keys.js";
 import type { BackupStart } from "./make-backup.js";
@@ -208,7 +208,7 @@ async function sqliteTarget(fresh: string): Promise<Target> {
         throw new BackupProblem("failed", "The restored database is not whole");
       }
       db.close();
-      fs.chmodSync(file, 0o600);
+      setModeIfSupported(file, 0o600);
       syncFile(file);
       ready();
       return leftOut;

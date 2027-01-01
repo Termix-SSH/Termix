@@ -30,6 +30,7 @@ import { signalProcess, type Owner } from "./signal.js";
 import { createOomTracker, exitCodeFor, stopMessage } from "./exit.js";
 import { readMemoryLimit } from "../memory-limit.js";
 import { preferOomKill } from "../oom-score.js";
+import { setModeIfSupported } from "../../../utils/sync-to-disk.js";
 import { FORWARDED_LINES_PER_MINUTE, readLines } from "../output-lines.js";
 
 const SANDBOX_MESSAGE = "tmx-sandbox";
@@ -147,7 +148,7 @@ function prepareUser(
   dataDir: string,
 ): { uid: number; gid: number } {
   fs.mkdirSync(path.dirname(dataDir), { recursive: true, mode: 0o711 });
-  fs.chmodSync(path.dirname(dataDir), 0o711);
+  setModeIfSupported(path.dirname(dataDir), 0o711);
   fs.mkdirSync(dataDir, { recursive: true });
   const uid = allocateUid(uidFile, pluginId);
   try {
@@ -163,10 +164,10 @@ function prepareUser(
         `the data folder does not allow changing owners (${code}), so plugins run as Termix's own user and are less isolated from each other`,
       );
     }
-    fs.chmodSync(dataDir, 0o770);
+    setModeIfSupported(dataDir, 0o770);
     return { uid: coreUid, gid: coreGid };
   }
-  fs.chmodSync(dataDir, 0o2770);
+  setModeIfSupported(dataDir, 0o2770);
   // What core saved there before plugins had their own users stays core's
   // until handed over, and the plugin can't write it. Done once per user.
   const adopted = readAdopted(adoptedFile);
