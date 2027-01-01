@@ -38,6 +38,7 @@ function box(
     floatRoot: number;
     scroll: object | null;
     stickyHead: boolean;
+    pinnedCell: boolean;
     radius: number[];
     control: boolean;
     fillsWidth: boolean;
@@ -60,6 +61,7 @@ function box(
     shadows: extra.shadows ?? [],
     scroll: extra.scroll ?? null,
     stickyHead: extra.stickyHead,
+    pinnedCell: extra.pinnedCell,
     skipBg: false,
     radius: extra.radius,
     control: extra.control ?? false,
@@ -238,6 +240,20 @@ describe("check-borders analysis", () => {
     };
     expect(check(true).length).toBeGreaterThan(0);
     expect(check(false)).toEqual([]);
+  });
+
+  it("allows a pinned last cell to cover the cell under it", () => {
+    const check = (pinnedCell: boolean, top: number) =>
+      kinds([
+        box([0, 0, 500, 40], { borders: [line("bottom")] }),
+        box([400, top, 560, 40 + top], {
+          pinnedCell,
+          borders: [line("bottom")],
+        }),
+      ]);
+    expect(check(true, 0)).not.toContain("double-line");
+    expect(check(true, 2)).toContain("double-line");
+    expect(check(false, 0)).toContain("double-line");
   });
 
   it("skips a box scrolled out of view but for a sliver", () => {

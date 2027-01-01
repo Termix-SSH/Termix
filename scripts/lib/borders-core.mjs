@@ -312,6 +312,7 @@ export function extractBoxes() {
       shadows: shadowsOf(shadow),
       scroll: scrollOf(el),
       stickyHead: !!el.closest("thead.sticky, [role=row].sticky"),
+      pinnedCell: el.matches("th.sticky, td.sticky"),
       skipBg: !!el.closest(
         "[data-check-bg=skip], img, video, input[type=color]",
       ),
@@ -617,9 +618,14 @@ function cornerFaults(box, viewport, add) {
 /** One float lies over another, so their lines are not drawn side by side. */
 const sameLayer = (a, b) => a.layer === b.layer && a.floatRoot === b.floatRoot;
 
+/** A cell that stays at the end of a wide table covers the one under it. */
+const overCell = (a, b) =>
+  !!a.box.pinnedCell !== !!b.box.pinnedCell && a.pos === b.pos;
+
 function doubleLineFaults(segs, add) {
   const isDouble = (a, b) =>
     sameLayer(a.box, b.box) &&
+    !overCell(a, b) &&
     !(a.box === b.box && a.side === b.side) &&
     overlap(a.from, a.to, b.from, b.to) > 1 &&
     !byChance(a, b);
