@@ -32,14 +32,14 @@ export function NameCell({
         <div className="min-w-0 flex-1">
           <div className="truncate">{item.name}</div>
           {/* The row has two lines. A warning says more than the kind, which
-              the icon shows anyway. */}
+              the icon shows anyway, or than the user name. */}
           <div className="flex min-w-0 gap-2 overflow-hidden text-small text-fg-dim">
             {!attention.length && (
               <span className="min-w-0 truncate">
                 {t(`credentials.kind.${kindOf(item)}`)}
               </span>
             )}
-            {item.username && (
+            {!attention.length && item.username && (
               <span className="min-w-0 truncate font-mono">
                 {item.username}
               </span>
@@ -49,9 +49,7 @@ export function NameCell({
                 count: used,
               })}
             </span>
-            <span className="flex shrink-0 gap-2">
-              <AttentionBadges items={attention} plain />
-            </span>
+            <AttentionBadges items={attention} plain />
           </div>
         </div>
       ) : (

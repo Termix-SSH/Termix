@@ -174,14 +174,16 @@ describe("CredentialsPage", () => {
     expect(screen.queryByText("Main Key")).toBeNull();
   });
 
-  it("keeps a badge whole on a phone", async () => {
+  it("shows a warning as words that give way on a phone", async () => {
     m.mobile = true;
     m.health = { 2: { warnings: ["reused"], reusedOn: 3 } };
     render(<CredentialsPage />);
-    const badge = await screen.findByText("credentialChecks.reused");
-    const line = badge.closest("div");
+    const warning = await screen.findByText("credentialChecks.reused");
+    const line = warning.closest("div");
     expect(line?.className).not.toContain("flex-wrap");
-    expect(badge.closest("div > span")?.className).toContain("shrink-0");
+    expect(warning.closest("[data-slot=badge]")).toBeNull();
+    expect(warning.parentElement?.className).toContain("truncate");
+    expect(line?.textContent).not.toContain("credentials.kind.");
   });
 
   it("has no filter button when nothing is wrong", async () => {
