@@ -16,3 +16,17 @@ it.each(["vite.config.ts", "packages/plugin-kit/vite.config.ts"])(
     expect(loaded?.config.plugins).toBeTruthy();
   },
 );
+
+// nginx in the image has no type for .mjs, and the PDF preview needs its worker.
+it("gives module files an ending every web server knows", async () => {
+  const loaded = await loadConfigFromFile(
+    { command: "build", mode: "production" },
+    path.join(root, "vite.config.ts"),
+  );
+  const output = loaded?.config.build?.rolldownOptions?.output as {
+    assetFileNames: (asset: object) => string;
+  };
+  const name = output.assetFileNames;
+  expect(name({ names: ["pdf.worker.min.mjs"] })).toMatch(/\.js$/);
+  expect(name({ names: ["logo.png"] })).toMatch(/\[extname\]$/);
+});

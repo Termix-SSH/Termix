@@ -247,6 +247,12 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         codeSplitting: { groups: chunkGroups },
+        // Many web servers, nginx too, don't know .mjs and send it with a
+        // type the browser refuses to run.
+        assetFileNames: (asset) =>
+          asset.names.some((name) => name.endsWith(".mjs"))
+            ? "assets/[name]-[hash].js"
+            : "assets/[name]-[hash][extname]",
       },
     },
     chunkSizeWarningLimit: 1000,
