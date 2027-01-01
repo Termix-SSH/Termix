@@ -39,14 +39,29 @@ export function connectionReasonCode(
   return null;
 }
 
-/** True when the host refused the login, from an error and the log it carries. */
-export function signInRefused(error: unknown): boolean {
+/** True when the host's key is new or changed, which only a terminal asks about. */
+export function needsKeyCheck(
+  texts: readonly (string | null | undefined)[],
+): boolean {
+  return texts.some((text) =>
+    /host's (?:SSH )?key (?:is not trusted yet|has changed)/i.test(text ?? ""),
+  );
+}
+
+/**
+ * True when trying again gets the same answer until a person does something:
+ * the login was refused, or the host's key has to be checked first.
+ */
+export function waitsForPerson(error: unknown): boolean {
   const { message, connectionLogs } = (error ?? {}) as {
     message?: string;
     connectionLogs?: readonly Pick<LogEntry, "type" | "message">[];
   };
-  const logged = (connectionLogs ?? [])
-    .filter((entry) => entry.type === "error")
-    .map((entry) => entry.message);
-  return connectionReasonCode([message, ...logged]) === "auth";
+  const texts = [
+    message,
+    ...(connectionLogs ?? [])
+      .filter((entry) => entry.type === "error")
+      .map((entry) => entry.message),
+  ];
+  return connectionReasonCode(texts) === "auth" || needsKeyCheck(texts);
 }

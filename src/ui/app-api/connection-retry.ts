@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { signInRefused } from "../components/connection/connection-reason.js";
+import { waitsForPerson } from "../components/connection/connection-reason.js";
 
 // ---------------------------------------------------------------------------
 // Connection retry
@@ -23,7 +23,7 @@ interface UseConnectionRetryResult {
   maxAttempts: number;
   nextRetryInMs: number | null;
   markConnected: () => void;
-  /** Pass the error: a refused login waits for the person, as more tries can lock the account. */
+  /** Pass the error: a refused login or a host key to check waits for the person. */
   markFailed: (error?: unknown) => void;
   retryNow: () => void;
   reset: () => void;
@@ -143,7 +143,7 @@ export function useConnectionRetry({
     (error?: unknown) => {
       clearTimers();
       if (!isMountedRef.current) return;
-      if (signInRefused(error)) {
+      if (waitsForPerson(error)) {
         attemptRef.current = 0;
         setAttempt(0);
         setNextRetryInMs(null);

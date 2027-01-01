@@ -39,6 +39,22 @@ describe("useConnectionRetry", () => {
     expect(connect.mock.calls.length).toBeGreaterThan(1);
   });
 
+  it("waits for the person when the host key has to be checked", async () => {
+    const { connect, hook } = start({
+      message: "Request failed with status code 409",
+      connectionLogs: [
+        {
+          type: "error",
+          message:
+            "Failed to start metrics: This host's key is not trusted yet.",
+        },
+      ],
+    });
+    await wait(60000);
+    expect(connect).toHaveBeenCalledTimes(1);
+    expect(hook.result.current.status).toBe("disconnected");
+  });
+
   it("does not repeat a refused login, also when the tab shows again", async () => {
     const { connect, hook } = start(refused);
     await wait(60000);

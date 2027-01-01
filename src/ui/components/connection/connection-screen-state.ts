@@ -1,10 +1,12 @@
 import type { TFunction } from "i18next";
 import type { LogEntry } from "@/types/connection-log";
-import { connectionReasonCode } from "@/components/connection/connection-reason";
+import {
+  connectionReasonCode,
+  needsKeyCheck,
+} from "@/components/connection/connection-reason";
 import {
   connectionReason,
   connectionStage,
-  needsKeyCheck,
   type ConnectionStatus,
 } from "@/components/connection/connection-status";
 

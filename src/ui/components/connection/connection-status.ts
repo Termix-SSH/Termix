@@ -67,15 +67,6 @@ export function connectionReason(text: string | null | undefined): string {
   return reason ? reason[0].toUpperCase() + reason.slice(1) : "";
 }
 
-/** True when the host's key is new or changed, which only a terminal asks about. */
-export function needsKeyCheck(
-  texts: readonly (string | null | undefined)[],
-): boolean {
-  return texts.some((text) =>
-    /host's (?:SSH )?key (?:is not trusted yet|has changed)/i.test(text ?? ""),
-  );
-}
-
 /** user@host:port, the line under the host name. */
 export function connectionTarget(host: {
   ip?: string | null;
