@@ -55,6 +55,7 @@ import {
 } from "../http/frame-runtime.js";
 import { getRequestBaseUrl } from "../http/request-origin.js";
 import { normalizeCookiesMiddleware } from "../auth/session-cookie.js";
+import { explainFullDisk } from "../http/disk-full.js";
 import { finalErrorHandler } from "../http/error-handler.js";
 import { registerEncryptionRoutes } from "../crypto/encryption-routes.js";
 import { CORE_RATE_LIMITS, rateLimitMiddleware } from "../http/rate-limit.js";
@@ -84,6 +85,7 @@ app.use(httpsPolicyMiddleware);
 app.use(securityHeadersMiddleware(isBuiltInFeatureId));
 // Before anything that answers, so refusals are counted too.
 app.use(countRequests());
+app.use(explainFullDisk);
 
 const authManager = AuthManager.getInstance();
 const authenticateJWT = authManager.createAuthMiddleware();

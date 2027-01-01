@@ -1186,7 +1186,8 @@
       "tooMany": "Too many tries. Wait a moment and try again.",
       "tooManyWait_one": "Too many tries. Try again in {{count}} minute.",
       "tooManyWait_other": "Too many tries. Try again in {{count}} minutes.",
-      "noServer": "Cannot reach the server. Check your connection."
+      "noServer": "Cannot reach the server. Check your connection.",
+      "serverDiskFull": "The disk of the Termix server is full, so nobody can sign in. Free some space on it and try again."
     },
     "server": {
       "starting": "Termix is starting",
@@ -5217,7 +5218,8 @@
           "otherFile": "That is another file. Pick {{name}} as it was when the upload started.",
           "whole": "This connection can't continue uploads. After a drop, a file starts again from the beginning.",
           "taken": "The upload of {{name}} goes on in another window",
-          "exists": "{{name}} was not uploaded because a file with this name exists now"
+          "exists": "{{name}} was not uploaded because a file with this name exists now",
+          "hostFull": "No space left on {{name}}"
         },
         "openAsHex": "Open as hex",
         "hex": {
@@ -11670,7 +11672,8 @@
           "termix_restarted": "Not started, because Termix restarted",
           "failed": "It did not work"
         }
-      }
+      },
+      "hostFull": "No space left on the host"
     },
     "left": {
       "seconds_one": "{{count}} second left",

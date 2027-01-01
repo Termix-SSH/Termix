@@ -212,6 +212,7 @@ export function useFilesTransfers(
     render();
 
     const failed: string[] = [];
+    let full = false;
     let reconnecting: Promise<void> | null = null;
     const reconnect = () =>
       (reconnecting ??= ensureSSHConnection().finally(() => {
@@ -309,7 +310,8 @@ export function useFilesTransfers(
             } catch (error) {
               controller.signal.throwIfAborted();
               const code = asHttpError(error).response?.data?.code;
-              if (code === "taken")
+              if (code === "no_space") full = true;
+              else if (code === "taken")
                 toast.error(t("fileManager.uploads.taken", { name }));
               else if (code === "exists")
                 toast.error(t("fileManager.uploads.exists", { name }));
@@ -325,10 +327,18 @@ export function useFilesTransfers(
       if (failed.length === 0) {
         job.done();
       } else {
-        job.fail({
-          key: "jobs.detail.filesFailed",
-          params: { failed: failed.length, total: files.length },
-        });
+        job.fail(
+          full
+            ? { key: "jobs.detail.hostFull" }
+            : {
+                key: "jobs.detail.filesFailed",
+                params: { failed: failed.length, total: files.length },
+              },
+        );
+        if (full)
+          toast.error(
+            t("fileManager.uploads.hostFull", { name: currentHost?.name }),
+          );
       }
       handleRefreshDirectory();
     } catch (error) {

@@ -5,6 +5,37 @@ const WRITE_CHUNK = 64 * 1024;
 const MAX_IN_FLIGHT = 64;
 const STALL_MS = 60_000;
 const CLOSE_ACK_MS = 10_000;
+const ASK_MS = 5_000;
+
+/**
+ * SFTP only says "Failure" for a full disk, so the host is asked how much room
+ * is left while the file still takes it up.
+ */
+function explain(sftp: SFTPWrapper, path: string, err: Error): Promise<Error> {
+  if ((err as { code?: unknown }).code !== 4) return Promise.resolve(err);
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(err), ASK_MS);
+    const answer = (reason: Error) => {
+      clearTimeout(timer);
+      resolve(reason);
+    };
+    try {
+      sftp.ext_openssh_statvfs(path, (failed, info) => {
+        const free = Number(info?.f_bavail) * Number(info?.f_frsize);
+        answer(
+          !failed && free < WRITE_CHUNK
+            ? Object.assign(new Error("No space left on the host"), {
+                code: "ENOSPC",
+              })
+            : err,
+        );
+      });
+    } catch {
+      // The host does not know this question.
+      answer(err);
+    }
+  });
+}
 
 /**
  * Streams `source` into a remote file with many WRITE requests in flight.
@@ -92,7 +123,9 @@ export function pipelineWriteToSftp(
       source.removeListener("data", onData);
       // Drain the rest of the body so the HTTP request can finish cleanly.
       if (!keepSource || openedSuccessfully) source.resume();
-      closeHandle(() => reject(err));
+      void explain(sftp, path, err).then((reason) =>
+        closeHandle(() => reject(reason)),
+      );
     };
     const maybeFinish = () => {
       if (settled || !ended || inFlight > 0 || queue.length > 0) return;

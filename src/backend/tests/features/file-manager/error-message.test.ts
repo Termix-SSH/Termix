@@ -31,6 +31,20 @@ describe("sendRemoteFailure", () => {
     expect(json).toHaveBeenCalledWith({ error });
   });
 
+  it("says when the host is full", () => {
+    const { res, status, json } = fakeRes();
+    sendRemoteFailure(
+      res,
+      "Upload failed",
+      Object.assign(new Error("x"), { code: "ENOSPC" }),
+    );
+    expect(status).toHaveBeenCalledWith(422);
+    expect(json).toHaveBeenCalledWith({
+      error: "Upload failed: No space left on the host",
+      code: "no_space",
+    });
+  });
+
   it("does nothing once headers are out", () => {
     const { res, status } = fakeRes(true);
     sendRemoteFailure(res, "Write failed", new Error("x"));

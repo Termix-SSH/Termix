@@ -17,6 +17,12 @@ function apiError(status: number, data: Record<string, unknown> = {}) {
 }
 
 describe("loginErrorText", () => {
+  it("says when the disk of the server is full", () => {
+    expect(loginErrorText(apiError(507, { code: "SERVER_DISK_FULL" }), t)).toBe(
+      "auth.errors.serverDiskFull",
+    );
+  });
+
   it("reads the same for every wrong login", () => {
     expect(loginErrorText(apiError(401, { error: "No such user" }), t)).toBe(
       "auth.errors.wrongLogin",

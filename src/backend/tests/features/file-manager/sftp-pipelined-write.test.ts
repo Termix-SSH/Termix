@@ -50,6 +50,30 @@ function fakeSftp(opts: { openDelay?: boolean; failWriteAt?: number } = {}) {
 const tick = () => new Promise<void>((r) => setImmediate(r));
 
 describe("pipelineWriteToSftp", () => {
+  it.each([
+    ["a full disk", 3, "No space left on the host"],
+    ["a disk with room", 9000, "Failure"],
+  ])("tells %s from other failures", async (_what, blocks, message) => {
+    const source = new PassThrough();
+    const sftp = {
+      open: (_path: string, _flags: string, opened: unknown) =>
+        (opened as (e: undefined, h: Buffer) => void)(
+          undefined,
+          Buffer.from("h"),
+        ),
+      write: (...args: unknown[]) =>
+        (args.at(-1) as Ack)(Object.assign(new Error("Failure"), { code: 4 })),
+      close: (_handle: Buffer, done: () => void) => done(),
+      ext_openssh_statvfs: (
+        _path: string,
+        done: (e: undefined, info: object) => void,
+      ) => done(undefined, { f_bavail: blocks, f_frsize: 4096 }),
+    };
+    const upload = pipelineWriteToSftp(sftp as never, "/small/a", source);
+    source.end(Buffer.alloc(100_000));
+    await expect(upload.done).rejects.toThrow(message);
+  });
+
   it("uses exclusive create for protected uploads and never owns a rejected destination", async () => {
     const source = new PassThrough();
     const sftp = {

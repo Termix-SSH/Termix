@@ -27,6 +27,7 @@ const CODE_KEYS: Record<string, string> = {
   ADDRESS_NOT_ALLOWED: "auth.addressNotAllowed",
   registration_disabled: "messages.registrationDisabled",
   user_not_allowed: "messages.userNotAllowed",
+  SERVER_DISK_FULL: "auth.errors.serverDiskFull",
   RESET_CODE_INVALID: "auth.errors.wrongResetCode",
 };
 
