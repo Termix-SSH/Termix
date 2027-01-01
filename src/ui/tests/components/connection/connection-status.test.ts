@@ -1,5 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
-import { connectionReasonCode, waitsForPerson } from "../../../components/connection/connection-reason";
+import {
+  connectionReasonCode,
+  waitsForPerson,
+} from "../../../components/connection/connection-reason";
 import {
   connectionReason,
   connectionStage,
