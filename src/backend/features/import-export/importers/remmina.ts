@@ -37,8 +37,8 @@ export function looksLikeRemmina(text: string): boolean {
 function readIni(text: string): Map<string, string> {
   const values = new Map<string, string>();
   for (const line of text.split("\n")) {
-    const match = /^\s*([^=#[\s][^=]*?)\s*=(.*)$/.exec(line);
-    if (match) values.set(match[1], match[2].trim());
+    const match = /^\s*([^=#[\s][^=]*)=(.*)$/.exec(line);
+    if (match) values.set(match[1].trim(), match[2].trim());
   }
   return values;
 }

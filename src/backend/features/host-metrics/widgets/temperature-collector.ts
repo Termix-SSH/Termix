@@ -65,7 +65,9 @@ export function parseSensorsOutput(output: string): TemperatureSensor[] {
       device = trimmed;
       continue;
     }
-    const match = line.match(/^\s*([^:]+):\s*([+-]?\d+(?:\.\d+)?)\s*°?C\b/i);
+    const match = line.match(
+      /^\s*([^:\s][^:]*):\s*([+-]?\d+(?:\.\d+)?)\s*°?C\b/i,
+    );
     if (!match) continue;
 
     const label = device ? `${device}: ${match[1]}` : match[1];

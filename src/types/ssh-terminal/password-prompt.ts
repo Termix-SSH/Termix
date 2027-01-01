@@ -32,7 +32,7 @@ function withoutFeedback(line: string): string {
   for (const char of line) {
     shown = char === "\b" ? shown.slice(0, -1) : shown + char;
   }
-  return shown.replace(/\*+\s*$/, "");
+  return shown.replace(/(?<!\*)\*+\s*$/, "");
 }
 
 export function isSudoCommand(line: string): boolean {

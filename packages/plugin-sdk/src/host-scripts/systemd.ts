@@ -191,7 +191,7 @@ export function parseUnitList(output: string): UnitSummary[] {
   for (const raw of loaded.split("\n")) {
     const line = raw.replace(/^[●*\s]+/, "").trimEnd();
     if (!line) continue;
-    const match = /^(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s*(.*)$/.exec(line);
+    const match = /^(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s*(.*)$/s.exec(line);
     if (!match) continue;
     const [, name, load, active, sub, description] = match;
     if (!name.includes(".") || name.includes("@.")) continue;
@@ -348,7 +348,7 @@ function schedules(value: string | undefined): string[] {
   if (!value) return [];
   const out: string[] = [];
   for (const line of value.split("\n")) {
-    const match = /\{\s*(\w+)=([^;]+);/.exec(line);
+    const match = /\{\s*(\w+)=([^;{]+);/.exec(line);
     if (match) out.push(`${match[1]}=${match[2].trimEnd()}`);
   }
   return out;

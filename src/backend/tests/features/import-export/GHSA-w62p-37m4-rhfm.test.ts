@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -51,13 +51,14 @@ describe("files made to be slow", () => {
   });
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
-  const slow = {
-    files: [{ name: "x", content: "\n".repeat(400_000) }],
-    format: null,
-  };
-
   it("stops one that takes too long and keeps the server free", async () => {
-    const read = openApp(slow, script, 1000);
+    const endless = join(dir, "endless.cjs");
+    writeFileSync(endless, "for (;;);");
+    const read = openApp(
+      { files: [{ name: "x", content: "x" }], format: null },
+      pathToFileURL(endless),
+      1000,
+    );
     const pause = longestPause(read);
     await expect(read).rejects.toThrow("The file took too long to read");
     expect(await pause).toBeLessThan(700);

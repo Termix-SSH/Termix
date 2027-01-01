@@ -106,7 +106,7 @@ const ESCAPES: Record<string, string> = {
 };
 
 export function looksLikeMobaXterm(text: string): boolean {
-  return /^\s*\[Bookmarks(_\d+)?\]/m.test(text);
+  return /^[ \t]*\[Bookmarks(_\d+)?\]/m.test(text);
 }
 
 function unescapeMoba(value: string): string {

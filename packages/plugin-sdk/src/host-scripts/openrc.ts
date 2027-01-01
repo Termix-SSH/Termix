@@ -46,7 +46,7 @@ export function parseOpenRcList(output: string): UnitSummary[] {
     });
   }
   for (const line of levels.split("\n")) {
-    const match = /^\s*(\S+)\s*\|\s*(.*)$/.exec(line);
+    const match = /^\s*(\S+)\s*\|\s*(.*)$/s.exec(line);
     if (!match) continue;
     const runlevels = match[2].trim();
     const known = units.get(match[1]) ?? {

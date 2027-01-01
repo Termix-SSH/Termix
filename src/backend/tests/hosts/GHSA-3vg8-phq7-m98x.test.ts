@@ -12,6 +12,19 @@ import { readBsdBattery } from "../../features/host-metrics/widgets/bsd.js";
 import { readTemperature } from "../../features/host-metrics/widgets/temperature-collector.js";
 import { stripSudoPrompts } from "../../features/shared/sudo.js";
 import { tidyCapture } from "../../features/ssh-terminal/tmux-capture.js";
+import { readable } from "../../features/host-metrics/upkeep/follow.js";
+import { parseDarwinCpuUsageLine } from "../../features/host-metrics/widgets/cpu-collector.js";
+import { parseAmdgpuOutput } from "../../features/host-metrics/widgets/gpu-collector.js";
+import { readLogins } from "../../features/host-metrics/widgets/login-stats-collector.js";
+import { parseXml } from "../../features/cloud-providers/providers/xml.js";
+import { looksLikeMobaXterm } from "../../features/import-export/importers/mobaxterm.js";
+import {
+  looksLikeRdp,
+  parseRdpFiles,
+} from "../../features/import-export/importers/rdp.js";
+import { parseRemmina } from "../../features/import-export/importers/remmina.js";
+import { parseSshConfig } from "../../hosts/import/ssh-config.js";
+import { isAtPasswordPrompt } from "../../../types/ssh-terminal/password-prompt.js";
 import { redactText } from "../../logging/logger.js";
 import { normalizeRegistry } from "../../features/docker/registry.js";
 import { cleanRoot } from "../../features/file-manager/search.js";
@@ -26,14 +39,20 @@ const fill = (text: string, size = SIZE) =>
 
 const host = { id: 1, ip: "10.0.0.1", username: "me" } as SshConnectHost;
 
-const firewall = (tool: string, stdout: string) => () => {
+const slow = <T>(run: () => T) => {
   try {
-    detectFirewall((name) =>
-      name === tool ? { stdout, stderr: "", code: 0 } : null,
-    );
+    return run();
   } catch {
     // Refused is fine, slow is not.
   }
+};
+
+const firewall = (tool: string, stdout: string) => () => {
+  slow(() =>
+    detectFirewall((name) =>
+      name === tool ? { stdout, stderr: "", code: 0 } : null,
+    ),
+  );
 };
 
 describe("GHSA-3vg8-phq7-m98x text from a host never keeps the server busy", () => {
@@ -87,6 +106,29 @@ describe("GHSA-3vg8-phq7-m98x text from a host never keeps the server busy", () 
       "a private key",
       () => isSecurityKeyFile(fill("-----BEGIN OPENSSH PRIVATE KEY-----", 2e6)),
     ],
+    ["update output", () => readable(`${fill("\r")}x${fill("a")}`)],
+    ["a CPU line", () => parseDarwinCpuUsageLine(fill("1"))],
+    [
+      "a graphics card",
+      () => parseAmdgpuOutput(`card=0\nlspci="a" "b" "${fill("[")}"\nname=x\n`),
+    ],
+    ["a login", () => readLogins({ FAILED: `from ${fill(":")}` })],
+    ["an XML answer", () => slow(() => parseXml(`<${fill("a")}<`))],
+    ["an SSH config", () => parseSshConfig(`a${fill(" ")}x\u2028y`)],
+    ["a MobaXterm file", () => looksLikeMobaXterm(fill("\n"))],
+    ["an RDP file", () => looksLikeRdp(fill("\n"))],
+    [
+      "RDP settings",
+      () => parseRdpFiles([{ name: "a.rdp", content: `${fill(" ")}x` }]),
+    ],
+    [
+      "a Remmina file",
+      () =>
+        slow(() =>
+          parseRemmina([{ name: "a", content: `[remmina]\na${fill(" ")}x\n` }]),
+        ),
+    ],
+    ["a typing prompt", () => isAtPasswordPrompt(`${fill("*")}x`)],
     // The slowest one, a busy runner needs up to 2 seconds.
     ["a log line", () => redactText(fill("eyJ-")), 5000],
   ])("reads %s at once", (_name, run, limit = 1500) => {

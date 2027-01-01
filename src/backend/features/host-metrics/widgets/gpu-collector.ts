@@ -209,7 +209,7 @@ function amdName(lspci: string | undefined, pci: string): string {
   const fields = [...(lspci ?? "").matchAll(/"([^"]*)"/g)].map((m) => m[1]);
   const device = fields[2]?.trim();
   if (!device) return `AMD GPU ${pci}`.trim();
-  const bracket = /\[([^\]]+)\]/.exec(device)?.[1];
+  const bracket = /\[([^[\]]+)\]/.exec(device)?.[1];
   return `AMD ${bracket ?? device}`;
 }
 

@@ -37,6 +37,7 @@ Plugin API 2.9.0. Needs Termix 26.11.2.
 - `termix-plugin validate` says the plugin is not built yet when only `dist` is missing, instead of calling the manifest wrong
 - `termix-plugin dev` explains a key without full access, a wrong key and a server that does not answer
 - Tests on Vitest 5 no longer warn that `termix-wasm-binary` is applied twice
+- The service, timer, boot and run level readers in `host-scripts` stay quick on very long lines
 - Gboard on Android no longer sends a word twice in a bundled xterm
 - `parseBoots` keeps the last entry time of each boot on current systemd
 - `applyCertificateAuth` signs RSA certificates with SHA-2, so they log in to OpenSSH 8.8 and newer

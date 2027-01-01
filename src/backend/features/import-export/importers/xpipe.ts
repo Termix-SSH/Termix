@@ -227,7 +227,7 @@ function sshOptions(store: Node): Map<string, string> {
   }
   for (const line of str(store.content).split("\n")) {
     const [, key, value] =
-      /^\s*([A-Za-z]+)(?:\s*=\s*|\s+)(.*)$/.exec(line) ?? [];
+      /^\s*([A-Za-z]+)(?:\s*=\s*|\s+)(.*)$/s.exec(line) ?? [];
     if (key) pairs.push([key, value]);
   }
   const out = new Map<string, string>();

@@ -62,7 +62,7 @@ export function logTime(line: string, zone: string, now: Date): string {
 function parseFailedLogin(line: string, zone: string, now: Date): LoginRecord {
   return {
     user: /for (?:invalid user )?(\S+)/.exec(line)?.[1] ?? "unknown",
-    ip: /from ([\d.]+|[\da-f:]*:[\da-f:.]+)\s/i.exec(line)?.[1] ?? "unknown",
+    ip: /from ((?=[\da-f]*:)[\da-f:.]+|[\d.]+)\s/i.exec(line)?.[1] ?? "unknown",
     time: logTime(line, zone, now),
     status: "failed",
   };

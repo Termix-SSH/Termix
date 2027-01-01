@@ -60,14 +60,14 @@ export function gatewaySettings(gateway: RdGateway): Record<string, string> {
 function readSettings(text: string): Map<string, string> {
   const settings = new Map<string, string>();
   for (const line of text.split(/\r?\n/)) {
-    const match = /^\s*([^:]+):[sib]:(.*)$/i.exec(line);
+    const match = /^\s*([^:\s][^:]*):[sib]:(.*)$/i.exec(line);
     if (match) settings.set(match[1].trim().toLowerCase(), match[2].trim());
   }
   return settings;
 }
 
 export function looksLikeRdp(text: string): boolean {
-  return /^\s*(?:alternate )?full address:s:/im.test(text);
+  return /^[ \t]*(?:alternate )?full address:s:/im.test(text);
 }
 
 function parseRdpFile(file: ImportFile): ParsedHost | null {
@@ -129,7 +129,7 @@ export function parseRdpFiles(files: ImportFile[]): ParseOutput {
     if (host) {
       out.hosts.push(host);
       // The saved password only opens on the Windows PC that wrote it.
-      if (/^\s*password 51:b:\S/im.test(file.content)) {
+      if (/^[ \t]*password 51:b:\S/im.test(file.content)) {
         out.warnings?.push({ name: host.name, code: "password" });
       }
     }

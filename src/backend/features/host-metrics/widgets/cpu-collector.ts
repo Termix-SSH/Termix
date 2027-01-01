@@ -18,7 +18,7 @@ export function parseDarwinCpuUsageLine(
   line: string,
 ): { percent: number } | undefined {
   const match = line.match(
-    /([\d.]+)%\s*user,\s*([\d.]+)%\s*sys,\s*([\d.]+)%\s*idle/i,
+    /(?<![\d.])([\d.]+)%\s*user,\s*([\d.]+)%\s*sys,\s*([\d.]+)%\s*idle/i,
   );
   if (!match) return undefined;
   const user = Number(match[1]);

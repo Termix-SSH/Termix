@@ -240,7 +240,7 @@ function parseBsdDf(
 ): DiskFilesystem[] {
   return output.split("\n").flatMap((line) => {
     const match =
-      /^(.+?)\s+(\d+)\s+(\d+)\s+(-?\d+)\s+\d+%\s+(\d+)\s+(\d+)\s+(?:\d+%|-)\s+(\/.*)$/.exec(
+      /^(.+?)(?<!\s)\s+(\d+)\s+(\d+)\s+(-?\d+)\s+\d+%\s+(\d+)\s+(\d+)\s+(?:\d+%|-)\s+(\/.*)$/.exec(
         line.trim(),
       );
     if (!match) return [];
@@ -376,7 +376,7 @@ function readBsdProcesses(text: Sections): Collected["processes"] {
   }
   const rows = lines(text.PS).flatMap((line) => {
     const match =
-      /^\s*(\d+)\s+(\d+)\s+(\S+)\s+([\d.]+)\s+([\d.]+)\s+(\S+)\s+(.*)$/.exec(
+      /^\s*(\d+)\s+(\d+)\s+(\S+)\s+([\d.]+)\s+([\d.]+)\s+(\S+)\s+(.*)$/s.exec(
         line,
       );
     if (!match || !real(match[7])) return [];

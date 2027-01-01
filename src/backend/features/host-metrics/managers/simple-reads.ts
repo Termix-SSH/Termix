@@ -25,7 +25,7 @@ export function parseTopMemory(output: string): MemProcessRow[] {
   for (const raw of capLines(output).split("\n")) {
     const line = raw.trim();
     if (!line) continue;
-    const m = line.match(/^(\d+)\s+(\S+)\s+([\d.]+)\s+(\d+)\s+(.*)$/);
+    const m = line.match(/^(\d+)\s+(\S+)\s+([\d.]+)\s+(\d+)\s+(.*)$/s);
     if (!m) continue;
     rows.push({
       pid: Number(m[1]),
@@ -56,7 +56,7 @@ export function parseDfMounts(output: string): MountUsage[] {
   for (const raw of capLines(output).split("\n")) {
     const line = raw.trim();
     if (!line) continue;
-    const m = line.match(/^(\S+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)%\s+(.+)$/);
+    const m = line.match(/^(\S+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)%\s+(.+)$/s);
     if (!m) continue;
     const fs = m[1];
     // Skip pseudo/virtual filesystems that clutter the view.

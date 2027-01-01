@@ -95,7 +95,7 @@ function readAdapterLine(d: AdapterDetails, line: string): void {
   if (mac) d.mac = mac[1];
   if (media) {
     d.type = media[1];
-    const speed = media[1].match(/(\d+)base/);
+    const speed = media[1].match(/(?<!\d)(\d+)base/);
     d.linkMbps = speed ? Number(speed[1]) : null;
     d.duplex = media[1].includes("full-duplex") ? "full" : null;
   }

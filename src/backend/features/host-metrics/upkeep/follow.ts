@@ -113,8 +113,8 @@ export function warningOf(output: string): string | null {
 export function readable(output: string): string {
   return output
     .replace(/^SCRIPT_(WARN|ERR):/gm, "")
-    .replace(/\r+\n/g, "\n")
-    .replace(/[^\n]*\r/g, "");
+    .replace(/(?<!\r)\r+\n/g, "\n")
+    .replace(/(?<![^\n])[^\n]*\r/g, "");
 }
 
 export function updateFailure(output: string): UpkeepError {

@@ -59,13 +59,13 @@ export function parseRouterOsUptime(value: string | undefined): number | null {
   };
   let rest = value.trim();
   let seconds = 0;
-  const clock = /(\d+):(\d{2}):(\d{2})$/.exec(rest);
+  const clock = /(?<!\d)(\d+):(\d{2}):(\d{2})$/.exec(rest);
   if (clock) {
     seconds += Number(clock[1]) * 3600 + Number(clock[2]) * 60;
     seconds += Number(clock[3]);
     rest = rest.slice(0, clock.index);
   }
-  const parts = rest.match(/\d+[wdhms]/g) ?? [];
+  const parts = rest.match(/(?<!\d)\d+[wdhms]/g) ?? [];
   if (!clock && parts.length === 0) return null;
   for (const part of parts) {
     seconds += Number(part.slice(0, -1)) * units[part.slice(-1)];

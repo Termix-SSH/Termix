@@ -169,7 +169,7 @@ function readBlocks(
       if (++lines > MAX_LINES) return;
       const line = rawLine.trim();
       if (!line || line.startsWith("#")) continue;
-      const match = /^([^\s=]+)(?:\s*=\s*|\s+)(.+)$/.exec(line);
+      const match = /^([^\s=]+)(?:\s*=\s*|\s+)(.+)$/s.exec(line);
       if (!match) continue;
       const key = match[1].toLowerCase();
       const listsNames = key === "host" || key === "include";
@@ -418,7 +418,7 @@ interface HopOptions {
 
 /** One "-o Key=value". False when the command can't be read as a jump. */
 function readSshOption(options: HopOptions, text: string): boolean {
-  const match = /^\s*([^\s=]+)(?:\s*=\s*|\s+)(.*)$/.exec(text);
+  const match = /^\s*([^\s=]+)(?:\s*=\s*|\s+)(.*)$/s.exec(text);
   if (!match) return false;
   const key = match[1].toLowerCase();
   const { own } = options;

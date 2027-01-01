@@ -286,7 +286,7 @@ const COOKIE = /^\s*(?:set-)?cookie:\s*\S+=(\S{8,})/i;
 const JSON_PAIR = /["']([\w.-]+)["']\s*:\s*["']([^"']+)["']/g;
 const PAIR = /(?:^|[\s,;&?{('":/])([\w.-]+)\s?=\s?([^\s,;&'"})]+)/g;
 const SQL_PASSWORD =
-  /\b(?:identified\s+(?:with\s+\S+\s+)?by|password)\s*=?\s*(['"])([^'"]+)\1/gi;
+  /\b(?:identified\s+(?:with\s+\S+\s+)?by|password)(?:\s*=)?\s*(['"])([^'"]+)\1/gi;
 
 /** Rules that look at a piece of text, whatever command it belongs to. */
 function textHasSecret(text: string): boolean {

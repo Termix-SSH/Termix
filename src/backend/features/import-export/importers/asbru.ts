@@ -79,7 +79,7 @@ function readJump(
 
 /** One "-o Key=value" argument. */
 function readOption(out: SshArguments, option: string): void {
-  const match = /^([^=\s]+)(?:=|\s+)(.*)$/.exec(option);
+  const match = /^([^=\s]+)(?:=|\s+)(.*)$/s.exec(option);
   if (!match) return;
   const [, key, value] = match;
   if (/^proxycommand$/i.test(key)) {

@@ -6,7 +6,8 @@ export interface XmlNode {
   children: XmlNode[];
 }
 
-const TOKEN = /<(\/?)([A-Za-z0-9_:.-]+)([^<>]*?)(\/?)>|([^<]+)/g;
+const TOKEN =
+  /<(\/?)([A-Za-z0-9_:.-]+)(?![A-Za-z0-9_:.-])([^<>]*?)(\/?)>|([^<]+)/g;
 const NAMED: Record<string, string> = {
   lt: "<",
   gt: ">",
