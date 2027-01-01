@@ -50,6 +50,18 @@ vi.mock("../../rbac/permission-manager.js", () => ({
   },
 }));
 
+// Naming a user takes the grant and a usable account, as ctx.asUser does.
+vi.mock("../../database/repositories/factory.js", () => ({
+  createCurrentUserRepository: () => ({
+    findById: async (id: string) => ({ id, disabledAt: null }),
+  }),
+  createCurrentPluginPermissionGrantRepository: () => ({
+    listByPlugin: async (pluginId: string) => [
+      { pluginId, capability: "users:impersonate" },
+    ],
+  }),
+}));
+
 const { PluginLoader } = await import("../../plugins/loader.js");
 const {
   clearSecretRegistry,

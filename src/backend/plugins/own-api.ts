@@ -277,10 +277,24 @@ export async function usersWithOwnPermission(
   );
 }
 
+/** Nothing runs as an account that is turned off or gone. */
+export async function assertActiveUser(
+  pluginId: string,
+  userId: string,
+): Promise<void> {
+  const { createCurrentUserRepository } =
+    await import("../database/repositories/factory.js");
+  const user = await createCurrentUserRepository().findById(userId);
+  if (!user || user.disabledAt) {
+    throw new Error(
+      `Plugin ${pluginId} can't run work as ${userId}: the account is turned off or gone`,
+    );
+  }
+}
+
 /**
  * Runs fn as a named user. The same user keeps the session and scopes they
- * came with; a switch is audited, and nothing runs as an account that is
- * turned off or gone.
+ * came with; a switch is audited.
  */
 export async function runAsUser<T>(
   owner: { id: string; audit: AuditCall },
@@ -293,14 +307,7 @@ export async function runAsUser<T>(
   }
   if (getActor() === userId) return fn();
   await beforeSwitch?.();
-  const { createCurrentUserRepository } =
-    await import("../database/repositories/factory.js");
-  const actor = await createCurrentUserRepository().findById(userId);
-  if (!actor || actor.disabledAt) {
-    throw new Error(
-      `Plugin ${owner.id} can't run work as ${userId}: the account is turned off or gone`,
-    );
-  }
+  await assertActiveUser(owner.id, userId);
   await owner.audit("as_user", `${owner.id} ran background work as ${userId}`, {
     success: true,
   });
@@ -334,7 +341,10 @@ export function getOwnService<T extends object>(
   consumerId: string,
   service: string,
   options: { userId?: string; provider?: string } | undefined,
-  named: (userId: string | undefined, via: string) => string | undefined,
+  named: (
+    userId: string | undefined,
+    via: string,
+  ) => string | undefined | Promise<string | undefined>,
 ): T {
   return serviceRegistry.createServiceHandle<T>(
     service,

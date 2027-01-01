@@ -199,7 +199,7 @@ export function clearSecretRegistry(): void {
 
 interface SecretReadContext {
   /** Resolves the user this read acts as. */
-  resolveUserId: () => string | undefined;
+  resolveUserId: () => string | undefined | Promise<string | undefined>;
   /** Checks a role permission for a user. */
   hasPermission: (userId: string, permission: string) => Promise<boolean>;
   /** Writes the audit line. Must never throw. Awaited before the value returns. */
@@ -260,7 +260,7 @@ export async function readSharedSecret(
   // is also what makes an uninstall clean rather than a dangling handle.
   if (!registration) return null;
 
-  const userId = context.resolveUserId();
+  const userId = await context.resolveUserId();
   if (!userId) {
     throw new PluginSecretActorError(providerPluginId, key);
   }

@@ -8,9 +8,10 @@ import {
   checkPermission,
   createOwnSecrets,
   getOwnService,
+  assertActiveUser,
   nameUser,
 } from "./own-api.js";
-import { assertCapability, capabilityRefused } from "./permissions.js";
+import { assertCapability } from "./permissions.js";
 import * as registry from "./registry.js";
 import * as secretRegistry from "./secret-registry.js";
 import type { SecretRegistration } from "./secret-registry.js";
@@ -31,17 +32,14 @@ export function createPluginSharing({
   const offered = new Map<string, SecretRegistration>();
 
   // A user named by the plugin instead of the ambient actor. The same thing
-  // as ctx.asUser, so it needs the same capability and gets the same audit.
-  const namedUser = (
+  // as ctx.asUser, so it takes the same checks and gets the same audit.
+  const namedUser = async (
     userId: string | undefined,
     via: string,
-  ): string | undefined => {
-    if (
-      userId &&
-      userId !== getActor() &&
-      !declared.includes("users:impersonate")
-    ) {
-      throw capabilityRefused(pluginId, "users:impersonate");
+  ): Promise<string | undefined> => {
+    if (userId && userId !== getActor()) {
+      await assertCapability(pluginId, "users:impersonate", declared);
+      await assertActiveUser(pluginId, userId);
     }
     return nameUser({ id: pluginId, audit }, userId, via);
   };
