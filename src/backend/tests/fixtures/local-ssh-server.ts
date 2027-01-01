@@ -505,7 +505,8 @@ export async function dialHost(host: unknown) {
       client.setNoDelay(true);
       resolve();
     });
-    client.once("error", reject);
+    // A connection that dies early errors twice, so this one stays on.
+    client.on("error", reject);
     client.connect({
       host: target.ip,
       port: target.port,
