@@ -108,7 +108,7 @@ export function ActionRow({
   className,
   children,
   ...props
-}: React.HTMLAttributes<HTMLDivElement> & {
+}: React.ComponentPropsWithRef<"div"> & {
   edge?: PaneEdge;
   end?: React.ReactNode;
   /**

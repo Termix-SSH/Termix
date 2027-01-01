@@ -43,7 +43,7 @@ export function FullLayout({
 const PHONE_ACTION_ROW = cn(
   "h-auto min-h-action-row flex-wrap py-1",
   "*:data-[slot=action-end]:grow *:data-[slot=action-end]:flex-wrap *:data-[slot=action-end]:justify-end",
-  "[&_[data-slot=search-box]]:w-auto [&_[data-slot=search-box]]:grow [&_[data-slot=search-box]]:basis-40",
+  "[&_[data-slot=search-box]]:w-auto [&_[data-slot=search-box]]:grow [&_[data-slot=search-box]]:basis-compact-list",
 );
 
 /**
@@ -306,7 +306,7 @@ export function SideList({
         area="float"
         edge="top"
         aria-label={title}
-        className="fixed inset-x-0 bottom-0 z-40 flex h-1/2 flex-col pb-[env(safe-area-inset-bottom)] shadow-dialog"
+        className="fixed inset-x-0 bottom-0 z-40 flex h-1/2 flex-col pb-safe shadow-dialog"
       >
         {body}
       </Pane>

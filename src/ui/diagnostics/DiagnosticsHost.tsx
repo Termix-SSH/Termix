@@ -74,7 +74,7 @@ function DiagnosticsFrame({
     <div
       {...subPage}
       data-diagnostics-view=""
-      className={`fixed inset-x-0 bottom-0 z-[1000] flex flex-col pb-[env(safe-area-inset-bottom)] outline-none ${kit.content}`}
+      className={`fixed inset-x-0 bottom-0 z-[1000] flex flex-col pb-safe outline-none ${kit.content}`}
       // Stays under the desktop title bar: its drag region would eat clicks.
       style={{ top: TITLE_BAR_OFFSET }}
     >

@@ -80,9 +80,10 @@ test("the search box on a small phone is wide enough to read", async ({
     const search = main.getByRole("searchbox", { name: "Search" });
     // Typing shows one more button beside it.
     await search.fill("E2E");
+    // The text field alone, which was 5 px when the row squeezed it.
     await expect
       .poll(async () => (await search.boundingBox())?.width)
-      .toBeGreaterThanOrEqual(110);
+      .toBeGreaterThanOrEqual(60);
     // Neither the name nor its warning is cut off by the row.
     for (const text of ["E2E narrow", "Short RSA key"]) {
       await expect(main.getByText(text, { exact: true })).toBeInViewport({

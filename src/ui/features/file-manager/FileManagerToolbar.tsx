@@ -17,7 +17,6 @@ import { ToolbarActions, ToolButton, ViewMenu } from "./toolbar-menus";
 import { PathBar } from "./toolbar-path";
 import type { FileManagerToolbarProps } from "./toolbar-props";
 
-/** Ctrl+F (Cmd+F) goes to the search box of the pane in view. */
 /** Below this width the path and the buttons no longer share one row. */
 const ONE_ROW_WIDTH = 680;
 
@@ -39,6 +38,7 @@ function useNarrowerThan(width: number) {
   return [ref, narrow] as const;
 }
 
+/** Ctrl+F (Cmd+F) goes to the search box of the pane in view. */
 function useSearchShortcut(inputRef: React.RefObject<HTMLInputElement | null>) {
   useEffect(() => {
     const handleSearchShortcut = (event: KeyboardEvent) => {
