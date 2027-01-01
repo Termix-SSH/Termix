@@ -128,6 +128,7 @@ export function takeFolderLock(dataDir: string): (() => void) | null {
 }
 
 const instanceId = crypto.randomUUID();
+let idFile = "";
 /** The last server that held this data folder, so it is gone. */
 let previousHolder = "";
 let releaseFolder: (() => void) | null = null;
@@ -178,13 +179,12 @@ export async function holdDataFolder(
     times,
     port,
   );
-  const idFile = path.join(dataDir, ID_FILE);
+  idFile = path.join(dataDir, ID_FILE);
   try {
     previousHolder = fs.readFileSync(idFile, "utf8").trim();
   } catch {
     previousHolder = "";
   }
-  fs.writeFileSync(idFile, instanceId, { mode: 0o600 });
 }
 
 const NOW: Record<Exclude<DatabaseDialect, "sqlite">, string> = {
@@ -275,6 +275,9 @@ export async function holdDatabase(
     version: process.env.VERSION || "unknown",
   });
   await waitForLock("database", () => lock.take());
+  // Saved only once the row is ours, so a start that fails before this, like
+  // one with the database not up yet, still knows the id left in the row.
+  if (idFile) fs.writeFileSync(idFile, instanceId, { mode: 0o600 });
 
   let busy = false;
   const timer = setInterval(() => {

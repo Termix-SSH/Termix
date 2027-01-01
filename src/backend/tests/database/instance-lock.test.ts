@@ -86,10 +86,40 @@ describe("data folder lock", () => {
     const started = Date.now();
     await holdDataFolder(dir, FAST, 0);
     expect(Date.now() - started).toBeLessThan(FAST.retryMs * 5);
+    expect(takeFolderLock(dir)).toBeNull();
+  });
+
+  /** A server with its own module state and a stand in database. */
+  async function fresh(open: () => Promise<LockConnection>) {
+    vi.resetModules();
+    vi.doMock("../../database/db/connect.js", () => ({
+      openLockConnection: open,
+    }));
+    return import("../../database/instance-lock.js");
+  }
+
+  it("keeps the last id until the database row is its own", async () => {
+    const idFile = path.join(dir, ".instance-id");
+    fs.writeFileSync(idFile, "last-server");
+    const down = await fresh(async () => {
+      throw new Error("connect ECONNREFUSED");
+    });
+    await down.holdDataFolder(dir, FAST, 0);
+    await expect(down.holdDatabase("mysql")).rejects.toThrow("ECONNREFUSED");
+    expect(fs.readFileSync(idFile, "utf8")).toBe("last-server");
+  });
+
+  it("saves its id once it has the database row", async () => {
+    const up = await fresh(async () => ({
+      query: async () => ({ rows: [], changed: 1 }),
+      close: async () => {},
+    }));
+    await up.holdDataFolder(dir, FAST, 0);
+    await up.holdDatabase("mysql");
+    await up.releaseInstanceLock();
     expect(fs.readFileSync(path.join(dir, ".instance-id"), "utf8")).toMatch(
       /^[0-9a-f-]{36}$/,
     );
-    expect(takeFolderLock(dir)).toBeNull();
   });
 
   it("can be skipped in an emergency", () => {
