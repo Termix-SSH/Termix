@@ -44,7 +44,9 @@ describe("Toaster", () => {
     const title = await screen.findByText("Working");
     const row = title.closest("[data-sonner-toast]") as HTMLElement;
     const icon = row.querySelector("[data-icon]") as HTMLElement;
-    expect(icon.querySelector(".sonner-loading-wrapper")).not.toBeNull();
+    // The app's spinner, not the library's grey bars.
+    expect(icon.querySelector('[data-slot="spinner"]')).not.toBeNull();
+    expect(row.querySelector(".sonner-loading-bar")).toBeNull();
     expect(icon.classList.contains("relative")).toBe(true);
     expect(icon.classList.contains("size-4")).toBe(true);
     // Sonner's own gray is not a theme color.

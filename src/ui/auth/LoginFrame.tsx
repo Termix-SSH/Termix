@@ -59,7 +59,7 @@ export function LoginFrame({
 }) {
   const branding = useBranding();
   return (
-    <Pane as="main" className="fixed inset-0 flex">
+    <Pane as="main" className="screen-fill flex">
       <ShortFormLayout
         header={
           <header className="flex flex-col gap-3">

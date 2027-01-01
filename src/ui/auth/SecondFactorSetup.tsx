@@ -43,7 +43,7 @@ export function SecondFactorSetup({
   return (
     <main
       aria-labelledby="second-factor-setup-title"
-      className={`fixed inset-0 z-30 flex text-fg ${kit.content}`}
+      className={`screen-fill z-30 flex text-fg ${kit.content}`}
     >
       <ShortFormLayout
         header={

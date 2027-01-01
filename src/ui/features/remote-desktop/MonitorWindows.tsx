@@ -168,7 +168,7 @@ function MonitorPicture({
   }, [target, title]);
 
   return (
-    <Pane className="fixed inset-0 flex flex-col">
+    <Pane className="screen-fill flex flex-col">
       <ActionRow
         end={
           <Button

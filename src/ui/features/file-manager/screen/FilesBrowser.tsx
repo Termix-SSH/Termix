@@ -37,7 +37,7 @@ function SidebarColumn({ screen, host }: Props) {
         className={cn(
           "flex-shrink-0 h-full flex flex-col",
           mobileSidebarOpen
-            ? "fixed inset-s-0 top-0 bottom-0 w-sidebar z-30 flex"
+            ? "fixed inset-s-0 top-0 bottom-0 w-sidebar z-30 flex pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
             : sidebarOpen
               ? "hidden md:flex"
               : "hidden",

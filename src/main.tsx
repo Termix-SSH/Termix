@@ -109,7 +109,7 @@ function LoadingScreen({ booting }: { booting: boolean }) {
   const { t } = useTranslation();
   return (
     <div
-      className={`fixed inset-0 flex items-center justify-center ${kit.content}`}
+      className={`screen-fill flex items-center justify-center ${kit.content}`}
       style={{ paddingTop: TITLE_BAR_OFFSET }}
     >
       <TitleBar />
@@ -292,7 +292,7 @@ function App() {
   return (
     <>
       <TitleBar />
-      <div className="fixed inset-0" style={{ paddingTop: TITLE_BAR_OFFSET }}>
+      <div className="screen-fill" style={{ paddingTop: TITLE_BAR_OFFSET }}>
         <Suspense fallback={<LoadingScreen booting={false} />}>
           {phase === "login" && <LoginPage onLogin={handleLogin} />}
           {phase === "factor-setup" && (

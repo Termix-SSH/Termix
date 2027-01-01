@@ -15,7 +15,7 @@ import { LoginFrame } from "./LoginFrame";
 /** A blank page with a late spinner while the page finds its footing. */
 export function LoginChecking() {
   return (
-    <Pane className="fixed inset-0 flex">
+    <Pane className="screen-fill flex">
       <LoadingState className="flex-1" />
     </Pane>
   );
@@ -71,7 +71,7 @@ export function HandedOffPanel() {
   return (
     <Pane
       as="main"
-      className="fixed inset-0 flex items-center justify-center gap-2 text-normal text-fg-dim"
+      className="screen-fill flex items-center justify-center gap-2 text-normal text-fg-dim"
     >
       <CheckCircleIcon className="size-icon text-ok" />
       <p role="status">{t("auth.redirectingToApp")}</p>

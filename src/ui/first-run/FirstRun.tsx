@@ -118,7 +118,7 @@ export function FirstRun() {
       aria-modal="true"
       aria-label={t("firstRun.label")}
       data-slot="first-run"
-      className="fixed inset-0 z-40 flex"
+      className="screen-fill z-40 flex"
     >
       {screen === "done" || screen === "linked" ? (
         <ShortFormLayout

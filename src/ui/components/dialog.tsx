@@ -83,7 +83,7 @@ function DialogContent({
   return (
     <DialogPortal>
       <DialogOverlay />
-      <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div className="pointer-events-none safe-pad fixed inset-0 z-50 flex items-center justify-center">
         <DialogPrimitive.Content
           ref={content}
           data-slot="dialog-content"

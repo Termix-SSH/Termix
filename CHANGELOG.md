@@ -581,6 +581,7 @@
 - Copying a file to your computer ends with an error when the disk is full or you cancel, instead of waiting forever
 - Uploading a file from this computer works in Files when the desktop app is linked to a server
 - Comparing two files in the file manager follows the light theme
+- The web app added to an iPhone's Home Screen no longer draws under the status bar and the home bar
 - Unlinking a desktop and removing its data can no longer remove that data on the server when a sync runs at the same moment
 - A sync that stops halfway through an answer ends after a minute and tries again, and a slow connection gets the time it needs
 - Termix sites keep saved logins, show more than 5,000 hosts and no longer add hosts twice

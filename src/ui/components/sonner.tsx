@@ -1,4 +1,5 @@
 import { useTheme } from "@/look/use-theme";
+import { Spinner } from "@/components/spinner";
 import { Toaster as Sonner } from "sonner";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
@@ -8,7 +9,9 @@ type ToasterProps = React.ComponentProps<typeof Sonner>;
 
 // Clear of the status bar by one spacing step.
 const OFFSET = {
-  bottom: "calc(var(--tmx-status-bar) + var(--tmx-space-4))",
+  top: "calc(var(--tmx-space-4) + env(safe-area-inset-top))",
+  bottom:
+    "calc(var(--tmx-status-bar) + var(--tmx-space-4) + env(safe-area-inset-bottom))",
   right: "var(--tmx-space-4)",
   left: "var(--tmx-space-4)",
 };
@@ -40,6 +43,8 @@ const Toaster = ({ position, ...props }: ToasterProps) => {
       position={corner}
       className="toaster group"
       expand
+      // The library's own loader is drawn in its own grey.
+      icons={{ loading: <Spinner decorative /> }}
       // Long enough to read twice. Hovering or focusing one holds them all.
       duration={8000}
       // Not Alt+T, which a shell uses.

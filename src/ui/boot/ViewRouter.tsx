@@ -123,7 +123,7 @@ function FullscreenAppGate({ renderApp }: { renderApp: () => ReactNode }) {
 
   if (!ready) {
     return (
-      <Pane className="fixed inset-0 flex items-center justify-center">
+      <Pane className="screen-fill flex items-center justify-center">
         <main className="flex flex-col items-center gap-3">
           <Spinner decorative />
           <p className="text-normal text-fg-dim">{t("common.loading")}</p>
