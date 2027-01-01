@@ -1089,7 +1089,8 @@ export async function deactivate() {
       await supervisor.register(
         spec("flooder", entry, { onFailed: (m) => (failed = m) }),
       );
-      await until(() => failed !== "", 20_000);
+      // Five process starts, over 20 s in all on a busy machine.
+      await until(() => failed !== "", 50_000);
       expect(failed).toContain("stopped 5 times");
     } finally {
       await supervisor.shutdown();
