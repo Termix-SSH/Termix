@@ -80,7 +80,7 @@ export type TabsAction =
   | { type: "group"; id: string; group: string | null }
   | { type: "move"; order: string[] }
   | { type: "syncHosts"; hosts: Host[] }
-  | { type: "restore"; tabs: Tab[] }
+  | { type: "restore"; tabs: Tab[]; front?: string }
   | { type: "restoreSplits"; saved: unknown[] }
   | {
       type: "arrange";
@@ -336,14 +336,18 @@ function syncHosts(model: TabsModel, hosts: Host[]): TabsModel {
   return changed ? { ...model, tabs } : model;
 }
 
-function restore(model: TabsModel, restored: Tab[]): TabsModel {
+function restore(
+  model: TabsModel,
+  restored: Tab[],
+  front: string = restored[0]?.id,
+): TabsModel {
   if (restored.length === 0) return model;
   const open = new Set(model.tabs.map((tab) => tab.id));
   const added = restored.filter((tab) => !open.has(tab.id));
   return {
     ...model,
     tabs: added.length ? [...model.tabs, ...added] : model.tabs,
-    activeId: restored[0].id,
+    activeId: front,
   };
 }
 
@@ -402,7 +406,7 @@ function apply(model: TabsModel, action: TabsAction): TabsModel {
     case "syncHosts":
       return syncHosts(model, action.hosts);
     case "restore":
-      return restore(model, action.tabs);
+      return restore(model, action.tabs, action.front);
     case "restoreSplits":
       return {
         ...model,

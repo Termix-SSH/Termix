@@ -340,6 +340,21 @@ describe("restore", () => {
     expect(model.activeId).toBe("a");
   });
 
+  it("shows the tab that was in front, also one inside a split", () => {
+    const model = tabsReducer(start(), {
+      type: "restore",
+      tabs: [saved("a"), saved("b")],
+      front: "b",
+    });
+    expect(model.activeId).toBe("b");
+
+    const stored = serializeSplitTabs(
+      run(start(), open("b"), { type: "splitAdd", split: split("b") }).tabs,
+    );
+    const shown = tabsReducer(model, { type: "restoreSplits", saved: stored });
+    expect(shown.activeId).toBe("split-s1");
+  });
+
   it("keeps a tab opened before the restore came back", () => {
     const model = run(start(), open("early"), {
       type: "restore",

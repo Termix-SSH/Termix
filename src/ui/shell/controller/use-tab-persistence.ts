@@ -17,9 +17,15 @@ import {
 } from "@/registry/tab-registry";
 import { serializeSplitTabs } from "@/shell/split/split-tabs";
 import { customName, sessionRef } from "./tab-open-actions";
-import type { TabsStore } from "./tabs-state";
+import { workingTabId, type TabsStore } from "./tabs-state";
 
 const SPLITS_KEY = "termix_splitTabs";
+/** The tab that was in front in this browser, as its instance id. */
+const FRONT_KEY = "termix_frontTab";
+
+/** Where a saved tab sits: its number and group. */
+const placeOf = (order: number, group: string | null | undefined) =>
+  `${order} ${group ?? ""}`;
 
 function savedSplits(): unknown[] {
   try {
@@ -98,6 +104,8 @@ export function useTabPersistence({
   >([]);
   const restoreAttemptedRef = useRef(false);
   const restoredRef = useRef(false);
+  // What was last saved per tab, so a change sends only the tabs it moved.
+  const savedPlaces = useRef(new Map<string, string>());
 
   // On load: always read saved tabs from the DB so background sessions are
   // kept across refreshes. With reopenTabsOnLogin they also come back as tabs.
@@ -127,7 +135,16 @@ export function useTabPersistence({
           if (openedBefore) return;
           const restored = tabsFromRecords(savedTabs, hosts, sessions);
           if (restored.length === 0) return;
-          store.dispatch({ type: "restore", tabs: restored });
+          for (const { id, tabOrder, tabGroup } of savedTabs)
+            savedPlaces.current.set(id, placeOf(tabOrder, tabGroup));
+          const front = localStorage.getItem(FRONT_KEY);
+          store.dispatch({
+            type: "restore",
+            tabs: restored,
+            front: [...store.get().tabs, ...restored].find(
+              (tab) => tab.instanceId === front,
+            )?.id,
+          });
           restoredRef.current = true;
           return;
         }
@@ -166,10 +183,20 @@ export function useTabPersistence({
     if (tabsReady) notifyShellReady();
   }, [tabsReady]);
 
+  useEffect(() => {
+    if (!tabsReady) return;
+    const saveFront = () => {
+      const model = store.get();
+      const id = workingTabId(model) ?? model.activeId;
+      const front = model.tabs.find((tab) => tab.id === id)?.instanceId;
+      if (front) localStorage.setItem(FRONT_KEY, front);
+    };
+    saveFront();
+    return store.subscribe(saveFront);
+  }, [store, tabsReady]);
+
   // Debounced: when the tab order or a group changes, save both.
   const orderKeyRef = useRef("");
-  // What was last saved per tab, so a change sends only the tabs it moved.
-  const savedPlaces = useRef(new Map<string, string>());
   useEffect(() => {
     if (!tabsReady) return;
     const persistable = tabs.filter((tab) => isPersistentTabType(tab.type));
@@ -183,7 +210,7 @@ export function useTabPersistence({
       const open = new Set(persistable.map((tab) => tab.instanceId));
       for (const id of saved.keys()) if (!open.has(id)) saved.delete(id);
       persistable.forEach((tab, i) => {
-        const place = `${i} ${tab.group ?? ""}`;
+        const place = placeOf(i, tab.group);
         if (saved.get(tab.instanceId) === place) return;
         saved.set(tab.instanceId, place);
         patchOpenTab(tab.instanceId, {

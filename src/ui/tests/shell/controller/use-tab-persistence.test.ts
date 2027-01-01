@@ -3,7 +3,7 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 import type { Tab } from "@/types/ui-types";
 
 const api = vi.hoisted(() => ({
-  getOpenTabs: vi.fn(async () => []),
+  getOpenTabs: vi.fn<() => Promise<unknown[]>>(async () => []),
   getActiveSessions: vi.fn(async () => []),
   patchOpenTab: vi.fn<(id: string, patch: unknown) => Promise<void>>(
     async () => {},
@@ -24,6 +24,7 @@ registerTabType({
   id: "notes",
   component: () => null,
   persistent: true,
+  hostless: true,
 });
 
 afterEach(() => {
@@ -102,5 +103,47 @@ describe("useTabPersistence", () => {
       "c",
       "b",
     ]);
+  });
+
+  it("comes back on the tab that was in front and saves nothing that did not move", async () => {
+    const saved = (id: string, tabOrder: number) => ({
+      id,
+      tabType: "notes",
+      hostId: null,
+      label: id,
+      tabOrder,
+      backendSessionId: null,
+      tabGroup: null,
+      createdAt: "2027-01-01T00:00:00Z",
+    });
+    localStorage.setItem("termix_frontTab", "b");
+    api.getOpenTabs.mockResolvedValueOnce([saved("a", 0), saved("b", 1)]);
+    const store = createTabsStore(initialTabs(dashboardTab("Home")));
+    const hosts: never[] = [];
+    vi.useFakeTimers();
+    const { rerender } = renderHook(
+      ({ tabs }: { tabs: Tab[] }) =>
+        useTabPersistence({
+          store,
+          tabs,
+          splitsRestored: false,
+          hosts,
+          hostsLoaded: true,
+          userPrefs: { reopenTabsOnLogin: true } as never,
+          userPrefsLoaded: true,
+          pluginsSettled: true,
+          layoutDeps: [],
+        }),
+      { initialProps: { tabs: store.get().tabs } },
+    );
+    await act(async () => {});
+    expect(store.get().activeId).toBe("b");
+
+    rerender({ tabs: store.get().tabs });
+    act(() => void vi.advanceTimersByTime(600));
+    expect(api.patchOpenTab).not.toHaveBeenCalled();
+
+    act(() => store.dispatch({ type: "activate", id: "a" }));
+    expect(localStorage.getItem("termix_frontTab")).toBe("a");
   });
 });
