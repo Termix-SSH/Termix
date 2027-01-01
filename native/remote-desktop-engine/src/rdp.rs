@@ -29,6 +29,7 @@ use ironrdp::pdu::rdp::refresh_rectangle::RefreshRectanglePdu;
 use ironrdp::pdu::rdp::suppress_output::SuppressOutputPdu;
 use ironrdp::pdu::x224::X224;
 use ironrdp::pdu::PduHint;
+use ironrdp::rdpdr::{Rdpdr, RdpdrBackend};
 use ironrdp::session::image::DecodedImage;
 use ironrdp::session::{ActiveStage, ActiveStageBuilder, ActiveStageOutput};
 use ironrdp::connector::connection_activation::{ConnectionActivationSequence, ConnectionActivationState};
@@ -63,6 +64,26 @@ pub(crate) fn network_request(f: &Function, protocol: u8, url: &str, data: &[u8]
         .call3(&JsValue::NULL, &protocol.into(), &url.into(), &Uint8Array::from(data))
         .map_err(|e| e.as_string().unwrap_or_else(|| "network request failed".to_owned()))?;
     Ok(Uint8Array::new(&out).to_vec())
+}
+
+/// The drive and the printer. Windows also stays silent without this channel,
+/// so sound brings it along with no devices on it.
+fn device_channel(config: &Config, backend: Box<dyn RdpdrBackend>) -> Option<DeviceChannel> {
+    if !config.audio && config.drive_name.is_none() && config.printer_name.is_none() {
+        return None;
+    }
+    let mut devices = Rdpdr::new(backend, config.client_name.clone());
+    if let Some(name) = config.drive_name.clone() {
+        devices = devices.with_drives(Some(vec![(1, name)]));
+    }
+    if let Some(name) = config.printer_name.clone() {
+        let driver = config
+            .printer_driver
+            .clone()
+            .unwrap_or_else(|| "Microsoft Print To PDF".to_owned());
+        devices = devices.with_printer_driver(2, name, driver);
+    }
+    Some(DeviceChannel(devices))
 }
 
 // IronRDP's ActiveStage composites this channel into the session framebuffer.
@@ -726,27 +747,13 @@ impl RdpClient {
         // Windows only talks RDPDR when RDPSND is offered too, so sound is
         // always attached; with audio off it just offers no formats. Without it
         // xrdp 0.10 also crashes when the session before had sound.
-        let drive = c.drive_name.clone();
-        let printer = c.printer_name.clone();
         connector.attach_static_channel(ironrdp::rdpsnd::client::Rdpsnd::new(Box::new(SoundBackend::new(
             c.audio,
             Arc::clone(&self.sound_events),
         ))));
-        if drive.is_some() || printer.is_some() {
-            let backend = DriveBackend::new(DriveHost::new(self.host.clone()));
-            let mut rdpdr = ironrdp::rdpdr::Rdpdr::new(Box::new(backend), self.config.client_name.clone());
-            if let Some(name) = drive {
-                rdpdr = rdpdr.with_drives(Some(vec![(1, name)]));
-            }
-            if let Some(name) = printer {
-                let driver = self
-                    .config
-                    .printer_driver
-                    .clone()
-                    .unwrap_or_else(|| "Microsoft Print To PDF".to_owned());
-                rdpdr = rdpdr.with_printer_driver(2, name, driver);
-            }
-            connector.attach_static_channel(DeviceChannel(rdpdr));
+        let backend = DriveBackend::new(DriveHost::new(self.host.clone()));
+        if let Some(devices) = device_channel(c, Box::new(backend)) {
+            connector.attach_static_channel(devices);
         }
         connector.attach_static_channel(dynamic_channels(
             self.config.display_control,

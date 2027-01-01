@@ -632,6 +632,7 @@
 - Saving remote files to the desktop keeps empty files and accepts any file extension
 - Width and height of a VNC host set the screen size on servers that can change it
 - RDP hosts set to 8-bit color connect, in 16-bit
+- RDP plays the sound of a Windows computer without the shared drive or the printer turned on
 - The shared drive of an RDP session has its full name on Windows, not only the first letter
 - RDP says when the password has expired
 - Signing out of Windows over RDP no longer signs you back in

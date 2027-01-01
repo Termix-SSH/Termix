@@ -1,4 +1,5 @@
 use super::*;
+use ironrdp::rdpdr::NoopRdpdrBackend;
 use ironrdp_core::{decode, encode_vec};
 use ironrdp_dvc::DvcProcessor;
 use ironrdp_egfx::pdu::*;
@@ -177,6 +178,7 @@ fn planar_graphics_reaches_session_framebuffer_and_acknowledges_frame() {
                 1002,
             ),
             reactivation: None,
+            copies: clipboard::CopyLimit::new(None),
         }));
         client.feed(&server_frame(&create));
         client.take_events();
@@ -239,6 +241,15 @@ fn microphone_channel_is_only_there_when_asked_for() {
     };
     assert_eq!(answer(Some(&Microphone::default())), [0x10, 5, 0, 0, 0, 0]);
     assert_ne!(answer(None)[2..], [0, 0, 0, 0]);
+}
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+#[cfg_attr(not(target_arch = "wasm32"), test)]
+fn sound_brings_the_device_channel_windows_needs_for_it() {
+    let offered = |config: Config| device_channel(&config, Box::new(NoopRdpdrBackend)).is_some();
+    assert!(!offered(Config::default()));
+    assert!(offered(Config { audio: true, ..Config::default() }));
+    assert!(offered(Config { drive_name: Some("Shared".into()), ..Config::default() }));
 }
 
 // A Client Info PDU for user "ann" whose user data needs a two byte length.
