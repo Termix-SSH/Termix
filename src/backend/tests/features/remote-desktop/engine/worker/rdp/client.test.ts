@@ -7,10 +7,8 @@ import {
   ANSWER_MS,
   CLIPBOARD_KEY_HOLD_MS,
   LEGACY_TLS,
-  RSA_KEY_EXCHANGE,
   RdpClient,
   retryWithLegacyTls,
-  retryWithRsaKeyExchange,
   nextSize,
   rdpConfig,
   redirectTarget,
@@ -23,6 +21,8 @@ import {
   H264_SETTING,
   MICROPHONE_SETTING,
 } from "../../../../../../features/remote-desktop/engine/worker/remote.js";
+import { HOST_CAN_ASK } from "../../../../../../features/remote-desktop/engine/worker/rdp/host-certificate.js";
+import { TLS_NODE_SETTING } from "../../../../../../features/remote-desktop/engine/worker/node-tls.js";
 import { Settings } from "../../../../../../features/remote-desktop/engine/worker/settings.js";
 
 describe("subjectPublicKey", () => {
@@ -500,51 +500,118 @@ describe("certificates without the Digital Signature use", () => {
   const dir = new URL("./fixtures/", import.meta.url);
   const key = fs.readFileSync(new URL("no-signature-key.pem", dir));
   const cert = fs.readFileSync(new URL("no-signature-cert.pem", dir));
+  const connect = tls.connect;
+  let server: net.Server | null = null;
+  let client: RdpClient | null = null;
 
-  it("retries once, and not when the check is strict", () => {
-    const error = new Error(
-      "error:1000012e:SSL routines:KEY_USAGE_BIT_INCORRECT",
-    );
-    expect(retryWithRsaKeyExchange(error, false, false)).toBe(true);
-    expect(retryWithRsaKeyExchange(error, false, true)).toBe(false);
-    expect(retryWithRsaKeyExchange(error, true, false)).toBe(false);
-    expect(retryWithRsaKeyExchange(new Error("other"), false, false)).toBe(
-      false,
-    );
+  afterEach(() => {
+    vi.restoreAllMocks();
+    client?.stop();
+    client = null;
+    server?.close();
+    server = null;
   });
 
-  it("connects with plain RSA key exchange, which only needs Key Encipherment", async () => {
-    const server = tls.createServer({ key, cert, minVersion: "TLSv1" }, (s) =>
-      s.end(),
-    );
-    await new Promise<void>((resolve) =>
-      server.listen(0, "127.0.0.1", resolve),
-    );
-    try {
-      const cipher = await new Promise<tls.CipherNameAndProtocol>(
-        (resolve, reject) => {
-          const socket = tls.connect(
-            {
-              host: "127.0.0.1",
-              port: (server.address() as net.AddressInfo).port,
-              rejectUnauthorized: false,
-              minVersion: "TLSv1",
-              ...RSA_KEY_EXCHANGE,
-            },
-            () => {
-              resolve(socket.getCipher());
-              socket.destroy();
-            },
-          );
-          socket.on("error", reject);
-        },
+  /** A Windows host, met by an app whose TLS refuses its certificate. */
+  async function session(settings: Record<string, string>) {
+    vi.spyOn(tls, "connect").mockImplementation(((options: object) => {
+      const socket = connect({ ...options, rejectUnauthorized: false });
+      socket.removeAllListeners("secureConnect");
+      socket.destroy(
+        new Error("error:1000012e:SSL routines:KEY_USAGE_BIT_INCORRECT"),
       );
-      expect(cipher.version).toBe("TLSv1.2");
-      // No ECDHE or DHE: the key exchange is plain RSA.
-      expect(cipher.standardName).toMatch(/^TLS_RSA_WITH_/);
-    } finally {
-      await new Promise<void>((resolve) => server.close(() => resolve()));
-    }
+      return socket;
+    }) as never);
+    server = net.createServer((raw) => {
+      raw.on("error", () => {});
+      const inside = new tls.TLSSocket(raw, {
+        isServer: true,
+        key,
+        cert,
+        // What a current Windows Server takes: no plain RSA key exchange.
+        ciphers: "ECDHE-RSA-AES256-GCM-SHA384",
+        maxVersion: "TLSv1.2",
+      });
+      inside.on("error", () => {});
+      // Some speak first, before the app has looked at the certificate.
+      inside.write("hello");
+    });
+    await new Promise<void>((done) => server!.listen(0, "127.0.0.1", done));
+    const { port } = server.address() as net.AddressInfo;
+    const order: string[] = [];
+    const ask = vi.fn();
+    const result = await new Promise<string>((done) => {
+      class Engine {
+        events: unknown[] = [];
+        start() {
+          this.events.push({ k: "tls" });
+        }
+        tls_done(publicKey: Uint8Array) {
+          const own = new crypto.X509Certificate(cert).publicKey;
+          const spki = own.export({ type: "spki", format: "der" });
+          const same = subjectPublicKey(spki).equals(Buffer.from(publicKey));
+          order.push(same ? "key" : "wrong key");
+        }
+        feed(data: Uint8Array) {
+          order.push(Buffer.from(data).toString());
+          done("open");
+        }
+        shutdown() {}
+        free() {}
+        tick() {}
+        take_events() {
+          return this.events.splice(0);
+        }
+      }
+      const host = {
+        settings: new Settings({
+          hostname: "127.0.0.1",
+          port: String(port),
+          ...settings,
+        }),
+        wasm: { RdpClient: Engine },
+        drive: null,
+        log: () => {},
+        microphone: () => {},
+        ask,
+        fail: (message: string) => done(message),
+        closed: () => done("closed"),
+      };
+      client = new RdpClient(host as never);
+      client.start();
+    });
+    return { result, order, ask };
+  }
+
+  it("lets the shipped Node do the TLS", async () => {
+    const { result, order } = await session({
+      "ignore-cert": "true",
+      [TLS_NODE_SETTING]: process.execPath,
+    });
+    expect(result).toBe("open");
+    expect(order).toEqual(["key", "hello"]);
+  }, 20_000);
+
+  it("still asks about a certificate nobody vouches for", async () => {
+    const { result, order, ask } = await session({
+      [HOST_CAN_ASK]: "true",
+      [TLS_NODE_SETTING]: process.execPath,
+    });
+    expect(result).toMatch(/nobody vouches for it/);
+    expect(order).toEqual([]);
+    expect(ask).toHaveBeenCalledWith(
+      expect.objectContaining({
+        ofHost: true,
+        fingerprint: new crypto.X509Certificate(cert).fingerprint256
+          .replaceAll(":", "")
+          .toLowerCase(),
+      }),
+    );
+  }, 20_000);
+
+  it("refuses it when the check is strict", async () => {
+    const { result } = await session({ [TLS_NODE_SETTING]: process.execPath });
+    expect(result).toMatch(/not made for signing/);
   });
 });
 

@@ -16,7 +16,7 @@ import { ByteReader } from "./reader.js";
 import { vncAuthResponse } from "./des.js";
 import { HOST_NAME } from "../rdp/host-certificate.js";
 import { trustsServer } from "./certificate.js";
-import { startAnonymousTls, TLS_NODE_SETTING } from "./anonymous-tls.js";
+import { startAnonymousTls, TLS_NODE_SETTING } from "../node-tls.js";
 import { ardResponse, msLogonResponse, plainCredentials } from "./auth.js";
 import {
   DEFAULT_ENCODINGS,

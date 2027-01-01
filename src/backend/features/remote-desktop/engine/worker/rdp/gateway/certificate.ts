@@ -26,6 +26,12 @@ interface ConsentQuestion {
   digest: string;
 }
 
+/** Whether the handshake vouched for the certificate, and why not. */
+export interface CertificateVerdict {
+  authorized: boolean;
+  authorizationError?: unknown;
+}
+
 export type GatewayQuestion = CertificateQuestion | ConsentQuestion;
 
 /** The gateway or host waits for a yes from the person. */
@@ -90,7 +96,7 @@ const short = (value: string | undefined) => (value ?? "").slice(0, 300);
  * name, or when it is the one the person confirmed.
  */
 export function certificateQuestion(
-  socket: tls.TLSSocket,
+  socket: CertificateVerdict,
   certificate: crypto.X509Certificate,
   gateway: string,
   trusted: string,

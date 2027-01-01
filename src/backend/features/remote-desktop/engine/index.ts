@@ -13,10 +13,7 @@ import {
   isElectronIpcAvailable,
   requestFromElectronMain,
 } from "../../../utils/electron-ipc-bridge.js";
-import {
-  hasAnonymousTls,
-  TLS_NODE_SETTING,
-} from "./worker/vnc/anonymous-tls.js";
+import { hasAnonymousTls, TLS_NODE_SETTING } from "./worker/node-tls.js";
 import { REQUIRED_MESSAGE } from "../../session-recording/policy.js";
 import {
   EngineSession,
@@ -91,7 +88,7 @@ export function spawnWorker(
   }) as unknown as EngineWorker;
 }
 
-/** The app's own OpenSSL Node, when this process has no anonymous TLS. */
+/** The app's own OpenSSL Node, when this process runs on BoringSSL. */
 async function tlsNode(): Promise<string> {
   if (hasAnonymousTls() || !isElectronIpcAvailable()) return "";
   return requestFromElectronMain<string | null>("bundled-node", {}).then(
@@ -215,7 +212,8 @@ export class BuiltinEngine {
     if (protocol === "rdp" && settings["enable-drive"] === "true" && userId) {
       config.drivePath = rdpDrivePath(userId);
     }
-    if (protocol === "vnc") settings[TLS_NODE_SETTING] = await tlsNode();
+    // Always set here, so nobody else can name the program.
+    settings[TLS_NODE_SETTING] = await tlsNode();
     // Every token names who made it, and they own the recording.
     const recorder =
       userId &&

@@ -1,9 +1,9 @@
 import type crypto from "node:crypto";
-import type tls from "node:tls";
 import { parseObject } from "../../../../../utils/values.js";
 import type { Settings } from "../settings.js";
 import {
   certificateQuestion,
+  type CertificateVerdict,
   type GatewayQuestion,
 } from "./gateway/certificate.js";
 
@@ -25,7 +25,7 @@ export interface HostCheck {
   strict: boolean;
   /** Null when the certificate is fine or never checked. */
   question(
-    socket: tls.TLSSocket,
+    socket: CertificateVerdict,
     certificate: crypto.X509Certificate,
   ): GatewayQuestion | null;
 }

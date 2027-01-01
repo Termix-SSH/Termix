@@ -12,7 +12,7 @@ import {
 import type { EngineWorker } from "../../../../features/remote-desktop/engine/session.js";
 import type { ToWorker } from "../../../../features/remote-desktop/engine/messages.js";
 import { DISPLAY_MAX_PAYLOAD } from "../../../../features/remote-desktop/engine/protocol.js";
-import { TLS_NODE_SETTING } from "../../../../features/remote-desktop/engine/worker/vnc/anonymous-tls.js";
+import { TLS_NODE_SETTING } from "../../../../features/remote-desktop/engine/worker/node-tls.js";
 import { RemoteSessions } from "../../../../features/remote-desktop/sessions.js";
 import type { GuacamoleToken } from "../../../../features/remote-desktop/token-service.js";
 import { recording } from "../../../fixtures/recording.js";
@@ -180,24 +180,27 @@ describe("BuiltinEngine", () => {
     expect(stranger.readyState).toBe(3);
   });
 
-  it("never lets a client pick the program that does the VNC encryption", async () => {
-    const { instance, workers } = engine();
-    open.push(instance);
-    await instance.open(
-      {
-        connection: {
-          type: "vnc",
-          settings: { [TLS_NODE_SETTING]: "/bin/sh" },
+  it.each(["vnc", "rdp"] as const)(
+    "never lets a client pick the program that does the %s encryption",
+    async (type) => {
+      const { instance, workers } = engine();
+      open.push(instance);
+      await instance.open(
+        {
+          connection: {
+            type,
+            settings: { [TLS_NODE_SETTING]: "/bin/sh" },
+          },
+          termixMeta: meta,
         },
-        termixMeta: meta,
-      },
-      new URLSearchParams({ [TLS_NODE_SETTING]: "/bin/sh" }),
-      new FakeSocket(),
-    );
-    const start = JSON.stringify(workers[0].posted);
-    expect(start).toContain(`"${TLS_NODE_SETTING}":""`);
-    expect(start).not.toContain("/bin/sh");
-  });
+        new URLSearchParams({ [TLS_NODE_SETTING]: "/bin/sh" }),
+        new FakeSocket(),
+      );
+      const start = JSON.stringify(workers[0].posted);
+      expect(start).toContain(`"${TLS_NODE_SETTING}":""`);
+      expect(start).not.toContain("/bin/sh");
+    },
+  );
 
   describe("a session that never starts", () => {
     const token: GuacamoleToken = {

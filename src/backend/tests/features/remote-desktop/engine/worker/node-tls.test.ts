@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   hasAnonymousTls,
   startAnonymousTls,
-} from "../../../../../../features/remote-desktop/engine/worker/vnc/anonymous-tls.js";
+} from "../../../../../features/remote-desktop/engine/worker/node-tls.js";
 
 let server: net.Server | null = null;
 afterEach(() => {

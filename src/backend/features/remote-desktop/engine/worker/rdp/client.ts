@@ -29,6 +29,11 @@ import {
   GatewayQuestionError,
   type GatewayQuestion,
 } from "./gateway/certificate.js";
+import {
+  startCertificateTls,
+  TLS_NODE_SETTING,
+  type PeerCertificate,
+} from "../node-tls.js";
 import { GatewayError } from "./gateway/packets.js";
 import { HOST_CAN_ASK, hostCheck } from "./host-certificate.js";
 import { RdpClipboard, type ClipboardRequest } from "./clipboard.js";
@@ -189,17 +194,6 @@ interface RedirectTarget {
 
 const MAX_REDIRECTS = 3;
 /**
- * Windows often makes RDP certificates with only Key Encipherment. BoringSSL,
- * which the desktop app's Node uses, refuses those for ECDHE key exchange, but
- * plain RSA key exchange only needs Key Encipherment (Plugin-Remote-Desktop#32).
- */
-export const RSA_KEY_EXCHANGE = {
-  maxVersion: "TLSv1.2",
-  ciphers:
-    "AES256-GCM-SHA384:AES128-GCM-SHA256:AES256-SHA256:AES128-SHA256:AES256-SHA:AES128-SHA",
-} as const;
-
-/**
  * Node's OpenSSL refuses TLS 1.0 and 1.1. Older Windows Servers only speak those, so they
  * reset the connection (Plugin-Remote-Desktop#76).
  */
@@ -223,20 +217,6 @@ export function retryWithLegacyTls(
     /ECONNRESET|unsupported protocol|no protocols available|wrong version number|handshake failure|tlsv1 alert protocol version/i.test(
       error.message,
     )
-  );
-}
-
-/**
- * Once, and not in a strict check. Certificates Windows makes itself lack
- * that use, and the key exchange still proves the server has the key.
- */
-export function retryWithRsaKeyExchange(
-  error: Error,
-  strict: boolean,
-  alreadyTried: boolean,
-): boolean {
-  return (
-    !strict && !alreadyTried && /KEY_USAGE_BIT_INCORRECT/.test(error.message)
   );
 }
 
@@ -422,7 +402,7 @@ export class RdpClient implements RemoteClient, PixelSource {
   private redirect: RedirectTarget | null = null;
   private hops = 0;
   /** Set after a certificate without the Digital Signature use was refused. */
-  private rsaKeyExchange = false;
+  private nodeTls = false;
   /** Set after an old server broke off the handshake. */
   private legacyTls = false;
   private size = { width: 0, height: 0, dpi: 96 };
@@ -642,34 +622,23 @@ export class RdpClient implements RemoteClient, PixelSource {
   private upgradeTls(): void {
     const raw = this.raw;
     if (!raw) return;
-    const s = this.host.settings;
-    const check = hostCheck(s, this.redirect?.host);
+    const check = hostCheck(this.host.settings, this.redirect?.host);
     const { name: hostname, strict } = check;
     raw.off("data", this.onPlainData);
-    const secure = tls.connect({
-      socket: raw,
+    const options = {
       rejectUnauthorized: strict,
-      ...(net.isIP(hostname)
-        ? { host: hostname }
-        : { servername: hostname, host: hostname }),
+      host: hostname,
+      ...(net.isIP(hostname) ? {} : { servername: hostname }),
       // RDP servers often only offer old TLS versions.
       minVersion: "TLSv1",
-      ...(this.legacyTls ? LEGACY_TLS : {}),
-      ...(this.rsaKeyExchange ? RSA_KEY_EXCHANGE : {}),
-      ...(this.legacyTls && this.rsaKeyExchange
-        ? { ciphers: `${RSA_KEY_EXCHANGE.ciphers}:@SECLEVEL=0` }
-        : {}),
-    });
-    this.socket = secure;
-    secure.on("data", (chunk: Buffer) => this.feed(chunk));
-    secure.on("error", (error: Error) => {
-      if (!this.stopped && raw === this.raw) this.tlsError(error, strict);
-    });
-    secure.once("secureConnect", () => {
+      ...(this.legacyTls || this.nodeTls ? LEGACY_TLS : {}),
+    } as const;
+    const secured = (peer: PeerCertificate) => {
+      if (raw !== this.raw) return;
       let key: Buffer;
       try {
-        const cert = secure.getPeerX509Certificate() as crypto.X509Certificate;
-        const question = check.question(secure, cert);
+        const cert = new crypto.X509Certificate(peer.raw);
+        const question = check.question(peer, cert);
         if (question) {
           this.refuseCertificate(question);
           return;
@@ -683,9 +652,36 @@ export class RdpClient implements RemoteClient, PixelSource {
         );
         return;
       }
+      secure.on("data", (chunk: Buffer) => this.feed(chunk));
       this.rdp?.tls_done(key);
       this.pump();
+    };
+    const secure = this.nodeTls
+      ? startCertificateTls(raw, this.tlsNode(), options, secured)
+      : this.tlsHere(raw, options, secured);
+    this.socket = secure;
+    secure.on("error", (error: Error) => {
+      if (!this.stopped && raw === this.raw) this.tlsError(error, strict);
     });
+  }
+
+  private tlsHere(
+    raw: Duplex,
+    options: tls.ConnectionOptions,
+    secured: (peer: PeerCertificate) => void,
+  ): tls.TLSSocket {
+    const secure = tls.connect({ socket: raw, ...options });
+    return secure.once("secureConnect", () =>
+      secured({
+        raw: secure.getPeerX509Certificate()?.raw ?? Buffer.alloc(0),
+        authorized: secure.authorized,
+        authorizationError: String(secure.authorizationError ?? ""),
+      }),
+    );
+  }
+
+  private tlsNode(): string {
+    return this.host.settings.get(TLS_NODE_SETTING);
   }
 
   private tlsError(error: Error, strict: boolean): void {
@@ -693,12 +689,15 @@ export class RdpClient implements RemoteClient, PixelSource {
       this.host.log("warn", "RDP socket error", { error: error.message });
       return;
     }
-    if (retryWithRsaKeyExchange(error, strict, this.rsaKeyExchange)) {
-      this.rsaKeyExchange = true;
-      this.host.log(
-        "warn",
-        "RDP certificate lacks the Digital Signature use, retrying with RSA key exchange",
-      );
+    // Windows makes its own RDP certificates without the Digital Signature
+    // use. BoringSSL refuses those, OpenSSL doesn't.
+    if (
+      !strict &&
+      !this.nodeTls &&
+      this.tlsNode() &&
+      /KEY_USAGE_BIT_INCORRECT/.test(error.message)
+    ) {
+      this.nodeTls = true;
       this.reconnect();
       return;
     }
