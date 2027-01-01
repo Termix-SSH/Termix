@@ -10,6 +10,7 @@ import { getErrorMessage } from "../../utils/error-message.js";
 import { isPrivateRefusal } from "../../network/safe-outbound-fetch.js";
 
 const FETCH_TIMEOUT_MS = 8000;
+const FAVICON_RETRY_MS = 10 * 60 * 1000;
 const MAX_FAVICON_BYTES = 512 * 1024;
 const MAX_RESPONSE_BYTES = 5 * 1024 * 1024;
 const MAX_CACHE_TTL_SECONDS = 24 * 60 * 60;
@@ -33,6 +34,7 @@ export function registerOutboundRoutes(
     24 * 60 * 60 * 1000,
     100,
   );
+  const faviconFailures = new ExpiringMap<true>(FAVICON_RETRY_MS, 200);
   const rssCache = new ExpiringMap<FeedItem[]>(15 * 60 * 1000, 50);
   // These two are kept for as long as each request asks.
   const pingCache = new ExpiringMap<{
@@ -90,9 +92,7 @@ export function registerOutboundRoutes(
    *       400:
    *         description: Invalid URL.
    *       404:
-   *         description: The site has no icon.
-   *       500:
-   *         description: Failed to fetch favicon.
+   *         description: The site has no icon, or it could not be fetched.
    */
   router.get("/favicon", async (req: Request, res: Response) => {
     const rawUrl = req.query.url as string;
@@ -112,6 +112,13 @@ export function registerOutboundRoutes(
       return res.send(cached.data);
     }
 
+    const noIcon = (maxAgeS: number) =>
+      res
+        .setHeader("Cache-Control", `private, max-age=${maxAgeS}`)
+        .status(404)
+        .json({ error: "The site has no icon" });
+    if (faviconFailures.get(domain)) return noIcon(FAVICON_RETRY_MS / 1000);
+
     const faviconUrl = `https://www.google.com/s2/favicons?sz=64&domain_url=${encodeURIComponent(domain)}`;
 
     try {
@@ -119,8 +126,7 @@ export function registerOutboundRoutes(
         timeoutMs: FETCH_TIMEOUT_MS,
       });
       if (response.status === 404) {
-        res.setHeader("Cache-Control", "private, max-age=3600");
-        return res.status(404).json({ error: "The site has no icon" });
+        return noIcon(3600);
       }
       if (!response.ok)
         throw new Error(`Favicon fetch failed: ${response.status}`);
@@ -133,8 +139,10 @@ export function registerOutboundRoutes(
       res.setHeader("Cache-Control", "public, max-age=86400");
       res.send(data);
     } catch {
+      // Without internet every icon fails, so each is tried only now and then.
       ctx.log.warn(`Failed to fetch favicon for ${domain}`);
-      res.status(500).json({ error: "Failed to fetch favicon" });
+      faviconFailures.set(domain, true);
+      noIcon(FAVICON_RETRY_MS / 1000);
     }
   });
 

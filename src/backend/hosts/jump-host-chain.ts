@@ -164,17 +164,14 @@ function signInToHop(
     });
     client.on("error", (error) => {
       clearTimeout(timeout);
-      fileLogger.error(
-        `Jump host ${index + 1}/${total} connection failed`,
-        error,
-        {
-          operation: "jump_host_connect",
-          hostId: host.id,
-          ip: host.ip,
-          hopIndex: index,
-          totalHops: total,
-        },
-      );
+      fileLogger.warn(`Jump host ${index + 1}/${total} connection failed`, {
+        error: getErrorMessage(error),
+        operation: "jump_host_connect",
+        hostId: host.id,
+        ip: host.ip,
+        hopIndex: index,
+        totalHops: total,
+      });
       reject(explainHostKeyError(error));
     });
     client.once("close", () => {

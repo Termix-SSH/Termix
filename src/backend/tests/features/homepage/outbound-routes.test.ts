@@ -112,15 +112,28 @@ describe("outbound routes go through ctx.fetch", () => {
 });
 
 describe("favicon", () => {
-  it.each([
-    [404, 404],
-    [502, 500],
-  ])("answers a source %s with %s", async (source, expected) => {
-    server = await startServer({
-      fetch: async () => new Response("no", { status: source }),
+  it.each([404, 502])(
+    "has no icon for a source that says %s",
+    async (source) => {
+      server = await startServer({
+        fetch: async () => new Response("no", { status: source }),
+      });
+      const res = await server.request(
+        "GET",
+        "/favicon?url=https://example.com",
+      );
+      expect(res.status).toBe(404);
+    },
+  );
+
+  it("does not ask a source that failed again right away", async () => {
+    const fetch = vi.fn(async () => {
+      throw new Error("no internet");
     });
-    const res = await server.request("GET", "/favicon?url=https://example.com");
-    expect(res.status).toBe(expected);
+    server = await startServer({ fetch });
+    for (let i = 0; i < 3; i++)
+      await server.request("GET", "/favicon?url=https://example.com");
+    expect(fetch).toHaveBeenCalledOnce();
   });
 });
 

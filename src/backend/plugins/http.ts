@@ -31,6 +31,7 @@ import { AuthManager } from "../auth/auth-manager.js";
 import { clientNetwork } from "../http/address-list.js";
 import { hit } from "../http/rate-limit.js";
 import { PLUGIN_CSP, PLUGIN_FRAME_CSP } from "../http/security-headers.js";
+import { isBuiltInFeatureId } from "../features/list.js";
 import { runAsActor } from "./actor.js";
 import type { ApiKeyGrant } from "../operations/key-scopes.js";
 import { hasCapability } from "./permissions.js";
@@ -293,7 +294,8 @@ export function createPluginRouter({
   if (declaredPublic.length > 0) {
     // Audited once at registration: the set of unauthenticated routes a plugin
     // has is worth seeing even if nobody ever calls them.
-    pluginLogger.warn(
+    // What a built in feature serves is known, so only a plugin is a warning.
+    pluginLogger[isBuiltInFeatureId(pluginId) ? "debug" : "warn"](
       `Plugin ${pluginId} serves ${declaredPublic.length} route(s) without authentication: ${declaredPublic.join(", ")}`,
       { operation: "plugin_http_public" },
     );

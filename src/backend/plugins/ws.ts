@@ -30,6 +30,7 @@ import {
   extractWebSocketToken,
   isCookieOriginAllowed,
 } from "../auth/ws-auth.js";
+import { isBuiltInFeatureId } from "../features/list.js";
 import { runAsActor } from "./actor.js";
 import { sessionAccessRefusal } from "../auth/session-access.js";
 import { bindSocket } from "../auth/socket-sessions.js";
@@ -528,7 +529,7 @@ export function getPluginPublicWsRoutes(pluginId: string): string[] {
 
 /** Same record the HTTP side writes for its public routes. */
 function auditPublicSocket(pluginId: string, path: string): void {
-  pluginLogger.warn(
+  pluginLogger[isBuiltInFeatureId(pluginId) ? "debug" : "warn"](
     `Plugin ${pluginId} serves /plugin-ws/${pluginId}${path} without core authentication`,
     { operation: "plugin_ws_public" },
   );

@@ -39,13 +39,13 @@ function setup(config = { enabled: true, minSeconds: 2 }) {
       log: { error: vi.fn() },
     } as never,
   );
-  const call = async () => {
+  const call = async (query: Record<string, unknown> = {}) => {
     const res: Record<string, unknown> & { locals: Record<string, unknown> } = {
       locals: {},
       status: vi.fn(() => res),
       json: vi.fn(() => res),
     };
-    const req = { params: { id: "1" }, res };
+    const req = { params: { id: "1" }, query, res };
     let blocked = true;
     // gates[1] is the live-config gate; validateHostId is gates[0].
     await (gates[1] as never as (...a: unknown[]) => Promise<void>)(
@@ -73,6 +73,16 @@ describe("live route", () => {
       expect.objectContaining({ code: "LIVE_DISABLED" }),
     );
     expect(runOnHost).not.toHaveBeenCalled();
+  });
+
+  it("tells the web app without a failed request", async () => {
+    const { call } = setup({ enabled: false, minSeconds: 2 });
+    const res = await call({ nowait: "1" });
+    expect(res.status).not.toHaveBeenCalled();
+    expect(res.json).toHaveBeenCalledWith({
+      unsupported: true,
+      minIntervalS: 2,
+    });
   });
 
   it("enforces the full minimum, including values above the 60s cleanup", async () => {

@@ -25,6 +25,11 @@ export function registerLiveRoutes(app: Router, deps: ManagerRoutesDeps): void {
   const gate: RequestHandler = async (req, res, next) => {
     try {
       const config = await liveConfig(parseInt(String(req.params.id), 10));
+      if (!config.enabled && req.query?.nowait !== undefined) {
+        // The web app asks again now and then, so this is no error there.
+        res.json({ unsupported: true, minIntervalS: config.minSeconds });
+        return;
+      }
       if (!config.enabled) {
         res
           .status(403)
