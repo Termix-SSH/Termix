@@ -115,7 +115,16 @@ describe("admin alerts", () => {
           details: JSON.stringify({ value: false }),
         }),
       ),
-    ).toBe("alice set allow_password_login to false");
+    ).toBe('alice turned off "Allow password login"');
+    expect(
+      await describeAuditEntry(
+        entry({
+          action: "update_auth_setting",
+          resourceName: "password_min_length",
+          details: JSON.stringify({ value: "12" }),
+        }),
+      ),
+    ).toBe('alice set "Minimum password length" to 12');
     expect(
       await describeAuditEntry(
         entry({ action: "revocation_check_failed", success: false }),
@@ -176,6 +185,7 @@ describe("admin alerts", () => {
       audience: "admins",
       title: "2 security changes on this server",
       body: "alice updated the plugin a\nalice updated the plugin b",
+      context: { sourceId: entry({}).userId },
     });
   });
 });

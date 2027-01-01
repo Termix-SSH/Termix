@@ -197,6 +197,10 @@ describe("admin wait", () => {
       "admin_hold_approved",
     );
     expect(h.alerts).toHaveLength(1);
+    expect(h.alerts[0]).toMatchObject({
+      severity: "warning",
+      link: { tab: "settings" },
+    });
     // Neither the timer nor a second click applies it again.
     expect(await holds.runDueHolds(later(61))).toBe(0);
     expect(await holds.approveHold(id, "bob")).toBe("not_pending");

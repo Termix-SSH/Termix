@@ -152,6 +152,7 @@ export async function createHold(input: {
     title: "An admin change is waiting",
     body: (time) =>
       `${requesterName} asked to ${input.summary}. It applies at ${time(new Date(runsAt))} unless another admin cancels it.`,
+    severity: "critical",
     dedupeKey: `admin-hold:${id}`,
   });
   return { held: true, holdId: id, runsAt, minutes: input.minutes };
@@ -186,6 +187,7 @@ async function alertOtherAdmins(
   alert: {
     title: string;
     body: string | ((time: (at: Date) => string) => string);
+    severity: "warning" | "critical";
     dedupeKey: string;
   },
 ): Promise<void> {
@@ -196,8 +198,8 @@ async function alertOtherAdmins(
       if (!isActiveAdmin(user) || user.id === exceptUserId) continue;
       await sendCoreAlert({
         ...alert,
-        severity: "critical",
         category: "termix.admin-hold",
+        link: { tab: "settings" },
         audience: { userId: user.id },
       });
     }
@@ -271,6 +273,7 @@ export async function cancelHold(
   await alertOtherAdmins(adminId, {
     title: "A waiting admin change was cancelled",
     body: `${name} cancelled: ${hold.summary}.`,
+    severity: "warning",
     dedupeKey: `admin-hold-cancel:${id}`,
   });
   return "cancelled";
@@ -378,6 +381,7 @@ export async function approveHold(
     await alertOtherAdmins(adminId, {
       title: "A waiting admin change was approved",
       body: `${name} approved: ${hold.summary}.`,
+      severity: "warning",
       dedupeKey: `admin-hold-approve:${id}`,
     });
   }

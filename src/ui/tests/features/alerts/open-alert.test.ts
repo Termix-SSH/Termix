@@ -44,6 +44,13 @@ it("opens a page that has no host as it is", () => {
   expect(tabs.openTab).not.toHaveBeenCalled();
 });
 
+it("opens the part of Settings the alert is about", () => {
+  opener({ ...item("settings"), category: "termix.admin-hold" })?.();
+  expect(tabs.openSingletonTab).toHaveBeenCalledWith("settings", {
+    data: { section: "security" },
+  });
+});
+
 it("has nothing to open without a page or when the host is gone", () => {
   expect(opener(item(null, 13))).toBeNull();
   expect(opener(item("host-metrics", 99))).toBeNull();

@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useRef } from "react";
 import { toast } from "sonner";
-import { usePluginApi, useSettings, useTabs, useTranslation } from "@/app-api";
+import {
+  useCurrentUser,
+  usePluginApi,
+  useSettings,
+  useTabs,
+  useTranslation,
+} from "@/app-api";
 import { itemDisplay } from "@/features/alerts/announcement-item";
 import { lazyPart } from "@/lib/lazy-part";
 import { createAlertsApi } from "./api";
@@ -24,6 +30,7 @@ export function AlertToaster({
   const client = usePluginApi();
   const api = useMemo(() => createAlertsApi(client), [client]);
   const { values } = useSettings("user");
+  const me = useCurrentUser()?.userId;
   const level = useRef<PopupLevel>("warning");
   level.current = (values.popups as PopupLevel | undefined) ?? "warning";
 
@@ -60,6 +67,8 @@ export function AlertToaster({
           );
           return;
         }
+        // An admin who just made this change saw it happen.
+        if (me && item.context?.sourceId === me) return;
         if (!shouldPopUp(item, level.current)) return;
         const show =
           item.severity === "critical"
@@ -77,7 +86,7 @@ export function AlertToaster({
           },
         });
       }),
-    [api, store, t, tabs, viewId],
+    [api, me, store, t, tabs, viewId],
   );
 
   return null;

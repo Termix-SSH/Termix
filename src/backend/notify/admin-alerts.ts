@@ -14,6 +14,41 @@ const MAX_LINES = 20;
 
 const SIGN_IN_CAPABILITIES = ["auth:provide", "auth:policy"];
 
+/** The settings by the names the Settings page gives them. */
+const SETTING_NAMES: Record<string, string> = {
+  allow_registration: "Allow user registration",
+  allow_password_login: "Allow password login",
+  allow_password_reset: "Allow password reset",
+  external_auto_provision: "Auto-create external accounts",
+  external_signup_approval: "Approve new SSO accounts",
+  second_factor_after_external_login:
+    "Ask for a second factor after external logins",
+  allow_credential_storage: "Allow saving passwords and keys",
+  host_key_trust_on_first_use: "Trust new host keys without a prompt",
+  admin_host_bypass: "Admins can open every user's hosts",
+  admin_hold_minutes: "Wait before risky admin changes",
+  password_min_length: "Minimum password length",
+  password_breach_check: "Refuse breached passwords",
+  sign_in_message: "Sign-in message",
+  trash_days: "Keep deleted items for",
+};
+
+const SETTING_UNITS: Record<string, string> = {
+  admin_hold_minutes: " minutes",
+  trash_days: " days",
+};
+
+function describeSetting(entry: AuditHookEntry): string {
+  const key = target(entry);
+  const name = `"${SETTING_NAMES[key] ?? key}"`;
+  const value = String(detail(entry, "value") ?? "");
+  if (key === "sign_in_message")
+    return `${entry.username} ${value ? "changed" : "removed"} the ${name}`;
+  if (value === "true" || value === "false")
+    return `${entry.username} turned ${value === "true" ? "on" : "off"} ${name}`;
+  return `${entry.username} set ${name} to ${value}${SETTING_UNITS[key] ?? ""}`;
+}
+
 type Describe = (entry: AuditHookEntry) => string | null;
 
 function detail<T = unknown>(entry: AuditHookEntry, key: string): T | null {
@@ -97,8 +132,7 @@ const DESCRIBE: Record<string, Describe> = {
     detail(e, "enabled") === true
       ? `${e.username} turned on plugin developer mode`
       : null,
-  update_auth_setting: (e) =>
-    `${e.username} set ${target(e)} to ${detail(e, "value")}`,
+  update_auth_setting: describeSetting,
   create_api_key: (e) =>
     `${e.username} created the API key ${target(e)} for ${detail(e, "targetUsername") ?? "a user"}`,
   change_credential_on_hosts: (e) =>
@@ -152,7 +186,7 @@ export async function describeAuditEntry(
   return null;
 }
 
-let pending: string[] = [];
+let pending: { line: string; userId: string | null }[] = [];
 let flushTimer: ReturnType<typeof setTimeout> | null = null;
 let stop: (() => void) | null = null;
 
@@ -161,7 +195,9 @@ async function flush(): Promise<void> {
   const lines = pending;
   pending = [];
   if (lines.length === 0) return;
-  const shown = lines.slice(0, MAX_LINES);
+  const shown = lines.slice(0, MAX_LINES).map((entry) => entry.line);
+  const author = lines[0].userId;
+  const sameAuthor = lines.every((entry) => entry.userId === author);
   const more = lines.length - shown.length;
   await sendCoreAlert({
     title:
@@ -174,13 +210,15 @@ async function flush(): Promise<void> {
     severity: "warning",
     category: "termix.admin-change",
     audience: "admins",
+    // Who did it, so the app does not pop their own change up to them.
+    ...(author && sameAuthor ? { context: { sourceId: author } } : {}),
   });
 }
 
 async function handle(entry: AuditHookEntry): Promise<void> {
   const line = await describeAuditEntry(entry);
   if (!line) return;
-  pending.push(line);
+  pending.push({ line, userId: entry.userId ?? null });
   // Changes made together (update all) arrive as one alert.
   if (!flushTimer) {
     flushTimer = setTimeout(() => void flush(), BATCH_MS);

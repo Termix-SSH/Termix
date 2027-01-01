@@ -401,6 +401,7 @@ export function createAcmeRunner(
           : `${time} left. Settings, Security shows why it was not renewed.`,
       severity: left < 3 * DAY_MS ? "critical" : "warning",
       category: "acme-ssl.expiring",
+      link: { tab: "settings" },
       audience: "admins",
       dedupeKey: `acme-ssl.expiring:${cert.fingerprint}`,
     });
@@ -431,6 +432,7 @@ export function createAcmeRunner(
       body: `${describeFailure(failure, domain)}${needsAdmin ? "" : " Termix keeps trying."}`,
       severity: cert && !endsSoon(cert, now) ? "warning" : "critical",
       category: "acme-ssl.renewal_failed",
+      link: { tab: "settings" },
       audience: "admins",
       dedupeKey: `acme-ssl.renewal_failed:${domain}`,
     });
