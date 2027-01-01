@@ -37,6 +37,9 @@ import {
 } from "./record.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 
+/** Official plugins whose data a built-in feature copies and shows itself. */
+const BUILT_IN_NOW: ReadonlySet<string> = new Set(["workspaces"]);
+
 const WAS_ON = new Set(["enabled", "failed", "blocked"]);
 const MAX_FILES = 200;
 
@@ -305,7 +308,11 @@ export async function decideOldPlugins(
   };
   const reasons = new Map<string, UsageReason[]>();
   for (const row of candidates) {
-    if (isRetiredLookRecord(row.id, manifests.get(row.id))) continue;
+    if (
+      BUILT_IN_NOW.has(row.id) ||
+      isRetiredLookRecord(row.id, manifests.get(row.id))
+    )
+      continue;
     try {
       reasons.set(
         row.id,
@@ -338,7 +345,7 @@ export async function decideOldPlugins(
     if (!list) {
       entry.status = "retired";
       pluginLogger.info(
-        `${row.id} was a look that Termix has built in now, so it stays off`,
+        `Termix has what ${row.id} did built in now, so it stays off`,
         { operation: "old_plugins_decide", pluginId: row.id },
       );
     } else if (list.length > 0) {

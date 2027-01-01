@@ -308,6 +308,14 @@ describe("decideOldPlugins", () => {
     expect(h.updates).toEqual([]);
   });
 
+  it("leaves the old Workspaces off, its data is in the built in one", async () => {
+    h.plugins = [plugin("workspaces")];
+    h.tables.set("workspaces", [{ name: "p_workspaces_items", rows: 4 }]);
+    const record = (await decideOldPlugins([]))!;
+    expect(record.plugins.workspaces.status).toBe("retired");
+    expect(h.updates).toEqual([]);
+  });
+
   it("brings back what a used plugin depends on", async () => {
     h.plugins = [
       plugin("fleets", { dependencies: { automations: "^1.0.0" } }),
