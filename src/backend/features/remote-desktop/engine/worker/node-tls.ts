@@ -72,7 +72,8 @@ function startInNode(
     {
       // Windows needs the folder for its random numbers.
       env: { SystemRoot, NODE_NO_WARNINGS: "1" },
-      stdio: ["ignore", "pipe", "pipe", "pipe", "pipe"],
+      // A plain pipe on Windows can't be read and written at the same time.
+      stdio: ["ignore", "pipe", "pipe", "overlapped", "overlapped"],
       windowsHide: true,
     },
   );
