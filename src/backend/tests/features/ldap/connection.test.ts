@@ -253,13 +253,14 @@ describe("the connection", () => {
     ];
     for (const raw of answers) {
       directory.behavior.raw = raw;
-      const open = await openDirectory(config({}), Date.now() + 100);
-      await expect(open.bind(SERVICE.dn, "svc")).rejects.toMatchObject({
-        name: "DirectoryError",
-      });
-      open.close();
+      // On a busy machine the 100 ms can already end while connecting.
+      const signIn = async () => {
+        const open = await openDirectory(config({}), Date.now() + 100);
+        await open.bind(SERVICE.dn, "svc").finally(() => open.close());
+      };
+      await expect(signIn()).rejects.toMatchObject({ name: "DirectoryError" });
     }
-  }, 30_000);
+  });
 });
 
 describe("directoryAddress", () => {

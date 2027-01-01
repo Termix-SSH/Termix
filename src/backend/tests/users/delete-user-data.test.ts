@@ -45,7 +45,6 @@ interface Column {
 }
 
 let sqlite: Database.Database;
-let close: () => Promise<void>;
 
 const tables = (): string[] =>
   sqlite
@@ -101,7 +100,7 @@ const leftovers = (): string[] =>
 
 beforeAll(async () => {
   fs.mkdirSync(dataDir, { recursive: true });
-  ({ sqlite, close } = await openRealDatabase());
+  ({ sqlite } = await openRealDatabase());
   const { startBuiltInFeature } = await import("../../features/runtime.js");
   const { BUILT_IN_FEATURES } = await import("../../features/list.js");
   const install = sqlite.prepare(
@@ -113,8 +112,8 @@ beforeAll(async () => {
   }
 }, 60_000);
 
-afterAll(async () => {
-  await close();
+// The features keep their timers, so the database stays open under them.
+afterAll(() => {
   fs.rmSync(dataDir, { recursive: true, force: true });
 });
 

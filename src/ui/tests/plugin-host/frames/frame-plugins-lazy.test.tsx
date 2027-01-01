@@ -369,7 +369,7 @@ describe("lazy background frames", () => {
     expect(await outcome).toBe("opened");
     expect(opened).toEqual([1]);
     plugin.dispose();
-  }, 10_000);
+  });
 
   it("never runs another item when the list changed after the frame stopped", async () => {
     const ran: string[] = [];
@@ -413,7 +413,7 @@ describe("lazy background frames", () => {
     expect(await outcome).toBe("The plugin no longer has this function");
     expect(ran).toEqual([]);
     plugin.dispose();
-  }, 10_000);
+  });
 
   /** A host action whose items' run waits until the test lets it finish. */
   function slowPicker(ids: () => string[]) {
@@ -476,7 +476,7 @@ describe("lazy background frames", () => {
     expect(settled).toEqual(["done"]);
     expect(runs).toHaveLength(1);
     plugin.dispose();
-  }, 10_000);
+  });
   it("shows the list a retry learned when the host changes", async () => {
     let ids = ["one"];
     const { picker, runs } = slowPicker(() => ids);
@@ -505,7 +505,7 @@ describe("lazy background frames", () => {
     runs[0].finish("done");
     expect(await clicked).toBe("done");
     plugin.dispose();
-  }, 10_000);
+  });
 
   it("allows openUrl when a stopped frame is woken by clicking a cached hostAction item", async () => {
     const openSpy = vi.spyOn(window, "open").mockImplementation(() => null);
@@ -553,7 +553,7 @@ describe("lazy background frames", () => {
     } finally {
       plugin.dispose();
     }
-  }, 10_000);
+  });
 });
 
 describe("booting many plugins at once", () => {
@@ -588,7 +588,7 @@ describe("booting many plugins at once", () => {
     expect(frames()).toHaveLength(0);
     expect(getPanel("gizmo")).toBeDefined();
     plugin.dispose();
-  }, 10_000);
+  });
 
   it("asks again for an answer that failed instead of keeping a no", async () => {
     let fail = true;
@@ -611,7 +611,7 @@ describe("booting many plugins at once", () => {
     await sleep(50);
     expect(action.when(host as never)).toBe(true);
     plugin.dispose();
-  }, 10_000);
+  });
 
   it("keeps asking after an answer failed twice in a row", async () => {
     let failures = 2;
@@ -640,7 +640,7 @@ describe("booting many plugins at once", () => {
     await sleep(50);
     expect(action.when(host as never)).toBe(true);
     plugin.dispose();
-  }, 10_000);
+  });
 
   it("keeps a new frame up while it still calls the shell", async () => {
     const started = startFramedPlugin(summary);
@@ -654,7 +654,7 @@ describe("booting many plugins at once", () => {
     expect(frames()).toHaveLength(1);
     clearInterval(busy);
     plugin.dispose();
-  }, 10_000);
+  });
 });
 
 async function userKey(): Promise<string> {

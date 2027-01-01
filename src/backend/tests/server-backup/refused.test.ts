@@ -256,7 +256,7 @@ describe("a broken backup file changes nothing", () => {
       bsize: 1024 * 1024,
     } as never);
     expect(await refused(file)).toBe("noSpace");
-  }, 30_000);
+  });
 
   it("a length that claims far more than follows", async () => {
     const file = path.join(from.dir, "claims");

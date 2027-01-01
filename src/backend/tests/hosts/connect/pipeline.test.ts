@@ -165,7 +165,6 @@ async function build(
 // Building a hop's config parses keys, which is slow while the whole suite
 // runs, so give the multi hop steps more than vi.waitFor's 1 s.
 const settle = (check: () => void) => vi.waitFor(check, { timeout: 10_000 });
-vi.setConfig({ testTimeout: 30_000 });
 
 beforeEach(() => {
   vi.clearAllMocks();

@@ -220,7 +220,7 @@ describe.skipIf(!live)("moving a server to another database", () => {
       move("sqlite", "postgres", { to: { dialect: "postgres" } }),
     ).rejects.toMatchObject({ code: "busy" });
     other.close();
-  }, 20_000);
+  });
 
   for (const [first, second] of [
     ["postgres", "mysql"],
@@ -323,7 +323,7 @@ describe.skipIf(!live)("moving a server to another database", () => {
     });
     // Not this move's tables, so they are not removed.
     await on("postgres", (s) => s.query("SELECT 1 FROM users"));
-  }, 30_000);
+  });
 
   it("empties the new database again and says why it stopped", async () => {
     await on("mysql", (session) =>

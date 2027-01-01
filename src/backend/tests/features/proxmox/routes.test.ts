@@ -157,7 +157,7 @@ it("is done once the guest list shows the new state", async () => {
   expect(mocks.job.done).not.toHaveBeenCalled();
   await vi.waitFor(() => expect(mocks.job.done).toHaveBeenCalled(), 8000);
   expect(guest.status).toBe("stopped");
-}, 10_000);
+});
 
 it("refuses a guest or action it does not know", async () => {
   for (const [path, status] of [

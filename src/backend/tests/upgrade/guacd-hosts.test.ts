@@ -178,4 +178,4 @@ it("opens a 26.12 host with its own guacd in the engine, unedited", async () => 
     await new Promise<void>((resolve) => server.close(() => resolve()));
     for (const dispose of [...mock.disposals].reverse()) await dispose();
   }
-}, 30_000);
+});

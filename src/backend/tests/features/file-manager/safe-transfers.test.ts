@@ -124,7 +124,7 @@ beforeAll(async () => {
     });
     expect(res.status).toBe(200);
   }
-}, 30_000);
+});
 
 beforeEach(() => {
   round += 1;

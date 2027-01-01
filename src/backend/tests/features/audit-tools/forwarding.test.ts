@@ -190,7 +190,7 @@ describe("audit forwarding", () => {
       "audit-tools.forward-recovered",
     );
     expect((await status()).state).toBe("ok");
-  }, 20_000);
+  });
 
   it("says when the audit log dropped entries that were waiting", async () => {
     await store({ url: collector.url, allowPrivate: true });
@@ -209,7 +209,7 @@ describe("audit forwarding", () => {
     await eventually(() => expect(app!.notifications).toHaveLength(1));
     expect(app!.notifications[0].body).toContain("already dropped");
     expect((await saved()).lostSome).toBeUndefined();
-  }, 20_000);
+  });
 
   it("sends no alert when alerts are off", async () => {
     await store({
@@ -225,7 +225,7 @@ describe("audit forwarding", () => {
     await quiet();
     expect((await status()).failure).toMatchObject({ code: "denied" });
     expect(app!.notifications).toHaveLength(0);
-  }, 15_000);
+  });
 
   it("catches up after a restart, with more than one batch", async () => {
     await store({ url: collector.url, allowPrivate: true });

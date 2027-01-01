@@ -298,7 +298,7 @@ describe("safeOutboundFetch", () => {
     } finally {
       server.close();
     }
-  }, 10_000);
+  });
 });
 
 describe("outboundIdleTimeout", () => {

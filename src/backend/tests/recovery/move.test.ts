@@ -108,7 +108,7 @@ describe("termix-recover move-database", () => {
     expect(await run("postgres://me:secret@127.0.0.1:1/termix")).toBe(1);
     expect(said.join("\n")).toContain("ECONNREFUSED");
     expect(said.at(-1)).toBe("The old database was not changed.");
-  }, 20_000);
+  });
 
   it.skipIf(!live)(
     "moves the server and says which settings to use",

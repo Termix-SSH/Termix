@@ -80,7 +80,7 @@ beforeAll(async () => {
   });
   await connect("src", 1, source.port);
   await connect("dst", 2, dest.port);
-}, 30_000);
+});
 
 afterAll(async () => {
   for (const sessionId of ["src", "dst"]) {

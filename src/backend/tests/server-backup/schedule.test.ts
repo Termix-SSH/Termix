@@ -16,7 +16,6 @@ import {
 } from "./support.js";
 
 // Whole servers or bundles are made here, slow on a busy machine.
-vi.setConfig({ testTimeout: 30_000 });
 
 const state = vi.hoisted(() => ({
   live: null as unknown,
@@ -322,7 +321,7 @@ describe("a scheduled backup", () => {
     expect(state.alerts.at(-1)?.context).toEqual({
       resolvesKey: "termix:server-backup",
     });
-  }, 30_000);
+  });
 
   it("alerts when it was missed, and still runs", async () => {
     await schedule.saveSchedule(settings(), "admin");

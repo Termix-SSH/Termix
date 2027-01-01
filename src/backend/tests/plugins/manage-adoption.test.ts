@@ -524,7 +524,7 @@ describe("switching to the new maintainer and back", () => {
       registryId: "official",
       tier: "official",
     });
-  }, 30_000);
+  });
 
   it("refuses going back when their version ran a newer migration", async () => {
     adopt();
@@ -562,7 +562,7 @@ describe("switching to the new maintainer and back", () => {
     expect(loader.get("neat")?.manifest.version).toBe("2.0.0");
     expect(loader.get("neat")?.state).toBe("active");
     expect(db.rows.get("neat")).toMatchObject({ registryId: "community" });
-  }, 30_000);
+  });
 
   it("refuses a copy whose first migration was edited", async () => {
     adopt();
@@ -579,7 +579,7 @@ describe("switching to the new maintainer and back", () => {
       }),
     ).rejects.toMatchObject({ code: "NEWER_DATA" });
     expect(db.rows.get("neat")).toMatchObject({ registryId: "official" });
-  }, 30_000);
+  });
 });
 
 describe("refused takeovers", () => {
@@ -597,26 +597,26 @@ describe("refused takeovers", () => {
   it("refuses without a hand off", async () => {
     registry.index.plugins = [officialNeat()];
     await expect(tryCommunity()).rejects.toMatchObject({ code: "NOT_ADOPTED" });
-  }, 20_000);
+  });
 
   it("refuses an unsigned hand off", async () => {
     registry.index.plugins = [
       officialNeat({ adoptedBy: { ...CLAIM, signatures: [] } }),
     ];
     await expect(tryCommunity()).rejects.toMatchObject({ code: "NOT_ADOPTED" });
-  }, 20_000);
+  });
 
   it("refuses a hand off signed for another plugin", async () => {
     adopt(CLAIM, { ...CLAIM, id: "other" } as typeof CLAIM);
     await expect(tryCommunity()).rejects.toMatchObject({ code: "NOT_ADOPTED" });
-  }, 20_000);
+  });
 
   it("refuses when the official entry is still maintained", async () => {
     adopt();
     (registry.index.plugins[0] as Record<string, unknown>).status =
       "maintained";
     await expect(tryCommunity()).rejects.toMatchObject({ code: "NOT_ADOPTED" });
-  }, 20_000);
+  });
 
   it("refuses a community copy from another repo", async () => {
     adopt();
@@ -625,7 +625,7 @@ describe("refused takeovers", () => {
       "https://github.com/thief/Plugin-Neat",
     );
     await expect(tryCommunity()).rejects.toMatchObject({ code: "RESERVED_ID" });
-  }, 20_000);
+  });
 
   it("refuses a revoked community copy", async () => {
     adopt();
@@ -639,7 +639,7 @@ describe("refused takeovers", () => {
       versions: [{ id: "neat", version: "2.0.0", reason: "bad build" }],
     });
     await expect(tryCommunity()).rejects.toMatchObject({ code: "REVOKED" });
-  }, 20_000);
+  });
 
   it("refuses switching to where it already comes from", async () => {
     adopt();
@@ -650,5 +650,5 @@ describe("refused takeovers", () => {
         userId: "admin",
       }),
     ).rejects.toMatchObject({ code: "SAME_REGISTRY" });
-  }, 20_000);
+  });
 });

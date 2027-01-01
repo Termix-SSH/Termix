@@ -317,7 +317,7 @@ describe("uninstall and reinstall of a bundled plugin", () => {
     for (const plugin of loader.list()) loader.forget(plugin.id);
     loader = await boot();
     expect(loader.get("container-tool")?.source).toBe("user");
-  }, 20_000);
+  });
 
   it("refuses an id that shares tables with a plugin that is off", async () => {
     await boot();

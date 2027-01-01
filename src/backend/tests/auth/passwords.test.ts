@@ -71,7 +71,7 @@ describe("a flood of logins", () => {
       PasswordBusyError,
     );
     expect(await verifyPassword("x", null)).toBe(false);
-  }, 30_000);
+  });
 
   it("answers 503 for a full queue only", () => {
     const json = vi.fn();

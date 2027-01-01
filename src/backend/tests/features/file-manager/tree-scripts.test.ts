@@ -105,7 +105,7 @@ function suite(label: string, root: string, start: () => Box) {
         files: 2,
         links: 1,
       });
-    }, 30_000);
+    });
 
     it("changes modes, execute for folders and programs only", async () => {
       const lines = await change(box, {
@@ -122,7 +122,7 @@ function suite(label: string, root: string, start: () => Box) {
       expect(modeOf(box, `${tree}/run.sh`)).toBe("750");
       expect(modeOf(box, `${root}/outside`)).toBe("700");
       expect(modeOf(box, `${root}/outside/keep`)).toBe("600");
-    }, 30_000);
+    });
 
     it("changes only files, then the group of everything", async () => {
       const files = await change(box, {
@@ -145,7 +145,7 @@ function suite(label: string, root: string, start: () => Box) {
       expect(all.filter((l) => l.kind === "error")).toEqual([]);
       // Two folders, two files and the link itself.
       expect(done(all)).toBe(5);
-    }, 30_000);
+    });
 
     it("needs the name of a system folder, and takes no link", async () => {
       const usr = await change(box, {
@@ -162,7 +162,7 @@ function suite(label: string, root: string, start: () => Box) {
         mode: "700",
       });
       expect(link).toEqual([{ kind: "link" }]);
-    }, 30_000);
+    });
 
     it("works out checksums", async () => {
       for (const [algorithm, expected] of [
@@ -180,7 +180,7 @@ function suite(label: string, root: string, start: () => Box) {
         );
         expect(parseChecksum(text, algorithm)).toBe(expected);
       }
-    }, 30_000);
+    });
 
     it("keeps following after the file is rotated", async () => {
       const log = `${root}/app.log`;

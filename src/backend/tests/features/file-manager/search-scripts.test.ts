@@ -73,12 +73,12 @@ function suite(
         "file",
         "link",
       ]);
-    }, 30_000);
+    });
 
     it("takes glob characters literally", async () => {
       const { found } = await search(box.target, nameSearchWork(ROOT, "[1]"));
       expect(names(found)).toEqual(["glob [1].txt"]);
-    }, 30_000);
+    });
 
     it("finds text with its line, and skips binary files and links", async () => {
       const { found, done } = await search(
@@ -93,7 +93,7 @@ function suite(
       ]);
       const note = found.find((r) => r.path.endsWith("notes.txt"));
       expect(note).toMatchObject({ line: 2, text: "has a needle here" });
-    }, 30_000);
+    });
 
     it("treats the text as plain text", async () => {
       const { found } = await search(
@@ -101,7 +101,7 @@ function suite(
         contentSearchWork(ROOT, "*?[x]"),
       );
       expect(names(found)).toEqual(["glob [1].txt"]);
-    }, 30_000);
+    });
 
     it("ends the search on the host when stdin closes", async () => {
       const work = `sleep 307\nprintf 'END\\0'`;

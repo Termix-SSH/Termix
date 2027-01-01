@@ -279,7 +279,7 @@ describe("plugin process fence", () => {
       dataDir: null,
     });
     expect(fs.existsSync(path.join(work, "escape.txt"))).toBe(false);
-  }, 30_000);
+  });
 
   it("starts a plugin when a folder above it is a link", async () => {
     const real = plugin(
@@ -311,7 +311,7 @@ describe("plugin process fence", () => {
       fs.unlinkSync(link);
     }
     expect(result).toBe("up");
-  }, 30_000);
+  });
 
   it("may still signal a process it started itself", async () => {
     let probes: Record<string, unknown> | null = null;
@@ -347,7 +347,7 @@ describe("plugin process fence", () => {
       stop: "open",
       parent: "ERR_ACCESS_DENIED",
     });
-  }, 30_000);
+  });
 
   it("gets sockets only with network:sockets on a Node that can fence them", async () => {
     const major = Number(process.versions.node.split(".")[0]);
@@ -377,7 +377,7 @@ describe("plugin process fence", () => {
     await supervisor.shutdown();
     expect(net).toBe("open");
     expect(major).toBeGreaterThan(0);
-  }, 30_000);
+  });
 });
 
 describe("supervisor", () => {
@@ -417,7 +417,7 @@ describe("supervisor", () => {
     expect(state("room-b")).toBe("ready");
     expect(state("room-c")).toBe("ready");
     await supervisor.shutdown();
-  }, 30_000);
+  });
 
   it("keeps a plugin with an open connection when memory is nearly full", async () => {
     let full = false;
@@ -452,7 +452,7 @@ describe("supervisor", () => {
       ["room-next", "ready"],
     ]);
     await supervisor.shutdown();
-  }, 30_000);
+  });
 
   it("starts activation without the waking caller's actor", async () => {
     const actors: Array<string | null> = [];
@@ -486,7 +486,7 @@ describe("supervisor", () => {
     await until(() => actors.length === 2);
     expect(actors).toEqual([null, null]);
     await supervisor.shutdown();
-  }, 30_000);
+  });
 
   it("starts a routes only plugin on first use and stops it when idle", async () => {
     const supervisor = new SandboxSupervisor(config({ idleMs: 300 }));
@@ -503,7 +503,7 @@ describe("supervisor", () => {
     await until(() => supervisor.status()[0].state === "stopped", 5000);
     expect(supervisor.status()[0].busy).toBeNull();
     await supervisor.shutdown();
-  }, 30_000);
+  });
 
   it("unmounts routes once it starts stopping and starts again only after it stopped", async () => {
     const supervisor = new SandboxSupervisor(config({ idleMs: 300 }));
@@ -535,7 +535,7 @@ export async function deactivate() {
     expect(supervisor.status()[0].state).toBe("ready");
     expect(getPluginRouter("slowstop")).toBeDefined();
     await supervisor.shutdown();
-  }, 30_000);
+  });
 
   it("keeps a plugin with a job shorter than the idle time on", async () => {
     const supervisor = new SandboxSupervisor(config({ idleMs: 200 }));
@@ -552,7 +552,7 @@ export async function deactivate() {
     await new Promise((r) => setTimeout(r, 600));
     expect(supervisor.status()[0].state).toBe("ready");
     await supervisor.shutdown();
-  }, 30_000);
+  });
 
   it("keeps a plugin with a request path provider on", async () => {
     const supervisor = new SandboxSupervisor(config({ idleMs: 200 }));
@@ -563,7 +563,7 @@ export async function deactivate() {
     );
     expect(supervisor.status()[0].keepOnReason).toBe("hosts:connect-policy");
     await supervisor.shutdown();
-  }, 30_000);
+  });
 
   it("stops an idle plugin with listeners and wakes it for an event", async () => {
     const listeners = new Map<string, (...args: unknown[]) => unknown>();
@@ -604,7 +604,7 @@ export async function deactivate() {
     expect(supervisor.status()[0].state).toBe("ready");
     await supervisor.shutdown();
     expect(listeners.size).toBe(0);
-  }, 30_000);
+  });
 
   it("wakes a stopped plugin for a job longer than the idle time", async () => {
     const reports: unknown[] = [];
@@ -631,7 +631,7 @@ export async function deactivate() {
     await until(() => reports.length > 0);
     expect(reports[0]).toBe("tick");
     await supervisor.shutdown();
-  }, 30_000);
+  });
 
   it("runs every job that fires on the tick that wakes a stopped plugin", async () => {
     const reports: unknown[] = [];
@@ -680,7 +680,7 @@ export async function deactivate() {
     expect(errors.map((error) => (error as Error).message)).toEqual([]);
     await supervisor.shutdown();
     setSpawner(real);
-  }, 30_000);
+  });
 
   it("lets a plugin with nothing to do stop even while its short job runs", async () => {
     const reports: unknown[] = [];
@@ -715,7 +715,7 @@ export async function deactivate() {
     // Stopped, so the short job no longer runs.
     expect(reports.length).toBe(seen);
     await supervisor.shutdown();
-  }, 30_000);
+  });
 
   it("keeps a plugin up while it says it has work, and lets it stop after", async () => {
     const supervisor = new SandboxSupervisor(config({ idleMs: 200 }));
@@ -744,7 +744,7 @@ export async function deactivate() {
     );
     await until(() => quiet.status()[0].state === "stopped");
     await quiet.shutdown();
-  }, 30_000);
+  });
 
   it("does not stop a plugin with a one-off job still waiting", async () => {
     const reports: unknown[] = [];
@@ -770,7 +770,7 @@ export async function deactivate() {
     await until(() => reports.includes("done"));
     await until(() => supervisor.status()[0].state === "stopped");
     await supervisor.shutdown();
-  }, 30_000);
+  });
 
   it("keeps a plugin up while a raw-upgrade socket is open even after its socket token expires, and stops after it closes", async () => {
     let upgradeHandler:
@@ -860,7 +860,7 @@ export async function deactivate() {
     clientSocket.destroy();
     await until(() => supervisor.status()[0].state === "stopped", 5_000);
     await supervisor.shutdown();
-  }, 30_000);
+  });
 
   it("restarts a crashed plugin with backoff, then marks it failed", async () => {
     let starts = 0;
@@ -892,7 +892,7 @@ export async function deactivate() {
     expect(failed).toMatch(/5 times/);
     expect(supervisor.status()[0].state).toBe("failed");
     await supervisor.shutdown();
-  }, 30_000);
+  });
 
   it("ends the process of every activation that fails", async () => {
     // Each failed activation used to leave its process running (#2141).
@@ -940,7 +940,7 @@ export async function deactivate() {
       await supervisor.shutdown();
       setSpawner(real);
     }
-  }, 30_000);
+  });
 
   it("says what a process that died while starting wrote last", async () => {
     const supervisor = new SandboxSupervisor(config());
@@ -963,7 +963,7 @@ export async function deactivate() {
     } finally {
       await supervisor.shutdown();
     }
-  }, 30_000);
+  });
 
   it("keeps what a plugin wrote out of the answers to its callers", async () => {
     const adapters: { getIntervalSeconds: () => Promise<number> }[] = [];
@@ -1009,7 +1009,7 @@ export async function deactivate() {
     } finally {
       await supervisor.shutdown();
     }
-  }, 30_000);
+  });
 
   it("never finishes a start that was still waiting when it was turned off", async () => {
     const entry = plugin("off-early", "export function activate() {}");
@@ -1094,7 +1094,7 @@ export async function deactivate() {
     } finally {
       await supervisor.shutdown();
     }
-  }, 30_000);
+  });
 
   it("kills a plugin that stops answering and starts it again", async () => {
     let starts = 0;
@@ -1116,7 +1116,7 @@ export async function deactivate() {
     await until(() => starts >= 2, 15_000);
     expect(logged.some((l) => /stopped answering/.test(l.text))).toBe(true);
     await supervisor.shutdown();
-  }, 30_000);
+  });
 
   it("keeps plugins that went quiet only because core was busy", async () => {
     let starts = 0;
@@ -1144,7 +1144,7 @@ export async function deactivate() {
     expect(logged.some((l) => /restarting it/.test(l.text))).toBe(false);
     expect(starts).toBe(3);
     await supervisor.shutdown();
-  }, 30_000);
+  });
 
   it("keeps a plugin that was paused with the machine", async () => {
     let starts = 0;
@@ -1169,7 +1169,7 @@ export async function deactivate() {
     expect(logged.some((l) => /restarting it/.test(l.text))).toBe(false);
     expect(starts).toBe(1);
     await supervisor.shutdown();
-  }, 30_000);
+  });
 
   it("restarts a plugin that keeps burning CPU past its cap", async () => {
     let starts = 0;
@@ -1192,7 +1192,7 @@ export async function deactivate() {
     await until(() => starts >= 2, 25_000);
     expect(logged.some((l) => /CPU/.test(l.text))).toBe(true);
     await supervisor.shutdown();
-  }, 30_000);
+  });
 
   it("restarts a plugin that runs past its memory cap", async () => {
     let starts = 0;
@@ -1213,7 +1213,7 @@ export async function deactivate() {
     );
     await until(() => starts >= 2, 20_000);
     await supervisor.shutdown();
-  }, 30_000);
+  });
 
   it("tags the plugin's own output with its id", async () => {
     const supervisor = new SandboxSupervisor(config());
@@ -1232,7 +1232,7 @@ export async function deactivate() {
     expect(line.text).toMatch(/^Plugin chatty:/);
     expect(line.meta).toMatchObject({ pluginId: "chatty" });
     await supervisor.shutdown();
-  }, 30_000);
+  });
 });
 
 describe("plugin process env", () => {
@@ -1394,7 +1394,7 @@ export function activate(ctx) {
       instructions: "Bastion",
     });
     await supervisor.shutdown();
-  }, 30_000);
+  });
 });
 
 const WORKER_PROBES = `
@@ -1540,7 +1540,7 @@ describe("methods that hand back a function", () => {
     await supervisor.shutdown();
     expect(result).toBe("function");
     expect(calls).toEqual(["open 4", "close 4"]);
-  }, 30_000);
+  });
 
   it("preserves awaited rejections without leaving ignored ctx calls unhandled", async () => {
     let result: unknown;
@@ -1593,7 +1593,7 @@ describe("methods that hand back a function", () => {
     expect(
       logged.some((entry) => entry.text.includes("Unhandled rejection")),
     ).toBe(false);
-  }, 30_000);
+  });
 });
 
 describe("asUser in a plugin process", () => {
@@ -1629,7 +1629,7 @@ describe("asUser in a plugin process", () => {
     await supervisor.shutdown();
     expect(result).toEqual({ same: true, n: 1, kept: true });
     expect(seen).toEqual(["u1", "u1"]);
-  }, 30_000);
+  });
 });
 
 describe("host providers in a plugin process", () => {
@@ -1686,7 +1686,7 @@ describe("host providers in a plugin process", () => {
     await until(() => provider.isLocked(9), 5_000);
     expect(provider.allowManualCreate()).toBe(false);
     await supervisor.shutdown();
-  }, 30_000);
+  });
 
   it("serves host status from a class instance across the process", async () => {
     let adapter: Record<string, (...a: unknown[]) => unknown> | null = null;
@@ -1741,7 +1741,7 @@ describe("host providers in a plugin process", () => {
     }, 5_000);
     expect(await provider.getIntervalSeconds()).toBe(30);
     await supervisor.shutdown();
-  }, 30_000);
+  });
 });
 
 describe("the sync provider in a plugin process", () => {
@@ -1952,7 +1952,7 @@ describe("the sync provider in a plugin process", () => {
       server.close();
       await supervisor.shutdown();
     }
-  }, 30_000);
+  });
 });
 
 describe("native addons", () => {
@@ -1983,5 +1983,5 @@ describe("native addons", () => {
     await until(() => Object.keys(results).length === 2);
     await supervisor.shutdown();
     expect(results).toEqual({ addonyes: "tried", addonno: "refused" });
-  }, 30_000);
+  });
 });

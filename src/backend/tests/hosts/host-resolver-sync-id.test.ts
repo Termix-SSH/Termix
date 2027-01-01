@@ -38,7 +38,7 @@ describe("resolveHostBySyncId", () => {
   // when the whole suite runs.
   beforeAll(async () => {
     ({ resolveHostBySyncId } = await import("../../hosts/host-resolver.js"));
-  }, 30_000);
+  });
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -110,7 +110,7 @@ describe("shared host with no login for the recipient", () => {
       (await import("../../rbac/shared-host-auth-resolver.js")) as unknown as {
         resolveRecipientSharedHostAuthentication: ReturnType<typeof vi.fn>;
       });
-  }, 30_000);
+  });
 
   beforeEach(() => {
     vi.clearAllMocks();

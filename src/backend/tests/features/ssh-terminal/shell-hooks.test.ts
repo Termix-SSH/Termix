@@ -178,7 +178,7 @@ describe.skipIf(process.platform === "win32")("in a real bash", () => {
     expect(readFileSync(path.join(shell.home, ".hist"), "utf8")).not.toContain(
       "tmx",
     );
-  }, 20_000);
+  });
 
   it("keeps a prompt command that was there, with the exit code it wants", async () => {
     const shell = await start(
@@ -188,7 +188,7 @@ describe.skipIf(process.platform === "win32")("in a real bash", () => {
     shell.pty.stdin.write("(exit 3)\r");
     await shell.until(/mine=3/);
     await shell.until(/\]133;D;3\x07/);
-  }, 20_000);
+  });
 
   it("changes nothing where PROMPT_COMMAND is locked", async () => {
     const shell = await start("PS1='box$ '\nreadonly PROMPT_COMMAND=:\n");
@@ -196,5 +196,5 @@ describe.skipIf(process.platform === "win32")("in a real bash", () => {
     shell.pty.stdin.write("echo fine\r");
     await shell.until(/fine\r\n/);
     expect(shell.shown()).not.toMatch(/\]133;/);
-  }, 20_000);
+  });
 });

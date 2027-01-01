@@ -58,7 +58,7 @@ describe("SQLite page storage", () => {
       reopened.db.close();
     }
     expect(fs.readFileSync(path.join(dir, "db.sqlite.encrypted"))).toEqual(original);
-  }, 30_000);
+  });
 
   it("can restart when the converter dies before publishing", async () => {
     const original = await snapshot();
@@ -157,7 +157,7 @@ describe("converting without losing anything", () => {
     expect(db.pragma("integrity_check", { simple: true })).toBe("ok");
     db.close();
     expect(fs.existsSync(path.join(dir, ".termix-sqlite-conversion"))).toBe(false);
-  }, 30_000);
+  });
 
   it.each([
     ["while the newer pages are set aside", after("renameSync", "String(args[0]).endsWith('db.sqlite.pages')")],
@@ -176,7 +176,7 @@ describe("converting without losing anything", () => {
     kept.key(key);
     expect(names(kept)).toEqual([marker, "made on 27.1"]);
     kept.close();
-  }, 30_000);
+  });
 
   it("leaves the pages in use alone when the newer 26.12 file is damaged", async () => {
     await snapshot();
@@ -220,7 +220,7 @@ describe("converting without losing anything", () => {
     opened.db.close();
     expect(fs.existsSync(plain)).toBe(false);
     await expect(openSqliteFile(dir, false)).rejects.toThrow("DB_FILE_ENCRYPTION");
-  }, 30_000);
+  });
 });
 
 describe("going back to 26.12 and updating again", () => {

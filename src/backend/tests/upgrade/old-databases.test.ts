@@ -149,7 +149,7 @@ describe("what 27.1 left out of 26.12.2", () => {
     expect(body).not.toContain("Proxmox");
     vi.doUnmock("../../notify/core-notify.js");
     db.closeDatabase();
-  }, 30_000);
+  });
 
   it("says nothing on a server that had none of it", async () => {
     const sendCoreAlert = vi.fn(async () => 1);
@@ -165,7 +165,7 @@ describe("what 27.1 left out of 26.12.2", () => {
     expect(sendCoreAlert).not.toHaveBeenCalled();
     vi.doUnmock("../../notify/core-notify.js");
     db.closeDatabase();
-  }, 30_000);
+  });
 });
 
 describe("a 2.9.1 database", () => {

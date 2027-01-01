@@ -421,7 +421,7 @@ describe("opening the app", () => {
       });
       expect(mocks.getLook).toHaveBeenCalledTimes(3);
       expect((await lookState()).response).toEqual(savedLook);
-    }, 10_000);
+    });
 
     it("keeps a theme the user saved while the late read was on its way", async () => {
       const late = deferred<typeof partialLook>();
@@ -447,7 +447,7 @@ describe("opening the app", () => {
       });
       expect(mocks.getLook).toHaveBeenCalledTimes(3);
       expect((await lookState()).response?.themeId).toBe("chosen");
-    }, 10_000);
+    });
 
     it("shows the first look when the late reads started before it all fail", async () => {
       const first = deferred<typeof partialLook>();
@@ -496,7 +496,7 @@ describe("opening the app", () => {
       });
       expect(mocks.getLook).toHaveBeenCalledTimes(3);
       expect((await lookState()).response?.themeId).toBe("chosen");
-    }, 10_000);
+    });
 
     it("stops checking when the user signs out", async () => {
       await openPage("/");
