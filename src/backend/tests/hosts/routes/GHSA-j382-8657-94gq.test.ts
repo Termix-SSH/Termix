@@ -147,7 +147,16 @@ afterEach(async () => {
 const edit = (body: Record<string, unknown>) =>
   request(app)
     .put(`/host/db/host/${hostId}`)
-    .send({ name: "web", ip: "192.0.2.9", port: 22, ...body });
+    .send({
+      name: "web",
+      ip: "10.0.0.5",
+      port: 22,
+      useSocks5: true,
+      socks5Host: "proxy",
+      socks5Port: 1080,
+      jumpHosts: [{ hostId: PRIVATE_HOST }],
+      ...body,
+    });
 
 const stored = async () =>
   (await ctx.drizzle.select().from(hosts).where(eq(hosts.id, hostId)))[0];
@@ -182,12 +191,12 @@ describe("GHSA-j382-8657-94gq shared host", () => {
       { protocolAuth: { vnc: { fields: { ticket: REFERENCE } } } },
     ],
   ])("refuses a new vault reference as %s", async (_name, body) => {
-    const res = await edit(body);
+    const res = await edit({ ...body, name: "web 2" });
     expect([res.status, res.body.error]).toEqual([
       403,
       "Only the owner can point a login at something in a vault",
     ]);
-    expect((await stored()).ip).toBe("10.0.0.5");
+    expect((await stored()).name).toBe("web");
   });
 
   it("refuses a jump host the editor can't reach", async () => {
@@ -222,7 +231,7 @@ describe("GHSA-j382-8657-94gq shared host", () => {
       socks5Host: "proxy",
       socks5Port: 1080,
       socks5Username: "op://owner/proxy/username",
-      jumpHosts: [{ hostId: PRIVATE_HOST }, { hostId: 5 }],
+      jumpHosts: [{ hostId: PRIVATE_HOST }],
       folder: "Another folder",
     });
     expect(res.status).toBe(200);
@@ -232,7 +241,7 @@ describe("GHSA-j382-8657-94gq shared host", () => {
       "op://owner/web/username",
       "Web",
     ]);
-    expect(JSON.parse(row.jumpHosts!)).toHaveLength(2);
+    expect(JSON.parse(row.jumpHosts!)).toHaveLength(1);
   });
 });
 

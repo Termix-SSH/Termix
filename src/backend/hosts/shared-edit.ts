@@ -1,15 +1,18 @@
 /**
- * What someone may point another person's host or login at. Hops and vault
- * references on it work as its owner, so an edit can only use what the editor
- * could reach, or what the owner already put there.
+ * What someone may change on another person's host or login. The owner's and
+ * other people's logins go wherever the host points, so only the owner can
+ * change that. Vault references on it work as its owner, so an edit can only
+ * keep what the owner already put there.
  */
 
 import { createCurrentHostResolutionRepository } from "../database/repositories/factory.js";
-import { PermissionManager } from "../rbac/permission-manager.js";
+import { sshPortOf } from "./defaults/core-columns.js";
 import { isSecretReference } from "./external-secrets.js";
 
 export const OWNER_REFERENCE_ERROR =
   "Only the owner can point a login at something in a vault";
+const OWNER_ADDRESS_ERROR =
+  "Only the owner can change where a shared host connects";
 
 type Row = Record<string, unknown>;
 
@@ -25,40 +28,49 @@ export function addsSecretReference(
   );
 }
 
-function jumpIds(value: unknown): number[] {
+function list(value: unknown): Row[] {
   if (typeof value !== "string" || !value) return [];
   try {
-    const list: unknown = JSON.parse(value);
-    if (!Array.isArray(list)) return [];
-    return list.map((jump) => Number((jump as Row | null)?.hostId));
+    const parsed: unknown = JSON.parse(value);
+    return Array.isArray(parsed)
+      ? parsed.map((item) => (item ?? {}) as Row)
+      : [];
   } catch {
     return [];
   }
 }
 
-async function canUseAll(userId: string, hostIds: number[]): Promise<boolean> {
-  for (const id of hostIds) {
-    const access = await PermissionManager.getInstance().canAccessHost(
-      userId,
-      id,
-      "connect",
-    );
-    if (!access.hasAccess) return false;
-  }
-  return true;
+/** Everything that decides which server a host's logins are sent to. */
+function routeOf(row: Row): string {
+  const chain = list(row.socks5ProxyChain);
+  const single = row.socks5Host
+    ? [{ host: row.socks5Host, port: row.socks5Port } as Row]
+    : [];
+  return JSON.stringify([
+    row.ip ?? null,
+    Number(row.port),
+    Number(sshPortOf(row) ?? 22),
+    list(row.jumpHosts).map((jump) => Number(jump.hostId)),
+    !!row.useSocks5,
+    (chain.length ? chain : single).map((hop) => [
+      hop.type ?? "socks5",
+      hop.host,
+      Number(hop.port),
+    ]),
+  ]);
 }
 
-/** Whether the owner's jump hosts would lead somewhere else after this. */
-function movesHost(columns: Row, stored: Row | null): boolean {
-  return (["ip", "port"] as const).some(
-    (field) =>
-      columns[field] !== undefined && columns[field] !== stored?.[field],
+function changesRoute(columns: Row, stored: Row): boolean {
+  const sent = Object.entries(columns).filter(
+    ([, value]) => value !== undefined,
+  );
+  return (
+    routeOf({ ...stored, ...Object.fromEntries(sent) }) !== routeOf(stored)
   );
 }
 
 /** Why a shared editor may not save these columns, or null. */
 export async function sharedEditRefusal(
-  userId: string,
   ownerId: string,
   hostId: number,
   columns: Row,
@@ -82,13 +94,5 @@ export async function sharedEditRefusal(
     return OWNER_REFERENCE_ERROR;
   }
 
-  const known = jumpIds(stored?.jumpHosts);
-  const next =
-    columns.jumpHosts === undefined ? known : jumpIds(columns.jumpHosts);
-  const added = next.filter((id) => !known.includes(id));
-  if (!(await canUseAll(userId, added))) return "A jump host is not available";
-  if (movesHost(columns, stored) && !(await canUseAll(userId, next))) {
-    return "Only the owner can change the address of a host behind a jump host you have no access to";
-  }
-  return null;
+  return changesRoute(columns, stored ?? {}) ? OWNER_ADDRESS_ERROR : null;
 }

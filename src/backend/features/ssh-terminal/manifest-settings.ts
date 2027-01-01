@@ -259,6 +259,7 @@ export const terminalSettings: NonNullable<
         labelKey: "settings.host.cloudflareTunnelEnabled.label",
         descriptionKey: "settings.host.cloudflareTunnelEnabled.description",
         hidden: true,
+        ownerOnly: true,
         default: false,
       },
       {
@@ -267,6 +268,7 @@ export const terminalSettings: NonNullable<
         labelKey: "settings.host.cloudflareTunnelHostname.label",
         descriptionKey: "settings.host.cloudflareTunnelHostname.description",
         hidden: true,
+        ownerOnly: true,
         default: "",
       },
       {
@@ -275,6 +277,7 @@ export const terminalSettings: NonNullable<
         labelKey: "settings.host.cloudflareTunnelPort.label",
         descriptionKey: "settings.host.cloudflareTunnelPort.description",
         hidden: true,
+        ownerOnly: true,
         default: 443,
       },
       {
@@ -283,6 +286,7 @@ export const terminalSettings: NonNullable<
         labelKey: "settings.host.cloudflareTunnelClientId.label",
         descriptionKey: "settings.host.cloudflareTunnelClientId.description",
         hidden: true,
+        ownerOnly: true,
         default: "",
       },
       {
@@ -292,6 +296,7 @@ export const terminalSettings: NonNullable<
         descriptionKey:
           "settings.host.cloudflareTunnelClientSecret.description",
         hidden: true,
+        ownerOnly: true,
         default: "",
       },
       {

@@ -368,6 +368,7 @@
 - The phone app's Tailscale list shows the devices of your own Tailscale and Headscale sources
 - The Vault and OpenBao sign in error names the role and redirect address to check
 - A stable release comes out when there is something to ship, and security fixes come out any day
+- Only the owner can change the address, ports, jump hosts, proxy or Cloudflare Tunnel of a shared host
 
 ### Fixed
 

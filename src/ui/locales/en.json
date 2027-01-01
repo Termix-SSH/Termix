@@ -940,7 +940,7 @@
         },
         "edit": {
           "label": "Edit",
-          "description": "View, plus modify non-authentication host settings. The owner's SSH authentication stays private and owner-only."
+          "description": "View, plus change host settings. Only the owner can change how it signs in and where it connects."
         },
         "manage": {
           "label": "Manage",

@@ -79,7 +79,6 @@ type Refusal = { status: number; error: string };
 
 /** Why a shared editor may not save this, or null. Drops what stays put. */
 async function refuseSharedEdit(
-  userId: string,
   ownerId: string,
   hostId: number,
   hostData: Record<string, unknown>,
@@ -87,7 +86,7 @@ async function refuseSharedEdit(
 ): Promise<Refusal | null> {
   const error =
     keepOwnerAuthPrivate(hostData, columns) ??
-    (await sharedEditRefusal(userId, ownerId, hostId, columns));
+    (await sharedEditRefusal(ownerId, hostId, columns));
   if (error) return { status: 403, error };
   // Where a host sits decides its defaults and shares, so it stays put.
   delete columns.folder;
@@ -186,13 +185,7 @@ export async function saveHostEdit({
     );
   }
   if (!isOwner) {
-    const refused = await refuseSharedEdit(
-      userId,
-      ownerId,
-      hostId,
-      hostData,
-      columns,
-    );
+    const refused = await refuseSharedEdit(ownerId, hostId, hostData, columns);
     if (refused) return refused;
   }
   const logins = await planProtocolLogins(
