@@ -23,6 +23,7 @@ const m = vi.hoisted(() => ({
   mobile: false,
   jobs: [] as unknown[],
   hosts: [] as unknown[],
+  strings: Promise.resolve() as Promise<unknown>,
 }));
 
 vi.mock("react-i18next", () => ({
@@ -33,6 +34,7 @@ vi.mock("react-i18next", () => ({
         : key,
   }),
 }));
+vi.mock("@/i18n/i18n", () => ({ loadLaterEnglish: () => m.strings }));
 vi.mock("sonner", () => ({ toast: { error: m.toast } }));
 vi.mock("@/api/host-sources-api", () => ({
   getHostSourceTypes: m.types,
@@ -328,6 +330,16 @@ describe("the list", () => {
     );
     expect(screen.queryByText("Old")).toBeNull();
     expect(screen.getByText("Lab")).toBeTruthy();
+  });
+
+  it("waits for the names the server sends", async () => {
+    let loaded: () => void = () => {};
+    m.strings = new Promise<void>((resolve) => (loaded = resolve));
+    show();
+    await act(async () => {});
+    expect(screen.queryByText("fake.name")).toBeNull();
+    await act(async () => loaded());
+    expect(screen.getByText("fake.name")).toBeTruthy();
   });
 
   it("says when a shown list could not be read again", async () => {

@@ -9,6 +9,7 @@ import {
   syncHostSource,
 } from "@/api/host-sources-api";
 import { useConfirm } from "@/components/surface/surface-hooks";
+import { loadLaterEnglish } from "@/i18n/i18n";
 import { useAppJobs } from "@/jobs";
 import type { HostSourceInfo, SourceTypeInfo } from "@/types/host-sources";
 
@@ -33,6 +34,8 @@ export function useHostSources() {
       const [nextTypes, next] = await Promise.all([
         getHostSourceTypes(),
         getHostSources(),
+        // The server names the types and their fields.
+        loadLaterEnglish(),
       ]);
       if (mine !== loads.current) return;
       loaded.current = true;
