@@ -65,7 +65,16 @@ export function LoginFrame({
           <header className="flex flex-col gap-3">
             <div className="flex items-center gap-3">
               <BrandLogo className="size-touch" />
-              <span className="text-large font-strong">{branding.appName}</span>
+              <div className="flex min-w-0 flex-col wrap-anywhere">
+                <span className="text-large font-strong">
+                  {branding.appName}
+                </span>
+                {branding.tagline && (
+                  <span className="text-normal text-fg-dim">
+                    {branding.tagline}
+                  </span>
+                )}
+              </div>
             </div>
             <div className="flex flex-col gap-1">
               <h1 className="text-title font-strong">{title}</h1>

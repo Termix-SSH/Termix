@@ -124,6 +124,8 @@ function toasted(text: string) {
 
 import { ApiError } from "@/api/client";
 import { LoginPage } from "../../auth/LoginPage";
+import { LoginFrame } from "../../auth/LoginFrame";
+import { BrandingContext } from "@/contexts/branding";
 import {
   isFirstRunMarked,
   markDesktopManualLogout,
@@ -260,6 +262,24 @@ describe("login frame", () => {
     await screen.findByLabelText("common.username");
     expect(screen.getByRole("img", { name: "Termix" })).toBeTruthy();
     expect(screen.queryByText("diagnostics.troubleSigningIn")).toBeNull();
+  });
+
+  it("shows the server's own name and tagline", () => {
+    render(
+      <BrandingContext.Provider
+        value={{
+          ready: true,
+          appName: "Lab Box",
+          tagline: "Ask Ops for access",
+          logo: null,
+          applyBranding: () => {},
+        }}
+      >
+        <LoginFrame title="Sign in">form</LoginFrame>
+      </BrandingContext.Provider>,
+    );
+    expect(screen.getByText("Lab Box")).toBeTruthy();
+    expect(screen.getByText("Ask Ops for access")).toBeTruthy();
   });
 
   it("centers a provider button that opens its own form", async () => {
