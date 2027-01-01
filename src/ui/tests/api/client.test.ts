@@ -228,6 +228,13 @@ describe("handleApiError", () => {
       "Server error occurred. Please try again later.",
       "SERVER_ERROR",
     ],
+    [
+      507,
+      { error: "The disk is full", code: "SERVER_DISK_FULL" },
+      "/x",
+      "The disk is full",
+      "SERVER_DISK_FULL",
+    ],
     [400, { error: "Name is empty" }, "/x", "Name is empty", "Name is empty"],
   ])("%i %j", async (status, data, url, message, code) => {
     const error = caught(await failed(status, data, url));

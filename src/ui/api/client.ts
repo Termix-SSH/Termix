@@ -453,6 +453,9 @@ function toApiError(error: AxiosError, operation: string): ApiError {
 
   if (status !== undefined && status >= 500) {
     apiLogger.error(line, error, context);
+    // The one server error whose text says what to do about it.
+    if (ownCode === "SERVER_DISK_FULL")
+      return new ApiError(ownMessage, status, ownCode, response);
     return new ApiError(
       "Server error occurred. Please try again later.",
       status,
