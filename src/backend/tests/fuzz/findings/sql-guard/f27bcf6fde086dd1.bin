@@ -1,0 +1,1 @@
+with others as ( select 1 as v ) select *, ( select v from others ) p_demo_items

@@ -1,6 +1,7 @@
 /**
  * Bent statements against the SQL guard, with SQLite as the judge: a database
- * without the other table complains about it by name when it would have read it.
+ * without the other table complains about it by name, and one with it can run
+ * the statement, when the other table would have been read.
  */
 import Database from "better-sqlite3";
 import * as fc from "fast-check";
@@ -10,9 +11,12 @@ import { fuzz } from "../../fuzz/harness.js";
 
 const tables = { own: new Set(["p_demo_items", "p_demo_notes"]) };
 const db = new Database(":memory:");
+const dbWithOthers = new Database(":memory:");
 for (const table of tables.own) {
   db.exec(`create table ${table} (id integer primary key, a text)`);
+  dbWithOthers.exec(`create table ${table} (id integer primary key, a text)`);
 }
+dbWithOthers.exec("create table others (v)");
 
 const GOOD = [
   "select * from p_demo_items",
@@ -82,9 +86,9 @@ const statement = fc
     return Buffer.from(parts.join(" "));
   });
 
-function complaintFor(sql: string): string {
+function complaintFor(database: Database.Database, sql: string): string {
   try {
-    db.prepare(sql);
+    database.prepare(sql);
     return "";
   } catch (error) {
     return (error as Error).message;
@@ -99,10 +103,12 @@ describe("sql guard against SQLite", () => {
     run(input) {
       const sql = input.toString();
       if (!checkPluginSql(sql, tables, "sqlite").ok) return;
-      // `others.*` with no such source is an unknown name, nothing is read.
-      const complaint = complaintFor(sql.replace(/\bothers\s*\.\s*\*/gi, "1"));
-      // A table read like a function is an error on a real table too.
-      if (complaint === "no such table: others" && !/others\s*\(/.test(sql)) {
+      // SQLite also names an unknown `others.*`, or a CTE next to a `*` with no
+      // FROM. Those never run, with or without the table.
+      if (
+        complaintFor(db, sql) === "no such table: others" &&
+        !complaintFor(dbWithOthers, sql)
+      ) {
         throw new RangeError(`reads another table: ${sql}`);
       }
     },
