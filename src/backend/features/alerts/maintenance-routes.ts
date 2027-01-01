@@ -142,7 +142,9 @@ export function registerMaintenanceRoutes(router: Router, deps: Deps): void {
     const windows: (MaintenanceWindow & { hostName: string | null })[] = [];
     for (const [index, row] of rows.entries()) {
       const covered = coveredBy(row, hosts);
-      if (row.userId !== userId && !covered.length) continue;
+      // A deleted host keeps its window for when it comes back from the trash.
+      if (!covered.length && (row.userId !== userId || row.hostId != null))
+        continue;
       windows.push({
         ...views[index],
         hostName: row.hostId != null ? (covered[0]?.name ?? null) : null,

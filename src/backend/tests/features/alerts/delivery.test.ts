@@ -231,6 +231,16 @@ describe("a muted host", () => {
     expect(await seen()).toMatchObject({ hostName: "web", canRemove: true });
   });
 
+  it("leaves out the window of a host that is gone", async () => {
+    const s = await start();
+    await s.request("POST", "/maintenance", {
+      body: { hostId: 1, minutes: 30 },
+    });
+    expect((await s.request("GET", "/maintenance")).body).toHaveLength(1);
+    s.mock.ctx.hosts.list = async () => [];
+    expect((await s.request("GET", "/maintenance")).body).toEqual([]);
+  });
+
   it("refuses a window without edit rights or with bad times", async () => {
     const s = await start();
     for (const [body, status] of [
