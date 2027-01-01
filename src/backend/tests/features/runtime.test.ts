@@ -34,6 +34,7 @@ vi.mock("../../plugins/permissions.js", async (importActual) => ({
   hasCapability: async () => true,
 }));
 vi.mock("../../features/list.js", () => ({
+  isBuiltInFeatureId: (id: string) => id === "sample",
   getBuiltInFeature: (id: string) =>
     id === "sample"
       ? {

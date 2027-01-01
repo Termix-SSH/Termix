@@ -47,7 +47,7 @@ describe("AccessReviewRepository", () => {
       "host",
       "host",
     ]);
-    const role = rows.find((row) => row.granteeRoleName === "ops");
+    const role = rows.find((row) => row.granteeRoleName === "Ops");
     expect(role).toMatchObject({
       targetName: "web",
       permissionLevel: "connect",

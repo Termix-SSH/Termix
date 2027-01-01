@@ -103,6 +103,7 @@ describe("the order of the server's middleware and routes", () => {
         "use httpsPolicyMiddleware",
         "use securityHeadersMiddleware(...)",
         "use countRequests(...)",
+        "use explainFullDisk",
         "use createCompressionMiddleware(...)",
         "use createCorsMiddleware(...)",
         "use allowedAddressesGuard",
