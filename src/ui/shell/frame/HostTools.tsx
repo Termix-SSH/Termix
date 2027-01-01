@@ -110,17 +110,23 @@ function EditHost({ host, inMenu = false }: { host: Host; inMenu?: boolean }) {
   );
 }
 
-/** Scrolls to the tool in front, again when something beside it came. */
+/** Scrolls to the tool in front, again when the row gets more or less room. */
 function useToolInView(active: Tab | undefined, tools: number) {
   const list = useRef<HTMLDivElement>(null);
   const id = active?.id;
-  const color = useHostColor(active?.host?.id);
-  const careful = useIsCareful(active?.host?.id);
   useEffect(() => {
-    list.current
-      ?.querySelector("[role=tab][aria-selected=true]")
-      ?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-  }, [id, color, careful, tools]);
+    const row = list.current;
+    if (!row) return;
+    const show = () =>
+      row
+        .querySelector("[role=tab][aria-selected=true]")
+        ?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    show();
+    if (typeof ResizeObserver === "undefined") return;
+    const watch = new ResizeObserver(show);
+    watch.observe(row);
+    return () => watch.disconnect();
+  }, [id, tools]);
   return list;
 }
 

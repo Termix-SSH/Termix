@@ -179,6 +179,36 @@ describe("HostTools row", () => {
     expect(screen.getByRole("menuitem", { name: edit })).toBeTruthy();
   });
 
+  it("brings the open tool back into view when the row gets less room", () => {
+    const resized: Array<() => void> = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(call: () => void) {
+          resized.push(call);
+        }
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    const seen = vi.fn();
+    const before = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = seen;
+    try {
+      render(<HostTools side={false} />);
+      seen.mockClear();
+      resized.forEach((call) => call());
+      expect(seen).toHaveBeenCalled();
+      expect(seen.mock.contexts[0]).toBe(
+        within(row()).getByRole("tab", { selected: true }),
+      );
+    } finally {
+      Element.prototype.scrollIntoView = before;
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("shows a tool for every protocol the host has on, in a set order", () => {
     render(<HostTools side={false} />);
     // Labels are drawn twice, the bold copy only holds the width.
