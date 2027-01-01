@@ -95,6 +95,7 @@
     height: 8px;
     background: Canvas;
     border: 1px solid CanvasText;
+    border-radius: var(--tmx-radius-pill);
   }
   [data-slot="meter"] > div,
   [data-slot="progress-bar"] > div {
