@@ -445,8 +445,9 @@ const TABLE_OBJECTS = new Set(["TABLE", "VIEW"]);
 const PREFIXED_OBJECTS = new Set(["SEQUENCE", "TYPE"]);
 
 /**
- * Functions that read files, change server settings or run a string as SQL.
- * A SELECT calling one of them could do anything, so it is refused.
+ * Functions that read or write files, read or change server settings, hold the
+ * database up or run a string as SQL. A SELECT calling one of them could do
+ * anything, so it is refused.
  */
 const REFUSED_FUNCTIONS = new Set([
   "SET_CONFIG",
@@ -462,6 +463,32 @@ const REFUSED_FUNCTIONS = new Set([
   "DBLINK_EXEC",
   "QUERY_TO_XML",
   "QUERY_TO_XML_AND_XMLSCHEMA",
+  "CURSOR_TO_XML",
+  "TABLE_TO_XML",
+  "TABLE_TO_XML_AND_XMLSCHEMA",
+  "SCHEMA_TO_XML",
+  "SCHEMA_TO_XML_AND_XMLSCHEMA",
+  "DATABASE_TO_XML",
+  "DATABASE_TO_XML_AND_XMLSCHEMA",
+  "TS_STAT",
+  "TS_REWRITE",
+  "CROSSTAB",
+  "CONNECTBY",
+  "CURRENT_SETTING",
+  "PG_SLEEP",
+  "PG_SLEEP_FOR",
+  "PG_SLEEP_UNTIL",
+  "SLEEP",
+  "BENCHMARK",
+  "GET_LOCK",
+  "LO_CREAT",
+  "LO_CREATE",
+  "LO_OPEN",
+  "LO_GET",
+  "LO_PUT",
+  "LO_UNLINK",
+  "LOREAD",
+  "LOWRITE",
   "PG_TERMINATE_BACKEND",
   "PG_CANCEL_BACKEND",
   "PG_RELOAD_CONF",

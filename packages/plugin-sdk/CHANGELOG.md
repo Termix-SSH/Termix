@@ -21,6 +21,7 @@ Plugin API 2.9.0. Needs Termix 26.11.2.
 
 ### Changed
 
+- The migration check refuses more database functions that a plugin has no use for, such as `pg_sleep`, `current_setting` and the large object calls
 - `isApiCompatible` is false for a range that only fits plugin API 1, and `LEGACY_PLUGIN_API_VERSION` is deprecated. Termix 27.1.0 doesn't run or offer API 1 plugins
 - Works with i18next 27 and react-i18next 18, as well as 26 and 17
 - The test host and frame host come from Termix's frozen plugin kit instead of core's screens
