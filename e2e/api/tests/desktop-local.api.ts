@@ -37,7 +37,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await me?.post("/sync/link/unlink", { keepData: false });
+  await me?.post("/plugin-api/sync/link/unlink", { keepData: false });
   await app?.stop();
   fs.rmSync(userData, { recursive: true, force: true });
   await closeHost();
@@ -49,10 +49,10 @@ const open = (route: string) =>
 it("links to the server and gets its hosts", async () => {
   await anonymous().want(403, "POST", "/users/internal/auto-session");
   expect(
-    await me.post("/sync/link/probe", { serverUrl: base() }),
+    await me.post("/plugin-api/sync/link/probe", { serverUrl: base() }),
   ).toMatchObject({ ok: true, version: expect.any(String) });
   const login = await signIn(userInfo().username, userInfo().password);
-  await me.post("/sync/link/complete", {
+  await me.post("/plugin-api/sync/link/complete", {
     serverUrl: base(),
     token: login.token,
     mode: "merge",
@@ -70,7 +70,9 @@ it("links to the server and gets its hosts", async () => {
       { timeout: 30_000 },
     )
     .toBeGreaterThan(0);
-  expect(await me.get("/sync/link/status")).toMatchObject({ linked: true });
+  expect(await me.get("/plugin-api/sync/link/status")).toMatchObject({
+    linked: true,
+  });
 });
 
 it("runs a client tunnel through the server", async () => {
