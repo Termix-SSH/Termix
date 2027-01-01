@@ -372,9 +372,11 @@ describe("remote sites", () => {
   it("alerts once when a site goes down and once when it is back", async () => {
     const { body } = await add();
     remote.rejectKey = true;
+    log.warn.mockClear();
     await store.refresh(body.site.id);
     await store.refresh(body.site.id);
     expect(mock.notifications).toHaveLength(1);
+    expect(log.warn).toHaveBeenCalledTimes(1);
     expect(mock.notifications[0].notification.category).toBe("sync.site-down");
     remote.rejectKey = false;
     await store.refresh(body.site.id);

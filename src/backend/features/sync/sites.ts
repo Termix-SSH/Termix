@@ -496,8 +496,13 @@ export function createSites(
       if (wasDown) await alert(row, true, "");
     } catch (error) {
       const message = describeError(error);
-      log.warn("Could not refresh a site", { site: row.name, error: message });
-      if (!wasDown) await alert(row, false, message);
+      if (!wasDown) {
+        log.warn("Could not refresh a site", {
+          site: row.name,
+          error: message,
+        });
+        await alert(row, false, message);
+      }
       await client
         .update(stores.sites)
         .set({ status: "error", lastError: message })
