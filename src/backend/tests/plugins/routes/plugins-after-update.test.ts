@@ -184,6 +184,12 @@ describe("POST /plugins/after-update/:id/restore", () => {
     expect(
       (await request(app()).post("/plugins/after-update/notes/restore")).status,
     ).toBe(404);
+    for (const id of ["__proto__", "constructor"]) {
+      const answer = await request(app()).post(
+        `/plugins/after-update/${id}/restore`,
+      );
+      expect(answer.status).toBe(404);
+    }
     const retired = await request(app()).post(
       "/plugins/after-update/original-layout/restore",
     );

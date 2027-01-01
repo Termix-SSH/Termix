@@ -111,7 +111,10 @@ export function registerAfterUpdateRoutes(
       try {
         const { readRecord, updateRecord } =
           await import("../../upgrade/old-plugins/record.js");
-        const entry = (await readRecord())?.plugins[pluginId];
+        const plugins = (await readRecord())?.plugins ?? {};
+        const entry = Object.hasOwn(plugins, pluginId)
+          ? plugins[pluginId]
+          : undefined;
         if (!entry) {
           res
             .status(404)
