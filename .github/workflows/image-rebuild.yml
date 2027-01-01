@@ -187,7 +187,7 @@ jobs:
           docker tag "$BUILT" termix-budget
           docker network create budget
           docker run -d --name target --network budget \
-            debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 \
+            debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 \
             sh -ec 'apt-get update && apt-get install -y --no-install-recommends openssh-server && useradd -m -s /bin/sh bench && echo bench:fixture-pass | chpasswd && mkdir -p /run/sshd && exec /usr/sbin/sshd -D -e -o PerSourcePenalties=no -o MaxStartups=128'
           timeout 120 sh -c 'until docker exec target test -s /run/sshd.pid; do sleep 1; done'
           docker create --name termix --network budget -p 127.0.0.1:8080:8080 \
