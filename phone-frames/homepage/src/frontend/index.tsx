@@ -6,7 +6,6 @@ import type {
   TermixApp,
 } from "@termix-ssh/plugin-sdk/frontend";
 import { HomepageGrid } from "./HomepageGrid.js";
-import { HomepagePreviewCard } from "./HomepagePreviewCard.js";
 import { ServiceLinksCard } from "./ServiceLinksCard.js";
 import { DashboardHomepageView } from "./DashboardHomepageView.js";
 import { setHomepageApi } from "./api.js";
@@ -91,13 +90,6 @@ export function activate(app: TermixApp): void {
     defaultHeight: 200,
     defaultPanel: "side",
     component: ServiceLinksCard,
-  });
-
-  app.registerDashboardCard({
-    id: "homepage_preview",
-    titleKey: "dashboard.homepagePreview",
-    defaultHeight: 320,
-    component: HomepagePreviewCard,
   });
 
   app.registerSlotContribution("dashboard.secondaryView", {
