@@ -7,6 +7,8 @@ import { Switch } from "@/components/switch";
 import { APP_VERSION } from "@/lib/app-version";
 import { reportCoreIssueUrl } from "@/lib/issue-url";
 import { getLogLevel, updateLogLevel } from "@/api/settings-api";
+import { forgetVersionInfo } from "@/api/system-status-api";
+import { isElectron } from "@/lib/electron";
 import { openBugReport } from "@/shell/report-bug";
 import { savePrefs, useSettings } from "../context";
 import { Advanced, Block, PlaceBody, SettingRow } from "../parts";
@@ -60,7 +62,9 @@ function UpdateCheck() {
   const set = (next: boolean) => {
     setOff(next);
     localStorage.setItem("disableUpdateCheck", String(next));
-    if (userPrefs?.storageMode === "cloud")
+    forgetVersionInfo();
+    // The desktop app's own check reads the account, not this browser.
+    if (userPrefs?.storageMode === "cloud" || isElectron())
       savePrefs({ disableUpdateCheck: next });
   };
   return (

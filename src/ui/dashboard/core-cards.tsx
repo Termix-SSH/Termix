@@ -9,6 +9,7 @@ import {
 } from "react";
 import { ComponentSlot } from "@/shell/ActionSlot";
 import { DataSlot } from "@/components/data-view/DataSlot";
+import type { VersionInfo } from "@/api/system-status-api";
 import { VersionBadge } from "@/components/version-badge";
 import { StatStrip } from "@/components/facts";
 import { StatusDot } from "@/components/status";
@@ -36,11 +37,9 @@ import { cn } from "@/lib/utils";
 import { sortHostTree, type SortKey } from "@/sidebar/host-sort";
 import { pinnedAndRecent } from "@/dashboard/pinned-and-recent";
 
-type VersionStatus = "up_to_date" | "requires_update" | "beta" | "unknown";
-
 export interface ServerFacts {
   version: string;
-  versionStatus: VersionStatus;
+  versionStatus: NonNullable<VersionInfo["status"]>;
   releaseUrl: string;
   uptime: string;
   activeTerminals?: number;

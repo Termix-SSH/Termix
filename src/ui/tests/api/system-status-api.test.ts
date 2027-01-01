@@ -8,7 +8,7 @@ vi.mock("@/api/client", () => ({
     throw error;
   },
 }));
-const { getVersionInfo, releaseUrlFrom, setUpdateChannel } =
+const { forgetVersionInfo, getVersionInfo, releaseUrlFrom, setUpdateChannel } =
   await import("@/api/system-status-api");
 
 describe("getVersionInfo", () => {
@@ -21,6 +21,18 @@ describe("getVersionInfo", () => {
     await setUpdateChannel("beta");
     await getVersionInfo();
     expect(get).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not look at GitHub once update checks are off", async () => {
+    get.mockResolvedValue({ data: { localVersion: "27.1.0" } });
+    localStorage.setItem("disableUpdateCheck", "true");
+    forgetVersionInfo();
+    await getVersionInfo();
+    expect(get).toHaveBeenLastCalledWith("/version?checkRemote=false");
+    localStorage.removeItem("disableUpdateCheck");
+    forgetVersionInfo();
+    await getVersionInfo();
+    expect(get).toHaveBeenLastCalledWith("/version");
   });
 });
 

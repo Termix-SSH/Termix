@@ -27,7 +27,12 @@ export interface ReleasesRSSResponse {
 }
 
 export interface VersionInfo {
-  status?: "up_to_date" | "requires_update" | "beta" | "unknown";
+  status?:
+    | "up_to_date"
+    | "requires_update"
+    | "beta"
+    | "update_check_disabled"
+    | "unknown";
   channel?: "stable" | "beta";
   localVersion?: string;
   remoteVersion?: string;
@@ -50,15 +55,22 @@ export function releaseUrlFrom(info: VersionInfo | null | undefined): string {
 // The bottom bar and the dashboard both ask right after sign in.
 const versionCache = createTtlRequestCache<VersionInfo>(60_000);
 
+/** Without a look at GitHub when this person turned update checks off. */
 export function getVersionInfo(): Promise<VersionInfo> {
   return versionCache.get(async () => {
+    const off = localStorage.getItem("disableUpdateCheck") === "true";
     try {
-      return (await authApi.get("/version")).data;
+      return (
+        await authApi.get(off ? "/version?checkRemote=false" : "/version")
+      ).data;
     } catch (error) {
       handleApiError(error, "fetch version info");
     }
   });
 }
+
+/** Makes the next look ask again, after the update check setting changed. */
+export const forgetVersionInfo = () => versionCache.invalidate();
 
 export type UpdateChannel = "stable" | "beta";
 

@@ -1,8 +1,9 @@
+import type { VersionInfo } from "@/api/system-status-api";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
 interface VersionBadgeProps {
-  status: "up_to_date" | "requires_update" | "beta" | "unknown";
+  status: NonNullable<VersionInfo["status"]>;
   releaseUrl?: string;
   className?: string;
 }
@@ -13,7 +14,7 @@ export function VersionBadge({
   className = "",
 }: VersionBadgeProps) {
   const { t } = useTranslation();
-  if (status === "unknown") return null;
+  if (status === "unknown" || status === "update_check_disabled") return null;
 
   const badgeClassName = cn(
     "text-small px-1 py-0 font-strong",
