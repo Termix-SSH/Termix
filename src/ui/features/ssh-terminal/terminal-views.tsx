@@ -1,9 +1,21 @@
 import { lazy, Suspense } from "react";
 import type { StandaloneViewProps, TabProps } from "@/app-api";
+import { warmFirst } from "@/lib/lazy-part";
+
+/** All the code of a terminal at once: in steps, a slow line waits for each. */
+async function loadTerminalCode() {
+  const [tab] = await Promise.all([
+    import("./TerminalTabWithRegistry"),
+    import("./terminal/Terminal"),
+    import("./terminal/command-history/CommandHistoryContext"),
+    import("./terminal/terminal-renderers"),
+  ]);
+  return tab;
+}
+warmFirst(loadTerminalCode);
+
 export const TerminalTabWithRegistry = lazy(() =>
-  import("./TerminalTabWithRegistry").then((m) => ({
-    default: m.TerminalTabWithRegistry,
-  })),
+  loadTerminalCode().then((m) => ({ default: m.TerminalTabWithRegistry })),
 );
 export const SessionsCard = lazy(() =>
   import("./SessionsCard").then((m) => ({ default: m.SessionsCard })),

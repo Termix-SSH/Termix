@@ -12,6 +12,7 @@ export type LazyPart<P> = ((props: P) => ReactNode) & {
   preload: () => Promise<unknown>;
 };
 
+const first: Array<() => Promise<unknown>> = [];
 const parts: Array<() => Promise<unknown>> = [];
 let warming = false;
 
@@ -54,6 +55,11 @@ export function warmLater(load: () => Promise<unknown>): void {
   parts.push(load);
 }
 
+/** The same, ahead of every part: for what people open most. */
+export function warmFirst(load: () => Promise<unknown>): void {
+  first.push(load);
+}
+
 /** Wait after the first screen before loading parts, so they never race it. */
 const WARM_DELAY_MS = 3000;
 
@@ -75,7 +81,7 @@ export function warmLazyParts(
     typeof window.requestIdleCallback === "function"
       ? window.requestIdleCallback(next, { timeout: 2000 })
       : window.setTimeout(next, 50);
-  const loaders = [...before, ...parts];
+  const loaders = [...before, ...first, ...parts];
   const step = () => {
     const preload = loaders.shift();
     if (!preload) return;

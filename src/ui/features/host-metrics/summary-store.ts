@@ -121,10 +121,15 @@ export function createMetricsSummaryStore(api: HostMetricsApi) {
     return changes.some(Boolean);
   }
 
+  // One at a time: leaving a full dashboard must not hold up the next screen.
+  let leaving: Promise<void> = Promise.resolve();
   function release(hostId: number, entry: Entry) {
     entries.delete(hostId);
-    if (entry.viewerSessionId) {
-      void api.unregisterViewer(hostId, entry.viewerSessionId).catch(() => {});
+    const { viewerSessionId } = entry;
+    if (viewerSessionId) {
+      leaving = leaving
+        .then(() => api.unregisterViewer(hostId, viewerSessionId))
+        .catch(() => {});
     }
     if (entries.size === 0 && stopPolling) {
       stopPolling();

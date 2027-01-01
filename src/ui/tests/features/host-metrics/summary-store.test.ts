@@ -52,8 +52,29 @@ describe("metrics summary store", () => {
     first();
     expect(api.unregisterViewer).not.toHaveBeenCalled();
     second();
-    expect(api.unregisterViewer).toHaveBeenCalledWith(7, "v1");
     expect(store.get(7)).toBeNull();
+    await flush();
+    expect(api.unregisterViewer).toHaveBeenCalledWith(7, "v1");
+  });
+
+  it("lets go of many hosts one at a time", async () => {
+    const api = fakeApi();
+    const done: Array<() => void> = [];
+    api.unregisterViewer.mockImplementation(
+      () =>
+        new Promise<undefined>((resolve) =>
+          done.push(() => resolve(undefined)),
+        ),
+    );
+    const store = createMetricsSummaryStore(api as unknown as HostMetricsApi);
+    const stops = [1, 2, 3].map((hostId) => store.watch(hostId, vi.fn()));
+    await flush();
+    for (const stop of stops) stop();
+    await flush();
+    expect(api.unregisterViewer).toHaveBeenCalledTimes(1);
+    done[0]();
+    await flush();
+    expect(api.unregisterViewer).toHaveBeenCalledTimes(2);
   });
 
   it("registers again when the server dropped the viewer", async () => {
