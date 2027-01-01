@@ -27,8 +27,11 @@ export async function runAxe(page, file = AXE_FILE) {
       (rule === "aria-hidden-focus" &&
         node.html.includes('data-aria-hidden="true"')) ||
       // Menus are drawn outside the page's landmarks and are gone on close.
+      // axe shortens long HTML, so ask the element, not its markup.
       (rule === "region" &&
-        node.html.includes("data-radix-popper-content-wrapper"));
+        !!document
+          .querySelector(node.target[0])
+          ?.closest("[data-radix-popper-content-wrapper]"));
     const found = violations
       .map((v) => ({
         ...v,

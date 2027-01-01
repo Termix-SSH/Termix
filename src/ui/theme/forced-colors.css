@@ -104,6 +104,13 @@
   [data-slot="slider-track"] {
     border: 1px solid CanvasText;
   }
+  /* Room inside the outline, or its two lines read as one. */
+  [data-slot="slider-track"][data-orientation="horizontal"] {
+    height: 6px;
+  }
+  [data-slot="slider-track"][data-orientation="vertical"] {
+    width: 6px;
+  }
   [data-slot="slider-range"],
   [data-slot="slider-thumb"] {
     forced-color-adjust: none;
