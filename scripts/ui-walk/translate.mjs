@@ -48,10 +48,33 @@ export function translations(code) {
   return out;
 }
 
+const VALUE = /\{\{\s*([^,}\s]+)[^}]*\}\}/g;
+
+/** "Move Lab" is "Move {{name}}" filled in, so the translations are filled too. */
+function filled(name, map) {
+  const out = [];
+  for (const { english, texts } of map.values()) {
+    const parts = english.split(/\{\{[^}]*\}\}/);
+    // Without words of its own a pattern would match any name.
+    if (parts.length < 2 || parts.join("").trim().length < 3) continue;
+    const found = new RegExp(`^${parts.map(escape).join("(.+)")}$`, "i").exec(
+      name,
+    );
+    if (!found) continue;
+    const keys = [...english.matchAll(VALUE)].map((match) => match[1]);
+    for (const text of texts)
+      out.push(
+        text.replace(VALUE, (_, key) => found[keys.indexOf(key) + 1] ?? ""),
+      );
+  }
+  return out;
+}
+
 /** A name, or a pattern of names, as one pattern that also takes the translations. */
 export function translated(value, map, exact = false) {
   if (typeof value === "string") {
-    const also = [...(map.get(value.toLowerCase())?.texts ?? [])];
+    const known = map.get(value.toLowerCase())?.texts;
+    const also = known ? [...known] : filled(value, map);
     if (!also.length) return value;
     const any = [escape(value), ...also.map(pattern)].join("|");
     return exact ? new RegExp(`^\\s*(${any})\\s*$`) : new RegExp(any, "i");

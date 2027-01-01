@@ -10,4 +10,11 @@ describe("translated", () => {
       true,
     );
   });
+
+  it("fills a value into the translations, like a row's name", () => {
+    const name = translated("Move Lab", translations("de")) as RegExp;
+    expect(name.test("Lab verschieben")).toBe(true);
+    expect(name.test("Move Lab")).toBe(true);
+    expect(name.test("Lab")).toBe(false);
+  });
 });

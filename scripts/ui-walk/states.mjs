@@ -16,6 +16,16 @@ const pageMore = (h) =>
 const item = (h, name) => h.page.getByRole("menuitem", { name }).first();
 const wait = (h, ms = 500) => h.page.waitForTimeout(ms);
 
+/**
+ * An entry of an open menu's More submenu. A phone taps: WebKit loses the
+ * submenu to a pretended mouse there.
+ */
+async function inMore(h, name) {
+  const press = h.phone ? "tap" : "click";
+  await item(h, /^More$/)[press]();
+  await item(h, name)[press]();
+}
+
 async function treeRow(h, name) {
   await h.sidebar();
   await h.page
@@ -68,15 +78,25 @@ const keepSettings = (h) =>
 
 /**
  * A plain right click pastes, Shift opens the menu. Sent as an event:
- * Firefox keeps a real Shift and right click for its own menu.
+ * Firefox keeps a real Shift and right click for its own menu. Built by hand,
+ * since Playwright's dispatchEvent drops the Shift key for this one.
  */
 async function terminalMenu(h) {
-  await h.page.locator(".xterm").first().dispatchEvent("contextmenu", {
-    shiftKey: true,
-    button: 2,
-    clientX: 500,
-    clientY: 300,
-  });
+  await h.page
+    .locator(".xterm")
+    .first()
+    .evaluate((terminal) =>
+      terminal.dispatchEvent(
+        new MouseEvent("contextmenu", {
+          bubbles: true,
+          cancelable: true,
+          shiftKey: true,
+          button: 2,
+          clientX: 500,
+          clientY: 300,
+        }),
+      ),
+    );
 }
 
 async function terminal(h, host) {
@@ -117,8 +137,7 @@ async function upkeep(h, entry) {
     }),
   );
   await hostsRowMenu(h, "Testing");
-  await item(h, /^More$/).click();
-  await item(h, entry).click();
+  await inMore(h, entry);
   await h.page.getByRole("dialog").or(h.page.locator("main")).first().waitFor();
 }
 
@@ -310,8 +329,7 @@ export const STATES = [
         .getByRole("button")
         .last()
         .click();
-      await item(h, /^More$/).click();
-      await item(h, "Check connection").click();
+      await inMore(h, "Check connection");
       await h.page
         .getByRole("dialog")
         .getByRole("button", { name: "Copy result" })
