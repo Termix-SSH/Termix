@@ -208,11 +208,15 @@ async function ensureOk(
   );
 }
 
+// String() and Number() throw on an object that replaces its own toString.
+const plain = (value: unknown): string | number | undefined =>
+  typeof value === "string" || typeof value === "number" ? value : undefined;
+
 function toHost(value: unknown): MoonlightHost {
   const raw = isRecord(value) ? value : {};
   return {
-    id: Number(raw.host_id),
-    name: String(raw.name ?? ""),
+    id: Number(plain(raw.host_id)),
+    name: String(plain(raw.name) ?? ""),
     address: typeof raw.address === "string" ? raw.address : "",
     port: typeof raw.http_port === "number" ? raw.http_port : null,
     paired: raw.paired === "Paired",
@@ -370,8 +374,8 @@ export function createMoonlightClient(
       const { apps } = readObject(await readText(response));
       if (!Array.isArray(apps)) return [];
       return apps.filter(isRecord).map((app) => ({
-        id: Number(app.app_id),
-        title: String(app.title ?? ""),
+        id: Number(plain(app.app_id)),
+        title: String(plain(app.title) ?? ""),
       }));
     },
 
@@ -383,7 +387,9 @@ export function createMoonlightClient(
       });
       const lines = readLines(response);
       const first = await lines.next();
-      const pin = first.done ? "" : String(readObject(first.value).Pin ?? "");
+      const pin = first.done
+        ? ""
+        : String(plain(readObject(first.value).Pin) ?? "");
       if (!pin) {
         response.destroy();
         throw new MoonlightError(
