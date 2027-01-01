@@ -305,6 +305,40 @@ describe("HostItem density parity", () => {
     }
   });
 
+  it("opening a submenu of the host menu does not open the host", async () => {
+    const Icon = (() => null) as never;
+    const disposers = ["one", "two", "three", "four"].map((id) =>
+      registerHostAction({
+        id,
+        titleKey: `fixture.${id}`,
+        icon: Icon,
+        kind: "connect",
+        tabType: id,
+        when: () => true,
+      }),
+    );
+    const onOpenTab = vi.fn();
+    try {
+      render(
+        <HostItem
+          host={baseHost}
+          onOpenTab={onOpenTab}
+          onDelete={noop}
+          onDuplicate={noop}
+          isMenuOpen
+        />,
+      );
+      const more = await within(screen.getByRole("menu")).findByText(
+        "hostTools.moreTools",
+      );
+      fireEvent.click(more);
+      fireEvent.doubleClick(more);
+      expect(onOpenTab).not.toHaveBeenCalled();
+    } finally {
+      disposers.forEach((dispose) => dispose());
+    }
+  });
+
   it.each(["comfortable", "compact"] as const)(
     "exposes plugin connect actions as quick-launch buttons in %s density",
     (density) => {

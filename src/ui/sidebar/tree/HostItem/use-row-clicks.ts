@@ -17,6 +17,10 @@ interface RowClickOptions {
 const newTab = (event: { ctrlKey: boolean; metaKey: boolean }) =>
   event.ctrlKey || event.metaKey ? { forceNewTab: true } : undefined;
 
+// The row's menu is in a portal; React still hands its clicks to the row.
+const outsideRow = (event: MouseEvent) =>
+  !event.currentTarget.contains(event.target as Node);
+
 /** Click, double click and Enter on a host row. */
 export function useRowClicks({
   selectionMode,
@@ -52,6 +56,7 @@ export function useRowClicks({
 
   return {
     onClick: (event: MouseEvent) => {
+      if (outsideRow(event)) return;
       if (selectionMode) return onToggleSelect?.();
       // On touch devices, open the action tray so the per-protocol buttons
       // are reachable. If the host only exposes a single action, launch it.
@@ -63,7 +68,7 @@ export function useRowClicks({
       if (!openOnDoubleClick) openDefault(newTab(event));
     },
     onDoubleClick: (event: MouseEvent) => {
-      if (selectionMode || touch) return;
+      if (selectionMode || touch || outsideRow(event)) return;
       if (doubleClickOpensNew) {
         event.stopPropagation();
         clearTimer();
