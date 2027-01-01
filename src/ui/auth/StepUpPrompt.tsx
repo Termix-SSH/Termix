@@ -17,7 +17,11 @@ import {
 } from "@/auth/second-factor-kinds";
 import { useSecondFactors } from "@/registry/auth-registry";
 import { PanePrompt } from "@/components/surface/surface-scope";
-import { PROMPT_BUTTON } from "@/components/surface/prompt-styles";
+import {
+  PROMPT_BUTTON,
+  PROMPT_PRIMARY_BUTTON,
+} from "@/components/surface/prompt-styles";
+import { useOpenSettingsPage } from "@/hooks/use-open-settings-page";
 import { Segmented } from "@/components/panel-layout";
 import { LoadingState } from "@/components/loading-state";
 import { settleStepUp } from "@/auth/step-up";
@@ -42,6 +46,24 @@ type ShownFactor = SecondFactorRef & {
 
 /** Open connect checks, which one proven factor answers all at once. */
 const connectChecks = new Set<() => void>();
+
+/** Leads someone without a factor to where they add one. */
+function SetUpFactorButton({ onLeave }: { onLeave: () => void }) {
+  const { t } = useTranslation();
+  const openSettingsPage = useOpenSettingsPage();
+  return (
+    <button
+      type="button"
+      className={PROMPT_PRIMARY_BUTTON}
+      onClick={() => {
+        onLeave();
+        openSettingsPage("security");
+      }}
+    >
+      {t("auth.factorSetup.title")}
+    </button>
+  );
+}
 
 /**
  * The factor prompt itself, over the surface it is drawn in. Hears true once
@@ -172,13 +194,19 @@ function StepUpPane({
       backgroundColor={backgroundColor}
       onCancel={() => onDone(false)}
       actions={
-        <button
-          type="button"
-          onClick={() => onDone(false)}
-          className={PROMPT_BUTTON}
-        >
-          {t("common.cancel")}
-        </button>
+        <>
+          <button
+            type="button"
+            onClick={() => onDone(false)}
+            className={PROMPT_BUTTON}
+          >
+            {t("common.cancel")}
+          </button>
+          {/* A linked server's factors are set up there, not here. */}
+          {listed && !factor && server.current.length === 0 && (
+            <SetUpFactorButton onLeave={() => onDone(false)} />
+          )}
+        </>
       }
     >
       {body}

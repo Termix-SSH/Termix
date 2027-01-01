@@ -62,8 +62,8 @@ describe("WaitingChanges", () => {
   it("approves another admin's change, never your own", async () => {
     api.getAdminHolds.mockResolvedValue([hold("1", "bo"), hold("2", "me")]);
     render(<WaitingChanges userId="me" />);
-    await screen.findByText("change 1");
-    expect(screen.getByText("change 2")).toBeTruthy();
+    await screen.findByText("Change 1");
+    expect(screen.getByText("Change 2")).toBeTruthy();
     const approve = screen.getAllByText("settings.security.approve");
     expect(approve).toHaveLength(1);
     fireEvent.click(approve[0]);

@@ -542,6 +542,13 @@ describe("onClose", () => {
     expect(later.retry).toHaveBeenCalled();
   });
 
+  it("keeps the reason the server gave before it closed", () => {
+    const { f } = closing((s) => s.setError("needs a second factor"));
+    connection.onClose(f.session, { code: 1005, wasClean: true } as CloseEvent);
+    expect(f.session.state.connectionError).toBe("needs a second factor");
+    expect(f.session.shouldNotReconnect).toBe(true);
+  });
+
   it("stops on an auth failure and a rejected connect", () => {
     const auth = closing();
     connection.onClose(auth.f.session, {

@@ -59,7 +59,9 @@ test("authenticator app: turn on, sign in with a code, turn off", async ({
   expect(backup.length).toBeGreaterThan(3);
   await shot(page, "sign-in", "authenticator-backup-codes");
   await page.getByRole("button", { name: "Done", exact: true }).click();
-  await expect(page.getByText("2FA is enabled")).toBeVisible();
+  await expect(
+    page.getByText("Two-factor authentication is on").first(),
+  ).toBeVisible();
 
   // The password alone no longer opens it.
   await page.context().clearCookies();
@@ -84,7 +86,9 @@ test("authenticator app: turn on, sign in with a code, turn off", async ({
   await page
     .getByRole("textbox", { name: "TOTP code or backup code" })
     .fill(backup[0]);
-  await page.getByRole("button", { name: "Disable 2FA" }).click();
+  await page
+    .getByRole("button", { name: "Turn off two-factor authentication" })
+    .click();
   await expect(page.getByText("Add extra login security")).toBeVisible();
   await page.context().clearCookies();
   await signIn(page, coded);

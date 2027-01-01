@@ -67,7 +67,7 @@ function NewUser({ onDone }: { onDone: (created: boolean) => void }) {
       <PasswordInput
         value={password}
         aria-label={t("admin.createUserPassword")}
-        placeholder={t("placeholders.enterPassword")}
+        placeholder={t("admin.createUserPassword")}
         onChange={(event) => setPassword(event.target.value)}
         onKeyDown={enter}
       />

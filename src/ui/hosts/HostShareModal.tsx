@@ -57,10 +57,14 @@ function LevelNote({
   extraHosts?: Host[];
 }) {
   const { t } = useTranslation();
+  const shared = [host, ...extraHosts].filter((entry) => entry !== null);
   return (
     <div className="flex flex-col gap-1 text-small text-fg-dim">
       <p>{t(`hosts.sharing.levels.${level}.description`)}</p>
-      {[host, ...extraHosts].some((shared) => shared?.jumpHosts?.length) && (
+      {shared.some((entry) => entry.enableSsh && !entry.shareSshAuth) && (
+        <p>{t("hosts.sharing.ownLogin")}</p>
+      )}
+      {shared.some((entry) => entry.jumpHosts?.length) && (
         <p>{t("hosts.sharing.throughJumpHosts")}</p>
       )}
     </div>

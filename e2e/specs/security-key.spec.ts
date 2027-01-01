@@ -85,7 +85,7 @@ test("security key: add, sign in with it, turn off, remove", async () => {
   await openSettings(page, "Account");
 
   // Without a key the only way on is adding one.
-  await expect(page.getByText("No passkeys registered.")).toBeVisible();
+  await expect(page.getByText("No passkeys yet")).toBeVisible();
   await expect(button("Turn on")).toHaveCount(0);
   await button("Add a security key").click();
   await expect(button("Turn off")).toBeVisible();
@@ -165,7 +165,7 @@ test("a backup code signs in when the key is lost", async () => {
   await page
     .getByRole("textbox", { name: "TOTP code or backup code" })
     .fill(second);
-  await button("Disable 2FA").click();
+  await button("Turn off two-factor authentication").click();
   await removeOnlyKey();
   await toLogin();
   await fillLogin(page, owner);

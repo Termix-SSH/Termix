@@ -87,7 +87,7 @@ test("an admin's message shows on every sign in screen", async ({
     expect(box!.x + box!.width).toBeLessThanOrEqual(390);
     await page.setViewportSize({ width: 1440, height: 900 });
 
-    await page.getByRole("button", { name: "Sign Up", exact: true }).click();
+    await page.getByRole("button", { name: "Sign up", exact: true }).click();
     await expect(page.locator("#register-user")).toBeVisible();
     await expect(note(page)).toBeVisible();
 

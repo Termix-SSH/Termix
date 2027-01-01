@@ -41,4 +41,4 @@ export const HOST_NOT_ON_THIS_SERVER_MESSAGE =
 /** A shared host the user can reach but has no login for. */
 export const HOST_LOGIN_REQUIRED_MESSAGE =
   "You have no login for this shared host, so the connection was refused. " +
-  'Ask its owner to turn on "Share SSH Authentication" for it, or set your own personal login for it.';
+  'Ask its owner to turn on "Share SSH authentication" for it, or pick "Set personal SSH authentication" in the host menu.';

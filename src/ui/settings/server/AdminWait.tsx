@@ -19,6 +19,9 @@ import { Block, FactsRow, Muted, SettingRow } from "../parts";
 
 const MAX_MINUTES = 7 * 24 * 60;
 
+/** The server writes it to fit inside a sentence. */
+const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
 /** Changes by other admins that wait before they apply. Hidden when none do. */
 export function WaitingChanges({ userId }: { userId: string }) {
   const { t } = useTranslation();
@@ -44,7 +47,7 @@ export function WaitingChanges({ userId }: { userId: string }) {
           ? "settings.security.approveChange"
           : "settings.security.cancelChange",
       ),
-      description: hold.summary,
+      description: sentence(hold.summary),
       confirmLabel: t(
         approve
           ? "settings.security.approve"
@@ -72,7 +75,7 @@ export function WaitingChanges({ userId }: { userId: string }) {
         {holds.map((hold) => (
           <FactsRow
             key={hold.id}
-            title={hold.summary}
+            title={sentence(hold.summary)}
             facts={t("settings.security.waitingMeta", {
               name: hold.requestedByName,
               time: formatDateTime(hold.runsAt),

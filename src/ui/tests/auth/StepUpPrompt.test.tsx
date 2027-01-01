@@ -25,6 +25,10 @@ const toastError = vi.hoisted(() => vi.fn());
 
 vi.mock("@/api/auth-methods-api", () => api);
 vi.mock("sonner", () => ({ toast: { error: toastError } }));
+const openSettings = vi.hoisted(() => vi.fn());
+vi.mock("@/hooks/use-open-settings-page", () => ({
+  useOpenSettingsPage: () => openSettings,
+}));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
@@ -121,14 +125,17 @@ describe("requestStepUp", () => {
     await expect(answer).resolves.toBe(false);
   });
 
-  it("says so when the person has no factor to prove", async () => {
+  it("leads to Settings when the person has no factor to prove", async () => {
     api.listStepUpFactors.mockResolvedValueOnce([]);
     render(<StepUpPromptHost />);
+    let answer!: Promise<boolean>;
     act(() => {
-      void requestStepUp();
+      answer = requestStepUp();
     });
     expect(await screen.findByText("auth.stepUp.noFactor")).toBeTruthy();
-    act(() => screen.getByText("common.cancel").click());
+    act(() => screen.getByText("auth.factorSetup.title").click());
+    await expect(answer).resolves.toBe(false);
+    expect(openSettings).toHaveBeenCalledWith("security");
   });
 
   it("draws a framed plugin's factor from its prompt", async () => {

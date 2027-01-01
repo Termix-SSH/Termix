@@ -103,6 +103,30 @@ it("says that people also go through the jump hosts", async () => {
   expect(screen.getByText("hosts.sharing.throughJumpHosts")).toBeTruthy();
 });
 
+it("says when people need their own login, before they are refused", async () => {
+  const dialog = (shareSshAuth: boolean) => (
+    <SurfaceScope>
+      <HostShareModal
+        open
+        onClose={() => {}}
+        host={
+          {
+            id: 1,
+            name: "web",
+            enableSsh: true,
+            shareSshAuth,
+          } as unknown as Host
+        }
+      />
+    </SurfaceScope>
+  );
+  const { rerender } = render(dialog(false));
+  await screen.findByText("bob");
+  expect(screen.getByText("hosts.sharing.ownLogin")).toBeTruthy();
+  rerender(dialog(true));
+  expect(screen.queryByText("hosts.sharing.ownLogin")).toBeNull();
+});
+
 it("only lets someone whose role may not share take access away", async () => {
   setPermissionsForTesting(["hosts.view"]);
   const { getHostAccess } = await import("@/api/rbac-api");

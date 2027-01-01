@@ -237,7 +237,7 @@ export async function walkKeyboard(browser, app, { USER, PASS, OUT }) {
       await press("Enter");
       await tabTo(page.getByRole("button", { name: "Share (1)" }));
       await press("Enter");
-      await page.getByText("Host shared successfully").waitFor();
+      await page.getByText("Shared", { exact: true }).first().waitFor();
       await press("Escape");
     },
     async "change a setting"() {

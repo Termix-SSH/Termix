@@ -401,9 +401,12 @@ export function onClose(s: SessionBase, event: CloseEvent): void {
     (event.code === 1005 || event.code === 1000)
   ) {
     console.error("[WebSocket] Connection rejected by server");
-    const message = s.t("terminal.connectionRejected");
-    s.log({ type: "error", stage: "connection", message });
-    s.setError(message);
+    // The server often said why before it closed, like a second factor.
+    if (!s.state.connectionError) {
+      const message = s.t("terminal.connectionRejected");
+      s.log({ type: "error", stage: "connection", message });
+      s.setError(message);
+    }
     s.set({ isConnecting: false });
     s.shouldNotReconnect = true;
     return;
