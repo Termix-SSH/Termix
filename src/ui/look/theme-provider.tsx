@@ -55,15 +55,29 @@ export function ThemeProvider({
     if (cached) applyLook(cached);
     return (localStorage.getItem(storageKey) as ThemeId) || defaultTheme;
   });
+  const [picked, setPicked] = useState(false);
   const [themePreview, setThemePreview] = useState<ThemeId | null>(null);
   const [lookPreview, setLookPreview] = useState<LookPreview | null>(null);
   const look = useLookState();
   const systemMode = useSystemMode();
   const accent = useAccent();
   const uiFont = useUiFont();
+  const [start] = useState({ accent, uiFont });
+  const [changed, setChanged] = useState(false);
+  if (!changed && (accent !== start.accent || uiFont !== start.uiFont))
+    setChanged(true);
 
   const shownTheme = effectiveThemeId(theme, look.response);
+  // Until the server says which theme it is, the last look stays on screen.
+  const undecided =
+    !look.response &&
+    !themePreview &&
+    !lookPreview &&
+    !changed &&
+    (!picked || shownTheme !== theme);
   const applied = useMemo<AppliedLook>(() => {
+    const last = undecided ? readCachedLook() : null;
+    if (last) return last;
     const def = resolveTheme(themePreview ?? shownTheme, look.response);
     const density = lookPreview?.density ?? look.response?.density ?? "normal";
     if (lookPreview?.theme) {
@@ -85,6 +99,7 @@ export function ThemeProvider({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the System theme follows the OS when it switches
   }, [
+    undecided,
     themePreview,
     shownTheme,
     look.response,
@@ -106,6 +121,7 @@ export function ThemeProvider({
     accent,
     setTheme: (next: ThemeId, persist = true) => {
       if (persist) localStorage.setItem(storageKey, next);
+      setPicked(true);
       setTheme(next);
     },
     setThemePreview,

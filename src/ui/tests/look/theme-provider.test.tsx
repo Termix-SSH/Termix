@@ -3,6 +3,7 @@ import { act, cleanup, render } from "@testing-library/react";
 import { ThemeProvider } from "@/look/theme-provider";
 import { useTheme } from "@/look/use-theme";
 import { setAccent } from "@/theme/accent";
+import { cacheLook, readCachedLook } from "@/theme/apply";
 import { setUiFont } from "@/theme/ui-font";
 
 let api: ReturnType<typeof useTheme> | null = null;
@@ -59,6 +60,19 @@ describe("ThemeProvider", () => {
     expect(classes()).toHaveLength(1);
     expect(["light", "dark"]).toContain(classes()[0]);
     expect(document.head.querySelector("link[rel=stylesheet]")).toBeNull();
+  });
+
+  it("keeps the last look until the server says which theme it is", () => {
+    cacheLook({ base: "dark", density: "normal", tokens: {} });
+    render(
+      <ThemeProvider defaultTheme="light" storageKey="test-theme">
+        <Capture />
+      </ThemeProvider>,
+    );
+    expect(classes()).toEqual(["dark"]);
+    expect(readCachedLook()?.base).toBe("dark");
+    act(() => api!.setTheme("light"));
+    expect(classes()).toEqual(["light"]);
   });
 
   it("keeps one class when moving between built-in themes", () => {
