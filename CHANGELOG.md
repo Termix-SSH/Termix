@@ -362,6 +362,7 @@
 - When a share ends or a host is deleted, everything open on it closes and the lists update without a reload
 - People who manage users or roles can only change accounts and roles with no more rights than their own
 - The audit log names every share that was changed or removed and every account merge
+- The audit log leaves out the small inner steps of built-in tools, so what people did stays in it longer
 - Usage reports ask PostHog not to look up a location or make a person profile
 - The phone app's Tailscale list shows the devices of your own Tailscale and Headscale sources
 - The Vault and OpenBao sign in error names the role and redirect address to check

@@ -20,7 +20,10 @@ import {
   limitPluginAudit,
   resetPluginAuditLimitForTests,
 } from "../../audit/plugin-audit-limit.js";
-import { recordPluginAudit } from "../../plugins/audit-calls.js";
+import {
+  createAuditCall,
+  recordPluginAudit,
+} from "../../plugins/audit-calls.js";
 
 describe("logAudit", () => {
   beforeEach(() => {
@@ -295,5 +298,24 @@ describe("lines a community plugin writes", () => {
       action: "plugin_audit_limited",
     });
     resetPluginAuditLimitForTests();
+  });
+});
+
+describe("the steps inside a built-in feature's work", () => {
+  const call = (id: string) => createAuditCall({ id, name: id } as never);
+
+  beforeEach(() => createMock.mockClear());
+
+  it("only leave a line when they fail", async () => {
+    await call("docker")("kv_set", {}, { success: true });
+    expect(createMock).not.toHaveBeenCalled();
+    await call("docker")("kv_set", {}, { success: false });
+    await call("docker")("ssh_connect", {}, { success: true });
+    expect(createMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("always leave a line for a community plugin", async () => {
+    await call("sample")("kv_set", {}, { success: true });
+    expect(createMock).toHaveBeenCalledOnce();
   });
 });

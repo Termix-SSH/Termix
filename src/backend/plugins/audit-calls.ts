@@ -6,6 +6,7 @@
 
 import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
 import type { AuditLogParams } from "../audit/audit-hooks.js";
+import { isBuiltInFeatureId } from "../features/list.js";
 import { getActor } from "./actor.js";
 
 /** Records one call: an action suffix like "ssh_connect" and its shape. */
@@ -28,8 +29,29 @@ export interface OwnAuditEntry {
   errorMessage?: string;
 }
 
+/**
+ * Steps inside other work of a built-in feature. They are Termix's own, come
+ * many times a minute and would push what people did out of the log. The
+ * work itself has its row, like a connection or a changed host.
+ */
+const INNER_STEPS: ReadonlySet<string> = new Set([
+  "as_user",
+  "credentials_read",
+  "db_client",
+  "db_define",
+  "fetch",
+  "kv_delete",
+  "kv_set",
+  "ssh_open_transport",
+  "ssh_prepare",
+  "ssh_resolve_host",
+  "ws_public_route",
+]);
+
 export function createAuditCall(manifest: PluginManifest): AuditCall {
+  const builtIn = isBuiltInFeatureId(manifest.id);
   return async (action, details, outcome) => {
+    if (builtIn && outcome.success && INNER_STEPS.has(action)) return;
     try {
       const { logAudit } = await import("../audit/audit-logger.js");
       await logAudit({
