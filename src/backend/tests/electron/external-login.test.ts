@@ -1,3 +1,4 @@
+import http from "node:http";
 import { createServer, type AddressInfo } from "node:net";
 import { createRequire } from "node:module";
 import { describe, expect, it, vi } from "vitest";
@@ -17,9 +18,21 @@ async function freePort(): Promise<number> {
   return port;
 }
 
-async function get(host: string, port: number, path: string) {
-  const response = await fetch(`http://${host}:${port}${path}`);
-  return { status: response.status, body: await response.text() };
+/** A connection of its own, fetch may pick one the server just closed. */
+function get(host: string, port: number, path: string) {
+  return new Promise<{ status?: number; body: string }>((resolve, reject) => {
+    const url = `http://${host}:${port}${path}`;
+    http
+      .get(url, { agent: false }, (response) => {
+        let body = "";
+        response.setEncoding("utf8");
+        response.on("data", (text) => (body += text));
+        response.on("end", () =>
+          resolve({ status: response.statusCode, body }),
+        );
+      })
+      .on("error", reject);
+  });
 }
 
 describe("waitForExternalLogin", () => {
