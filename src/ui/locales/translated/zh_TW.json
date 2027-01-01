@@ -11,6 +11,7 @@
       "hint": "線上主機會每隔數小時檢查一次。新結果會隨時間顯示在此。"
     },
     "emptyHint": "新增主機或匯入檔案，包括 ~/.ssh/config。",
+    "import": "匯入",
     "linkServer": "連結其他伺服器",
     "shareSelected": "分享 {{count}} 個主機",
     "load": "載入 {{load}}",
@@ -20,6 +21,7 @@
     "user": "使用者",
     "credential": "憑證",
     "jump": "跳板主機",
+    "hiddenJump": "你無權存取的項目",
     "shared": "分享給",
     "owner": "分享者",
     "access": "存取權限",
@@ -63,7 +65,6 @@
     "stats": "統計資料",
     "group": "依資料夾分組",
     "view": "檢視",
-    "import": "匯入",
     "empty": "尚無主機",
     "noMatch": "沒有符合的主機",
     "selected": "已選取 ({{count}})",
@@ -87,6 +88,7 @@
     "editHost": "編輯主機",
     "openTerminal": "開啟終端機",
     "lost": "連線中斷",
+    "hostGone": "此主機已被刪除，或已不再與你共用。",
     "logTitle": "連線日誌",
     "logWaiting": "等待第一行日誌",
     "logCopied": "已複製連線日誌",
@@ -100,15 +102,135 @@
     },
     "reason": {
       "auth": "登入失敗。請檢查使用者名稱、密碼或金鑰。",
+      "passwordExpired": "此密碼已過期。請先在主機上變更密碼，再於此處更新。",
+      "accountBlocked": "此帳號在主機上已被鎖定或停用。請聯絡管理該主機的人解鎖。",
+      "program": "伺服器無法啟動此程式。請檢查 RemoteApp 名稱，以及伺服器是否允許使用。",
+      "ended": "伺服器結束了這個工作階段。這通常發生在登出之後，或是在其他地方使用此帳號登入時。",
       "refused": "連線遭拒。請檢查埠號並確認服務正在執行。",
       "timeout": "逾時。請檢查網路並確認主機已開機。",
       "notFound": "找不到此位址。請檢查主機名稱。",
       "unreachable": "網路無法連線。請檢查網路與路由設定。",
       "reset": "連線遭網路或主機重設。",
+      "hostKeyType": "Termix 不支援此伺服器的任何主機金鑰類型。ssh-mldsa44-ed25519 尚未支援，因此伺服器也需要提供 Ed25519、ECDSA 或 RSA 主機金鑰。若是舊版伺服器，請在主機設定中開啟「允許舊演算法」。",
       "algorithms": "伺服器未提供 Termix 可使用的演算法。對於較舊的伺服器，請在主機設定中啟用「允許傳統演算法」。"
     },
     "loadingHost": "正在載入主機...",
     "hostNotFound": "找不到主機"
+  },
+  "connectionCheck": {
+    "action": "檢查連線",
+    "title": "檢查與 {{name}} 的連線",
+    "proxy": "代理",
+    "from": {
+      "server": "已從 Termix 伺服器檢查。不會登入主機。",
+      "device": "已從這個裝置（連線此主機的位置）檢查。不會登入主機。",
+      "linked": "已從已連結的伺服器（連線此主機的位置）檢查。不會登入主機。"
+    },
+    "target": {
+      "host": "主機",
+      "jump": "第一個跳板主機",
+      "proxy": "代理"
+    },
+    "who": {
+      "host": "主機",
+      "jump": "第一個跳板主機",
+      "proxy": "代理"
+    },
+    "label": {
+      "name": "名稱",
+      "port": "{{service}} 連接埠 {{port}}",
+      "ping": "Ping",
+      "path": "路徑"
+    },
+    "ms": "{{ms}} 毫秒",
+    "noTry": "無回應",
+    "name": {
+      "found": "{{name}} 是 {{addresses}}",
+      "foundHidden": "已找到",
+      "address": "{{addresses}}，已儲存為位址，因此無須查詢",
+      "addressHidden": "已儲存為位址，因此無須查詢",
+      "unknown": "無法識別 {{name}}",
+      "unknownHidden": "無法識別",
+      "noAnswer": "網域名稱伺服器未針對 {{name}} 回應",
+      "noAnswerHidden": "網域名稱伺服器未回應",
+      "wrongFamily": "{{name}} 是 {{addresses}}，與此主機設定的 IP 版本不符",
+      "wrongFamilyHidden": "已找到，但與此主機設定的 IP 版本不符"
+    },
+    "port": {
+      "open": "開啟",
+      "refused": "已拒絕。機器有在運作，但這個連接埠沒有任何服務監聽",
+      "noAnswer": "無回應。多半是防火牆阻擋，或機器已關機",
+      "unreachable": "無法連至此位址",
+      "nameUnknown": "上一個跳板主機無法解析此主機的名稱",
+      "forwardingRefused": "上一個跳板主機不允許轉送"
+    },
+    "answer": {
+      "silent": "可連線，但沒有任何回應",
+      "web": "網頁伺服器",
+      "other": "其他服務",
+      "plain": "回應：{{what}}",
+      "banner": "回應：{{what}}、{{banner}}"
+    },
+    "ping": {
+      "reply": "在 {{ms}} 毫秒內回應",
+      "replyPlain": "已回應",
+      "none": "無回應。許多主機不會回應 ping，因此這本身不算錯誤",
+      "unavailable": "此處無法執行 Ping"
+    },
+    "path": {
+      "running": "正在搜尋路徑上的節點",
+      "reached_other": "在第 {{count}} 個節點到達",
+      "lost": "未到達終點。許多路由器和主機不會回應，因此這本身不算錯誤",
+      "unavailable": "此處無法讀取路徑",
+      "quiet": "無回應"
+    },
+    "note": {
+      "hidden": "你可以使用此主機，但看不到其位址，因此未顯示位址。",
+      "knock": "此主機需要先進行連接埠敲擊。在此之前 SSH 連接埠關閉是正常的，而此檢查不會進行敲擊。",
+      "proxy": "SSH 會透過代理進行連線。代理後方的內容未經過檢查。",
+      "through": "從跳板主機檢查時，會登入跳板主機，而非此主機。"
+    },
+    "running": {
+      "base": "正在檢查",
+      "through": "正在登入跳板主機，並從該處進行檢查",
+      "path": "正在尋找路徑"
+    },
+    "ended": {
+      "stopped": "檢查已停止。",
+      "timedOut": "檢查耗時過久，已停止。",
+      "failed": "檢查無法完成。請再試一次。"
+    },
+    "through": "從跳板主機檢查",
+    "trace": "顯示路徑",
+    "copy": "複製結果",
+    "copyFailed": "無法複製結果",
+    "again": "再次檢查",
+    "problem": {
+      "notOnServer": "此主機是透過已連結的伺服器連線，但該主機上並不存在。請同步，或重新連結該伺服器。",
+      "oldServer": "已連結的伺服器版本過舊，無法進行此檢查。請先更新。",
+      "tooMany": "檢查次數過多。請幾分鐘後再試。",
+      "failed": "檢查無法開始。請再試一次。"
+    },
+    "verdict": {
+      "fine": "網路正常，且正確的服務有回應。若仍無法連線，請檢查使用者名稱、密碼或金鑰。",
+      "noPorts": "此主機的 SSH、RDP、VNC 和 Telnet 皆為關閉，因此沒有可檢查的項目。請在主機設定中啟用其中一項。",
+      "nameUnknown": "無法辨識 {{who}} 的名稱。請檢查拼寫，或改為儲存 IP 位址。",
+      "nameServer": "因為名稱伺服器沒有回應，無法查詢 {{who}} 的名稱。請檢查 Termix 執行所在位置的 DNS 設定，或改為儲存 IP 位址。",
+      "nameFamily": "{{who}} 的名稱沒有所設定 IP 版本的位址。請在其設定中變更 IP 版本。",
+      "refused": "機器已開機，但 {{who}} 的 {{port}} 連接埠沒有任何服務監聽。請檢查連接埠編號，以及 {{service}} 是否在該處執行。",
+      "filtered": "機器已開機，但 {{who}} 的 {{port}} 連接埠沒有回應。很可能是防火牆封鎖了。請在防火牆上開放該連接埠，或檢查連接埠編號。",
+      "off": "{{who}} 的位址沒有任何回應。很可能是機器已關機或有了新位址，也可能是防火牆攔截了所有連線。請確認機器正在執行且位址正確。",
+      "unreachable": "無法從這裡連線到 {{who}}。在同一個網路中，機器很可能已關機。若在不同網路，請檢查 VPN 或路由。",
+      "wrongService": "{{who}} 的 {{port}} 連接埠已開啟，但並非 {{service}}。回應的是：{{found}}。請檢查連接埠編號。",
+      "silent": "{{who}} 的 {{port}} 連接埠已開啟，但 {{service}} 始終沒有回應。可能是卡住、忙碌，或封鎖了此位址。請在該處重新啟動服務或查看其紀錄。",
+      "flaky": "{{who}} 的 {{port}} 連接埠並非每次都能開啟。網路正在遺失封包，或防火牆限制了新連線。請一分鐘後再試。",
+      "knock": "SSH 連接埠是關閉的，在連接埠敲擊之前這是正常的。若連線仍然失敗，請檢查敲擊連接埠及其順序。",
+      "jumpFine": "通往跳板主機的路徑正常。請從跳板主機進行檢查，以查看其餘部分。",
+      "jumpLogin": "登入跳板主機失敗，因此未檢查其餘部分。請開啟跳板主機的終端機以查看原因。",
+      "jumpForwarding": "最後一個跳板主機不允許轉送。請在其 SSH 伺服器中開啟 AllowTcpForwarding。",
+      "jumpMissing": "此主機的跳板主機已不存在。請在主機設定中選取其他跳板主機。",
+      "proxyFine": "Proxy 有回應，且其餘連線會透過它進行。若仍無法連線，請檢查 Proxy 的登入資訊及其允許的項目。"
+    }
   },
   "credentials": {
     "folders": "資料夾",
@@ -127,13 +249,6 @@
     "clearCert": "清除",
     "pasteOrUploadCert": "貼上或上傳 -cert.pub 憑證...",
     "deployCommandCopied": "部署指令已複製",
-    "sortDefault": "預設順序",
-    "sortNameAsc": "名稱（A → Z）",
-    "sortNameDesc": "名稱（Z → A）",
-    "filterCredentials": "篩選憑證",
-    "filterClearAll": "清除篩選條件",
-    "filterTypePassword": "密碼",
-    "filterTagsGroup": "標籤",
     "copyDeployCommand": "複製部署指令",
     "cloneCredentialAction": "複製憑證",
     "clonedCredential": "已複製 {{name}}",
@@ -161,31 +276,15 @@
     "deleteFolder": "刪除資料夾",
     "deleteCredentialConfirm": "要刪除憑證「{{name}}」嗎？",
     "deletedCredential": "已刪除 {{name}}",
-    "noCredentialsFound": "找不到憑證",
-    "addCredentialBtn": "新增憑證",
-    "failedToReorder": "無法重新排序憑證",
+    "noCredentialsFound": "尚無憑證",
     "failedToMoveCredential": "無法移動憑證",
-    "sortManual": "手動（拖曳以重新排序）",
-    "customizeSidebarDescription": "選擇憑證清單的外觀與行為。",
-    "displayDensityComfortable": "寬鬆",
-    "displayDensityCompact": "緊湊",
     "showUsername": "使用者名稱",
-    "showUsernameDesc": "在憑證名稱下方顯示使用者名稱。",
     "showUsageCount": "主機數量",
-    "showUsageCountDesc": "顯示有多少主機使用此憑證。",
     "showTypeBadge": "類型徽章",
-    "showTypeBadgeDesc": "顯示金鑰或密碼徽章。",
     "showPinIcon": "固定圖示",
-    "showPinIconDesc": "在已固定的憑證旁邊顯示固定圖示。",
     "showSharedBadge": "共用徽章",
-    "showSharedBadgeDesc": "在與您共用的憑證上顯示徽章。",
     "actionsOnly": "僅顯示連線，其餘點擊後顯示",
-    "expandActions": "展開操作",
-    "collapseActions": "收合操作",
-    "targetHostLabel": "目標主機",
     "failedToRenameFolder": "無法重新命名資料夾",
-    "arrangeUnlockedSwitchedToManual": "已切換為手動排序，以保留您的順序",
-    "arrangeUnlocked": "解鎖以拖曳重新排列",
     "allCredentials": "所有憑證",
     "columnName": "名稱",
     "columnKind": "類型",
@@ -195,7 +294,7 @@
     "deleteSelected_other": "要刪除 {{count}} 個憑證嗎？",
     "deployTitle": "將公鑰部署到主機",
     "deployHost": "主機",
-    "deployHint": "將公鑰新增至主機的 ~/.ssh/authorized_keys。",
+    "deployHint": "將公開金鑰新增至主機上登入帳戶的 authorized_keys 檔案。",
     "deployButton": "新增金鑰",
     "deployAdded": "金鑰已新增",
     "deployPresent": "該主機已擁有此金鑰",
@@ -217,8 +316,10 @@
     "kind": {
       "password": "密碼",
       "key": "金鑰",
-      "certificate": "憑證"
+      "certificate": "憑證",
+      "ask": "詢問您"
     },
+    "asksForPassword": "Termix 會在連線時詢問密碼。",
     "deployNewKey": "主機金鑰尚未受信任。請先連線至主機一次以驗證金鑰，然後再試一次。",
     "sectionGeneral": "一般",
     "typedHere": "在此輸入",
@@ -231,6 +332,7 @@
     "updateLinkLabel": "有可用更新。在 GitHub 上查看發行說明"
   },
   "common": {
+    "unread": "未讀",
     "actions": "動作",
     "noData": "無資料",
     "chartOf": "{{names}} 的圖表",
@@ -271,7 +373,7 @@
     "connectionDegraded": "伺服器連線中斷，正在恢復…",
     "reload": "重新載入",
     "copy": "複製",
-    "copyFailed": "複製到剪貼簿失敗",
+    "copyFailed": "無法複製到剪貼簿",
     "maximize": "最大化",
     "restore": "還原",
     "remove": "移除",
@@ -437,6 +539,7 @@
     "reconnectingTerminals_other": "正在重新連線 {{count}} 個終端機",
     "noDisconnectedTerminals": "沒有已斷線且準備好重新連線的終端機",
     "reopenClosedTab": "重新開啟已關閉的分頁",
+    "closeOtherTabs": "關閉其他分頁",
     "recentlyClosed": "最近關閉",
     "closedHostGone": "無法重新開啟 {{name}}。其主機已不存在",
     "reconnectTerminalsFailed_other": "無法開始重新連線 {{count}} 個終端機",
@@ -473,7 +576,10 @@
     "moveBack": "移回主視窗",
     "popupBlocked": "您的瀏覽器已封鎖新視窗。請允許此網站彈出視窗，然後再試一次。",
     "moveTabBack": "將分頁移回",
-    "moveTabOn": "將分頁前移"
+    "moveTabOn": "將分頁前移",
+    "replaceTabs": "關閉並開啟",
+    "replaceTabsTitle": "開啟 {{name}}？",
+    "replaceTabsBody_other": "已開啟的分頁將關閉，且 {{count}} 個工作階段將結束。"
   },
   "hosts": {
     "hosts": "主機",
@@ -501,7 +607,6 @@
     "credential": "憑證",
     "sshPrivateKey": "SSH 私密金鑰",
     "keyType": "金鑰類型",
-    "uploadFile": "上傳檔案",
     "tabGeneral": "一般",
     "tabSsh": "SSH",
     "tabAuthentication": "驗證",
@@ -511,16 +616,13 @@
       "online": "線上",
       "offline": "離線",
       "checking": "檢查中",
-      "monitoringDisabled": "狀態檢查已關閉",
-      "label": "狀態"
+      "monitoringDisabled": "狀態檢查已關閉"
     },
-    "failedToRenameFolder": "重新命名資料夾失敗",
     "unsavedChangesDescription": "您的主機變更尚未儲存。要捨棄嗎？",
     "keepEditing": "繼續編輯",
     "discardChanges": "捨棄變更",
     "movedToFolder_other": "已將 {{count}} 個主機移至「{{folder}}」",
     "behavior": "行為",
-    "selectSnippet": "選擇程式碼片段",
     "forceKeyboardInteractive": "強制使用鍵盤互動式",
     "overrideCredentialUsername": "覆寫憑證使用者名稱",
     "overrideCredentialUsernameDesc": "使用上方指定的使用者名稱，而非憑證的使用者名稱",
@@ -532,21 +634,15 @@
     "sudoPassword": "Sudo 密碼",
     "keepaliveInterval": "Keepalive 間隔 (ms)",
     "environmentVariables": "環境變數",
-    "addVariable": "新增變數",
     "docker": "Docker",
-    "failedToConnect": "無法連線至主控台",
     "connect": "連線",
     "disconnect": "斷開連線",
     "start": "啟動",
-    "enableStatusCheck": "啟用狀態檢查",
-    "enableMetrics": "啟用指標",
     "bulkUpdateFailed": "批次更新失敗",
     "selectAll": "全選",
     "deselectAll": "取消全選",
     "protocols": "通訊協定",
-    "friendlyName": "顯示名稱",
     "privateNotesPlaceholder": "關於此伺服器的詳細資訊...",
-    "pinToTop": "置頂",
     "pinToTopDesc": "始終將此主機顯示在列表頂端",
     "portKnockingSequence": "Port Knocking 序列",
     "addKnockBtn": "新增 Knock",
@@ -580,7 +676,6 @@
     "keyPassphraseSaved": "密碼片語已儲存，輸入以變更",
     "replaceKey": "取代金鑰",
     "docsLink": "查看說明文件",
-    "agentLabel": "SSH agent",
     "agentDesc": "使用在 Termix 伺服器上執行的 SSH agent 進行驗證 (Bitwarden, 1Password, gpg-agent, KeeAgent, ssh-agent)。Agent 必須在託管 Termix 的機器上執行。",
     "agentSocketPathLabel": "Agent socket 路徑",
     "agentSocketPathPlaceholder": "留空以使用 SSH_AUTH_SOCK",
@@ -589,7 +684,7 @@
     "agentIdentityPlaceholder": "留空以嘗試 agent 中的所有金鑰",
     "agentIdentityHint": "貼上公鑰 (例如 ssh-ed25519 AAAA...) 以僅提供 agent 中的該金鑰。當 agent 持有大量金鑰時建議使用，以避免超過伺服器的 MaxAuthTries 限制。",
     "shareSshAuthLabel": "共用 SSH 驗證",
-    "shareSshAuthDesc": "將此主機的 SSH 驗證加密副本提供給接收者。接收者的個人憑證仍具有優先權。",
+    "shareSshAuthDesc": "將此主機的 SSH 驗證加密副本提供給接收者。若接收者已設定自己的登入資訊，則會優先使用其自身的登入資訊。",
     "forceKeyboardInteractiveLabel": "強制使用鍵盤互動式驗證",
     "forceKeyboardInteractiveShortDesc": "即使存在金鑰，也強制手動輸入密碼",
     "allowLegacyAlgorithmsLabel": "允許舊版演算法",
@@ -607,60 +702,48 @@
     "noEnvVars": "未設定任何環境變數。",
     "keepaliveIntervalLabel": "保持連線間隔（秒）",
     "maxKeepaliveMisses": "最大保持連線遺漏次數",
-    "sameHost": "此主機（直接隧道）",
-    "statusChecksLabel": "狀態檢查",
     "enableStatusChecks": "啟用狀態檢查",
     "enableStatusChecksDesc": "檢查主機是否可達。活躍的連線會跳過額外的探測。沒有活躍連線的 SSH 探測可能會觸發嚴格的 Fail2Ban 規則；請在這些主機上停用狀態檢查。",
     "useGlobalInterval": "使用全域間隔",
     "useGlobalIntervalDesc": "覆寫為伺服器全域的狀態檢查間隔",
     "checkIntervalS": "檢查間隔（秒）",
     "checkIntervalDesc": "每次連線性 ping 之間的秒數",
-    "cpuUsageLabel": "CPU 使用率",
     "cpuUsageDesc": "CPU 百分比、負載平均值、迷你圖表",
-    "memoryLabel": "記憶體使用率",
     "memoryDesc": "RAM 使用量、交換空間、快取",
-    "storageLabel": "磁碟使用率",
     "storageDesc": "每個掛載點的磁碟使用量",
-    "networkLabel": "網路介面",
     "networkDesc": "介面清單與頻寬",
-    "uptimeLabel": "運行時間",
     "uptimeDesc": "系統運行時間與開機時間",
-    "systemInfoLabel": "系統資訊",
     "systemInfoDesc": "作業系統、核心、主機名稱、架構",
-    "recentLoginsLabel": "近期登入",
     "recentLoginsDesc": "成功與失敗的登入事件",
-    "listeningPortsLabel": "監聽埠",
     "listeningPortsDesc": "開啟的埠及其行程與狀態",
-    "firewallLabel": "防火牆",
     "firewallDesc": "防火牆、AppArmor、SELinux 狀態",
-    "hostSharedSuccessfully": "主機已成功分享",
-    "failedToShareHost": "分享主機失敗",
+    "hostSharedSuccessfully": "已分享",
+    "failedToShareHost": "無法分享主機",
     "accessRevoked": "存取權限已撤銷",
-    "failedToRevokeAccess": "撤銷存取權限失敗",
+    "failedToRevokeAccess": "無法撤銷存取權限",
     "cancelBtn": "取消",
     "hostUpdated": "主機已更新",
     "hostCreated": "主機已建立",
-    "failedToSave": "儲存主機失敗",
+    "failedToSave": "無法儲存主機",
     "credentialUpdated": "憑證已更新",
     "credentialCreated": "憑證已建立",
-    "failedToSaveCredential": "儲存憑證失敗",
+    "failedToSaveCredential": "無法儲存憑證",
     "credentialNameRequired": "請輸入憑證名稱",
-    "credentialAuthRequired": "新增密碼、SSH 金鑰，或兩者皆新增",
+    "credentialAuthRequired": "請新增使用者名稱、密碼或 SSH 金鑰",
     "createCredentialFromHostBtn": "建立憑證",
     "createCredentialFromHostDesc": "建立可重複使用且可分享的憑證項目，並預先填入此主機目前的用戶名、密碼和/或 SSH 金鑰。",
     "pinned": "已釘選",
-    "noCredentialsFound": "找不到憑證",
     "addCredentialBtn": "新增憑證",
     "editCredentialAction": "編輯憑證",
     "saveCredentialAsNewBtn": "另存為新項目",
     "saveCredentialAsNewDesc": "建立一個包含這些變更的新憑證，並將其指派給此主機。原始憑證將保持不變。",
     "credentialSavedAsNew": "已另存為新憑證",
-    "failedToSaveCredentialAsNew": "另存為新憑證失敗",
+    "failedToSaveCredentialAsNew": "無法儲存為新憑證",
     "features": "功能",
     "noFolder": "（無資料夾）",
     "deleteSelected": "刪除",
     "importExportBtn": "匯入與匯出",
-    "failedToDeleteFolder": "刪除資料夾失敗",
+    "failedToDeleteFolder": "無法刪除資料夾",
     "folderPickerPlaceholder": "無資料夾",
     "folderPickerSearch": "搜尋或建立（使用 / 建立子資料夾）",
     "folderPickerNone": "無資料夾",
@@ -701,13 +784,13 @@
     "selectFolder": "選取資料夾中的所有主機",
     "deselectFolder": "取消選取資料夾中的所有主機",
     "folderSaved": "資料夾已儲存",
-    "failedToSaveFolder": "儲存資料夾失敗",
+    "failedToSaveFolder": "無法儲存資料夾",
     "folderDeleted": "已刪除資料夾「{{name}}」",
-    "failedToMoveHosts": "移動主機失敗",
+    "failedToMoveHosts": "無法移動主機",
     "managedBanner": "此主機由 {{plugin}} 管理。請前往該處進行變更。您仍可以將其固定或重新排序。",
     "managedTooltip": "由 {{plugin}} 管理",
     "addBlocked": "主機由 {{plugin}} 管理，因此無法在此處新增主機。",
-    "failedToReorder": "重新排序失敗",
+    "failedToReorder": "無法重新排序",
     "expandAll": "展開所有資料夾",
     "collapseAll": "收合所有資料夾",
     "moreActions": "更多",
@@ -743,11 +826,10 @@
     "showSharedBadgeDesc": "在與您共用的主機上顯示徽章。",
     "showBadges": "外掛徽章",
     "showBadgesDesc": "顯示外掛新增於主機名稱旁的徽章。",
-    "hostClickBehavior": "點擊主機",
-    "hostClickBehaviorDesc": "當您點擊已開啟分頁的主機時會發生的動作。Ctrl/Cmd 點擊、中鍵點擊或「在新分頁中開啟」總是會開啟新分頁。",
-    "hostClickNewTab": "總是開啟新分頁",
-    "hostClickFocusExisting": "切換至已開啟的分頁",
-    "hostClickFocusExistingDoubleNew": "單擊切換，雙擊開啟新分頁",
+    "hostClickBehaviorDesc": "點擊已開啟的主機時會切換至該主機。此行為適用於您從選單中選取且已開啟的工具。Ctrl/Cmd 點擊或「在新分頁中開啟」一律會開啟新分頁。",
+    "hostClickNewTab": "在新分頁中開啟工具",
+    "hostClickFocusExisting": "切換至已開啟的工具",
+    "hostClickFocusExistingDoubleNew": "切換至已開啟的工具，兩下點擊主機可開新分頁",
     "openInNewTab": "在新分頁中開啟",
     "deletedHost": "已刪除 {{name}}",
     "copiedToClipboard": "已複製到剪貼簿",
@@ -756,10 +838,7 @@
     "cloneHostAction": "複製主機",
     "copyAddress": "複製位址",
     "copyLink": "複製連結",
-    "deleteCredentialConfirm": "要刪除憑證「{{name}}」嗎？",
-    "deletedCredential": "已刪除 {{name}}",
     "generateKeyPairDesc": "產生新的金鑰對，私鑰與公鑰都會自動填入。",
-    "generateLabel": "產生 {{label}}",
     "keyPassphraseOptional": "金鑰密碼片語（選填）",
     "sshPublicKeyOptional": "SSH 公鑰（選填）",
     "publicKeyCopied": "已複製公鑰",
@@ -768,10 +847,6 @@
     "enableAtLeastOneProtocol": "請在上方啟用至少一個通訊協定，以設定驗證與連線設定。",
     "keyPassphrase": "金鑰密碼片語",
     "selectHosts": "選取主機",
-    "connectionLabel": "連線",
-    "authenticationLabel": "驗證",
-    "generateKeyPairTitle": "產生金鑰對",
-    "generateKeyPairDescription": "產生新的金鑰對，私鑰與公鑰都會自動填入。",
     "refreshBtn2": "重新整理",
     "exitSelectionTitle": "結束選取",
     "noFolderOption": "（無資料夾）",
@@ -781,9 +856,11 @@
     "connectSelected": "連線",
     "cancelSelection": "取消",
     "deletedCount_other": "已刪除 {{count}} 個主機",
-    "failedToDeleteCount_other": "無法刪除 {{count}} 個主機",
+    "failedToDeleteCount_other": "無法刪除 {{count}} 台主機",
     "duplicatedHost": "已複製「{{name}}」",
-    "failedToDuplicateHost": "複製主機失敗",
+    "duplicatedHostPartly": "已複製 {{name}}，但部分功能設定無法複製",
+    "failedToDuplicateHost": "無法複製主機",
+    "failedToRefreshHosts": "無法重新整理主機",
     "updatedCount_other": "已更新 {{count}} 個主機",
     "friendlyNameLabel": "顯示名稱",
     "descriptionLabel": "描述",
@@ -824,12 +901,13 @@
     "shareFolder": "分享資料夾",
     "shareFolderTitle": "分享資料夾：{{name}}",
     "folderSharedSuccessfully_other": "已分享資料夾中的 {{count}} 個主機",
-    "failedToShareFolder": "分享資料夾失敗",
+    "failedToShareFolder": "無法分享資料夾",
     "sharing": {
-      "loadError": "載入分享資料失敗。請再試一次。",
+      "noRight": "您的角色不允許分享。您仍可移除存取權限。",
+      "ownLogin": "他們需要使用自己的帳號連線：此主機已關閉「共用 SSH 驗證」。請在主機設定中開啟，即可共用您的驗證方式。",
+      "throughJumpHosts": "他們也會透過跳板主機連線，並使用您的登入憑證。未共用的跳板主機對他們保持隱藏。",
+      "loadError": "無法載入分享資料。請再試一次。",
       "shareWithSection": "分享對象",
-      "usersTab": "使用者",
-      "rolesTab": "角色",
       "searchPlaceholder": "搜尋使用者或角色",
       "noMatches": "找不到相符項目",
       "permissionLevelLabel": "權限層級",
@@ -844,7 +922,7 @@
         },
         "edit": {
           "label": "編輯",
-          "description": "檢視，並可修改非驗證相關的主機設定。擁有者的 SSH 驗證資訊保持私密且僅限擁有者使用。"
+          "description": "可查看，並可變更主機設定。只有擁有者能變更登入方式與連線位置。"
         },
         "manage": {
           "label": "管理",
@@ -868,19 +946,19 @@
       "folderRulesTitle": "適用於後續新增的主機",
       "folderRulesHint": "這些分享設定會保留在資料夾中：在資料夾內建立或移入（或子資料夾）的主機將自動獲得相同的存取權限。移除規則只會停止未來的繼承。",
       "folderRuleRemove": "停止繼承",
-      "folderShareSummary": "已分享此資料夾中的 {{shared}} / {{total}} 個主機",
+      "folderShareSummary_other": "此資料夾中已分享 {{total}} 台主機中的 {{shared}} 台",
       "grantedBy": "授權者",
       "expires": "到期時間",
       "expired": "已過期",
       "never": "永不",
       "revoke": "撤銷",
       "accessUpdated": "存取權限已更新",
-      "accessUpdateFailed": "更新存取權限失敗",
+      "accessUpdateFailed": "無法更新存取權限",
       "sharedBadge": "已分享",
       "sharedBadgeTooltip": "由 {{owner}} 分享（{{level}} 權限）",
-      "viewOnlyBanner": "此主機由 {{owner}} 以唯讀權限分享給您。設定為唯讀。",
+      "viewOnlyBanner": "此主機由 {{owner}} 以僅限檢視權限分享給您。設定為唯讀。",
       "folderRuleRemoveFromHosts": "同時從此資料夾及其子資料夾中的所有主機移除這項存取權限",
-      "sharedCopyBanner": "此主機由 {{owner}} 與您共用。桌面端會保留一份唯讀副本，請在伺服器端進行修改，變更將同步至此處。",
+      "sharedCopyBanner": "此主機由 {{owner}} 分享給您。桌面版會保留唯讀副本，因此請在伺服器上變更，變更後會同步到這裡。",
       "sharedEditBanner": "此主機由 {{owner}} 以編輯權限分享給您。變更將套用至實際主機；驗證參考僅能由擁有者變更。",
       "ownerOnlyControl": "僅主機擁有者可變更此項目",
       "ownerAuthPrivate": "主機擁有者的 SSH 驗證資訊為私人。請從主機選單中選擇「設定個人 SSH 驗證」以使用您自己的憑證。",
@@ -898,8 +976,8 @@
       "authOverrideSaved": "個人登入資訊已儲存",
       "authOverrideCleared": "個人登入資訊已移除",
       "authOverrideClearedToShared": "正在使用分享的宿主驗證",
-      "authOverrideLoadError": "載入個人登入資訊失敗。請再試一次。",
-      "authOverrideSaveError": "儲存個人登入資訊失敗"
+      "authOverrideLoadError": "無法載入您的個人登入憑證。請再試一次。",
+      "authOverrideSaveError": "無法儲存您的個人登入憑證"
     },
     "arrangeUnlockedSwitchedToManual": "已切換為手動排序，以保留您的順序",
     "dragToRearrange": "拖曳以重新排列",
@@ -942,7 +1020,7 @@
     "paneEmptyItem": "窗格 {{index}}：空白",
     "paneItem": "窗格 {{index}}：{{label}}",
     "emptyTitle": "空白窗格",
-    "emptyHint": "選取要在此顯示的內容。當此窗格被選取時，從側邊欄開啟的任何內容也會在此開啟。",
+    "emptyHint": "選取項目顯示於此，或從側邊欄開啟新項目。",
     "openTabs": "開啟的分頁",
     "noOpenTabs": "沒有其他開啟的分頁",
     "hosts": "主機",
@@ -983,6 +1061,7 @@
     "totpRequired": "需要雙重驗證",
     "totpCodeLabel": "驗證碼",
     "totpVerify": "驗證",
+    "totpWrong": "驗證碼不正確，請再試一次。",
     "mfaPromptRequired": "需要驗證",
     "mfaPushRequired": "需要推送驗證",
     "mfaMenuPlaceholder": "輸入您的回應",
@@ -990,7 +1069,7 @@
     "mfaWaitingApproval": "等待您的裝置批准...",
     "mfaSendRequest": "發送請求",
     "browserSignInCode": "安全金鑰",
-    "browserSignInUrl": "登入網址",
+    "browserSignInUrl": "登入 URL",
     "browserSignInOpen": "在瀏覽器中開啟",
     "browserSignInContinue": "我已完成登入",
     "browserSignInRequired": "需要 {{provider}} 登入",
@@ -1016,7 +1095,7 @@
     "loginTitle": "歡迎回來",
     "registerTitle": "建立帳戶",
     "forgotPassword": "忘記密碼？",
-    "rememberMe": "記住此裝置 30 天（包含 TOTP）",
+    "rememberMe": "記住此裝置 30 天，並略過第二重驗證",
     "noAccount": "還沒有帳號？",
     "hasAccount": "已有帳號？",
     "twoFactorAuth": "雙重驗證",
@@ -1033,7 +1112,7 @@
     "sshKeyPasswordDescription": "如果您的 SSH 金鑰已加密，請在此輸入密碼片語。",
     "passphraseRequired": "需要密碼片語",
     "passphraseRequiredDescription": "此 SSH 金鑰已加密。請輸入密語以解鎖。",
-    "loginWithExternal": "使用外部提供者登入",
+    "loginWithExternal": "使用外部供應商登入",
     "loginWithExternalDesc": "使用您設定的外部身分提供者登入",
     "loginWithProvider": "使用 {{name}} 登入",
     "pluginLogin": {
@@ -1043,6 +1122,16 @@
       "useKey": "使用安全金鑰",
       "keyPrompt": "請使用您的安全金鑰或通行金鑰以繼續。",
       "keyFailed": "安全金鑰驗證失敗。請再試一次。"
+    },
+    "keyProblem": {
+      "app": "伺服器上的金鑰與 Passkey 在桌面版應用程式中無法使用。請在瀏覽器中開啟 Termix 來使用。",
+      "insecure": "安全金鑰與 Passkey 需要 HTTPS。請透過 HTTPS 網址開啟 Termix 來使用。",
+      "address": "安全金鑰與 Passkey 在 IP 網址上無法使用。請使用主機名稱並透過 HTTPS 開啟 Termix。",
+      "unsupported": "此瀏覽器不支援安全金鑰與 Passkey。",
+      "refused": "瀏覽器拒絕了此網址的金鑰。Termix 前方的_proxy 可能變更了主機名稱。",
+      "noAnswer": "沒有金鑰回應。金鑰只能在新增時所用的網址上使用。",
+      "known": "此金鑰已新增。",
+      "cannot": "此金鑰無法儲存 Passkey，或無法驗證您的 PIN 碼或指紋。"
     },
     "resetPasswordButton": "重設密碼",
     "sendResetCode": "發送重設碼",
@@ -1076,10 +1165,12 @@
     "errors": {
       "wrongLogin": "使用者名稱或密碼錯誤",
       "wrongCode": "該驗證碼無效。請再試一次。",
+      "wrongResetCode": "重設碼不正確或已過期。請確認，或要求重傳一組新的。",
       "stepExpired": "此登入過程耗時過長。請重新開始。",
       "tooMany": "嘗試次數過多。請稍候片刻後再試。",
       "tooManyWait_other": "嘗試次數過多。請在 {{count}} 分鐘後再試。",
-      "noServer": "無法連線至伺服器。請檢查您的網路連線。"
+      "noServer": "無法連線至伺服器。請檢查您的網路連線。",
+      "serverDiskFull": "Termix 伺服器的磁碟已滿，因此無人能登入。請釋放空間後再試一次。"
     },
     "server": {
       "starting": "Termix 正在啟動",
@@ -1104,7 +1195,7 @@
     },
     "secondFactorText": "請使用您的第二因素驗證身分。",
     "secondFactorChoice": "第二因素",
-    "recoveryCodeHint": "遺失裝置？請改為輸入復原碼。",
+    "recoveryCodeHint": "遺失裝置了？請改用備援碼。",
     "resetCodeSent": "如果該帳戶存在，重設碼現在已記錄在伺服器日誌中。",
     "resetCodeMailed": "如果該帳戶有電子郵件地址，重設代碼將發送過去。如果沒有收到，請聯絡您的管理員：代碼可能在伺服器記錄中。",
     "resetKeepsData": "您的主機、憑證和其他已儲存的資料都會保留。所有裝置都會登出。",
@@ -1121,9 +1212,9 @@
     "verifyNewHost": "驗證 SSH 主機金鑰",
     "keyChangedWarning": "SSH 主機金鑰已變更",
     "firstConnectionDescription": "無法確認此主機的真實性。請驗證指紋是否符合您的預期。",
-    "keyChangedDescription": "此伺服器的主機金鑰自您上次連線以來已變更。這可能表示存在安全問題。",
+    "keyChangedDescription": "此主機的金鑰與上次不同。主機重新設定後這是正常現象。若這並非您預期的情況，請取消並向主機管理人員確認，因為可能是其他人在回應。",
     "previousKey": "先前金鑰",
-    "newFingerprint": "新指紋",
+    "newFingerprint": "新金鑰",
     "fingerprint": "指紋",
     "verifyInstructions": "若您信任此主機，請點擊「接受並繼續」以儲存此指紋供未來連線使用。",
     "acceptAndContinue": "接受並繼續",
@@ -1137,35 +1228,37 @@
     "linkedServerUnreachable": "無法連線至已連結的伺服器",
     "loginFailed": "登入失敗",
     "failedPasswordReset": "無法啟動密碼重設",
-    "failedVerifyCode": "無法驗證重設代碼",
+    "failedVerifyCode": "無法驗證重設碼",
     "failedCompleteReset": "無法完成密碼重設",
     "invalidTotpCode": "無效的 TOTP 代碼",
     "failedExternalLogin": "無法啟動外部登入",
     "silentSigninExternalUnavailable": "已請求靜默登入，但未設定外部登入。",
     "failedUserInfo": "登入後無法取得使用者資訊",
-    "externalAuthFailed": "外部登入失敗",
+    "externalAuthFailed": "登入失敗，請再試一次。若持續失敗，請請管理員查看伺服器紀錄。",
     "invalidAuthUrl": "從後端收到無效的授權 URL",
     "requiredField": "此欄位為必填",
-    "minLength": "最小長度為 {{min}}",
+    "minLength": "請使用至少 {{min}} 個字元",
     "passwordMismatch": "密碼不符",
     "passwordBreached": "此密碼曾出現在資料外洩事件中。請選擇另一個密碼。",
     "sessionExpired": "工作階段已過期。請重新登入。",
     "authTokenSaveFailed": "無法儲存驗證權杖",
     "authTokenMissing": "伺服器未傳回新的驗證權杖。請重新登入。",
-    "failedToLoadServer": "載入伺服器失敗",
+    "failedToLoadServer": "無法載入伺服器",
     "sessionExpiredLogin": "工作階段已過期。請重新登入。"
   },
   "messages": {
     "registrationDisabled": "您尚未擁有 Termix 帳號。請要求管理員開啟「自動建立外部帳號」功能。",
     "userNotAllowed": "您的帳號無權註冊。請聯絡管理員。",
-    "embeddedServerPortInUse": "連接埠 {{port}} 已被其他程式使用。這通常是 Termix Docker 容器或上次工作階段殘留的 Termix 行程。請關閉該程式，然後重新啟動 Termix。",
-    "embeddedServerPortInUseUnknownPort": "Termix 所需的其中一個連接埠已被其他程式使用。請關閉佔用該連接埠的程式，然後重新啟動 Termix。",
+    "embeddedServerPortInUse": "Termix 啟動時，其他程式佔用了連接埠 {{port}}。請重新啟動 Termix，它會改用其他連接埠。",
+    "embeddedServerPortInUseUnknownPort": "Termix 啟動時，其他程式佔用了 Termix 所需的連接埠。請重新啟動 Termix，它會改用其他連接埠。",
     "embeddedServerOldDatabase": "您的本機資料來自 26.10 之前的 Termix 版本。請從 github.com/Termix-SSH/Termix/releases 安裝 Termix 26.12.2，開啟一次以遷移您的資料，然後再次安裝此版本。資料未做任何變更。",
     "embeddedServerCrashed": "本機伺服器意外停止。請重新啟動 Termix。如果問題持續發生，下方的日誌行與日誌資料夾會顯示原因。",
     "embeddedServerNativeModule": "Termix 的某個部分與此版本的應用程式不相符。這通常發生在將新的便攜式應用程式解壓縮到舊版本之上時。請重新安裝 Termix，或將便攜式應用程式解壓縮到一個空資料夾中。",
+    "embeddedServerDataFolder": "Termix 無法使用其資料資料夾。請確認磁碟未滿且非唯讀，並確認您的帳號可寫入該資料夾，然後重新啟動 Termix。",
+    "embeddedServerRestart": "重新啟動 Termix",
     "embeddedServerLastLines": "本機伺服器的最後幾行日誌",
     "embeddedServerOpenLogFolder": "開啟日誌資料夾",
-    "passwordResetSuccess": "密碼重設成功"
+    "passwordResetSuccess": "密碼已重設"
   },
   "placeholders": {
     "keyPassword": "金鑰密碼",
@@ -1179,6 +1272,8 @@
   "dashboard": {
     "updateAvailable": "有可用更新",
     "beta": "Beta",
+    "activityLoadFailed": "無法載入近期活動",
+    "listLoadFailed": "無法載入此清單",
     "noRecentActivity": "無近期活動",
     "reportBug": "回報錯誤",
     "recentActivity": "最近活動",
@@ -1237,7 +1332,7 @@
     "resetConfirm": "將儀表板重設為預設版面配置？",
     "help": "說明",
     "dropHere": "尚無卡片。請使用「編輯」新增一些。",
-    "noHostsConfigured": "未設定任何主機"
+    "noHostsConfigured": "尚無主機"
   },
   "admin": {
     "usersCount_other": "{{count}} 位使用者",
@@ -1247,6 +1342,7 @@
     "hostsCount_other": "{{count}} 個主機",
     "credentialsCount_other": "{{count}} 個憑證",
     "rolePermissions": {
+      "all": "所有權限",
       "count_other": "{{count}} 個權限",
       "groups": {
         "hosts": "主機",
@@ -1255,13 +1351,14 @@
         "network": "網路"
       },
       "editAction": "編輯權限",
-      "loadError": "載入權限目錄失敗",
+      "notYours": "您自己沒有這項權限，因此無法變更。",
+      "loadError": "無法載入權限目錄",
       "pluginDisabled": "外掛已停用",
       "save": "儲存",
-      "saveError": "儲存角色權限失敗",
+      "saveError": "無法儲存角色權限",
       "saved": "角色權限已儲存"
     },
-    "credentialStorageOff": "此伺服器已關閉密碼與金鑰儲存功能。請留空，Termix 會在連線時詢問您。",
+    "credentialStorageOff": "此伺服器已關閉密碼與金鑰的儲存功能。請將欄位留空，Termix 會在您連線時詢問，或使用密鑰管理服務中的憑證。",
     "hostTags": "預先定義的主機標籤",
     "accessAnyRole": "任何角色",
     "accessAnyUser": "任何使用者",
@@ -1286,7 +1383,7 @@
     "addHostForUser": "新增主機",
     "adminBadge": "管理員",
     "adminHostBypass": "管理員可以開啟所有使用者的主機",
-    "adminHostBypassDesc": "關閉時，管理員只能看到與他們共享的主機，且無法從使用者頁面開啟其他使用者的資料。開啟時，若已設定管理員冷卻時間，則會等待該冷卻時間。",
+    "adminHostBypassDesc": "關閉時，管理員只能看到與他們共用的主機，且無法從使用者頁面開啟其他使用者的資料。開啟後，若有設定，會先等待管理員高風險變更的確認。",
     "allSessionsRevoked": "所有工作階段已撤銷",
     "allowPasswordLogin": "允許密碼登入",
     "allowPasswordLoginDesc": "使用者名稱/密碼登入",
@@ -1294,10 +1391,11 @@
     "allowPasswordResetDesc": "當設定 SMTP 且帳戶有電子郵件地址時，使用者會透過電子郵件收到代碼。否則，代碼會顯示在伺服器記錄中。",
     "allowRegistration": "允許使用者註冊",
     "allowRegistrationDesc": "允許新使用者使用使用者名稱和密碼自行註冊",
-    "apiKeyDeleteFailed": "刪除 API 金鑰失敗",
+    "apiKeyDeleteFailed": "無法刪除 API 金鑰",
     "apiKeyNoExpiry": "永不過期",
+    "apiKeyCreated": "已於 {{date}} 建立",
     "approveUser": "核准",
-    "assignRoleFailed": "指派角色失敗",
+    "assignRoleFailed": "無法指派角色",
     "auditLogClearFilters": "清除篩選條件",
     "auditLogEmpty": "找不到稽核日誌記錄",
     "auditLogFailed": "失敗",
@@ -1318,26 +1416,26 @@
     "backToUsers": "返回使用者列表",
     "changeHeld": "此變更將延遲 {{minutes}} 分鐘生效，以便其他管理員查看。",
     "connectToHost": "連線",
-    "createKey": "建立金鑰",
+    "createKey": "新金鑰",
     "createRole": "新增角色",
-    "createRoleFailed": "建立角色失敗",
+    "createRoleFailed": "無法建立角色",
     "createRoleRequired": "名稱與顯示名稱為必填欄位",
     "createRoleSuccess": "角色「{{name}}」已建立",
     "createUser": "新增使用者",
     "createUserDesc": "建立新的本機帳戶。",
     "createUserEnterUsername": "輸入使用者名稱",
-    "createUserFailed": "建立使用者失敗",
+    "createUserFailed": "無法建立使用者",
     "createUserPassword": "密碼",
-    "createUserPasswordHint": "至少 {{min}} 個字元。",
-    "createUserPasswordTooShort": "密碼必須至少為 {{min}} 個字元",
+    "createUserPasswordHint": "至少 {{min}} 個字元",
+    "createUserPasswordTooShort": "請使用至少 {{min}} 個字元",
     "createUserRequired": "使用者名稱與密碼為必填欄位",
     "createUserSubmit": "建立使用者",
     "createUserSuccess": "使用者「{{username}}」已建立",
     "createUserUsername": "使用者名稱",
-    "credentialDeleteFailed": "刪除憑證失敗",
+    "credentialDeleteFailed": "無法刪除憑證",
     "credentialDeletedSuccess": "憑證已刪除",
     "credentialStorage": "允許儲存密碼與金鑰",
-    "credentialStorageDesc": "關閉後，任何人都無法在主機或憑證上儲存密碼或私密金鑰，Termix 會在連線時詢問。已儲存的登入資訊將保留，直到被移除為止。",
+    "credentialStorageDesc": "關閉後，任何人都無法在主機或憑證上儲存密碼或私鑰，Termix 會在連線時要求輸入。來自密鑰管理服務的登入仍然可用，而已儲存的登入資料會保留到被刪除為止。",
     "customBadge": "自訂",
     "dataLockedBadge": "已鎖定",
     "dataLockedNotice": "{{username}} 的資料將保持鎖定狀態，直到他們下次登入為止。在此之前，無法查看或編輯其主機、憑證與程式碼片段。",
@@ -1351,10 +1449,13 @@
     "deleteSuccessorMe": "我（執行刪除的管理員）",
     "deleteSuccessorNone": "不交給任何人，直接刪除",
     "deleteUser": "刪除 {{username}}",
+    "accountAbove": "{{username}} 的管理員權限高於您，因此只有管理員才能變更此帳戶。",
+    "ownRoles": "必須由其他人指派角色給您。",
+    "addRole": "指派角色",
     "deleteUserAdminBlocked": "請先移除管理員身份，再刪除此使用者。",
-    "deleteUserConfirm": "要永久刪除 {{username}} 及其所有資料嗎？",
-    "deleteUserDangerDesc": "永久刪除 {{username}} 及其所有資料（主機、憑證、程式碼片段、歷史記錄）。此操作無法復原。",
-    "deleteUserFailed": "刪除使用者失敗",
+    "deleteUserConfirm": "確定要永久刪除 {{username}}？",
+    "deleteUserDangerDesc": "永久刪除 {{username}}。主機與憑證將轉移給您在此選取的人，其餘所有資料都會被刪除。",
+    "deleteUserFailed": "無法刪除使用者",
     "deleteUserSuccess": "使用者「{{username}}」已刪除",
     "disableUser": "停用帳戶",
     "disableUserConfirm": "要停用 {{username}} 嗎？他們將從所有裝置登出，且在你重新啟用帳戶前無法登入。",
@@ -1367,14 +1468,14 @@
     "export": "匯出",
     "exportUserData": "資料匯出",
     "exportUserDataDesc": "將此使用者的主機、憑證與檔案管理器資料以 JSON 格式下載。密碼等機密資訊會先解密。",
-    "exportUserDataFailed": "匯出使用者資料失敗",
+    "exportUserDataFailed": "無法匯出使用者資料",
     "exportUserDataSuccess": "使用者資料已匯出",
     "externalAutoProvision": "自動建立外部帳戶",
     "externalAutoProvisionDesc": "當使用者首次透過外部登入（如 SSO 或 LDAP）時建立帳戶。關閉時，僅限已擁有帳戶的使用者才能以此方式登入",
     "forceHttps": "將 HTTP 重新導向至 HTTPS",
     "forceHttpsDesc": "將純 HTTP 流量導向 HTTPS，並要求瀏覽器維持 HTTPS 連線。僅在 Termix 本身提供 HTTPS 服務時生效。",
     "forceHttpsNoTls": "Termix 中已關閉 HTTPS，因此不會進行任何重新導向。請啟用 ENABLE_SSL，或在您的反向代理伺服器中設定重新導向。",
-    "hostDeleteFailed": "刪除主機失敗",
+    "hostDeleteFailed": "無法刪除主機",
     "hostDeletedSuccess": "主機已刪除",
     "hostKeyTrust": "信任新的主機金鑰，無需提示",
     "hostKeyTrustDesc": "當外掛、排程或 API 連線至從未檢查過金鑰的主機時，儲存該金鑰並進行連線。若關閉此選項，則在有人開啟終端機連線至該主機並信任其金鑰之前，這些連線都會被拒絕。",
@@ -1400,22 +1501,22 @@
     "invitesDescription": "即使關閉註冊功能，這些連結也能讓使用者建立帳戶。",
     "lastLogin": "上次登入時間：{{time}}",
     "linkAccountDesc": "將外部帳戶 {{username}} 與現有的本機帳戶合併。",
-    "linkAccountDescLocal": "將本機帳戶 {{username}} 與現有的純外部帳戶連結。",
-    "linkAccountEffect1": "刪除僅限外部登入的帳號",
+    "linkAccountDescLocal": "將本機帳戶 {{username}} 與現有的 SSO 或 LDAP 帳戶連結。",
+    "linkAccountEffect1": "刪除 SSO 或 LDAP 帳戶",
     "linkAccountEffect2": "將其外部登入方式加入目標帳號",
     "linkAccountEffect3": "允許同時使用外部登入與密碼登入",
-    "linkAccountExternalNotFound": "找不到具有該使用者名稱的僅限外部登入帳號",
-    "linkAccountExternalPlaceholder": "輸入要合併的僅限外部登入帳號的使用者名稱",
-    "linkAccountExternalUsername": "外部帳戶使用者名稱",
-    "linkAccountFailed": "帳號連結失敗",
-    "linkAccountSuccess": "帳號連結成功",
-    "linkAccountTargetPlaceholder": "輸入要連結的本機帳號使用者名稱",
-    "linkAccountTargetUsername": "本機帳戶使用者名稱",
+    "linkAccountExternalNotFound": "沒有 SSO 或 LDAP 帳戶使用該使用者名稱",
+    "linkAccountExternalPlaceholder": "SSO 或 LDAP 使用者名稱",
+    "linkAccountExternalUsername": "SSO 或 LDAP 帳戶",
+    "linkAccountFailed": "無法連結帳戶",
+    "linkAccountSuccess": "帳戶已連結",
+    "linkAccountTargetPlaceholder": "本機使用者名稱",
+    "linkAccountTargetUsername": "本機帳戶",
     "linkAccountTitle": "連結帳戶",
     "linkAccountWarningTitle": "這將執行以下操作：",
     "linkAccounts": "連結帳戶",
     "logLevel": "記錄層級",
-    "logLevelUpdateFailed": "更新記錄層級失敗",
+    "logLevelUpdateFailed": "無法更新記錄層級",
     "manageApiKeys": "API 金鑰",
     "managingUserData": "管理 {{username}} 的資料",
     "manageTabAccess": "存取權限",
@@ -1425,7 +1526,7 @@
     "manageTabHosts": "主機",
     "manageTabSessions": "工作階段",
     "manageUserData": "管理使用者資料",
-    "noApiKeysForUser": "沒有 API 金鑰",
+    "noApiKeysForUser": "尚未建立任何 API 金鑰",
     "noCredentialsForUser": "此使用者沒有憑證",
     "noCustomRoles": "未定義自訂角色",
     "noHostsForUser": "此使用者沒有主機",
@@ -1439,29 +1540,29 @@
     "pendingBadge": "等待中",
     "profileSaveFailed": "無法儲存",
     "profileSaved": "已儲存",
-    "removeRoleFailed": "移除角色失敗",
+    "removeRoleFailed": "無法移除角色",
     "resetPasswordBtn": "重設",
     "resetPasswordConfirmWipe": "{{username}} 在加密升級後尚未登入，因此其資料無法恢復。現在重設將刪除其主機、憑證與程式碼片段。是否繼續？",
     "resetPasswordExternalOnly": "此使用者透過外部提供者登入，且未設定密碼。",
-    "resetPasswordFailed": "重設密碼失敗",
+    "resetPasswordFailed": "無法重設密碼",
     "resetPasswordPlaceholder": "新密碼",
     "resetPasswordSuccess": "密碼已重設",
     "resetPasswordSuccessWiped": "密碼已重設。使用者的加密資料已被清除。",
     "resetPasswordTitle": "重設密碼",
     "resetSecondFactors": "重設第二因素驗證",
     "resetSecondFactorsConfirm": "要移除 {{username}} 的所有第二因素驗證嗎？他們可以改用密碼或 SSO 登入，並重新註冊。",
-    "revokeAll": "全部",
+    "revokeAll": "在所有裝置上登出",
     "revokeAllSessionsConfirm": "要將 {{username}} 在所有裝置上登出嗎？",
-    "revokeAllSessionsFailed": "撤銷工作階段失敗",
+    "revokeAllSessionsFailed": "無法撤銷工作階段",
     "revokeAllSessionsSuccess": "已撤銷該使用者的所有工作階段",
     "revokeKey": "撤銷",
     "revokeKeyConfirm": "要撤銷 API 金鑰 {{name}} 嗎？",
-    "revokeKeyFailed": "撤銷金鑰失敗",
+    "revokeKeyFailed": "無法撤銷金鑰",
     "revokeKeySuccess": "金鑰「{{name}}」已撤銷",
     "revokeSession": "登出",
     "revokeSessionConfirm": "要登出此工作階段嗎？",
-    "revokeSessionFailed": "撤銷工作階段失敗",
-    "revokeSessionsFailed": "撤銷工作階段失敗",
+    "revokeSessionFailed": "無法撤銷工作階段",
+    "revokeSessionsFailed": "無法撤銷工作階段",
     "revokedBadge": "已撤銷",
     "roleDescription": "說明",
     "roleDisplayName": "顯示名稱",
@@ -1473,7 +1574,7 @@
     "secondFactorAfterExternalLoginDesc": "關閉時，僅在密碼及其他本機登入後要求已註冊的第二因素驗證，與以往相同。開啟時，所有登入方式（包括 SSO 和 LDAP）後皆會要求第二因素驗證",
     "secondFactorUnavailable": "不可用",
     "secondFactorsNone": "未註冊任何第二因素驗證",
-    "secondFactorsResetFailed": "重設第二因素驗證失敗",
+    "secondFactorsResetFailed": "無法重設第二驗證因素",
     "secondFactorsResetSuccess": "已重設第二因素驗證",
     "secondFactorsSectionTitle": "第二因素驗證",
     "sectionAccess": "存取權限檢視",
@@ -1490,7 +1591,7 @@
     "sessionTimeout": "工作階段逾時",
     "sessionTimeoutRange": "最短 1 小時，最長 720 小時",
     "sessionTimeoutRange2": "工作階段逾時時間必須介於 1 到 720 小時之間",
-    "sessionTimeoutSaveFailed": "儲存工作階段逾時時間失敗",
+    "sessionTimeoutSaveFailed": "無法儲存工作階段逾時設定",
     "sessionTimeoutSaved": "工作階段逾時時間已儲存",
     "signupApproval": "核准新的 SSO 帳戶",
     "signupApprovalDesc": "首次透過 SSO 或 LDAP 登入的使用者，需等待管理員核准帳戶後才能使用。",
@@ -1503,24 +1604,24 @@
     "sslManualKey": "私鑰 (PEM)",
     "sslManualKeyPlaceholder": "-----BEGIN PRIVATE KEY-----",
     "sslManualRequiresFields": "必須提供憑證與私鑰",
-    "sslManualUpload": "上傳並安裝憑證",
+    "sslManualUpload": "安裝憑證",
     "sslManualUploadFailed": "憑證上傳失敗",
-    "sslManualUploadLoading": "正在上傳憑證...",
-    "sslManualUploadSuccess": "憑證已成功上傳並安裝",
+    "sslManualUploadLoading": "安裝中...",
+    "sslManualUploadSuccess": "憑證已安裝",
     "sslNames": "涵蓋 {{names}}",
     "sslNotRenewed": "此憑證不會自動更新。它將於 {{date}} 過期。",
     "sslRenewedBy": "由 {{plugin}} 自動續期",
-    "sslSelfSigned": "由 Termix 產生的自簽名憑證。瀏覽器會顯示警告。",
+    "sslSelfSigned": "自我簽署憑證，瀏覽器會顯示警告",
     "systemBadge": "系統",
     "unlinkAccount": "解除外部登入連結",
     "unlinkAccountDesc": "移除 {{username}} 的外部登入方式。他們將只能使用密碼登入。",
-    "unlinkAccountFailed": "解除外部登入連結失敗",
+    "unlinkAccountFailed": "無法解除連結外部登入方式",
     "unlinkAccountSuccess": "已解除外部登入連結",
     "unlinkAccountTitle": "解除外部登入連結",
     "unlinkAccountWarning": "這將從此帳號移除外部登入方式。使用者必須設定密碼才能繼續登入。",
-    "updateAdminStatusFailed": "更新管理員狀態失敗",
-    "updateNotificationEndpointsFailed": "更新通知端點白名單失敗",
-    "updatePasswordLoginFailed": "更新密碼登入設定失敗",
+    "updateAdminStatusFailed": "無法更新管理員狀態",
+    "updateNotificationEndpointsFailed": "無法儲存允許的私有通知主機",
+    "updatePasswordLoginFailed": "無法更新密碼登入設定",
     "userAdminAccess": "管理員",
     "userAdminAccessDesc": "擁有所有管理設定的完整存取權限",
     "userApproved": "{{username}} 已核准",
@@ -1538,7 +1639,7 @@
     "inviteExpiresIn_other": "剩餘 {{count}} 天過期",
     "authTypeLocal": "本機",
     "authTypeDual": "雙重驗證",
-    "apiKeyScopeActionsRead": "操作，唯讀",
+    "apiKeyScopeActionsRead": "僅限讀取",
     "authTypeExternal": "外部",
     "apiKeyScopeActionsRun": "操作",
     "sslCertStatusNone": "無憑證",
@@ -1811,8 +1912,8 @@
         "consequence": "它可以直接監聽埠號並連線至任何位址，無需 Termix 檢查每個連線。"
       },
       "network:serve": {
-        "title": "接受連線",
-        "consequence": "它會在 Termix 伺服器上開啟一個連接埠。"
+        "title": "回應網頁請求",
+        "consequence": "插件會在此 Termix 伺服器網址下擁有自己的頁面與 API，不會開啟自己的連接埠。"
       },
       "network:broadcast": {
         "title": "傳送網路廣播",
@@ -1945,6 +2046,7 @@
       "failedHint": "管理員可以檢查伺服器日誌以取得詳細資訊。",
       "loading": "正在載入 {{name}}",
       "crashed": "{{name}} 發生錯誤",
+      "crashedBuiltIn": "發生錯誤",
       "retry": "重新載入",
       "needsUpdate": "{{name}} 需要更新",
       "needsUpdateHint": "此插件適用於舊版 Termix。其頁面會顯示是否有可用的更新。",
@@ -1977,7 +2079,10 @@
         "version": "版本",
         "status": "狀態",
         "downloads": "下載次數",
-        "memory": "記憶體"
+        "memory": "記憶體",
+        "author": "作者",
+        "description": "說明",
+        "on": "已啟用"
       },
       "risk": {
         "critical": "嚴重",
@@ -2128,7 +2233,7 @@
         "security": "安全性"
       },
       "installedBadge": "已安裝",
-      "incompatible": "需要更新版 Termix",
+      "incompatible": "不相容於此 Termix 版本",
       "features": "功能",
       "whatItCanDo": "功能說明",
       "addsToTermix": "為 Termix 新增的功能",
@@ -2141,7 +2246,8 @@
         "retired": "升級後已淘汰"
       },
       "nothingMatches": "找不到相符項目。",
-      "noneInstalled": "尚未安裝任何外掛。瀏覽並安裝一些外掛吧。",
+      "noneInstalled": "尚未安裝任何插件",
+      "loadFailed": "無法載入已安裝的插件",
       "nothingHere": "此處無內容。",
       "communitySubmit": "如何提交",
       "registries": {
@@ -2176,7 +2282,9 @@
         "unreachable": "無法讀取：{{error}}",
         "filter": "註冊表",
         "allRegistries": "所有註冊表",
-        "browseHint": "在「註冊表」分頁中啟用社群插件或新增您自己的註冊表。"
+        "browseHint": "在「註冊表」分頁中啟用社群插件或新增您自己的註冊表。",
+        "address": "位址",
+        "key": "簽章金鑰"
       },
       "lastChecked": "上次檢查時間：{{time}}",
       "checkRegistry": "檢查外掛與更新",
@@ -2223,9 +2331,11 @@
       "envRequired": "必要",
       "envDefault": "預設值：{{value}}",
       "filters": {
-        "button": "篩選條件"
+        "button": "顯示",
+        "all": "所有外掛"
       },
-      "unsupported": "需要更新版本的 Termix",
+      "unsupported": "不適用於此 Termix",
+      "outdatedHint": "此外掛是為舊版 Termix 所製作。待作者更新後即可安裝。",
       "unsupportedHint": "此外掛尚無版本可在此版本的 Termix 上執行。請更新 Termix 以安裝它。",
       "needsTermix": "需要 Termix {{range}}",
       "memory": {
@@ -2235,7 +2345,8 @@
         "idle": "閒置",
         "idleHint": "目前未執行。當有需求時才會啟動。",
         "keptOn": "持續執行：{{reason}}",
-        "stopsWhenIdle": "閒置時停止"
+        "stopsWhenIdle": "閒置時停止",
+        "total": "{{total}}／{{limit}}"
       },
       "afterUpdate": {
         "title": "更新後",
@@ -2267,7 +2378,7 @@
         "fileFailed": "無法使用該檔案：{{error}}"
       },
       "unmaintained": {
-        "explain": "Termix 團隊已不再維護這些插件。它們仍可安裝與執行，但將不再獲得新功能。社群中的某人可能會接手維護。",
+        "explain": "這些外掛仍可安裝與執行，但不会再有新功能。任何人都能接手維護。",
         "newMaintainer": "新維護者：{{developer}}",
         "switch": "切換",
         "switchBack": "切換回官方版本",
@@ -2275,7 +2386,9 @@
         "switchBackHint": "回到最後一個官方版本。"
       },
       "communityOff": "社群插件已關閉。",
-      "communityTurnOn": "啟用"
+      "communityTurnOn": "啟用",
+      "links": "連結",
+      "updatesCount": "更新（{{count}}）"
     },
     "firstLoad": {
       "title": "正在準備外掛程式",
@@ -2284,7 +2397,36 @@
     "framesBlocked": "外掛無法載入其檔案。這可能是因為 Termix 前方的登入代理伺服器阻擋了它們。",
     "framesBlockedHelp": "如何修復",
     "framesFailed_other": "無法載入 {{count}} 個外掛，因此已隱藏其元件：{{names}}",
-    "framesFailedReload": "重新載入"
+    "framesFailedReload": "重新載入",
+    "settingsRequest": {
+      "title": "變更外掛設定",
+      "asks": "{{from}} 要求變更 {{target}} 的這些設定。",
+      "scope": {
+        "admin": "套用到所有使用者",
+        "user": "僅套用到我自己"
+      },
+      "reason": "{{from}} 表示：",
+      "now": "現在",
+      "new": "新值",
+      "noChange": "無變更",
+      "notSet": "未設定",
+      "empty": "空白",
+      "on": "開啟",
+      "off": "關閉",
+      "secretSet": "已設定",
+      "secretNotSet": "未設定",
+      "secretNew": "新值，已隱藏",
+      "secretKept": "維持原狀",
+      "secretCleared": "已清除",
+      "asYou": "Termix 會以您的身分及權限來儲存。",
+      "apply": "套用",
+      "added": "已新增：",
+      "removed": "已移除：",
+      "othersKept_other": "另有 {{count}} 個項目不會變更",
+      "orderChanges": "僅順序變更",
+      "showAll": "顯示全部",
+      "hideAll": "收合"
+    }
   },
   "communityThemes": {
     "title": "社群主題",
@@ -2298,23 +2440,25 @@
     "unreachable": "無法連線至社群主題。"
   },
   "settings": {
+    "loadFailed": "無法載入。",
+    "tryAgain": "再試一次",
     "secretSet": "已設定",
     "secretNotSet": "未設定",
     "secretReplace": "取代",
     "featureUnavailable": "{{name}} 目前無法使用。這些設定已儲存，但不會生效。",
-    "pluginSettingsSaveFailed": "儲存設定失敗",
+    "pluginSettingsSaveFailed": "無法儲存設定",
     "diagnostics": "診斷資訊",
     "interfaceDefaults": {
       "advanced": "進階",
-      "apps": "側邊欄上的應用程式",
-      "appsAdvanced": "進階模式會在側邊欄上顯示所有應用程式。",
-      "appsHint": "其餘應用程式將保留在「所有應用程式」與搜尋功能中。",
+      "apps": "釘選的頁面",
+      "appsAdvanced": "進階模式會釘選所有頁面。",
+      "appsHint": "其餘頁面會留在「頁面」選單與「尋找」中。",
       "balanced": "平衡",
       "everyone": "所有人",
       "inherits": "沿用「所有人」設定，直到您進行修改",
       "intro": "選擇使用者首次登入時看到的介面。除非您鎖定設定，否則他們仍可自訂自己的檢視方式。",
       "lock": "鎖定",
-      "lockHint": "擁有此角色的使用者無法變更其外觀或側邊欄上的應用程式。",
+      "lockHint": "使用者將無法變更其預設的外觀或釘選的頁面。",
       "look": "初始外觀",
       "lookHint": "簡潔模式顯示最少內容，進階模式顯示所有按鈕。",
       "saveFailed": "無法儲存介面預設值",
@@ -2326,7 +2470,7 @@
     },
     "noResults": "沒有符合的設定。",
     "nothingHere": "此處無可設定項目。",
-    "pluginSettingsLoadFailed": "載入設定失敗",
+    "pluginSettingsLoadFailed": "無法載入設定",
     "searchPlaceholder": "搜尋設定",
     "updates": {
       "allPluginsBeta": "所有外掛使用測試版",
@@ -2337,11 +2481,12 @@
       "copied": "已複製",
       "copy": "複製",
       "copyFailed": "無法複製",
+      "couldNotCheck": "無法檢查。伺服器無法連線至 GitHub。",
       "desktopInstall": "下載測試版安裝程式並覆蓋安裝。",
       "dockerInstall": "將映像檔變更為測試版標籤並重新啟動容器：",
       "downloadBeta": "下載 {{version}}",
       "feedback": "回饋",
-      "feedbackHint": "發現錯誤或有想法嗎？這會直接傳送給開發人員，並自動填入您的版本資訊。",
+      "feedbackHint": "發現 Bug 或想要新功能？意見會直接送達開發團隊，並自動帶入您的版本資訊。",
       "howToInstall": "如何取得測試版",
       "learnMore": "了解更多關於測試版的資訊",
       "newestBeta": "最新測試版",
@@ -2370,25 +2515,25 @@
       "createKey": "建立金鑰",
       "currentPassword": "目前密碼",
       "deleteAccount": "刪除帳號",
-      "deleteFailed": "刪除帳號失敗",
+      "deleteFailed": "無法刪除帳號",
       "deleteHint": "永久刪除您的帳戶",
       "deletePasswordNeeded": "刪除帳號需要輸入密碼",
       "deleteWarning": "所有工作階段、主機、憑證和設定都將被永久刪除。",
       "done": "完成",
       "export": "匯出",
       "exportFailed": "資料匯出失敗",
-      "exported": "資料匯出成功",
+      "exported": "資料已匯出",
       "exporting": "正在匯出...",
       "import": "匯入",
       "importFailed": "匯入失敗：{{error}}",
       "imported": "匯入完成：已匯入 {{total}} 個項目，跳過 {{skipped}} 個",
       "importing": "正在匯入...",
-      "keyCreateFailed": "建立 API 金鑰失敗",
+      "keyCreateFailed": "無法建立 API 金鑰",
       "keyExpiry": "到期日",
       "keyName": "名稱",
       "keyNameNeeded": "金鑰名稱為必填",
       "keyOwner": "使用者",
-      "keyRevokeFailed": "撤銷 API 金鑰失敗",
+      "keyRevokeFailed": "無法撤銷 API 金鑰",
       "keyRevoked": "API 金鑰「{{name}}」已撤銷",
       "linkedTo": "已登入 {{server}}",
       "methodDual": "雙重驗證",
@@ -2397,12 +2542,13 @@
       "newKey": "新金鑰",
       "newKeyOnce": "金鑰已建立。請立即複製，此金鑰將不會再次顯示。",
       "newPassword": "新密碼",
-      "noKeys": "尚無 API 金鑰。",
-      "passwordChanged": "密碼更新成功",
-      "passwordFailed": "更新密碼失敗",
+      "noKeys": "尚無 API 金鑰",
+      "noKeysAskAdmin": "尚無 API 金鑰。請請管理員為您建立一組。",
+      "passwordChanged": "密碼已更新",
+      "passwordFailed": "無法更新密碼",
       "passwordFields": "目前密碼與新密碼皆為必填",
       "passwordMismatch": "密碼不一致",
-      "passwordShort": "密碼必須至少為 {{min}} 個字元",
+      "passwordShort": "請使用至少 {{min}} 個字元",
       "profileSaveFailed": "無法儲存",
       "profileSaved": "已儲存",
       "roleAdmin": "管理員",
@@ -2431,6 +2577,9 @@
       "keyNoExpiry": "無過期時間",
       "keyScope": "權限",
       "linkedLogins": "已連結的登入",
+      "openInBrowser": "在瀏覽器中開啟",
+      "signInOnServer": "雙因素驗證、Passkey、API 金鑰與工作階段",
+      "signInOnServerHint": "這些項目屬於您在 {{server}} 上的帳號。請在瀏覽器中前往該處管理。",
       "loginHistory": "登入歷史記錄",
       "loginHistoryFailed": "無法載入登入歷史記錄",
       "loginHistoryHint": "最近 50 次成功登入與最近 50 次失敗嘗試。",
@@ -2445,12 +2594,16 @@
       "loginWrongPassword": "密碼錯誤",
       "newKeyToken": "API 金鑰",
       "passkeys": "通行金鑰",
+      "securityKey": "安全金鑰",
       "password": "密碼",
+      "picture": "個人頭像",
+      "pictureHint": "顯示登入供應商的大頭貼",
+      "pictureSaveFailed": "無法儲存",
       "profile": "個人檔案",
       "revokeKey": "撤銷金鑰",
       "revokeKeyConfirm": "撤銷 {{name}}？",
       "signIn": "登入",
-      "twoStep": "兩步驟登入",
+      "twoStep": "雙因素驗證",
       "yourData": "您的資料",
       "yourDataHint": "僅包含您擁有之資料的檔案，用於移至其他帳號。檔案中的密碼可被任何擁有該檔案的人讀取。",
       "scopeReadAll": "唯讀",
@@ -2541,7 +2694,7 @@
       "confirmTabClose": "確認關閉分頁",
       "confirmTabCloseHint": "關閉終端機分頁前進行確認",
       "showTabNumbers": "顯示分頁編號",
-      "showTabNumbersHint": "在每個分頁上顯示編號，以便區分",
+      "showTabNumbersHint": "為每個分頁編號以便區分。僅套用到此裝置。",
       "firstLastTabs": "還原開啟的分頁",
       "firstPage": "開啟至",
       "firstPageHint": "登入後顯示的頁面。",
@@ -2649,7 +2802,6 @@
     },
     "advanced": "進階",
     "connections": {
-      "dashboard": "儀表板",
       "docker": "Docker",
       "hostDefaults": "主機預設值",
       "hostDefaultsHint": "設定主機的預設連線選項。",
@@ -2677,7 +2829,12 @@
       "trashOffHint": "垃圾桶中的所有項目將永久消失，且無法復原，適用於所有使用者。"
     },
     "email": {
-      "delivery": "傳送"
+      "test": "傳送測試電子郵件",
+      "testHint": "使用上方已儲存的郵件伺服器設定。",
+      "testTo": "測試用的電子郵件地址",
+      "testSend": "傳送",
+      "testSent": "郵件伺服器已收下測試郵件",
+      "testFailed": "無法傳送測試郵件"
     },
     "group": {
       "plugins": "外掛程式",
@@ -2686,6 +2843,8 @@
     },
     "login": {
       "passkeys": "通行金鑰",
+      "message": "登入頁面訊息",
+      "messageHint": "顯示在登入表單下方。任何能開啟登入頁面的人都看得到。純文字，最多 500 個字元。",
       "minLength": "密碼最小長度",
       "minLengthHint": "僅適用於新密碼。使用者現有的密碼仍可繼續使用。",
       "minLengthRange": "請輸入 {{min}} 到 {{max}} 之間的數字",
@@ -2693,7 +2852,7 @@
       "checkBreachedHint": "透過 haveibeenpwned.com 檢查新密碼。僅有雜湊值的前 5 個字元會離開此伺服器。",
       "sso": "單一登入",
       "sessions": "工作階段",
-      "twoStep": "兩步驟登入"
+      "twoStep": "雙因素驗證"
     },
     "place": {
       "about": "關於與診斷",
@@ -2799,6 +2958,172 @@
         "operationsView": "檢視作業",
         "pluginsManage": "管理外掛程式",
         "networkScan": "掃描網路以尋找主機"
+      }
+    },
+    "keywords": {
+      "account": {
+        "password": "變更 密碼 重設",
+        "twoStep": "2fa totp mfa 雙因素 otp 驗證器",
+        "loginHistory": "登入紀錄 登入",
+        "apiKeys": "API 權杖",
+        "sessions": "裝置 已登入 登出",
+        "yourData": "匯出 匯入 備份 下載 主機",
+        "linkedLogins": "SSO Google GitHub OIDC 單一登入 連結",
+        "passkeys": "安全性金鑰 WebAuthn YubiKey",
+        "webauthn": {
+          "security-key": "YubiKey FIDO WebAuthn"
+        },
+        "profile": "使用者名稱 電子郵件 顯示名稱"
+      },
+      "telemetry": {
+        "shareFeatureUsage": "遙測 分析 統計",
+        "enabled": "遙測 分析"
+      },
+      "look": {
+        "theme": "深色模式 淺色模式 配色方案",
+        "accent": "色彩 顏色",
+        "ownTheme": "自訂主題 CSS",
+        "density": "緊湊 舒適 間距",
+        "fontSize": "文字大小 縮放 比例",
+        "hourFormat": "24 小時制 12 小時制 时钟",
+        "dateOrder": "日期格式",
+        "timeZone": "時區",
+        "serverDefault": "預設主題 所有人",
+        "appName": "品牌設計 白牌",
+        "statusColors": "綠色 紅色 線上 離線",
+        "serverThemes": "社群主題"
+      },
+      "layout": {
+        "sidebarSide": "側邊欄 左側 右側",
+        "toolRow": "工具列",
+        "bottomBar": "狀態列 頁腳",
+        "preset": "預設 簡單 進階 模式",
+        "osLogos": "作業系統圖示",
+        "firstPage": "起始頁面 首頁 啟動 登陸頁面",
+        "openInTree": "樹狀 側邊欄",
+        "tabRefreshButton": "重新載入 重新連線",
+        "everyoneDefaults": "所有人 預設 版面配置 新使用者",
+        "everyonePreset": "所有人 預設 預設集",
+        "everyoneLock": "所有人 鎖定 版面配置",
+        "everyonePages": "所有人 預設 頁面"
+      },
+      "hosts": {
+        "density": "緊湊 舒適 間距",
+        "address": "IP 地址 主機名稱",
+        "striped": "條紋 斑馬紋",
+        "clickOpens": "點擊開啟"
+      },
+      "ssh-terminal": {
+        "screenReaderMode": "無障礙",
+        "zmodem": "Zmodem lrzsz 上傳 下載",
+        "commandAutocomplete": "建議 自動完成",
+        "sessionPersistence": "持續連線 保持連線 中斷連線",
+        "sessionTimeoutMinutes": "持續連線 保持連線 中斷連線",
+        "touchInput": "觸控 行動裝置 鍵盤",
+        "imageLocalDir": "圖片 貼上 上傳",
+        "imageHostPath": "圖片 貼上 上傳",
+        "imageTtlMs": "圖片 貼上 上傳",
+        "imageMaxCount": "圖片 貼上 上傳",
+        "imageMaxBytes": "圖片 貼上 上傳"
+      },
+      "file-manager": {
+        "transferSpeedLimit": "頻寬",
+        "confirmBeforeTrash": "確認 刪除",
+        "transferConcurrency": "平行 並行"
+      },
+      "host-metrics": {
+        "temperatureUnit": "華氏 攝氏",
+        "metricsInterval": "指標 間隔 取樣",
+        "liveMinInterval": "間隔 重新整理 更新率"
+      },
+      "shortcuts": {
+        "defaults": "鍵盤 快捷鍵 熱鍵",
+        "custom": "鍵盤 快捷鍵 熱鍵"
+      },
+      "alerts": {
+        "popups": "通知 提示訊息",
+        "publicUrl": "公開 URL",
+        "retentionDays": "保留"
+      },
+      "device": {
+        "keepScreenOn": "休眠 螢幕 保持 wakes lock",
+        "browserAlerts": "瀏覽器 通知 推播"
+      },
+      "users": {
+        "list": "新增 使用者 帳號",
+        "roles": "權限 rbac",
+        "adminHostAccess": "管理員 存取 其他使用者 主機"
+      },
+      "login": {
+        "registration": "註冊 建立帳號 登入",
+        "passwordReset": "忘記密碼",
+        "message": "橫幅 公告 motd",
+        "sessionLength": "工作階段 長度 保持登入 登出"
+      },
+      "login-security": {
+        "idleTimeoutMinutes": "自動登出 逾時",
+        "secondFactor": "2fa mfa 雙因素驗證 totp",
+        "connectFactor": "2fa mfa 雙因素驗證"
+      },
+      "sso": {
+        "enabled": "oidc oauth saml ldap",
+        "providers": "oidc oauth saml ldap google github"
+      },
+      "security": {
+        "trustHostKeys": "已知主機 指紋",
+        "credentialStorage": "憑證 vault 密鑰",
+        "adminWait": "延遲 按住 核准",
+        "allowedAddresses": "允許清單 白名單 IP 防火牆",
+        "newSignInKey": "jwt 輪換 密鑰",
+        "newEncryptionKey": "輪換",
+        "tls": "ssl tls https let's encrypt 憑證",
+        "auditLog": "紀錄 歷史",
+        "auditForwarding": "syslog siem webhook"
+      },
+      "web-endpoint": {
+        "allowServerTargets": "網頁 代理"
+      },
+      "host-status": {
+        "warnCertificates": "憑證 到期 ssl",
+        "intervalSeconds": "ping 間隔",
+        "historyDays": "上線時間 歷史"
+      },
+      "opkssh": {
+        "redirectUri": "opkssh openpubkey"
+      },
+      "vault": {
+        "redirectUri": "vault openbao step ca"
+      },
+      "secret-sources": {
+        "privateEndpoints": "bitwarden 1password vaultwarden 密鑰"
+      },
+      "tailscale": {
+        "privateHosts": "tailscale headscale"
+      },
+      "plugins": {
+        "developerMode": "開發者 側載"
+      },
+      "data": {
+        "backup": "還原 匯出",
+        "database": "postgres mysql sqlite mariadb"
+      },
+      "sync": {
+        "sites": "遠端伺服器 多台伺服器"
+      },
+      "session-sharing": {
+        "globallyEnabled": "分享 終端機 協作"
+      },
+      "about": {
+        "reportBug": "github issue 意見回饋",
+        "diagnostics": "疑難排解 除錯 紀錄",
+        "logLevel": "除錯 紀錄"
+      },
+      "homepage": {
+        "privateEndpoints": "儀表板 首頁"
+      },
+      "session-recording": {
+        "maxTotalSizeMb": "錄製 大小 儲存空間 上限 磁碟",
+        "recordTypedKeys": "按鍵 鍵入 輸入"
       }
     }
   },
@@ -2946,7 +3271,7 @@
     "logsWarn": "警告和錯誤",
     "logsError": "錯誤",
     "logsPlugin": "外掛程式",
-    "logsCount": "{{count}} 行",
+    "logsCount_other": "{{count}} 行",
     "logsFailed": "無法載入記錄",
     "logsPause": "暫停",
     "logsResume": "恢復",
@@ -2989,7 +3314,7 @@
       },
       "enrollment": {
         "docs": "說明文件",
-        "on": "已啟用雙重驗證",
+        "on": "雙因素驗證已啟用",
         "off": "增加登入安全性",
         "enable": "啟用",
         "disable": "停用",
@@ -2998,10 +3323,10 @@
         "addDescription": "請輸入驗證器產生的代碼或備用代碼以確認，即可使用相同的金鑰註冊另一台裝置。",
         "addScanInstructions": "使用額外的驗證器掃描此 QR Code。現有的驗證器將繼續正常運作。",
         "addSuccess": "已成功註冊額外驗證器",
-        "addFailed": "新增驗證器失敗",
+        "addFailed": "無法新增驗證器",
         "codeRequired": "請輸入 TOTP 代碼或備用代碼",
         "codePlaceholder": "TOTP 代碼或備用代碼",
-        "setupTitle": "設定 TOTP",
+        "setupTitle": "設定驗證器應用程式",
         "setupFailed": "無法啟動 TOTP 設定",
         "qrCode": "QR 碼",
         "secretCopied": "金鑰已複製到剪貼簿",
@@ -3010,11 +3335,11 @@
         "verifyTitle": "驗證代碼",
         "verify": "驗證",
         "enter6Digits": "請輸入 6 位數代碼",
-        "enabledSuccess": "已啟用雙重驗證",
+        "enabledSuccess": "已啟用雙因素驗證",
         "invalidCode": "代碼無效，請重試",
-        "disableTitle": "停用雙重驗證",
-        "disabledSuccess": "已停用雙重驗證",
-        "disableFailed": "無法停用雙重驗證",
+        "disableTitle": "關閉雙因素驗證",
+        "disabledSuccess": "已關閉雙因素驗證",
+        "disableFailed": "無法關閉雙因素驗證",
         "backupTitle": "備用代碼",
         "downloadBackup": "下載備用代碼",
         "done": "完成"
@@ -3037,12 +3362,13 @@
         "discouraged": "不建議"
       },
       "add": "新增通行金鑰",
-      "none": "尚未註冊任何通行金鑰。",
+      "stepOnly": "你是透過身分識別供應商登入，因此這裡的 Passkey 只能作為第二步驟使用。",
+      "none": "尚未設定任何 Passkey",
       "added": "通行金鑰已新增",
-      "addFailed": "新增通行金鑰失敗",
+      "addFailed": "無法新增 Passkey",
       "delete": "刪除通行金鑰",
       "deleted": "通行金鑰已刪除",
-      "deleteFailed": "刪除通行金鑰失敗",
+      "deleteFailed": "無法刪除 Passkey",
       "unknownDevice": "未知裝置",
       "synced": "已同步",
       "singleDevice": "僅限此裝置",
@@ -3063,7 +3389,8 @@
         "keyName": "安全金鑰",
         "turnedOn": "已開啟安全金鑰步驟",
         "turnedOff": "已關閉安全金鑰步驟",
-        "saveFailed": "無法變更安全金鑰步驟"
+        "saveFailed": "無法變更安全金鑰步驟",
+        "otherAddress": "若要關閉，請在你新增金鑰時所使用的網址開啟 Termix，或請管理員重設你的第二因素。"
       },
       "settings": {
         "admin": {
@@ -3088,6 +3415,10 @@
           "alertOnOffline": {
             "label": "主機離線時發出警示",
             "description": "當已勾選的主機停止回應，以及重新連線時，向其擁有者發送警示。"
+          },
+          "warnCertificates": {
+            "label": "憑證到期前發出警告",
+            "description": "當主機 HTTPS 頁面的憑證或已儲存的 SSH 憑證即將到期時，通知擁有者。"
           },
           "historyDays": {
             "label": "保留線上歷史記錄（天數）",
@@ -3162,7 +3493,7 @@
         "clipboardHttpWarning": "無法讀取剪貼簿。某些瀏覽器會限制在非 HTTPS 環境下存取剪貼簿。請嘗試使用 Ctrl+V，或透過 HTTPS 提供 Termix 服務。",
         "requestAccess": "請求存取權限",
         "verifyAccess": "驗證",
-        "connectionRejected": "連線遭伺服器拒絕。請檢查您的驗證資訊與網路設定。",
+        "connectionRejected": "伺服器拒絕了連線。",
         "connectionTimeout": "連線逾時",
         "hostKeyRejected": "SSH 主機金鑰驗證失敗。連線已取消。",
         "linkDialogCopy": "複製",
@@ -3173,7 +3504,7 @@
         "passwordPromptFillTitle": "要將已儲存的密碼填入此提示嗎？",
         "suPasswordFillTitle": "要填入 {{user}} 的已儲存密碼嗎？",
         "reconnect": "重新連線",
-        "reconnected": "重新連線成功",
+        "reconnected": "已重新連線",
         "reconnecting": "重新連線中...（{{attempt}}/{{max}}）",
         "autoReconnecting": "連線中斷，正在重新連線...",
         "searchCaseSensitive": "區分大小寫",
@@ -3206,8 +3537,8 @@
         "unknownError": "發生未知錯誤",
         "websocketAbnormalClose": "連線意外中斷。這可能是由於反向代理或 SSL 設定問題所致。請檢查伺服器日誌。",
         "websocketError": "WebSocket 連線錯誤",
-        "clipboardReadFailed": "無法讀取剪貼簿。請確認已授予剪貼簿權限。",
-        "clipboardWriteFailed": "無法複製到剪貼簿。請確認頁面是透過 HTTPS 或 localhost 提供服務。",
+        "clipboardReadFailed": "無法讀取剪貼簿。請確定已授予剪貼簿權限。",
+        "clipboardWriteFailed": "無法複製到剪貼簿。請確定此頁面是透過 HTTPS 或 localhost 提供。",
         "connected": "已連線",
         "totpCodeLabel": "驗證碼",
         "duplicateTab": "複製分頁",
@@ -3352,7 +3683,7 @@
         "selectedModeUnavailable": "不可用",
         "test": "測試",
         "testing": "測試中...",
-        "testFailed": "測試影像儲存失敗",
+        "testFailed": "無法測試圖片儲存",
         "testConnected": "終端機工作階段已連線。",
         "testNotConnected": "沒有使用此執行個體 ID 的已連線終端機工作階段。",
         "testSelectedMode": "上傳將使用：{{mode}}",
@@ -3380,7 +3711,8 @@
             "description": "貼上或上傳的終端機影像的寫入位置。自動模式會根據連線類型選擇，本機和遠端（SFTP）則是固定模式。",
             "auto": "自動",
             "local": "本機",
-            "remoteSftp": "遠端（SFTP）"
+            "remoteSftp": "遠端（SFTP）",
+            "unset": "預設"
           },
           "imageLocalDir": {
             "label": "本機目錄",
@@ -3410,40 +3742,38 @@
             "label": "X11 程式的 X 伺服器",
             "description": "圖形化程式視窗顯示的位置，適用於啟用 X11 轉送的終端機，以及隧道中的 X11 應用程式（例如 localhost:0）。Termix 伺服器會連線至此，因此這主要用於在本機電腦上搭配 VcXsrv、XQuartz 或 Xwayland 使用的桌面版應用程式。留空即可關閉這兩項功能。",
             "placeholder": "localhost:0"
+          },
+          "imageStorageTest": {
+            "label": "圖片儲存測試"
           }
         },
         "host": {
           "enableTerminalToolbar": {
-            "label": "顯示工具列",
-            "description": "終端機邊緣的一條工具列，包含此主機的工具和即時統計資訊。"
+            "label": "顯示工具列"
           },
           "enableTerminalPanels": {
-            "label": "顯示面板列",
-            "description": "終端機旁邊的列，用於開啟檔案、容器和指標面板。"
+            "label": "顯示面板列"
           },
           "terminalPanelSide": {
             "label": "位置",
-            "description": "面板首次開啟的位置。您仍可以從面板移動它。",
             "right": "右側",
             "left": "左側",
             "bottom": "底部"
           },
           "terminalPanelButtons": {
-            "label": "面板",
-            "description": "開啟或關閉面板，並調整其順序。",
-            "reset": "重設",
-            "moveUp": "上移",
-            "moveDown": "下移"
+            "label": "面板"
           },
           "terminalToolbarPosition": {
             "label": "位置",
-            "description": "工具列位於終端機的哪條邊緣。",
             "bottom": "底部",
             "top": "頂部"
           },
           "terminalToolbarShowStatus": {
-            "label": "即時統計資訊",
-            "description": "在工具列的右側顯示主機的即時統計資訊。"
+            "label": "即時統計資訊"
+          },
+          "loginCheck": {
+            "label": "檢查 SSH 登入",
+            "description": "立即登入，以顯示 SSH 是否正常運作。若主機啟動的是一般 shell 以外的程式，請將其關閉。"
           },
           "enableCommandHistory": {
             "label": "命令歷史記錄",
@@ -3587,16 +3917,11 @@
           },
           "terminalToolbarLabels": {
             "label": "按鈕標籤",
-            "description": "狹窄的終端機會自動隱藏標籤，僅顯示圖示。",
             "labeled": "圖示與標籤",
             "icons": "僅圖示"
           },
           "terminalToolbarButtons": {
-            "label": "按鈕",
-            "description": "開啟或關閉按鈕，並調整其順序。",
-            "reset": "重設",
-            "moveUp": "上移",
-            "moveDown": "下移"
+            "label": "按鈕"
           },
           "keepOpenOnExit": {
             "label": "退出時保持分頁開啟"
@@ -3613,6 +3938,9 @@
           },
           "hostHighlights": {
             "label": "高亮顯示"
+          },
+          "showTimes": {
+            "label": "顯示時間"
           }
         },
         "user": {
@@ -3741,7 +4069,7 @@
         "deleteGlobalThemeTooltip": "刪除此主題",
         "docsLink": "查看說明文件",
         "enableAutoMosh": "啟用自動 Mosh",
-        "enableAutoMoshDesc": "若可用，優先使用 Mosh 而非 SSH",
+        "enableAutoMoshDesc": "連線後在 shell 中輸入 Mosh 指令。工作階段本身仍維持在 SSH",
         "enableAutoTmux": "啟用自動 Tmux",
         "autoTmuxAskWhenOne": "當存在一個工作階段時詢問",
         "autoTmuxAskWhenOneDesc": "即使只有一個 tmux 工作階段也顯示工作階段選擇器，以便新分頁可以啟動自己的工作階段，而非加入現有工作階段",
@@ -3793,12 +4121,12 @@
         "autoReconnectLabel": "自動重新連線",
         "autoReconnectDesc": "當 SSH 連線中斷時（例如網路閃斷或休眠後）自動重新連線。保留捲動歷史記錄。",
         "rightClickSelectsWord": "右鍵選取單字",
-        "rightClickSelectsWordLabel": "右鍵選取單字",
+        "rightClickSelectsWordLabel": "右鍵選取單詞",
         "rightClickSelectsWordShortDesc": "右鍵點擊時選取游標下方的單字",
         "wheelZoomLabel": "使用 Ctrl/Cmd + 滾輪縮放",
         "wheelZoomShortDesc": "按住 Ctrl 或 Cmd 並滾動以變更字型大小",
         "saveAsGlobalTheme": "儲存為全域主題",
-        "saveGlobalThemeError": "儲存主題失敗",
+        "saveGlobalThemeError": "無法儲存主題",
         "saveGlobalThemeNamePrompt": "為此主題輸入名稱",
         "saveGlobalThemeSuccess": "主題已儲存",
         "savedThemesLabel": "已儲存的主題",
@@ -3828,12 +4156,6 @@
         "themePreview": "主題預覽",
         "useSSHTitleDesc": "使用 Shell 的視窗標題而非主機名稱來更新分頁標題",
         "useSSHTitleLabel": "使用 SSH 視窗標題",
-        "proxmoxLastSyncStatus": {
-          "success": "成功"
-        },
-        "guac": {
-          "permissionLevel": "權限層級"
-        },
         "deleteGlobalThemeConfirm": "刪除主題 {{name}}？",
         "keepOpenOnExitLabel": "退出時保持分頁開啟",
         "keepOpenOnExitDesc": "當 Shell 退出或連線關閉時，保留分頁及其輸出內容。按 Enter 鍵重新連線。"
@@ -3872,11 +4194,11 @@
         "toggleBroadcast": "開啟或關閉廣播",
         "previousCommand": "前往上一個指令",
         "nextCommand": "前往下一個指令",
-        "copyLastOutput": "複製上一個指令的輸出內容"
+        "copyLastOutput": "複製上一個指令的輸出內容",
+        "commandBox": "開啟指令方塊"
       },
       "macros": {
         "title": "巨集",
-        "description": "在終端機中執行一連串已儲存的指令，並對伺服器傳回的回應做出反應。",
         "target": "目標",
         "noTerminal": "沒有開啟終端機",
         "empty": "尚無巨集",
@@ -3996,14 +4318,14 @@
           "allOpen": "全部開啟",
           "thisSplit": "此分割視窗",
           "sameFolder": "相同資料夾",
-          "offline": "離線",
-          "offlineCount_other": "{{count}} 個離線",
+          "offline": "未連線",
+          "offlineCount_other": "{{count}} 個未連線",
           "openMore": "開啟另一個終端機以向其廣播",
           "compose": "撰寫",
           "composeHint": "撰寫指令。按 Ctrl+Enter 將其傳送至群組",
           "send": "傳送",
           "pressEnter": "按 Enter",
-          "skipped_other": "已跳過 {{count}} 個離線或正在要求密碼的終端機"
+          "skipped_other": "已跳過 {{count}} 個未連線或正在要求密碼的終端機"
         },
         "fill": {
           "label": "填入密碼",
@@ -4084,7 +4406,11 @@
           "ended": "已結束",
           "exitCode": "退出代碼 {{code}}"
         },
-        "programMessage": "來自 {{host}} 的訊息"
+        "programMessage": "來自 {{host}} 的訊息",
+        "commandBox": {
+          "title": "指令方塊",
+          "hint": "輸入指令。按 Ctrl+Enter 送出"
+        }
       },
       "operations": {
         "check": {
@@ -4137,8 +4463,7 @@
         "agent": "AI",
         "connected": "已連線",
         "detached": "已分離",
-        "tmux": "tmux {{name}}",
-        "refresh": "重新整理"
+        "tmux": "tmux {{name}}"
       },
       "terminalLook": {
         "fontLigatures": "連字體",
@@ -4192,14 +4517,17 @@
         "screenReaderOn": "螢幕閱讀器模式已開啟",
         "screenReaderFailed": "無法開啟螢幕閱讀器模式",
         "watchColor": "高亮色彩",
-        "watchNoColor": "無高亮"
+        "watchNoColor": "無高亮",
+        "showTimes": "顯示時間",
+        "showTimesDesc": "在輸出內容旁顯示本機時間。不會一併複製或儲存於文字中"
       }
     },
     "file-manager": {
       "nav": {
         "files": "檔案",
         "sftp": "SFTP",
-        "openFileManager": "開啟檔案管理員"
+        "openFileManager": "開啟檔案管理員",
+        "openFolder": "在「檔案」中開啟此資料夾"
       },
       "permissions": {
         "use": {
@@ -4273,6 +4601,10 @@
             "label": "將檔案移至垃圾桶前確認",
             "description": "在將遠端檔案移至垃圾桶前詢問。永久刪除仍需確認。"
           },
+          "showThumbnails": {
+            "label": "顯示縮圖",
+            "description": "在格線檢視中顯示圖片的預覽。每張顯示的圖片都會從主機讀取。"
+          },
           "openEditorMaximized": {
             "label": "以最大化方式開啟檔案編輯器",
             "description": "以全螢幕大小開啟新的檔案編輯器視窗。"
@@ -4290,7 +4622,7 @@
         "openFiles": "開啟檔案",
         "nameConflictTitle": "項目已存在",
         "nameConflictDescription": "此資料夾中已存在名為「{{name}}」的項目。",
-        "nameConflictHint": "覆蓋操作無法復原。上傳與複製的資料夾會合併並取代其中的檔案。若移至現有資料夾或取代不同類型的項目，系統將拒絕執行；請改為選擇「保留兩者」。",
+        "nameConflictHint": "覆寫無法復原。檔案將被取代。複製的資料夾會與現有的資料夾合併，同名檔案將被取代。若要移動資料夾，或遇到檔案與資料夾同名時，請選擇「兩者皆保留」。",
         "conflict-overwrite": "覆蓋",
         "conflict-skip": "略過",
         "conflict-keep-both": "保留兩者",
@@ -4306,11 +4638,8 @@
         "downloadFolderAsArchive": "下載為壓縮檔",
         "folderDownloadNeedsArchiver": "下載資料夾需要主機上安裝 zip 或 tar。請安裝其中一個，然後再試一次。",
         "extractArchive": "解壓縮封存檔",
-        "extractingArchive": "正在解壓縮 {{name}}...",
-        "archiveExtractedSuccessfully": "{{name}} 已成功解壓縮",
+        "archiveExtractedSuccessfully": "已解壓縮 {{name}}",
         "extractFailed": "解壓縮失敗",
-        "extractProgressCount_other": "{{count}} 個檔案",
-        "extractProgressOf": "{{extracted}} / {{total}} 個檔案",
         "compressFile": "壓縮檔案",
         "compressFiles": "壓縮檔案",
         "compressFilesDesc_other": "將 {{count}} 個項目壓縮為封存檔",
@@ -4320,10 +4649,9 @@
         "enterArchiveName": "輸入封存檔名稱...",
         "compressionFormat": "壓縮格式",
         "selectedFiles": "已選取的檔案",
-        "andMoreFiles": "及其他 {{count}} 個...",
         "compress": "壓縮",
         "compressingFiles_other": "正在將 {{count}} 個項目壓縮至 {{name}}...",
-        "filesCompressedSuccessfully": "{{name}} 已成功建立",
+        "filesCompressedSuccessfully": "已建立 {{name}}",
         "compressFailed": "壓縮失敗",
         "edit": "編輯",
         "preview": "預覽",
@@ -4336,24 +4664,17 @@
         "newFolder": "新增資料夾",
         "rename": "重新命名",
         "uploading": "正在上傳...",
-        "uploadFilesDone": "{{done}} / {{total}} 個檔案",
         "fileName": "檔案名稱",
         "folderName": "資料夾名稱",
-        "fileUploadedSuccessfully": "檔案「{{name}}」已成功上傳",
-        "failedToUploadFile": "檔案上傳失敗",
-        "uploadingFolderFiles_other": "正在上傳 {{count}} 個檔案...",
-        "uploadedFolderFiles_other": "已成功上傳 {{count}} 個檔案",
-        "uploadedFolderPartial": "已上傳 {{uploaded}} 個檔案，{{failed}} 個失敗",
-        "fileDownloadedSuccessfully": "檔案「{{name}}」已成功下載",
-        "downloadStarted": "正在瀏覽器中下載「{{name}}」",
-        "failedToDownloadFile": "檔案下載失敗",
-        "fileCreatedSuccessfully": "檔案「{{name}}」已成功建立",
-        "folderCreatedSuccessfully": "資料夾「{{name}}」已成功建立",
-        "failedToCreateItem": "建立項目失敗",
+        "failedToUploadFile": "無法上傳檔案",
+        "failedToDownloadFile": "無法下載檔案",
+        "fileCreatedSuccessfully": "已建立檔案「{{name}}」",
+        "folderCreatedSuccessfully": "已建立資料夾「{{name}}」",
+        "failedToCreateItem": "無法建立項目",
         "operationFailed": "{{name}} 的 {{operation}} 作業失敗：{{error}}",
-        "failedToResolveSymlink": "解析符號連結失敗",
-        "itemsDeletedSuccessfully_other": "已成功刪除 {{count}} 個項目",
-        "failedToDeleteItems": "刪除項目失敗",
+        "failedToResolveSymlink": "無法解析符號連結",
+        "itemsDeletedSuccessfully_other": "已刪除 {{count}} 個項目",
+        "failedToDeleteItems": "無法刪除項目",
         "sudoPasswordRequired": "需要管理員密碼",
         "enterSudoPassword": "請輸入 sudo 密碼以繼續此作業",
         "sudoPassword": "Sudo 密碼",
@@ -4377,18 +4698,11 @@
         "forward": "下一頁",
         "up": "上一層",
         "kind": "類型",
-        "localUploadingProgress": "正在上傳 {{current}} / {{total}}",
-        "localDownloadingProgress": "正在下載 {{current}} / {{total}}",
-        "localTransferInFlight": "同時處理 {{count}} 個",
         "localPreparingDownload": "正在準備下載...",
         "localTransferCancelled": "傳輸已取消",
         "localNothingToTransfer": "沒有可傳輸的項目",
-        "localUploadComplete": "已上傳 {{count}} 個檔案",
         "localUploadFailed": "上傳失敗",
-        "localUploadPartial": "已上傳 {{done}} 個檔案，{{failed}} 個失敗",
-        "localDownloadComplete": "已下載 {{count}} 個檔案",
         "localDownloadFailed": "下載失敗",
-        "localDownloadPartial": "已下載 {{done}} 個檔案，{{failed}} 個失敗",
         "localReplaceExistingPrompt_other": "此資料夾中已存在 {{count}} 個項目。是否要取代它們？",
         "localReplace": "取代",
         "localSkipExisting": "略過",
@@ -4414,7 +4728,7 @@
         "places": "位置",
         "resizeLocalPane": "拖曳以調整本機窗格大小（雙擊可重置）",
         "columns": "欄位",
-        "columnsHint": "右鍵點擊以選擇欄位",
+        "columnsHint": "右鍵可選擇欄位",
         "emptyFolder": "此資料夾為空",
         "noSearchResults": "找不到「{{query}}」的結果",
         "searchFiles": "搜尋檔案",
@@ -4427,7 +4741,7 @@
         "failedToConnect": "無法連線至 SSH",
         "hostKeyUnverified": "此主機的 SSH 金鑰尚未受信任。請先開啟終端機連線至此主機以驗證並信任該金鑰，然後再於此處重試。",
         "hostKeyChanged": "此主機的 SSH 金鑰已變更。請開啟終端機連線至此主機，檢查並接受新的金鑰，然後在此重新嘗試。",
-        "failedToLoadDirectory": "載入資料夾失敗",
+        "failedToLoadDirectory": "無法載入資料夾",
         "noSSHConnection": "沒有可用的 SSH 連線",
         "copy": "複製",
         "cut": "剪下",
@@ -4445,13 +4759,13 @@
         "filesCutToClipboard_other": "已將 {{count}} 個項目剪下到剪貼簿",
         "pathCopiedToClipboard": "路徑已複製到剪貼簿",
         "pathsCopiedToClipboard_other": "已將 {{count}} 個路徑複製到剪貼簿",
-        "failedToCopyPath": "無法將路徑複製到剪貼簿",
+        "failedToCopyPath": "無法複製路徑到剪貼簿",
         "copyFolderLink": "複製資料夾連結",
         "copyCurrentFolderLink": "複製目前資料夾連結",
         "folderLinkCopied": "資料夾連結已複製到剪貼簿",
         "failedToCopyFolderLink": "無法複製資料夾連結",
         "movedItems_other": "已移動 {{count}} 個項目",
-        "itemRenamedSuccessfully": "{{type}} 重新命名成功",
+        "itemRenamedSuccessfully": "已重新命名{{type}}",
         "failedToRenameItem": "無法重新命名項目",
         "download": "下載",
         "openExternalEditor": "在外部開啟",
@@ -4465,10 +4779,8 @@
         "size": "大小",
         "modified": "修改日期",
         "path": "路徑",
-        "confirmDelete": "確定要刪除 {{name}} 嗎？",
         "permissionDenied": "權限遭拒",
-        "serverError": "伺服器錯誤",
-        "fileSavedSuccessfully": "檔案儲存成功",
+        "fileSavedSuccessfully": "檔案已儲存",
         "failedToSaveFile": "無法儲存檔案",
         "confirmDeleteSingleItem": "要刪除「{{name}}」嗎？",
         "confirmDeleteMultipleItems_other": "要刪除 {{count}} 個項目嗎？",
@@ -4476,31 +4788,29 @@
         "confirmDeleteFolder": "要刪除資料夾「{{name}}」及其所有內容嗎？",
         "moveToTrashWarning": "它將移至 Termix 垃圾桶，並可在保留期限結束前還原。",
         "itemsMovedToTrash_other": "已將 {{count}} 個項目移至垃圾桶",
-        "deletingItems": "正在刪除：{{done}} / {{total}}。請等待完成後再貼上或上傳檔案。",
-        "movingToTrash": "正在移至垃圾桶：{{done}} / {{total}}。請等待完成後再貼上或上傳檔案。",
         "trash": "垃圾桶",
-        "trashDescription": "在此主機上，已刪除的項目將保留 {{days}} 天。",
+        "trashDescription_other": "已刪除的項目會在此主機上保留 {{days}} 天。",
         "trashDeletedAt": "刪除時間",
-        "trashLoadFailed": "載入垃圾桶失敗",
+        "trashLoadFailed": "無法載入垃圾桶",
         "trashEmpty": "垃圾桶是空的",
         "trashRestore": "還原",
         "trashRestored": "已還原 {{name}}",
-        "trashRestoreFailed": "還原項目失敗。原始路徑可能已存在。",
+        "trashRestoreFailed": "無法還原項目。原始路徑可能已存在。",
         "trashDeletePermanently": "永久刪除",
         "trashDeleteConfirm": "確定要永久刪除 {{name}} 嗎？此操作無法復原。",
         "trashPermanentlyDeleted": "已永久刪除 {{name}}",
-        "trashDeleteFailed": "永久刪除項目失敗",
+        "trashDeleteFailed": "無法永久刪除項目",
         "trashEmptyAction": "清空垃圾桶",
         "trashEmptyConfirm": "確定要永久刪除垃圾桶中的所有項目嗎？此操作無法復原。",
         "trashEmptied": "已清空垃圾桶",
         "trashRetention": "自動清理時間（天數）",
         "trashRetentionSaved": "已更新垃圾桶保留設定",
-        "trashRetentionFailed": "更新垃圾桶保留設定失敗",
+        "trashRetentionFailed": "無法更新垃圾桶保留設定",
         "trashUnavailableConfirm": "此項目無法移至垃圾桶，通常是因為它位於其他檔案系統或需要較高權限。要改為永久刪除嗎？",
         "recent": "最近使用",
         "pinned": "已釘選",
         "folderShortcuts": "資料夾捷徑",
-        "failedToReconnectSSH": "重新連線 SSH 工作階段失敗",
+        "failedToReconnectSSH": "無法重新連線 SSH 工作階段",
         "openTerminalHere": "在此開啟終端機",
         "run": "執行",
         "openTerminalInFolder": "在此資料夾開啟終端機",
@@ -4510,7 +4820,7 @@
         "directories": "目錄",
         "removedFromRecentFiles": "已從最近使用的檔案中移除「{{name}}」",
         "removeFailed": "移除失敗",
-        "unpinnedSuccessfully": "已成功取消釘選「{{name}}」",
+        "unpinnedSuccessfully": "已取消固定「{{name}}」",
         "unpinFailed": "取消釘選失敗",
         "removedShortcut": "已移除捷徑「{{name}}」",
         "removeShortcutFailed": "移除捷徑失敗",
@@ -4521,7 +4831,11 @@
         "unpinFile": "取消釘選檔案",
         "removeShortcut": "移除捷徑",
         "discardEdits": "要捨棄此檔案的變更嗎？",
-        "changedOnDisk": "此檔案在伺服器上已變更。請在重新載入前複製您的編輯內容。",
+        "changedOnDisk": "此檔案在伺服器上已變更，因此您的編輯未儲存。儲存後可選擇要保留哪個版本。",
+        "changedOnDiskTitle": "{{name}} 在伺服器上已變更",
+        "changedOnDiskDescription": "儲存會以您的文字覆寫該變更。取消可繼續編輯，或使用「還原」從伺服器重新載入檔案。",
+        "saveAnyway": "仍然儲存",
+        "changedOnDiskExternal": "儲存會以您在編輯器中儲存的內容覆寫該變更。取消則保留伺服器上的版本。",
         "pinFolder": "釘選資料夾",
         "unpinFolder": "取消釘選資料夾",
         "openParentFolder": "開啟父資料夾",
@@ -4575,18 +4889,14 @@
         "moveOperationFailed": "移動操作失敗",
         "canOnlyCompareFiles": "只能比較兩個檔案",
         "comparingFiles": "正在比較檔案：{{file1}} 與 {{file2}}",
-        "dragFailed": "拖曳操作失敗",
-        "filePinnedSuccessfully": "檔案「{{name}}」已成功釘選",
-        "pinFileFailed": "無法釘選檔案",
-        "fileUnpinnedSuccessfully": "檔案「{{name}}」已成功取消釘選",
-        "unpinFileFailed": "無法取消釘選檔案",
-        "shortcutAddedSuccessfully": "資料夾捷徑「{{name}}」已成功新增",
+        "filePinnedSuccessfully": "已固定檔案「{{name}}」",
+        "pinFileFailed": "無法固定檔案",
+        "fileUnpinnedSuccessfully": "已取消固定檔案「{{name}}」",
+        "unpinFileFailed": "無法取消固定檔案",
+        "shortcutAddedSuccessfully": "已新增資料夾捷徑「{{name}}」",
         "addShortcutFailed": "無法新增捷徑",
         "operationCompleted_other": "{{operation}} {{count}} 個項目",
-        "downloadFileSuccess": "檔案 {{name}} 已成功下載",
         "downloadFileFailed": "下載失敗",
-        "downloadingFile": "正在下載 {{name}}…",
-        "downloadProgressBytes": "{{transferred}} / {{total}}",
         "moveTo": "移動至 {{name}}",
         "diffCompareWith": "與 {{name}} 進行差異比較",
         "dragOutsideToDownload_other": "拖曳至視窗外以下載（{{count}} 個檔案）",
@@ -4608,7 +4918,7 @@
         "sshConnectionFailed": "SSH 連線失敗。請檢查您與 {{name}} ({{ip}}:{{port}}) 的連線。",
         "loadFileFailed": "無法載入檔案：{{error}}",
         "connecting": "連線中...",
-        "connectedSuccessfully": "連線成功",
+        "connectedSuccessfully": "已連線",
         "totpVerificationFailed": "TOTP 驗證失敗",
         "browserSignInFailed": "登入失敗。請再試一次。",
         "authenticationFailed": "驗證失敗",
@@ -4633,7 +4943,7 @@
         "read": "讀取",
         "write": "寫入",
         "execute": "執行",
-        "permissionsChangedSuccessfully": "權限變更成功",
+        "permissionsChangedSuccessfully": "權限已變更",
         "failedToChangePermissions": "無法變更權限",
         "name": "名稱",
         "sortByName": "名稱",
@@ -4662,11 +4972,7 @@
         "deleteCopiedFileFailed": "無法刪除 {{name}} 的副本：{{error}}",
         "moveBackFileFailed": "無法將 {{name}} 移回：{{error}}",
         "terminal": "終端機：{{host}} ({{path}})",
-        "dragToDesktop": "正在將 {{name}} 拖曳至桌面",
-        "dragFilesToDesktop_other": "正在將 {{count}} 個檔案拖曳至桌面",
         "saveToDesktopFailed": "儲存失敗：{{error}}",
-        "dragFailedDetail": "拖曳失敗：{{error}}",
-        "desktopAppOnly": "此功能僅適用於桌面版應用程式",
         "onlyFilesToDesktop": "只有檔案可以拖曳至桌面",
         "savedToDownloads": "您的瀏覽器會將其儲存至下載資料夾",
         "savedFile": "已儲存 {{name}}",
@@ -4802,7 +5108,8 @@
           "otherFile": "這是另一個檔案。請選擇上傳開始時的 {{name}}。",
           "whole": "此連線不支援繼續上傳。連線中斷後，檔案將從頭開始重新上傳。",
           "taken": "{{name}} 的上傳正在另一個視窗中進行",
-          "exists": "由於已存在同名檔案，{{name}} 未上傳"
+          "exists": "由於已存在同名檔案，{{name}} 未上傳",
+          "hostFull": "{{name}} 已沒有可用空間"
         },
         "openAsHex": "以十六進位開啟",
         "hex": {
@@ -4921,10 +5228,6 @@
             "oldServer": "資料夾同步需要透過此主機開啟的伺服器上安裝較新版本的 Termix"
           }
         }
-      },
-      "hosts": {
-        "fileManager": "檔案管理員",
-        "docsLink": "查看說明文件"
       },
       "terminal": {
         "runTitle": "執行 {{command}} | {{host}}",
@@ -5093,12 +5396,13 @@
           "failed": "工作階段已停止傳送檔案",
           "filesHere": "檔案已在您的剪貼簿中",
           "filesOff": "此連線已關閉上傳功能，因此無法貼上檔案",
-          "job": "正在從工作階段複製 {{count}} 個檔案",
+          "job_other": "正在從工作階段複製 {{count}} 個檔案",
           "jobOne": "正在從工作階段複製 {{name}}",
           "nothingToPaste": "沒有可貼上的檔案",
           "notTaken": "工作階段未接收檔案",
           "pictureFailed": "無法複製圖片",
           "pictureTooLarge": "圖片太大，無法貼上",
+          "pictureTooLargeOut": "在工作階段中複製的圖片過大，無法傳送到這裡",
           "pictureUnreadable": "無法讀取圖片",
           "pictureWaiting": "工作階段中已複製圖片",
           "tooLarge": "檔案總大小超過 1 GB。請一次複製較少的檔案。",
@@ -5123,6 +5427,7 @@
           "listFailed": "無法讀取此資料夾",
           "download": "下載",
           "downloadFailed": "無法下載 {{name}}",
+          "downloading": "正在下載 {{name}}...",
           "upload": "上傳檔案",
           "uploading": "正在上傳 {{name}}...",
           "uploaded": "已上傳 {{name}}",
@@ -5131,6 +5436,20 @@
           "driveUnavailable": "上傳檔案前請啟用 RDP 磁碟機重新導向",
           "driveNotWritable": "Termix 無法寫入磁碟機資料夾。請檢查 RDP_DRIVE_PATH 及其權限。",
           "dropToUpload": "拖放檔案以上傳"
+        },
+        "microphone": {
+          "asking": "請允許使用麥克風",
+          "live": "麥克風已開啟",
+          "muted": "麥克風已靜音",
+          "off": "麥克風已關閉",
+          "mute": "靜音麥克風",
+          "unmute": "取消靜音麥克風",
+          "turnOn": "開啟麥克風",
+          "shared": "當其他人也在這個工作階段時，麥克風會關閉",
+          "blocked": "麥克風已被封鎖。請先允許此網站使用麥克風，再點此重試",
+          "missing": "找不到麥克風。請連接麥克風，再點此重試",
+          "failed": "麥克風無法啟動。請點此重試",
+          "insecure": "麥克風僅在透過 https 開啟 Termix 或在 localhost 上時才能使用"
         },
         "toolbar": {
           "ctrlAltDel": "Ctrl+Alt+Del",
@@ -5181,6 +5500,7 @@
             "record": "錄製",
             "softKeyboard": "鍵盤",
             "paste": "貼上",
+            "typeClipboard": "以按鍵方式輸入剪貼簿內容",
             "screenshot": "螢幕截圖",
             "viewOnly": "唯讀",
             "keys": "按鍵",
@@ -5189,6 +5509,7 @@
             "share": "共用資源"
           },
           "hints": {
+            "typeClipboard": "逐一字元模擬按鍵。適用於貼上無效的登入畫面或主控台。",
             "copiedFiles": "顯示工作階段中複製檔案的時間",
             "files": "啟用 RDP 磁碟機後顯示",
             "screenshot": "以工作階段的全尺寸儲存或複製圖片",
@@ -5203,6 +5524,7 @@
             "share": "允許他人觀看或控制此工作階段。"
           },
           "option": "選項",
+          "typeTooLong": "過長而無法輸入。上限為 {{max}} 個字元",
           "logoffConfirm": "要登出此 Windows 會話嗎？未儲存的作業將會遺失。",
           "recordStart": "開始錄製",
           "recordStop": "停止錄製",
@@ -5256,6 +5578,12 @@
           "reason": "問題",
           "trust": "信任並連線",
           "accept": "接受並連線"
+        },
+        "certificate": {
+          "untrustedTitle": "請確認此主機的憑證",
+          "untrustedDescription": "此伺服器所屬的任何憑證授權機構都無法背書。自行產生憑證的電腦出現這種情況是正常的。若您信任它，Termix 會記住它，只有在憑證變更時才會再次詢問。",
+          "changedTitle": "此主機的憑證已變更",
+          "changedDescription": "這不是我先前信任的憑證。電腦偶爾會產生新憑證，但也可能是有人在中間攔截。請與主機上的指紋進行比對。"
         }
       },
       "hosts": {
@@ -5300,6 +5628,7 @@
           "vncSizeDesc": "當兩者皆設定時，向伺服器請求此螢幕尺寸。並非所有伺服器都能調整尺寸。",
           "dpi": "DPI",
           "clientName": "用戶端名稱",
+          "clientNameHint": "顯示給遠端裝置上接受工作階段的人。",
           "initialProgram": "初始程式",
           "serverLayout": "伺服器佈局",
           "timezone": "時區",
@@ -5325,6 +5654,10 @@
           "forceLosslessDesc": "強制使用無損影像編碼（品質較高，但耗用更多頻寬）",
           "disableAudio": "停用音訊",
           "disableAudioDesc": "靜音所有來自遠端工作階段的音訊",
+          "sound": "音效",
+          "soundDesc": "遠端電腦的音效播放位置",
+          "microphone": "麥克風",
+          "microphoneDesc": "遠端電腦上的程式可以使用您的麥克風。瀏覽器會先詢問您。需要 https 或 localhost",
           "wallpaper": "桌面背景",
           "wallpaperDesc": "顯示桌面背景（停用可提升效能）",
           "theming": "主題設定",
@@ -5378,6 +5711,9 @@
           "options": {
             "any": "任意",
             "auto": "自動",
+            "soundHere": "在此播放",
+            "soundServer": "在伺服器上播放",
+            "soundOff": "不播放",
             "color8": "8 位元",
             "color16": "16 位元",
             "color24": "24 位元",
@@ -5520,9 +5856,9 @@
             "label": "桌面合成",
             "description": "啟用 Aero 玻璃效果"
           },
-          "disableAudio": {
-            "label": "停用音訊",
-            "description": "靜音所有來自遠端工作階段的音訊"
+          "sound": {
+            "label": "音效",
+            "description": "RDP 工作階段的音效播放位置"
           },
           "enablePrinting": {
             "label": "啟用列印",
@@ -5618,6 +5954,12 @@
           },
           "rdpGatewayCertificate": {
             "label": "信任的 RD Gateway 憑證"
+          },
+          "rdpCertificates": {
+            "label": "此主机的憑證"
+          },
+          "vncCertificates": {
+            "label": "此主機的 VNC 憑證"
           },
           "enableToolbar": {
             "label": "遠端桌面工具列",
@@ -5758,6 +6100,11 @@
     },
     "docker": {
       "docker": {
+        "self": {
+          "title": "Termix 執行於 {{name}}",
+          "container": "這會讓 Termix 離線。停止、暫停或移除後，必須在主機上重新啟動。",
+          "stack": "這會讓 Termix 離線。停止後，必須在主機上重新啟動。"
+        },
         "notEnabled": "此主機未啟用 Docker",
         "validating": "正在驗證 Docker...",
         "connecting": "正在連線...",
@@ -5796,8 +6143,11 @@
         "clear": "清除",
         "copyLogs": "複製日誌",
         "logsCopied_other": "已複製 {{count}} 行",
-        "failedToCopyLogs": "無法複製日誌",
+        "failedToCopyLogs": "無法複製記錄",
         "allLogs": "所有記錄",
+        "listFailed": "無法列出容器",
+        "logsTooLarge": "這些記錄非常大，已省略最舊的幾行。",
+        "logsNewestShown": "僅顯示最新的 {{count}} 行。複製與下載會包含全部內容。",
         "noLogsMatching": "沒有符合「{{query}}」的日誌",
         "noLogsAvailable": "沒有可用的日誌",
         "noContainersFound": "找不到容器",
@@ -5816,7 +6166,7 @@
         "stateStarting": "正在啟動",
         "noContainersMatchFilters": "沒有容器符合您的篩選條件",
         "noContainersMatchFiltersHint": "請嘗試調整搜尋或篩選條件",
-        "failedToFetchStats": "無法取得容器統計資料",
+        "failedToFetchStats": "無法擷取容器統計資料",
         "containerNotRunning": "容器未執行",
         "startContainerToViewStats": "請啟動容器以查看統計資料",
         "loadingStats": "正在載入統計資料...",
@@ -5861,10 +6211,10 @@
         "consoleTab": "主控台",
         "startContainerToAccess": "請啟動容器以存取主控台",
         "noHostSelected": "未選取主機",
-        "failedToFetchLogs": "無法取得記錄：{{error}}",
+        "failedToFetchLogs": "無法擷取記錄：{{error}}",
         "notEnabledHint": "請在此主機的設定中啟用 Docker，以管理其容器。",
         "shellChanged": "Shell \"{{requested}}\" 不可用。改用 \"{{shell}}\"。",
-        "failedToConnectWithError": "連線失敗：{{error}}",
+        "failedToConnectWithError": "無法連線：{{error}}",
         "errorCode": "錯誤代碼：{{code}}",
         "stacks": {
           "title": "堆疊",
@@ -6026,25 +6376,29 @@
             "settings": "儲存庫設定",
             "autoCheck": "開啟堆疊時檢查更新",
             "saved": "設定已儲存",
-            "loadFailed": "載入儲存庫失敗",
-            "checkFailed": "檢查變更失敗",
-            "pullFailed": "拉取變更失敗",
-            "saveFailed": "儲存設定失敗"
+            "loadFailed": "無法載入儲存庫",
+            "checkFailed": "無法檢查變更",
+            "pullFailed": "無法提取變更",
+            "saveFailed": "無法儲存設定"
           }
         },
         "updates": {
           "update": "更新容器",
           "updateAll": "全部更新",
           "check": "檢查更新",
-          "available": "有 {{count}} 個更新可用",
-          "found": "{{count}} 個映像有更新",
+          "available_other": "{{count}} 個可用更新",
+          "found_other": "{{count}} 個映像有更新",
+          "unchecked_other": "{{count}} 個映像無法檢查",
+          "needsBuildx": "請在主機上安裝 Docker Buildx 以檢查更新",
+          "needsSkopeo": "請在主機上安裝 Skopeo 以檢查更新",
+          "limited": "儲存庫正在限制請求，因此部分映像未受到檢查。請稍後再試。",
           "none": "所有映像皆為最新版本",
           "checkFailed": "無法檢查更新",
           "updated": "{{name}} 已更新",
           "pulled": "已拉取 {{name}} 的映像。請重新建立容器以使用它。",
           "failed": "無法更新 {{name}}：{{error}}",
           "confirm": "要更新 {{name}} 嗎？",
-          "confirmAll": "要更新 {{count}} 個容器嗎？",
+          "confirmAll_other": "更新 {{count}} 個容器？",
           "confirmHint": "系統會拉取新映像檔，並使用相同設定重新建立容器，因此容器會短暫停止。舊映像檔會保留以便復原。"
         },
         "resources": {
@@ -6316,8 +6670,8 @@
         "docker": "Docker"
       },
       "terminal": {
-        "clipboardReadFailed": "無法從剪貼簿讀取。請確認已授予剪貼簿權限。",
-        "clipboardWriteFailed": "無法複製到剪貼簿。請確認頁面是透過 HTTPS 或 localhost 提供服務。"
+        "clipboardReadFailed": "無法讀取剪貼簿。請確認已授予剪貼簿權限。",
+        "clipboardWriteFailed": "無法複製至剪貼簿。請確認頁面是透過 HTTPS 或 localhost 提供服務。"
       },
       "permissions": {
         "use": {
@@ -6370,9 +6724,6 @@
       },
       "errors": {
         "remoteServerRequired": "需要遠端伺服器。請在設定中連接遠端伺服器以使用此連線類型。"
-      },
-      "hosts": {
-        "docsLink": "查看說明文件"
       },
       "common": {
         "remove": "移除",
@@ -6555,12 +6906,12 @@
       "newFolder": "新增資料夾",
       "newSnippet": "新增程式碼片段",
       "noFolder": "無資料夾",
-      "noSnippetsInFolder": "此資料夾中沒有程式碼片段",
       "noTerminalTabsOpen": "沒有開啟的終端機分頁",
       "run": "執行",
+      "runInAll": "在所有工作階段中執行",
       "pasteToTerminal": "貼到終端機",
       "copySuccess": "已複製到剪貼簿",
-      "importFailed": "匯入程式碼片段失敗",
+      "importFailed": "無法匯入程式碼片段",
       "nameLabel": "名稱",
       "namePlaceholder": "程式碼片段名稱",
       "descriptionLabel": "描述",
@@ -6576,26 +6927,26 @@
       "createSnippetTitle": "建立程式碼片段",
       "createSnippetButton": "建立程式碼片段",
       "createSuccess": "程式碼片段已建立",
-      "createFailed": "建立程式碼片段失敗",
+      "createFailed": "無法建立程式碼片段",
       "editSnippetTitle": "編輯程式碼片段",
       "saveSnippetButton": "儲存程式碼片段",
       "updateSuccess": "程式碼片段已更新",
       "mergedWithOthers": "其他人也修改了此項目。保留自他們的內容：{{fields}}",
-      "updateFailed": "更新程式碼片段失敗",
-      "deleteFailed": "刪除程式碼片段失敗",
+      "updateFailed": "無法更新程式碼片段",
+      "deleteFailed": "無法刪除程式碼片段",
       "createFolderTitle": "建立資料夾",
       "createFolderButton": "建立資料夾",
       "folderCreateSuccess": "資料夾已建立",
-      "folderCreateFailed": "建立資料夾失敗",
+      "folderCreateFailed": "無法建立資料夾",
       "editFolderTitle": "編輯資料夾",
       "saveFolderButton": "儲存資料夾",
       "folderEditSuccess": "資料夾已更新",
-      "folderEditFailed": "更新資料夾失敗",
+      "folderEditFailed": "無法更新資料夾",
       "folderNameLabel": "資料夾名稱",
       "folderNamePlaceholder": "資料夾名稱",
       "folderIconLabel": "圖示",
       "folderDeleteSuccess": "資料夾已刪除",
-      "folderDeleteFailed": "刪除資料夾失敗",
+      "folderDeleteFailed": "無法刪除資料夾",
       "confirmRunMessage": "執行「{{name}}」？",
       "confirmRunButton": "執行",
       "runSuccess_other": "已在 {{count}} 個終端機上執行「{{name}}」",
@@ -6611,11 +6962,10 @@
         "empty": "此使用者沒有程式碼片段",
         "deleteConfirm": "要刪除屬於 {{username}} 的程式碼片段「{{name}}」嗎？",
         "deleted": "程式碼片段已刪除",
-        "deleteFailed": "刪除程式碼片段失敗",
+        "deleteFailed": "無法刪除程式碼片段",
         "requiredFields": "程式碼片段名稱與內容為必填欄位",
         "saved": "程式碼片段已儲存",
-        "saveFailed": "儲存程式碼片段失敗",
-        "saving": "儲存中...",
+        "saveFailed": "無法儲存程式碼片段",
         "save": "儲存"
       },
       "settingsTitle": "程式碼片段設定",
@@ -6624,29 +6974,25 @@
       "variablesHint": "變數：$HOST、$USER、$PORT、$NAME、${INPUT_1:Label}，以及用於已儲存機密資訊的 {{secret}}",
       "sharedBadge": "已共用",
       "copyToClipboard": "複製到剪貼簿",
-      "copyFailed": "複製到剪貼簿失敗",
-      "moreOptions": "更多選項",
-      "moreActions": "更多動作",
-      "moveToFolder": "移至資料夾",
+      "copyFailed": "無法複製至剪貼簿",
       "deleteSnippet": "刪除程式碼片段",
       "deleteSnippetConfirm": "要刪除程式碼片段「{{name}}」嗎？",
       "deleteSuccess": "程式碼片段已刪除",
       "delete": "刪除",
-      "folderActions": "資料夾動作",
       "addSnippetHere": "在此新增程式碼片段",
       "deleteFolder": "刪除資料夾",
       "deleteFolderConfirm": "要刪除資料夾「{{name}}」嗎？其中的程式碼片段將移出資料夾。",
       "createFolderDescription": "將相關的程式碼片段分組在一起。",
       "editFolderDescription": "變更此資料夾的名稱、顏色或圖示。",
       "folderColorLabel": "顏色",
-      "loadFailed": "載入程式碼片段失敗",
+      "loadFailed": "無法載入程式碼片段",
       "importSkipExisting": "匯入（跳過已存在）",
       "importOverwrite": "匯入（覆蓋已存在）",
       "importInvalidFile": "該檔案不是有效的程式碼片段匯出檔案",
       "importSuccess": "已匯入 {{imported}} 個、更新 {{updated}} 個、跳過 {{skipped}} 個",
       "exportSnippets": "匯出程式碼片段",
       "exportSuccess": "程式碼片段已匯出",
-      "exportFailed": "匯出程式碼片段失敗",
+      "exportFailed": "無法匯出程式碼片段",
       "expandAll": "展開所有資料夾",
       "collapseAll": "收合所有資料夾",
       "docsLink": "說明文件",
@@ -6665,13 +7011,13 @@
       },
       "shareButton": "分享",
       "shareSuccess": "已與 {{count}} 人分享",
-      "shareFailed": "分享失敗",
-      "shareLoadFailed": "載入分享詳細資訊失敗",
+      "shareFailed": "無法分享",
+      "shareLoadFailed": "無法載入分享詳細資料",
       "currentAccess": "目前存取權限",
       "notSharedYet": "尚未與任何人分享",
       "revokeAccess": "撤銷",
       "revokeSuccess": "存取權限已撤銷",
-      "revokeFailed": "撤銷存取權限失敗",
+      "revokeFailed": "無法撤銷存取權限",
       "close": "關閉",
       "targetHostsLabel": "目標主機",
       "targetHostsHint": "選擇要直接在此指令上執行的主機，無需開啟終端機。留空則在目前的終端機中執行。",
@@ -6679,16 +7025,10 @@
       "noHostsAvailable": "沒有可用的主機",
       "searchHosts": "搜尋主機",
       "runOnTargets": "在目標主機上執行",
-      "runSelected": "在 {{count}} 個主機上執行程式碼片段",
+      "runSelected_other": "在 {{count}} 個主機上執行程式碼片段",
       "runSelectedButton": "執行程式碼片段",
-      "executionResultTitle": "「{{name}}」的結果",
-      "executionResultDescription": "來自每個目標主機的輸出。",
-      "executionSuccess": "成功",
       "executionFailed": "失敗",
-      "directRunSuccess_other": "已在 {{count}} 個主機上執行「{{name}}」",
-      "directRunPartialFail": "「{{name}}」在部分主機上執行失敗",
-      "reorderFailed": "重新排序程式碼片段失敗",
-      "dropToRemoveFromFolder": "拖曳至此以移出資料夾",
+      "reorderFailed": "無法重新排列程式碼片段",
       "shareSnippetTitle": "分享「{{name}}」",
       "shareFolderTitle": "分享資料夾「{{name}}」",
       "shareWith": "分享給",
@@ -6716,7 +7056,7 @@
       "host": {
         "startupTitle": "啟動程式碼片段",
         "quickActionsTitle": "快速動作",
-        "quickActionsDescription": "快速動作會顯示為主機指標工具列中的按鈕，以便一鍵執行指令。",
+        "quickActionsDescription": "快速動作會以按鈕的形式顯示在主機度量工具列中，一鍵即可執行指令。",
         "noQuickActions": "尚無快速動作。",
         "buttonLabel": "按鈕標籤",
         "selectSnippet": "選擇程式碼片段...",
@@ -6733,14 +7073,13 @@
         }
       },
       "quickActions": {
-        "running": "正在執行 {{name}}...",
-        "succeeded": "{{name}} 已成功完成",
+        "succeeded": "{{name}} 已完成",
         "failed": "{{name}} 失敗",
-        "error": "執行 {{name}} 失敗"
+        "error": "無法執行 {{name}}"
       },
       "paletteHintPaste": "貼到目前終端機分頁",
       "targetTerminals": "執行於",
-      "targetTerminalsHint": "選填，否則為目前分頁",
+      "targetTerminalsHint": "選填，否則使用目前的分頁",
       "selectAll": "全部",
       "selectNone": "無",
       "plugin": {
@@ -6749,8 +7088,7 @@
       },
       "revokeConfirm": "要移除 {{name}} 的存取權限嗎？",
       "companion": {
-        "toggle": "程式碼片段面板",
-        "refresh": "重新整理"
+        "toggle": "程式碼片段面板"
       },
       "card": {
         "title": "程式碼片段",
@@ -6874,6 +7212,7 @@
         "changed": "此程式碼片段在您開啟後已有變更。還原前請再次確認"
       },
       "schedule": {
+        "carefulTitle": "儲存 {{name}} 的排程？",
         "title": "排程",
         "add": "新增排程",
         "new": "排程 {{name}}",
@@ -6913,7 +7252,7 @@
         "delete": "刪除排程",
         "deleteAsk": "要刪除此排程嗎？",
         "failed": "無法儲存排程",
-        "everyText": "每 {{count}} 分鐘",
+        "everyText_other": "每 {{count}} 分鐘",
         "hourlyText": "每小時的 :{{minute}}",
         "dailyText": "每天 {{time}}",
         "weeklyText": "{{days}} {{time}}",
@@ -6946,23 +7285,8 @@
     },
     "tunnels": {
       "hosts": {
-        "addTunnelBtn": "新增隧道",
-        "autoStartDesc": "載入主機時自動連線此隧道",
-        "autoStartLabel": "自動啟動",
-        "endpointHost": "端點主機",
-        "endpointHostPlaceholder": "相同主機、SSH 主機或可連線的主機/IP",
-        "endpointPort": "端點埠",
-        "maxRetries": "最大重試次數",
-        "retryIntervalS": "重試間隔（秒）",
-        "serverTunnelsSection": "伺服器隧道",
-        "sourcePort": "來源埠",
         "tabTunnels": "隧道",
-        "tunnelModeDynamicDesc": "在本地埠號上建立 SOCKS5 代理伺服器，用於動態埠轉發。",
-        "tunnelModeLocalDesc": "將本地埠號轉發至遠端伺服器（或該伺服器可連線的主機）上的埠號。",
-        "tunnelModeRemoteDesc": "將遠端伺服器上的埠號轉發回您電腦上的本地埠號。",
         "tunnelRequirementsText": "SSH 伺服器需在 /etc/ssh/sshd_config 中設定 AllowTcpForwarding yes。若遠端隧道監聽的地址非 localhost，也需設定 GatewayPorts yes。",
-        "tunnelType": "隧道類型",
-        "bindHost": "繫結主機",
         "docsLink": "查看說明文件",
         "tunnelsMoved": "在「隧道」分頁中新增和編輯此主機的隧道。",
         "enableTunneling": "啟用隧道",
@@ -6974,11 +7298,11 @@
         "tunnels": "隧道"
       },
       "profile": {
-        "c2sPresetLoadError": "載入用戶端隧道預設值失敗",
+        "c2sPresetLoadError": "無法載入通道預設值",
         "c2sPresetLoaded": "已在本地載入用戶端隧道預設值",
         "c2sPresetSaved": "已儲存用戶端隧道預設值",
-        "c2sPresetRenameError": "重新命名預設值失敗",
-        "c2sPresetDeleteError": "刪除預設值失敗",
+        "c2sPresetRenameError": "無法重新命名預設值",
+        "c2sPresetDeleteError": "無法刪除預設值",
         "c2sPresetDeleteConfirm": "確定要刪除預設值「{{name}}」嗎？"
       },
       "tunnels": {
@@ -6989,22 +7313,20 @@
         "duplicateAutoStartBind": "只有一個自動啟動的客戶端隧道可以使用 {{bind}}。",
         "endpointSshHostRequired": "請為每個客戶端隧道選擇一個端點 SSH 主機。",
         "error": "錯誤",
-        "host": "主機",
         "invalidBindIp": "本機 IP 必須是有效的 IPv4 位址。",
         "invalidEndpointPort": "端點埠口必須介於 1 到 65535 之間。",
         "invalidLocalPort": "本機埠口必須介於 1 到 65535 之間。",
         "invalidLocalTargetIp": "本機目標 IP 必須是有效的 IPv4 位址。",
         "invalidLocalTargetPort": "本機目標埠口必須介於 1 到 65535 之間。",
         "invalidRemotePort": "遠端埠口必須介於 1 到 65535 之間。",
-        "localSaveError": "儲存本機客戶端隧道失敗",
-        "manualControlError": "更新隧道狀態失敗。",
+        "localSaveError": "無法儲存本端用戶端通道",
+        "manualControlError": "無法更新通道狀態。",
         "starting": "啟動中",
         "stopping": "停止中",
         "noSshTunnels": "沒有 SSH 隧道",
         "test": "測試",
         "tunnelTestFailed": "隧道測試失敗",
         "tunnelTestSucceeded": "隧道測試成功",
-        "type": "隧道類型",
         "waiting": "等待中",
         "remoteSessionExpired": "遠端同步工作階段已過期。請重新連線至遠端同步後再試一次。",
         "activeTunnels": "活躍隧道",
@@ -7015,11 +7337,9 @@
         "authAnswer": "驗證回應",
         "authContinue": "繼續",
         "edit": "編輯",
-        "editTitle": "編輯 {{name}} 上的隧道",
         "saveFailed": "無法儲存隧道",
         "deleteTitle": "刪除此隧道？",
-        "deleteHint": "隧道將停止並從主機中移除。",
-        "listPort": "連接埠"
+        "deleteHint": "隧道將停止並從主機中移除。"
       },
       "permissions": {
         "use": {
@@ -7165,6 +7485,9 @@
         "sendHost": "轉送位址",
         "sendPort": "轉送埠口",
         "remoteListenHint": "留空表示在主機本身監聽。輸入已儲存主機的名稱，則會在該主機上開啟埠口。",
+        "openOnServer": "任何能透過這個連接埠存取 Termix 伺服器的人都能使用此通道，無需登入",
+        "openOnComputer": "任何能透過這個連接埠存取這台電腦的人都能使用此通道，無需登入",
+        "openOnSshHost": "任何能透過這個連接埠存取 SSH 主機的人都能使用此通道。主機必須允許（GatewayPorts）",
         "sendHostHint": "主機可連線的位址。輸入已儲存主機的名稱，則會轉送至該主機。",
         "fieldName": "名稱",
         "fieldBoot": "開機時啟動",
@@ -7288,7 +7611,7 @@
         "filterUnread": "未讀",
         "anySeverity": "任何嚴重程度",
         "anySource": "任何來源",
-        "empty": "尚無警示。",
+        "empty": "尚無警示",
         "emptyUnread": "您已讀完所有內容。",
         "loadMore": "載入更多",
         "deleteConfirm": "要刪除警示「{{title}}」嗎？",
@@ -7300,12 +7623,10 @@
       "channels": {
         "intro": "頻道是用來將通知送出 Termix 的管道。傳送規則會決定哪些通知使用這些頻道。",
         "add": "新增頻道",
-        "edit": "編輯頻道",
         "test": "傳送測試",
         "testSent": "測試通知已傳送",
         "testFailed": "測試失敗：{{error}}",
         "deleteConfirm": "刪除頻道「{{name}}」？",
-        "deleted": "頻道已刪除",
         "empty": "尚無頻道。",
         "enabled": "已啟用",
         "needsSave": "此頻道需要重新開啟並儲存後才能傳送。",
@@ -7334,7 +7655,7 @@
         "savedKeep": "已儲存。留空即可保留。",
         "savedUrl": "已為 {{origin}} 儲存。留空即可保留。",
         "bodyTemplate": "訊息主體範本（選填）",
-        "bodyTemplateHint": "自訂 JSON 訊息主體，適用於 Mattermost 等服務。請將變數加上引號：{{title}}、{{message}}、{{severity}}、{{category}}、{{source}}、{{link}}、{{hostName}}、{{hostId}}、{{ruleName}}、{{value}}、{{threshold}}、{{timestamp}}。留空則傳送標準訊息主體。",
+        "bodyTemplateHint": "自訂 JSON 訊息內容，適用於 Mattermost 等服務。請將數值加上引號：{{title}}、{{message}}、{{severity}}、{{status}}（firing 或 resolved）、{{color}}、{{category}}、{{source}}、{{link}}、{{hostName}}、{{hostId}}、{{ruleName}}、{{value}}、{{threshold}}、{{timestamp}}。留空則傳送標準訊息內容。",
         "telegramToken": "Bot 權杖",
         "telegramTokenHint": "在 Telegram 中透過 BotFather 建立 Bot，並貼上它提供的權杖。",
         "telegramChat": "聊天室 ID",
@@ -7365,7 +7686,7 @@
         "emailTo": "傳送至",
         "emailHint": "多個地址請以逗號分隔。",
         "privateNetwork": "允許私人網路位址",
-        "privateNetworkHint": "僅適用於管理員在私人端點清單中允許的主機。",
+        "privateNetworkHint": "僅適用於管理員新增至「允許的私有通知主機」的主機，請於「設定」中的「警示與電子郵件」進行設定。",
         "off": "關閉",
         "turnOff": "關閉",
         "turnOn": "開啟",
@@ -7415,9 +7736,72 @@
         "times_other": "{{count}} 次",
         "escalate": "然後傳送給",
         "escalateHint": "若重複通知後仍未讀取，則使用此選項。",
-        "escalateNone": "不傳送給其他人"
+        "escalateNone": "不傳送給其他人",
+        "kinds": {
+          "host-status": {
+            "offline": "主機離線",
+            "online": "主機恢復上線"
+          },
+          "host-metrics": {
+            "health_failed": "健康檢查失敗",
+            "health_recovered": "健康檢查恢復正常",
+            "failed_logins": "主機上的 SSH 登入失敗"
+          },
+          "hosts": {
+            "key_changed": "主機金鑰變更"
+          },
+          "docker": {
+            "container_problem": "容器發生問題"
+          },
+          "tunnels": {
+            "tunnel_down": "通道中斷"
+          },
+          "web-endpoint": {
+            "certificate": "網頁憑證到期"
+          },
+          "ssh-terminal": {
+            "watch_rule": "終端機監看規則符合",
+            "program_message": "終端機中的程式訊息"
+          },
+          "session-recording": {
+            "accessed": "有人開啟工作階段錄影",
+            "tampered": "錄影遭到變更"
+          },
+          "login-security": {
+            "new_device": "從新裝置登入"
+          },
+          "sync": {
+            "site-down": "已連結的伺服器離線",
+            "site-back": "已連結的伺服器恢復上線"
+          },
+          "import-export": {
+            "backup_failed": "排定的備份失敗"
+          },
+          "audit-tools": {
+            "forward-failed": "稽核紀錄轉送失敗",
+            "forward-recovered": "稽核紀錄轉送恢復正常"
+          },
+          "acme-ssl": {
+            "expiring": "此伺服器的憑證即將到期",
+            "renewal_failed": "此伺服器的憑證無法續約"
+          },
+          "termix": {
+            "update": "有 Termix 更新可用",
+            "admin-change": "管理員進行的安全性變更",
+            "admin-hold": "管理員變更待處理",
+            "disk-space": "此伺服器磁碟空間不足",
+            "backup": "完整備份失敗",
+            "certificate": "SSH 憑證到期",
+            "credential_due": "密碼或金鑰需要變換",
+            "host_source_failed": "主機來源失敗",
+            "plugin-update": "外掛程式更新",
+            "plugin-revoked": "外掛程式已被撤銷",
+            "audit-chain": "稽核紀錄遭到變更"
+          }
+        }
       },
       "actions": {
+        "retry": "再試一次",
         "cancel": "取消",
         "save": "儲存",
         "delete": "刪除"
@@ -7428,7 +7812,8 @@
         "maxItems": "最大項目數",
         "showRead": "顯示已讀警示",
         "allClear": "全部清除",
-        "loading": "載入中..."
+        "loading": "載入中...",
+        "loadError": "無法載入警示"
       },
       "plugin": {
         "name": "警示",
@@ -7512,6 +7897,7 @@
         "hostMetrics": "主機指標"
       },
       "hostMetrics": {
+        "needsPassword": "此主機需要密碼，但未儲存任何密碼",
         "collecting": "正在收集資料...",
         "cpu": "CPU",
         "memory": "記憶體",
@@ -7582,7 +7968,9 @@
         },
         "firewall": {
           "title": "防火牆",
+          "active": "啟用中",
           "inactive": "非活躍",
+          "unknown": "未知",
           "rules": "規則",
           "noData": "沒有可用的防火牆資料",
           "chains": "鏈"
@@ -7647,7 +8035,7 @@
           "importHint": "選擇由匯出功能建立的檔案。找不到對應的主機將被跳過。",
           "overwrite": "取代現有的版面配置、檢查項目和範本",
           "choose": "選擇檔案",
-          "invalidFile": "這不是主機指標的匯出檔案。",
+          "invalidFile": "這不是主機度量資料匯出檔案。",
           "failed": "傳輸失敗。",
           "result": "已匯入 {{imported}} 項，已更新 {{updated}} 項，已跳過 {{skipped}} 項，失敗 {{failed}} 項。"
         },
@@ -7809,7 +8197,7 @@
           "compositionHint": "已使用 / 可用。若報告壓縮記憶體，則屬於已使用記憶體的一部分；快取計數器有重疊，因此單獨列出。"
         },
         "hostPage": {
-          "totp": "開啟一次主機指標以登入此主機。",
+          "totp": "請先開啟主機度量一次，以登入此主機。",
           "failed": "無法從此主機讀取指標。",
           "cpu": "CPU",
           "memory": "記憶體",
@@ -7877,7 +8265,8 @@
       "metricsHistory": {
         "download": "接收",
         "upload": "傳送",
-        "noData": "此時間範圍內無歷史資料。"
+        "noData": "此時間範圍內無歷史資料。",
+        "loadFailed": "無法載入紀錄"
       },
       "hosts": {
         "tabHostMetrics": "主機指標",
@@ -7902,7 +8291,7 @@
         "excludedMountsEmpty": "未排除任何掛載點。所有偵測到的檔案系統都會顯示。",
         "addExcludedMount": "新增",
         "visibleWidgets": "可見小工具",
-        "widgetsMovedToHostMetrics": "卡片現在可直接在「主機指標」分頁中新增、排列與調整大小。請開啟此主機的「主機指標」，並使用「自訂」功能選擇要顯示的卡片。"
+        "widgetsMovedToHostMetrics": "卡片現在可直接在主機度量分頁中新增、排列和調整大小。請開啟此主機的主機度量，並使用「自訂」選擇要顯示的卡片。"
       },
       "homeWidgets": {
         "noData": "無可用資料",
@@ -7967,13 +8356,13 @@
         "user": {
           "temperatureUnit": {
             "label": "溫度單位",
-            "description": "主機指標中溫度的顯示方式。",
+            "description": "主機度量中溫度的顯示方式。",
             "celsius": "攝氏",
             "fahrenheit": "華氏"
           },
           "liveInterval": {
             "label": "即時更新頻率",
-            "description": "主機指標分頁、終端機工具列、儀表板與首頁小工具中 CPU、記憶體、網路與程序更新的頻率（這些永遠不會快於每 5 秒一次）。每次更新都會讀取主機上的 /proc。永遠不會快於伺服器的即時更新最小值。關閉則保持較慢的常規採樣。",
+            "description": "主機度量分頁、終端機工具列，以及儀表板和首頁小工具中 CPU、記憶體、網路和程序的重新整理頻率（最快不會低於每 5 秒一次）。每次更新都會讀取主機上的 /proc。不會快於伺服器的即時更新最小值。關閉時會使用較慢的定期取樣。",
             "off": "關閉",
             "s05": "每 0.5 秒",
             "s1": "每秒",
@@ -7982,7 +8371,7 @@
           },
           "backgroundGraceS": {
             "label": "背景寬限期",
-            "description": "頁面隱藏（例如切換視窗時）多久後，主機指標會與主機斷開連線。在此時間內返回可保持連線。",
+            "description": "頁面可以被隱藏（例如使用 Alt+Tab 切換時）多久，主機度量才會中斷與主機的連線。在此時間內返回可保持連線。",
             "s0": "立即斷開連線",
             "s5": "5 秒",
             "s10": "10 秒",
@@ -8020,14 +8409,82 @@
         "name": "主機指標",
         "description": "即時 CPU、記憶體、磁碟、網路和 GPU 統計，以及管理主機的工具。"
       },
-      "card": {
-        "title": "最忙碌的主機",
-        "loading": "載入中...",
-        "empty": "尚無近期樣本。主機在收集指標後會顯示在此處，例如當主機狀態卡片開啟時。"
-      },
       "operations": {
         "health": {
           "title": "健康檢查"
+        }
+      },
+      "upkeep": {
+        "menu": {
+          "label": "更新與電源",
+          "updates": "安裝更新",
+          "restart": "重新啟動主機",
+          "shutdown": "關機"
+        },
+        "host": "主機",
+        "note": "注意",
+        "hosts_other": "{{count}} 台主機",
+        "startFailed": "無法啟動",
+        "updates": {
+          "title": "更新",
+          "checking": "正在尋找更新...",
+          "none": "沒有待處理的更新",
+          "install_other": "安裝 {{count}} 個更新",
+          "package": "套件",
+          "from": "已安裝",
+          "to": "新版本",
+          "new": "尚未安裝",
+          "security": "安全性",
+          "onlySecurity": "僅安全性更新",
+          "packagesOf": "{{host}} 的更新",
+          "kernel": "包含新核心。之後請重新啟動這些主機：{{names}}",
+          "self": "Termix 似乎執行在 {{names}} 上，更新期間可能會重新啟動。更新仍會繼續進行。",
+          "held_other": "另有 {{count}} 個被套件管理器保留，維持現狀"
+        },
+        "power": {
+          "restart": {
+            "title_other": "要重新啟動 {{count}} 台主機嗎？",
+            "hint": "主機恢復之前，上面執行的所有服務都會停止。重新啟動期間不會發出離線警告。",
+            "confirm_other": "重新啟動 {{count}} 台主機",
+            "started_other": "正在重新啟動 {{count}} 台主機",
+            "self": "Termix 似乎執行在 {{names}} 上，在該主機恢復之前將無法使用。"
+          },
+          "shutdown": {
+            "title_other": "要關閉 {{count}} 台主機嗎？",
+            "hint": "除非已為主機設定 Wake-on-LAN，否則 Termix 無法再次開啟主機。",
+            "confirm_other": "關閉 {{count}} 台主機",
+            "started_other": "正在關閉 {{count}} 台主機",
+            "self": "Termix 似乎執行在 {{names}} 上，並會隨之一起關閉。"
+          }
+        },
+        "sudo": {
+          "needed": "以下主機需要 sudo 密碼：{{names}}",
+          "wrong": "該密碼被拒絕。openSUSE 預設要求 root 密碼",
+          "label": "Sudo 密碼",
+          "use": "使用密碼",
+          "hint": "僅此次使用，絕不會儲存。若要儲存，請編輯主機設定。"
+        },
+        "run": {
+          "loadFailed": "無法載入結果",
+          "gone": "詳細資料已遺失，因為 Termix其後曾重新啟動",
+          "result": "結果",
+          "time": "時間",
+          "again": "再試一次",
+          "outputOf": "{{host}} 的輸出",
+          "noOutput": "尚無輸出",
+          "title": {
+            "updates": "更新",
+            "restart": "重新啟動",
+            "shutdown": "關閉"
+          },
+          "state": {
+            "waiting": "等待中",
+            "running": "執行中",
+            "reconnecting": "重新連線中",
+            "ok": "完成",
+            "failed": "失敗",
+            "skipped": "已跳過"
+          }
         }
       }
     },
@@ -8046,7 +8503,7 @@
         "downloadSample": "下載範例",
         "importTermix": "匯入 Termix 檔案...",
         "importExportBtn": "匯入與匯出",
-        "hostsExported": "主機匯出成功",
+        "hostsExported": "主機已匯出",
         "export": {
           "menuItem": "匯出...",
           "title": "匯出主機",
@@ -8084,7 +8541,7 @@
         },
         "importNoHosts": "檔案中未找到任何主機",
         "importTooMany": "一次最多可匯入 {{max}} 個主機",
-        "importHostsFailed": "匯入主機失敗"
+        "importHostsFailed": "無法匯入主機"
       },
       "operations": {
         "export": {
@@ -8141,13 +8598,16 @@
         "restoreTitle": "要從此備份還原主機嗎？",
         "restoreDesc": "將新增來自 {{when}} 備份的主機。您現有的主機將保持不變。",
         "restoreDescOverwrite": "將新增來自 {{when}} 備份的主機，並使用備份中的副本覆蓋您現有的主機。",
-        "restored": "還原完成：新增 {{added}} 台，更新 {{updated}} 台，失敗 {{failed}} 台",
+        "restored": "已還原：新增 {{added}} 個、更新 {{updated}} 個、已存在 {{skipped}} 個、失敗 {{failed}} 個",
         "restoreFailed": "無法還原備份",
         "lastGood": "上次備份時間：{{when}}",
         "lastFailed": "上次備份失敗時間：{{when}}"
       },
       "appImport": {
         "menuItem": "從 SSH 設定檔或其他應用程式匯入...",
+        "tooMany": "超過單次匯入上限 {{max}} 台主機。請將檔案拆分後分批匯入。",
+        "unknownFormat": "Termix 無法識別此檔案。請確認它是完整的匯出檔案，或選取其所來自的應用程式。",
+        "paletteTitle": "從其他應用程式匯入主機",
         "title": "從其他應用程式匯入",
         "source": "來源",
         "app": "應用程式",
@@ -8163,7 +8623,11 @@
           "tabby": "Tabby",
           "asbru": "Asbru Connection Manager",
           "sshconfig": "SSH 設定檔",
-          "rdp": "遠端桌面檔案"
+          "rdp": "遠端桌面檔案",
+          "guacamole": "Apache Guacamole",
+          "nexterm": "Nexterm",
+          "xpipe": "XPipe",
+          "activedirectory": "Active Directory 電腦"
         },
         "hints": {
           "auto": "選擇匯出檔案，Termix 將自動判斷其來源應用程式。",
@@ -8177,7 +8641,11 @@
           "tabby": "從 Tabby 資料夾選擇 config.yaml。儲存的密碼和金鑰需要您的保險箱密碼。",
           "asbru": "從 Asbru 匯出連線，或從 ~/.config/asbru 選擇 asbru.yml。不會讀取密碼。",
           "sshconfig": "選擇您的 SSH 設定檔，或整個 .ssh 資料夾以匯入金鑰和包含的檔案。ProxyJump 和 ProxyCommand 會轉換為跳板主機。檔案中的內容不會執行。",
-          "rdp": "選擇一個或多個 .rdp 檔案，或包含這些檔案的資料夾。RD Gateway 會一併匯入。檔案中的密碼僅能在儲存它們的電腦上解開，因此會被省略。"
+          "rdp": "選擇一個或多個 .rdp 檔案，或包含這些檔案的資料夾。RD Gateway 會一併匯入。檔案中的密碼僅能在儲存它們的電腦上解開，因此會被省略。",
+          "guacamole": "請選取 user-mapping.xml、批次匯入檔案（JSON、CSV 或 YAML）或純資料庫傾印。若要建立傾印，請執行 mysqldump guacamole_db guacamole_connection guacamole_connection_parameter guacamole_connection_group > guacamole.sql，或在 PostgreSQL 上執行 pg_dump -t guacamole_connection -t guacamole_connection_parameter -t guacamole_connection_group guacamole_db > guacamole.sql。連線群組會變成資料夾。",
+          "nexterm": "請選擇資料庫的傾印檔案。要建立傾印檔，請執行 sqlite3 data/nexterm.db \".dump entries folders identities entries_identities credentials folder_identity_profiles tags entry_tags\" > nexterm.sql；若使用 MySQL，則執行 mysqldump --hex-blob nexterm entries folders identities entries_identities credentials folder_identity_profiles tags entry_tags > nexterm.sql。已儲存的密碼和密鑰需要伺服器的 ENCRYPTION_KEY。",
+          "xpipe": "請選擇您的 XPipe 儲存資料夾，通常位於主資料夾中的 .xpipe/storage。分類會變成資料夾。由保管庫加密的密碼和密鑰將不會被讀取。",
+          "activedirectory": "在安裝了 Active Directory 工具的 Windows 機器上，執行 Get-ADComputer -Filter 'Enabled -eq $true' -Properties DNSHostName,OperatingSystem,Description | Select-Object Name,DNSHostName,OperatingSystem,Description,DistinguishedName | Export-Csv computers.csv -NoTypeInformation -Encoding UTF8，然後選擇 computers.csv。組織單位會變成資料夾。若要為它們設定一組共用的登入資訊，請在匯入後選取它們並使用大量編輯。"
         },
         "files": "檔案",
         "options": "選項",
@@ -8185,7 +8653,7 @@
         "pickFolder": "選擇資料夾",
         "filesPicked_other": "{{count}} 個檔案",
         "password": "密碼",
-        "passwordHint": "mRemoteNG 主密碼或 Tabby 保險箱密碼。僅用於讀取檔案。",
+        "passwordHint": "mRemoteNG 主密碼、Tabby 保管庫密碼片語或 Nexterm 的 ENCRYPTION_KEY。僅用於讀取檔案。",
         "unlock": "開啟",
         "readFailed": "無法讀取檔案",
         "tooLarge": "檔案過大。一次最多選擇 20 MB。",
@@ -8208,14 +8676,23 @@
           "include": "未選擇包含的檔案",
           "keyFile": "未選擇金鑰檔案：{{detail}}",
           "password": "無法讀取密碼",
-          "vault": "保留在 Tabby 保險箱中"
+          "vault": "保留在 Tabby 保險箱中",
+          "notTaken": "未匯入的設定：{{detail}}",
+          "token": "留空，於登入時由權杖填入：{{detail}}",
+          "sealed": "其密碼或密鑰已加密於另一個應用程式中。請在 Termix 中手動新增",
+          "secretKey": "已儲存的密碼和密鑰已被略過。請輸入 ENCRYPTION_KEY 以一併匯入"
         },
         "notImported_other": "略過 {{count}} 個項目",
         "skip": {
           "noHost": "無位址",
           "protocol": "不支援 {{detail}} 連線",
+          "serial": "序列埠不會儲存為主機。請從快速連線開啟",
           "password": "匯入時未包含密碼，無法讀取",
-          "invalid": "無法讀取"
+          "invalid": "無法讀取",
+          "proxmox": "Proxmox 虛擬機器。請使用主機畫面上的「更多」底下的「從 Proxmox 匯入」",
+          "sealed": "已加密於保管庫中，因此無法讀取",
+          "os": "既非 Windows 也非 Linux：{{detail}}",
+          "sshConfig": "指向 SSH 設定檔。請將該檔案匯入為 SSH 設定"
         },
         "errors_other": "{{count}} 個主機失敗",
         "import": "匯入",
@@ -8234,7 +8711,8 @@
         "sample": "範例",
         "sampleHint": "Termix 可讀取格式的小型檔案，供您開始使用。",
         "moreErrors_other": "及其他 {{count}} 個問題",
-        "jsonHint": "選取 Termix JSON 檔案。一次最多匯入 100 個主機。",
+        "jsonLimitHint": "請選擇 Termix JSON 檔案。一次最多 {{max}} 臺主機。",
+        "notJson": "此檔案不是 Termix JSON 檔案",
         "replace": "取代已存在的主機",
         "replaceHint": "位址、連接埠與使用者名稱相同即視為同一主機。關閉此選項時，重複的主機將被略過。"
       }
@@ -8255,7 +8733,8 @@
         "deleteConfirm": "確定要刪除此提供者嗎？其使用者將無法再透過它登入。",
         "name": "顯示名稱",
         "namePlaceholder": "我的 SSO 提供者",
-        "nameRequired": "必須填寫顯示名稱",
+        "needed": "此欄位為必填",
+        "incomplete": "請填寫已標記的欄位",
         "type": "提供者類型",
         "enabled": "已啟用",
         "enabledDesc": "在登入畫面顯示此提供者的登入按鈕。",
@@ -8264,10 +8743,10 @@
         "sectionClaims": "宣告",
         "sectionAccess": "存取",
         "saved": "已儲存",
-        "saveFailed": "儲存失敗",
+        "saveFailed": "無法儲存",
         "deleted": "已刪除",
-        "deleteFailed": "刪除失敗",
-        "loadFailed": "載入 SSO 提供者失敗",
+        "deleteFailed": "無法刪除",
+        "loadFailed": "無法載入 SSO 供應商",
         "redirectUri": "重新導向 URI",
         "redirectUriDesc": "在您的身分提供者中，將此 URL 註冊為重新導向或回呼 URL。",
         "legacyCallback": "保留舊版重新導向 URI",
@@ -8287,6 +8766,9 @@
         "readMetadata": "從 Metadata 填入",
         "readMetadataDone": "已從 Metadata 填入",
         "readMetadataFailed": "無法讀取 Metadata",
+        "readIssuer": "填寫其餘欄位",
+        "readIssuerDone": "已從簽發者填入",
+        "readIssuerFailed": "無法讀取簽發者的設定",
         "test": "測試設定",
         "testPassed": "提供者設定通過檢查。",
         "testFailed": "無法驗證提供者設定。"
@@ -8296,6 +8778,7 @@
         "clientSecret": "用戶端密鑰",
         "secretKeep": "已儲存密鑰。留空即可保留現有密鑰。",
         "issuerUrl": "發行者 URL",
+        "issuerUrlDesc": "「填寫其餘欄位」會向供應商要求以下兩個網址。",
         "authUrl": "授權 URL",
         "tokenUrl": "權杖 URL",
         "userIdentifier": "使用者識別碼路徑",
@@ -8395,6 +8878,9 @@
         "shareFeatureUsage": {
           "label": "包含我的功能使用情況",
           "description": "在匿名使用統計資料中計算您開啟的標籤頁類型。不會傳送任何關於您或您主機的資訊。"
+        },
+        "status": {
+          "label": "使用報告"
         }
       },
       "status": {
@@ -8438,7 +8924,8 @@
         "addServer": "新增伺服器",
         "addAccount": "新增帳戶",
         "removeTitle": "要移除此帳戶嗎？",
-        "removeDescription": "「{{name}}」及其在本裝置上的資料副本將被刪除。伺服器上的資料將予以保留。",
+        "removeDescription": "{{name}} 及其在此裝置上的資料副本將被刪除。伺服器會保留其資料，但尚未傳送至伺服器的變更將會遺失。",
+        "removeLocalDescription": "其主機、憑證及其中所有內容都將從此裝置上刪除。沒有任何伺服器保有副本。",
         "notLinked": "尚未連結至伺服器",
         "signedIn": "已登入",
         "signedInHere": "在此瀏覽器上也已登入",
@@ -8516,6 +9003,8 @@
         "unlinkKeepTitle": "保留此處的資料",
         "unlinkKeepBody": "您的伺服器、憑證與設定將保留在此裝置上，並繼續獨立運作。",
         "unlinkRemoveBody": "所有來自伺服器的資料都會從此裝置移除。僅保留僅存在於此裝置上的伺服器。",
+        "unlinkConflicts_other": "有 {{count}} 個未解決的衝突。您的版本將被捨棄，保留伺服器版本。",
+        "unlinkPending_other": "在此進行的 {{count}} 項變更尚未傳送至伺服器，且已遺失。",
         "conflictsTitle": "衝突",
         "conflictsDescription": "這些項目在此端與伺服器上同時被修改。目前使用的是伺服器版本。若要保留您的版本並將其傳送至伺服器，請選擇「保留我的版本」。",
         "keepMine": "保留我的版本",
@@ -8527,8 +9016,14 @@
         "keepAllServerTitle": "保留所有伺服器版本",
         "keepAllServerBody": "在所有 {{count}} 個衝突中，您的變更將被捨棄，並保留伺服器版本。",
         "errorsTitle": "未同步",
-        "errorsDescription": "伺服器未接受這些變更。它們將保留在此裝置上。",
-        "errorPermission": "您在伺服器上的帳戶無權進行此變更。",
+        "errorsDescription": "其餘項目已同步。重試會再次讀取並傳送所有內容。",
+        "errorReasons": {
+          "permission": "您在伺服器上的帳號無權進行此變更。",
+          "not_saved": "伺服器已有此項目，但此裝置無法儲存。",
+          "device_unread": "此裝置無法讀取其中部分項目，因此未予傳送。",
+          "server_unread": "伺服器無法讀取其中部分項目，因此在此缺少。"
+        },
+        "notShown_other": "還有 {{count}} 個未顯示。",
         "retry": "重試",
         "whatSyncs": "同步項目",
         "whatSyncsDescription": "關閉任何您希望僅保留在此裝置上的項目。",
@@ -8559,6 +9054,7 @@
           "clientCertHint": "用於要求憑證的伺服器或代理伺服器（雙向 TLS）。請使用 .pfx 或 .p12 檔案。系統憑證存放區中的憑證會自動載入。",
           "chooseCert": "選擇檔案",
           "noCert": "未選擇檔案",
+          "certUnreadable": "無法讀取此檔案",
           "certPassphrase": "密碼片語",
           "allowInvalidCertificate": "信任自我簽署憑證",
           "allowInvalidCertificateHint": "僅適用於您自己的伺服器，且其憑證並非來自已知憑證授權單位時。",
@@ -8615,6 +9111,7 @@
           "sshCredentials": "憑證",
           "sshFolders": "資料夾",
           "smartFolders": "智慧型資料夾",
+          "hostTemplates": "主機範本",
           "userPreferences": "偏好設定",
           "pluginUserSettings": "外掛設定",
           "sharedHosts": "與您分享的主機",
@@ -8622,38 +9119,32 @@
           "vaultProfiles": "憑證設定檔",
           "snippetFolders": "程式碼片段資料夾",
           "snippets": "程式碼片段",
+          "sharedSnippets": "與您共用的程式碼片段",
           "dashboardServiceLinks": "服務連結",
           "homepageItems": "首頁項目",
           "networkTopology": "網路拓撲圖",
           "workspaces": "工作區",
+          "savedWorkspaces": "已儲存的工作區",
           "hostDefaults": "主機預設值",
           "hostDefaultsAdmin": "伺服器主機預設值",
           "aiProviders": "AI 服務提供者",
           "homepageLayouts": "首頁版面配置",
+          "hostMetricsLayouts": "主機度量佈局",
+          "hostMetricsTemplates": "主機度量範本",
           "accountProfile": "帳戶個人資料"
         },
         "navTitle": "同步"
       },
-      "onboarding": {
-        "desktopTitle": "您希望如何使用 Termix？",
-        "desktopBody": "您可以隨時從側邊欄的「同步」功能變更此設定。",
-        "desktopLocalTitle": "僅限此裝置",
-        "desktopLocalBody": "所有資料皆儲存於此，無需額外設定。",
-        "desktopLinkTitle": "連結至我的 Termix 伺服器",
-        "desktopLinkBody": "登入您的伺服器，即可在所有裝置上使用相同的主機與設定。",
-        "desktopLinked": "已連結至 {{server}}"
-      },
       "common": {
         "cancel": "取消",
         "save": "儲存",
-        "error": "錯誤",
         "refresh": "重新載入"
       },
       "errors": {
         "authTokenMissing": "伺服器未回傳新的驗證權杖。請重新登入。",
-        "authTokenSaveFailed": "儲存驗證權杖失敗",
-        "failedExternalLogin": "啟動外部登入失敗",
-        "failedToLoadServer": "載入伺服器失敗"
+        "authTokenSaveFailed": "無法儲存驗證權杖",
+        "failedExternalLogin": "無法啟動外部登入",
+        "failedToLoadServer": "無法載入伺服器"
       },
       "auth": {
         "loadingServer": "正在載入伺服器...",
@@ -8671,6 +9162,9 @@
           "alertOnSiteErrors": {
             "label": "當站台無法連線時發出警示",
             "description": "當遠端站台停止回應或恢復連線時，傳送警示通知。"
+          },
+          "sites": {
+            "label": "網站"
           }
         }
       },
@@ -8705,36 +9199,21 @@
         "settings": "設定"
       },
       "common": {
-        "logout": "登出",
-        "next": "下一步",
-        "previous": "上一步",
-        "showPassword": "顯示密碼",
-        "hidePassword": "隱藏密碼"
+        "logout": "登出"
       },
       "desktopUpdates": {
-        "mode": "更新",
-        "status": "版本 {{version}}",
-        "statusIdle": "尚未檢查",
-        "statusChecking": "正在檢查更新",
-        "statusAvailable": "版本 {{version}} 可供使用",
-        "statusDownloading": "正在下載 {{version}} ({{progress}}%)",
-        "statusReady": "版本 {{version}} 已準備就緒。重新啟動以安裝。",
-        "statusUpToDate": "您已擁有最新版本",
-        "statusError": "無法檢查更新。請稍後再試。",
-        "checkNow": "立即檢查"
+        "mode": "更新"
       },
       "nav": {
         "theme": "主題",
         "copyPassword": "複製密碼",
         "copySudoPassword": "複製 sudo 密碼",
         "passwordCopied": "密碼已複製到剪貼簿",
-        "failedToCopyPassword": "複製密碼失敗",
+        "failedToCopyPassword": "無法複製密碼",
         "refreshTab": "重新整理連線",
         "renameTab": "重新命名分頁",
         "enterFullscreen": "進入全螢幕 (Ctrl+Shift+F)",
         "exitFullscreen": "退出全螢幕 (Ctrl+Shift+F)",
-        "moveUp": "上移",
-        "moveDown": "下移",
         "allTabs": "所有分頁",
         "hideTabBar": "隱藏分頁列",
         "showTabBar": "顯示分頁列",
@@ -8774,93 +9253,19 @@
         "forget": "結束工作階段",
         "expiringNow": "即將結束"
       },
-      "placeholders": {
-        "credentialName": "例如：Production SSH Key",
-        "optionalDetails": "選填詳細資訊...",
-        "sshUsername": "例如：root 或 deploy",
-        "hostAddress": "10.0.0.1 或 example.com"
-      },
       "dashboard": {
-        "reportBug": "回報錯誤",
-        "noRecentActivity": "無近期活動"
+        "reportBug": "回報錯誤"
       },
       "admin": {
         "sectionUsers": "使用者",
         "sectionSessions": "工作階段",
         "sectionRoles": "角色",
-        "credentialStorageOff": "此伺服器已關閉密碼與金鑰儲存功能。請留空，Termix 會在連線時詢問。",
         "hostKeyTrust": "信任新的主機金鑰，無需提示",
         "hostKeyTrustDesc": "當外掛、排程或 API 連線至從未檢查過金鑰的主機時，儲存該金鑰並進行連線。若關閉此選項，則在有人開啟終端機連線至該主機並信任其金鑰之前，這些連線都會被拒絕。",
         "forceHttps": "將 HTTP 重新導向至 HTTPS",
         "forceHttpsDesc": "將純 HTTP 流量導向 HTTPS，並要求瀏覽器維持 HTTPS 連線。僅在 Termix 本身提供 HTTPS 服務時生效。",
-        "forceHttpsNoTls": "Termix 中已關閉 HTTPS，因此不會進行任何重新導向。請啟用 ENABLE_SSL，或在您的反向代理伺服器中設定重新導向。",
-        "searchUsers": "搜尋使用者",
-        "noUsers": "沒有使用者",
-        "noUsersMatch": "沒有符合搜尋條件的使用者",
-        "pageOf": "第 {{page}} 頁，共 {{total}} 頁",
-        "createUser": "新增使用者",
-        "roleName": "名稱",
-        "roleDisplayName": "顯示名稱",
-        "roleDescription": "說明",
-        "createRole": "新增角色",
-        "authTypeDual": "雙重驗證",
-        "authTypeExternal": "外部",
-        "authTypeLocal": "本機",
-        "adminBadge": "管理員",
-        "systemBadge": "系統",
-        "customBadge": "自訂",
-        "youBadge": "您",
-        "sessionActive": "活躍：{{time}}",
-        "sessionExpires": "過期：{{time}}",
-        "revokeAll": "全部",
-        "revokeAllSessionsSuccess": "已撤銷該使用者的所有工作階段",
-        "revokeAllSessionsFailed": "撤銷工作階段失敗",
-        "revokeSessionFailed": "撤銷工作階段失敗",
-        "deleteUser": "刪除 {{username}}",
-        "deleteUserFailed": "刪除使用者失敗",
-        "deleteUserSuccess": "使用者「{{username}}」已刪除",
-        "deleteRoleSuccess": "角色「{{name}}」已刪除",
-        "deleteRoleFailed": "無法刪除角色",
-        "roleNamePlaceholder": "developer",
-        "roleDisplayNamePlaceholder": "開發人員",
-        "linkAccountTitle": "連結帳戶",
-        "unlinkAccount": "解除外部登入連結",
-        "manageUserData": "管理使用者資料",
-        "deleteUserConfirm": "要永久刪除 {{username}} 及其所有資料嗎？",
-        "rolePermissions": {
-          "editAction": "編輯權限",
-          "loadError": "載入權限目錄失敗",
-          "saved": "角色權限已儲存",
-          "saveError": "儲存角色權限失敗",
-          "save": "儲存",
-          "pluginDisabled": "外掛已停用"
-        },
-        "secondFactorsNone": "未註冊任何第二因素驗證",
-        "secondFactorUnavailable": "不可用",
-        "resetSecondFactors": "重設第二因素驗證",
-        "resetSecondFactorsConfirm": "要移除 {{username}} 的所有第二因素驗證嗎？他們可以改用密碼或 SSO 登入，並重新註冊。",
-        "secondFactorsResetSuccess": "已重設第二因素驗證",
-        "secondFactorsResetFailed": "重設第二因素驗證失敗",
         "hostTags": "預先定義的主機標籤",
-        "hostTagsDesc": "所有使用者在編輯主機時會看到的建議標籤。按空白鍵或 Enter 鍵新增標籤。在此移除標籤不會將其從主機中刪除。",
-        "hostTagsError": "無法載入或儲存主機標籤建議。",
-        "revokeAllSessionsConfirm": "要將 {{username}} 在所有裝置上登出嗎？",
-        "revokeSessionConfirm": "要登出此工作階段嗎？",
-        "revokeSession": "登出",
-        "deleteRoleConfirm": "要刪除 {{name}} 角色嗎？",
-        "userStatusFilter": "帳戶狀態",
-        "userStatusAll": "所有帳戶",
-        "userStatusActive": "啟用中",
-        "userStatusDisabled": "已停用",
-        "userStatusPending": "等待審核",
-        "disabledBadge": "已停用",
-        "pendingBadge": "等待中",
-        "inviteExpiresIn_one": "{{count}} 天後過期",
-        "inviteState_active": "有效",
-        "inviteState_revoked": "已撤銷",
-        "inviteState_expired": "已過期",
-        "inviteState_used": "已用盡",
-        "accessCount_one": "{{count}} 次分享"
+        "hostTagsDesc": "所有使用者在編輯主機時會看到的建議標籤。按空白鍵或 Enter 鍵新增標籤。在此移除標籤不會將其從主機中刪除。"
       },
       "newUi": {
         "sidebar": {
@@ -8880,6 +9285,7 @@
             "connectToAction": "連線至 {{name}}",
             "sshProtocol": "SSH",
             "noTarget": "未安裝任何可連線至此類主機的元件",
+            "loadFailed": "無法載入您的憑證",
             "loadingTargets": "正在載入連線方式..."
           },
           "userProfile": {
@@ -8936,7 +9342,7 @@
             "showTabNumbers": "顯示分頁編號",
             "showTabNumbersDesc": "在每個分頁上顯示編號，以便區分",
             "tabTitleWidth": "分頁標題寬度",
-            "tabTitleWidthDesc": "較長的分頁標題會以省略號結尾，滑鼠懸停時會顯示完整內容",
+            "tabTitleWidthDesc": "較長的標籤標題會以 ... 結尾，滑鼠移過時會顯示完整內容。僅套用於此裝置。",
             "tabTitleWidth_small": "小",
             "tabTitleWidth_medium": "中",
             "tabTitleWidth_large": "大",
@@ -8981,7 +9387,7 @@
             "copiedToClipboard": "已複製到剪貼簿",
             "apiKeyCount_other": "{{count}} 個金鑰",
             "newKey": "新金鑰",
-            "noApiKeys": "尚無 API 金鑰。",
+            "noApiKeys": "尚無 API 密鑰",
             "apiKeyActive": "啟用中",
             "apiKeyUsageHint": "將您的金鑰包含在",
             "apiKeyUsageHintHeader": "標頭中。",
@@ -8997,7 +9403,7 @@
             "changeFile": "變更",
             "import": "匯入",
             "importing": "正在匯入...",
-            "exportSuccess": "資料匯出成功",
+            "exportSuccess": "資料已匯出",
             "exportFailed": "資料匯出失敗",
             "importSelectFile": "請先選取檔案",
             "importCompleted": "匯入完成：已匯入 {{total}} 個項目，跳過 {{skipped}} 個",
@@ -9008,18 +9414,18 @@
             "done": "完成",
             "apiKeyNameRequired": "金鑰名稱為必填",
             "apiKeyCreated": "API 金鑰「{{name}}」已建立",
-            "apiKeyCreateFailed": "建立 API 金鑰失敗",
+            "apiKeyCreateFailed": "無法建立 API 密鑰",
             "apiKeyUser": "使用者",
             "apiKeyExpires": "到期",
             "apiKeyRevoked": "API 金鑰「{{name}}」已撤銷",
-            "apiKeyRevokeFailed": "撤銷 API 金鑰失敗",
+            "apiKeyRevokeFailed": "無法撤銷 API 密鑰",
             "passwordFieldsRequired": "目前密碼與新密碼皆為必填",
             "passwordMismatch": "密碼不一致",
             "passwordTooShort": "密碼至少需要 6 個字元",
-            "passwordUpdated": "密碼更新成功",
-            "passwordUpdateFailed": "更新密碼失敗",
+            "passwordUpdated": "密碼已更新",
+            "passwordUpdateFailed": "無法更新密碼",
             "deletePasswordRequired": "刪除帳號需要輸入密碼",
-            "deleteFailed": "刪除帳號失敗",
+            "deleteFailed": "無法刪除帳號",
             "deleting": "正在刪除...",
             "linkedProfileTitle": "已登入 {{server}}",
             "linkedProfileDescription": "此裝置使用您在伺服器上的帳戶，並保留資料副本，因此即使離線也能正常運作。",
@@ -9045,106 +9451,42 @@
       },
       "plugins": {
         "manager": {
-          "errors": {
-            "developerMode": "無法變更開發者模式：{{error}}"
-          },
           "developer": {
             "title": "外掛開發者模式",
-            "hint": "允許管理員在外掛分頁中從 .tmxplug 檔案安裝外掛，無需經過登錄檢查。適用於建構與測試您自己的外掛。",
-            "enableTitle": "要啟用開發者模式嗎？",
-            "enableBody": "管理員將能安裝未經 Termix 檢查的外掛檔案。外掛可執行其權限允許的任何操作，因此僅在建構或測試外掛時才應啟用此模式。",
-            "enable": "啟用",
-            "signedOnly": "已設定 TERMIX_REQUIRE_SIGNED_PLUGINS，因此無法從檔案安裝。"
+            "hint": "允許管理員在外掛分頁中從 .tmxplug 檔案安裝外掛，無需經過登錄檢查。適用於建構與測試您自己的外掛。"
           }
         }
       },
       "settings": {
-        "pluginSettingsSaved": "設定已儲存",
-        "pluginSettingsInvalid": "部分設定無法儲存。請檢查高亮的欄位。",
-        "pluginSettingsSaveFailed": "儲存設定失敗",
-        "pluginSettingsLoadFailed": "載入設定失敗",
-        "interface": "介面",
-        "credentialList": "憑證清單",
+        "pluginSettingsSaveFailed": "無法儲存設定",
+        "pluginSettingsLoadFailed": "無法載入設定",
         "openHostList": "主機清單設定",
-        "openCredentialList": "憑證清單設定",
         "updates": {
-          "betaProgram": "測試版計畫",
-          "betaIntro": "Beta 版是下一版 Termix 的早期建構版本。當有新功能可供試用時，它們會在週二發布。這些版本可能含有錯誤，而您的回饋正是讓穩定版更完善的關鍵。",
           "termixBetas": "Termix 測試版",
-          "termixBetasHint": "告訴我新的測試版，而不只是穩定版。",
-          "runningBetaBuild": "您正在執行測試版建構。若要離開，請切換回穩定版映像檔或安裝程式。",
-          "howToInstall": "如何取得測試版",
-          "desktopInstall": "下載測試版安裝程式並覆蓋安裝。",
-          "downloadBeta": "下載 {{version}}",
-          "dockerInstall": "將映像檔變更為測試版標籤並重新啟動容器：",
-          "copy": "複製",
-          "copied": "已複製",
-          "copyFailed": "無法複製",
-          "learnMore": "了解更多關於測試版的資訊",
           "feedback": "回饋",
-          "feedbackHint": "發現錯誤或有想法嗎？這會直接傳送給開發人員，並自動填入您的版本資訊。",
-          "sendFeedback": "傳送測試版回饋",
-          "releases": "版本",
-          "thisVersion": "目前版本",
-          "newestStable": "最新穩定版",
-          "newestBeta": "最新測試版",
-          "noRelease": "目前沒有",
-          "pluginBetas": "外掛測試版",
-          "pluginBetasIntro": "每個外掛都可以獨立使用測試版。若要試用，請開啟外掛並按下「試用測試版」。",
-          "openPlugins": "開啟外掛程式",
-          "waitingForStable": "已回到穩定版。在穩定版更新之前，將停留在 {{version}}。",
-          "backToStable": "回到穩定版",
-          "allPluginsBeta": "所有外掛使用測試版",
-          "allPluginsStable": "所有外掛回到穩定版",
-          "saveFailed": "無法儲存變更"
+          "feedbackHint": "發現 Bug 或想要新功能？意見會直接傳送給開發團隊，並自動填入您的版本資訊。",
+          "thisVersion": "目前版本"
         },
         "user": {
           "hostRows": {
             "label": "主機列選項"
           }
         },
-        "hostForm": {
-          "label": "新增主機表單",
-          "description": "簡易模式僅顯示位址、登入資訊、資料夾與標籤。完整模式則顯示所有選項。您也可以直接在表單中切換模式。",
-          "simple": "簡易",
-          "full": "完整"
-        },
         "interfaceDefaults": {
-          "intro": "選擇使用者首次登入時看到的介面。除非您鎖定設定，否則他們仍可自訂自己的檢視方式。",
           "setFor": "設定對象",
-          "everyone": "所有人",
-          "inherits": "沿用「所有人」設定，直到您進行修改",
-          "useEveryone": "使用「所有人」設定",
           "look": "初始外觀",
           "lookHint": "簡潔模式顯示最少內容，進階模式顯示所有按鈕。",
-          "simple": "簡潔",
-          "balanced": "平衡",
-          "advanced": "進階",
           "lock": "鎖定",
           "lockHint": "擁有此角色的使用者無法變更其外觀或側邊欄上的應用程式。",
           "apps": "側邊欄上的應用程式",
-          "appsHint": "其餘應用程式將保留在「所有應用程式」與搜尋功能中。",
-          "appsAdvanced": "進階模式會在側邊欄上顯示所有應用程式。",
-          "saved": "介面預設值已儲存",
-          "saveFailed": "無法儲存介面預設值",
           "lockedNote": "您的管理員已為您設定外觀，因此無法在此處變更。"
-        },
-        "account": "帳戶"
+        }
       },
       "hostDefaults": {
         "titleAdmin": "伺服器主機預設值",
         "titleUser": "我的主機預設值",
-        "descriptionAdmin": "此伺服器上所有主機的預設值。使用者自己的預設值、資料夾的預設值或主機本身仍可設定不同的值。修改欄位即可在此設定，或清除欄位以保留未設定狀態。",
-        "descriptionUser": "您所有主機的預設值，優先於伺服器預設值。資料夾或主機本身仍可設定不同的值。修改欄位即可在此設定，或清除欄位以保留未設定狀態。",
-        "descriptionFolder": "此資料夾及其子資料夾中主機的預設值，優先於您自己的預設值。主機本身仍可設定不同的值。修改欄位即可在此設定，或清除欄位以保留未設定狀態。",
-        "save": "儲存預設值",
-        "saveFailed": "無法儲存預設值",
-        "loadFailed": "無法載入預設值",
-        "confirmTitle": "儲存預設值？",
-        "confirmNoChanges": "現有主機無變更。新主機將以這些預設值開始。",
         "menuMyDefaults": "我的主機預設值",
         "folderDefaultsAction": "資料夾預設值",
-        "editServerDefaults": "編輯伺服器預設值",
         "resetMenu": "重設",
         "resetAll": "全部重設為預設值",
         "resetCore": "連線與 SSH 重設為預設值"
@@ -9157,9 +9499,7 @@
           "none": "無",
           "hint": "僅保留在此裝置，不會傳送至伺服器。優先使用此憑證，且連線由此裝置發起。",
           "noCredentials": "新增一個「僅保留在此裝置」的憑證以在此使用。",
-          "saved": "裝置登入已儲存",
-          "keepOnDevice": "僅保留在此裝置",
-          "keepOnDeviceDesc": "密碼或金鑰不會同步至伺服器。可將其用於共用主機的裝置登入。"
+          "saved": "裝置登入已儲存"
         },
         "folderLogin": {
           "action": "為共用主機設定個人登入資訊",
@@ -9175,15 +9515,8 @@
       "manage": {
         "errorAddressRequired": "必須提供位址。",
         "errorPortRange": "請使用 1 到 65535 之間的埠號。",
-        "cannotBeUndone": "此操作無法復原。",
-        "proxyPathTarget": "目標",
         "hostCopyName": "{{name}} (副本)",
-        "ipFamilyLabel": "IP 版本",
-        "ipFamilyPreferIpv4": "優先使用 IPv4",
-        "ipFamilyPreferIpv6": "優先使用 IPv6",
-        "ipFamilyIpv4": "僅限 IPv4",
-        "ipFamilyIpv6": "僅限 IPv6",
-        "ipFamilyDesc": "當主機名稱同時擁有 IPv4 和 IPv6 位址時，應使用哪一個位址。透過跳板主機或代理伺服器連線時不使用此設定。"
+        "ipFamilyLabel": "IP 版本"
       },
       "permissions": {
         "branding": {
@@ -9198,15 +9531,11 @@
       "hostTools": {
         "mode": "開啟主機工具的位置",
         "modeDesc": "Docker、檔案管理員等其他工具按鈕的開啟位置。主機頁面將單一主機的各項工具整合在一個分頁中。若選擇「僅主機頁面」，主機列將無連線按鈕，點擊主機會開啟其頁面。",
-        "modeTab": "獨立分頁",
-        "modePage": "主機頁面",
-        "modeOnly": "僅主機頁面",
         "clickOpens": "要開啟的工具",
         "existingTabBehavior": "當分頁已開啟時",
         "connectFromDesktop": "從（桌面）連線",
         "folderNestingHint": "資料夾/子資料夾",
         "clickOpensDesc": "點擊主機時執行的動作。可從單一主機的選單中為該主機選擇其他動作。",
-        "clickAuto": "第一種連線方式",
         "useDefaultNamed": "預設 ({{name}})",
         "moreTools": "更多工具",
         "more": "更多"
@@ -9317,8 +9646,7 @@
         "homepage": "首頁"
       },
       "dashboard": {
-        "serviceLinks": "您的連結",
-        "homepagePreview": "首頁預覽"
+        "serviceLinks": "您的連結"
       },
       "dashboardTab": {
         "serviceLinksEmpty": "尚無連結。新增您經常開啟的網頁。",
@@ -9326,7 +9654,8 @@
         "serviceLinksLabelPlaceholder": "名稱",
         "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
         "serviceLinksInvalidUrl": "請輸入有效的網址",
-        "serviceLinksAddFailed": "新增服務連結失敗",
+        "serviceLinksAddFailed": "無法新增服務連結",
+        "serviceLinksLoadFailed": "無法載入您的連結",
         "serviceLinksDeleteFailed": "無法刪除連結",
         "serviceLinksDeleteConfirm": "確定要刪除連結 {{name}} 嗎？",
         "serviceLinksAddLink": "新增連結",
@@ -9338,9 +9667,6 @@
       },
       "homepage": {
         "editWidget": "編輯小工具",
-        "noWidgets": "開啟「自訂」以新增您的第一個小工具",
-        "openFullView": "開啟完整檢視",
-        "previewTitle": "首頁預覽",
         "cancel": "取消",
         "save": "儲存",
         "title_label": "標題",
@@ -9355,7 +9681,7 @@
         "description": "說明",
         "color": "顏色",
         "timezone": "時區",
-        "invalidTimezone": "無效的時區。請使用 IANA 名稱，例如 America/New_York",
+        "invalidTimezone": "時區無效。請使用 IANA 名稱，例如 America/New_York",
         "showSeconds": "顯示秒數",
         "format12h": "12 小時制",
         "content": "內容",
@@ -9365,8 +9691,6 @@
         "categoryLinks": "連結",
         "categoryInfo": "資訊",
         "categorySystem": "系統",
-        "copyLink": "複製連結",
-        "linkCopied": "連結已複製！",
         "location": "地點",
         "temperatureUnit": "溫度單位",
         "showForecast": "顯示三日天氣預報",
@@ -9376,7 +9700,17 @@
         "showDescription": "顯示說明",
         "widgetRssName": "RSS 訂閱源",
         "rssNoFeedUrl": "請在小工具設定中配置 Feed URL",
+        "editNote": "編輯備註",
+        "loadingWidget": "正在載入小工具",
+        "retry": "再試一次",
+        "widgetsLoadFailed": "無法載入您的小工具",
+        "widgetAddFailed": "無法新增小工具",
+        "widgetSaveFailed": "無法儲存小工具",
+        "widgetDeleteFailed": "無法刪除小工具",
+        "forecastToday": "今天",
+        "forecastTomorrow": "明天",
         "rssLoadError": "無法載入 Feed",
+        "privateAddressError": "此位址屬於私有位址。管理員可在「主頁設定」的「允許的私有主機」中新增其主機。",
         "rssNoItems": "沒有項目",
         "noHostSelected": "未選取主機",
         "displayedMetrics": "顯示的指標",
@@ -9404,7 +9738,7 @@
         "overviewUpdateAvailable": "有可用更新",
         "overviewDatabase": "資料庫",
         "overviewUptime": "運行時間",
-        "noHosts": "未設定任何主機",
+        "noHosts": "尚未有主機",
         "hostGridHosts": "主機",
         "hostGridAllHint": "留空以顯示所有主機",
         "columns": "欄位",
@@ -9454,6 +9788,7 @@
         "imageFit": "圖片適應方式",
         "imageLinkUrl": "連結網址",
         "noImage": "未設定圖片網址",
+        "imageFailed": "無法載入圖片",
         "altText": "替代文字",
         "altTextPlaceholder": "描述圖片內容",
         "renderMarkdown": "渲染 Markdown",
@@ -9464,7 +9799,7 @@
         "customApiLabelPlaceholder": "例如：溫度",
         "customApiUnit": "單位",
         "customApiNoUrl": "未設定 API 網址",
-        "customApiError": "擷取失敗",
+        "customApiError": "無法擷取",
         "customApiNotArray": "回應不是陣列",
         "addService": "新增服務",
         "showLabels": "顯示標籤",
@@ -9517,7 +9852,7 @@
           },
           "clock": {
             "name": "時鐘",
-            "description": "可設定時區的即時時鐘"
+            "description": "顯示您選定時區的即時時鐘"
           },
           "countdown": {
             "name": "倒數計時",
@@ -9632,8 +9967,7 @@
             "description": "主機的歷史 CPU、記憶體、磁碟或網路圖表"
           }
         },
-        "deleteWidgetConfirm": "刪除此小工具？",
-        "customize": "自訂"
+        "deleteWidgetConfirm": "刪除此小工具？"
       },
       "permissions": {
         "use": {
@@ -9644,7 +9978,7 @@
       "settings": {
         "privateEndpoints": {
           "label": "允許的私人主機",
-          "description": "Ping 狀態與自訂 API 小工具的精確私人或回送主機名稱/IP。以逗號或換行分隔項目；省略協定、埠號與路徑。留空則封鎖私人目的地。"
+          "description": "供 Ping 狀態、自訂 API 與 RSS 訂閱小工具使用的精確私有或回環主機名稱/IP。請以逗號或換行分隔各項目；不要包含通訊協定、連接埠與路徑。留空表示封鎖私有位址。"
         },
         "privateCertificateAuthority": {
           "label": "私人憑證授權單位 (PEM)",
@@ -9770,7 +10104,6 @@
       "editor": {
         "profile": "憑證設定檔",
         "selectProfile": "選擇憑證設定檔",
-        "sharedProfile": "{{name}}（共用）",
         "certHint": "設定來自憑證設定檔。連線時您將使用 OIDC 登入。不會儲存任何機密資訊。",
         "unknownProfile": "設定檔 {{id}}（不在您的清單中）"
       },
@@ -9793,13 +10126,11 @@
         "validPrincipals": "有效主體",
         "keyType": "金鑰類型",
         "shareWithAll": "與所有使用者共用",
-        "create": "建立設定檔",
         "created": "憑證設定檔已建立",
         "saved": "憑證設定檔已儲存",
         "deleted": "憑證設定檔已刪除",
-        "saveFailed": "儲存憑證設定檔失敗",
-        "deleteFailed": "刪除憑證設定檔失敗",
-        "save": "儲存設定檔",
+        "saveFailed": "無法儲存憑證設定檔",
+        "deleteFailed": "無法刪除憑證設定檔",
         "validationError": "名稱、伺服器位址與 SSH 簽署者角色為必填欄位",
         "none": "尚無憑證設定檔",
         "sharedBadge": "共用",
@@ -9820,7 +10151,7 @@
         "required": "必要",
         "validationErrorStepCa": "名稱、CA URL、指紋和供應者為必填欄位",
         "stopSharing": "停止共用",
-        "loadFailed": "載入憑證設定檔失敗"
+        "loadFailed": "無法載入憑證設定檔"
       },
       "hosts": {
         "filterAuthSshCert": "SSH 憑證"
@@ -9884,6 +10215,54 @@
         "description": "使用 smallstep step-ca 伺服器簽發的短期 SSH 憑證連線主機。"
       }
     },
+    "saved-workspaces": {
+      "title": "工作區",
+      "hint": "將目前開啟的分頁以一個名稱儲存起來，之後可再次全部開啟。",
+      "workspace": "工作區",
+      "nameLabel": "目前開啟分頁的名稱",
+      "nameNeeded": "請輸入名稱",
+      "save": "儲存",
+      "saved": "已儲存工作區",
+      "open": "開啟",
+      "openNamed": "開啟 {{name}}",
+      "addToOpen": "新增至已開啟的分頁",
+      "update": "更新",
+      "rename": "重新命名",
+      "renameLabel": "{{name}} 的新名稱",
+      "moveUp": "上移",
+      "moveDown": "下移",
+      "delete": "刪除",
+      "cancel": "取消",
+      "retry": "再試一次",
+      "tabCount_other": "{{count}} 個分頁",
+      "empty": "尚未儲存任何工作區",
+      "updateTitle": "要更新「{{name}}」嗎？",
+      "updateBody": "其中儲存的的分頁將被目前開啟的分頁取代。",
+      "deleteTitle": "要刪除「{{name}}」嗎？",
+      "deleteBody": "您已開啟的分頁與主機都不會受到影響。",
+      "loadFailed": "無法載入您的工作區",
+      "saveFailed": "無法儲存工作區",
+      "openFailed": "無法開啟工作區",
+      "nothingOpen": "請先開啟一個分頁。目前沒有開啟任何分頁，因此無從儲存。",
+      "savedWithout": "已儲存工作區，但部分分頁未包含在內",
+      "savedWithoutWhy": "這些分頁之後無法再次開啟：{{names}}",
+      "openedWithout": "已開啟「{{name}}」，但部分分頁未包含在內",
+      "openedWithoutWhy": "其主機或工具在此無法使用：{{names}}",
+      "startPage": "工作區：{{name}}",
+      "keybindings": {
+        "open": "開啟工作區",
+        "show": "顯示工作區",
+        "pick": "選取工作區",
+        "required": "選取工作區",
+        "missing": "已刪除"
+      },
+      "permissions": {
+        "use": {
+          "title": "使用工作區",
+          "description": "將開啟的分頁儲存為工作區，並再次開啟。"
+        }
+      }
+    },
     "secret-sources": {
       "manage": "管理機密來源",
       "title": "機密來源",
@@ -9912,13 +10291,13 @@
       "settings": {
         "admin": {
           "privateEndpoints": {
-            "label": "私人端點允許清單",
+            "label": "允許的私有主機",
             "description": "機密來源可存取的私人或迴環位址，每行一個。自架伺服器（如 1Password Connect、Vault 或 bw serve）通常需在此列出其自身位址。"
           }
         }
       },
       "plugin": {
-        "name": "機密來源",
+        "name": "密鑰來源",
         "description": "連接時從 1Password、Bitwarden、Infisical、HashiCorp Vault、KeePass、AWS、Azure 或 Google Cloud 拉取主機密碼與金鑰，而非將其儲存在 Termix 中。"
       },
       "deleteConfirm": "確定要刪除機密來源 {{name}} 嗎？",
@@ -10005,7 +10384,7 @@
         "clientId": "API 金鑰 client_id",
         "clientSecret": "API 金鑰 client_secret",
         "masterPassword": "主密碼",
-        "code": "兩步驟登入代碼",
+        "code": "第二因素驗證碼",
         "codeNeeded": "請輸入您的兩步驟登入代碼。",
         "submit": "解鎖",
         "done": "金鑰庫已解鎖",
@@ -10051,8 +10430,7 @@
         "namePlaceholder": "公司目錄",
         "sectionConnection": "連線",
         "saved": "已儲存",
-        "saveFailed": "儲存失敗",
-        "ssoOff": "單一登入已關閉。LDAP 目錄仍可運作，每個目錄各有開關。"
+        "saveFailed": "無法儲存"
       },
       "form": {
         "name": "顯示名稱",
@@ -10262,7 +10640,10 @@
         "description": "在 SSH 分頁中開啟主機提供的網頁，例如路由器、NAS 或 iDRAC。"
       },
       "webPages": {
-        "title": "網頁"
+        "title": "網頁",
+        "certificateEnds": "憑證將於 {{date}} 到期",
+        "certificateEnded": "憑證已於 {{date}} 過期",
+        "certificateUnknown": "尚無憑證日期"
       },
       "permissions": {
         "use": {
@@ -10501,6 +10882,19 @@
         "failed": "無法播放此錄製檔",
         "unsupported": "此瀏覽器無法播放 RustDesk 影片。請使用最新瀏覽器透過 https 開啟 Termix。"
       },
+      "note": {
+        "title": "備註",
+        "add": "新增備註",
+        "at": "{{time}} 的備註",
+        "save": "儲存",
+        "empty": "尚無備註",
+        "emptyHint": "按 N 新增備註。搭配 Shift 與左右方向鍵可在各備註之間切換。",
+        "ask": "要刪除這則備註嗎？",
+        "loadFailed": "無法載入備註",
+        "hold": "此錄製作業已暫停，因此無法變更或刪除備註。",
+        "mark": "{{time}} 的備註：{{text}}",
+        "marks_other": "{{time}} 起的 {{count}} 則備註"
+      },
       "cut": {
         "diskFull": "磁碟空間已滿",
         "tooSlow": "磁碟速度過慢",
@@ -10624,6 +11018,11 @@
       },
       "console": "主控台",
       "noHost": "從 Proxmox 主機開啟此功能",
+      "scope": {
+        "label": "要顯示的guest",
+        "node": "此節點",
+        "cluster": "整個叢集"
+      },
       "searchGuests": "搜尋客體",
       "refresh": "重新整理",
       "retry": "重試",
@@ -10749,7 +11148,7 @@
         "passwordShort_other": "至少使用 {{count}} 個字元",
         "create": "建立連結",
         "shared": "已分享。他們可以在其「主機」頁面中找到。",
-        "failed": "建立共用失敗",
+        "failed": "無法建立分享",
         "link": "連結",
         "withPassword": "帶有密碼的連結",
         "someone": "使用者",
@@ -10759,7 +11158,8 @@
         "current": "活躍共用",
         "until": "至 {{time}}",
         "end": "結束與 {{name}} 的分享",
-        "endFailed": "撤銷共用失敗"
+        "usersFailed": "無法載入使用者。您仍可透過連結分享。",
+        "endFailed": "無法撤銷分享"
       },
       "guest": {
         "title": "已分享的工作階段",
@@ -10896,7 +11296,8 @@
         "title": "喚醒 {{name}}",
         "waiting": "等待其啟動",
         "up": "已啟動",
-        "notUp": "未啟動。請確認 BIOS 中已啟用 Wake-on-LAN，且封包能到達其網路。"
+        "notUp": "主機未能開機。請檢查其 MAC 位址、BIOS 中是否已啟用 Wake-on-LAN，以及封包是否能送達其網路。",
+        "notUpContainer": "主機未能開機。Termix 執行在容器中，廣播封包通常會被限制在容器內部。請在主機設定中選擇「Wake through」，或讓容器使用主機網路。也請檢查 MAC 位址與 BIOS 設定。"
       },
       "errors": {
         "noMac": "此主機沒有 MAC 位址",
@@ -10927,7 +11328,7 @@
           },
           "wakeOnConnect": {
             "label": "連線前喚醒",
-            "description": "關閉時，終端機與遠端桌面會在連線時喚醒主機並等待。"
+            "description": "終端機與遠端桌面會喚醒已關機的主機並等待其回應。"
           },
           "port": {
             "label": "UDP 埠"
@@ -10939,8 +11340,8 @@
   "jobs": {
     "title": {
       "extracting": "正在解壓縮 {{name}}",
-      "deleting": "正在刪除 {{count}} 個項目",
-      "trashing": "正在將 {{count}} 個項目移至垃圾桶",
+      "deleting_other": "正在刪除 {{count}} 個項目",
+      "trashing_other": "正在將 {{count}} 個項目移至垃圾桶",
       "permissions": "正在變更 {{name}} 的權限",
       "checksum": "正在計算 {{name}} 的校驗和",
       "copying": "正在複製 {{name}}",
@@ -10984,12 +11385,21 @@
       "desktopUpdate": "正在下載 Termix {{version}}",
       "credentialChange": "正在變更主機上的登入憑證 {{name}}",
       "syncing": "正在與 {{name}} 同步",
-      "snippetScheduledRun": "排定執行 {{name}}"
+      "snippetScheduledRun": "排定執行 {{name}}",
+      "upkeep": {
+        "updates": "正在於 {{name}} 上安裝更新",
+        "updatesMany_other": "正在於 {{count}} 臺主機上安裝更新",
+        "restart": "正在重新啟動 {{name}}",
+        "restartMany_other": "正在重新啟動 {{count}} 臺主機",
+        "shutdown": "正在關閉 {{name}}",
+        "shutdownMany_other": "正在關閉 {{count}} 臺主機"
+      }
     },
     "detail": {
       "deleteFailed": "部分檔案無法移除",
       "changeFailed": "部分項目無法變更",
       "checksumFailed": "無法計算校驗和",
+      "partlyUnread": "其中缺少無法讀取的檔案",
       "restarted": "因 Termix 重新啟動而停止",
       "partial_other": "無法複製 {{count}} 個項目",
       "copyFailed": "複製失敗",
@@ -11010,15 +11420,41 @@
       "withSpeed": "{{amount}} | {{speed}}/s",
       "withLeft": "{{amount}} | 剩餘 {{left}}",
       "dockerFailed": "Docker 指令失敗",
-      "snippetRunFailed": "{{total}} 個主機中有 {{failed}} 個失敗",
+      "snippetRunFailed": "共 {{total}} 臺主機中有 {{failed}} 臺",
       "credentialChange": {
         "done": "已在 {{total}} 個主機中的 {{done}} 個上變更",
         "unsure": "已在 {{total}} 個主機中的 {{done}} 個上變更，{{unsure}} 個不確定",
         "stopped": "變更因錯誤而停止。伺服器日誌中說明了原因。"
       },
+      "syncGetting": "正在從伺服器取得您的資料",
+      "syncSending": "正在傳送此裝置的資料",
       "syncFailed": "同步在未完成前停止。請再次執行以繼續。",
       "syncDeletesFailed_other": "無法刪除 {{count}} 個項目",
-      "snippetScheduleFailed": "{{reason}}"
+      "snippetScheduleFailed": "{{reason}}",
+      "upkeep": {
+        "reconnecting": "正在等待主機再次回應",
+        "failedOn": "共 {{total}} 臺主機中有 {{failed}} 臺失敗",
+        "back": "{{seconds}} 秒後返回",
+        "restartNeeded_other": "{{count}} 臺主機需要重新啟動",
+        "problem": {
+          "password": "sudo 要求輸入密碼，但此主機未儲存密碼",
+          "wrong_password": "sudo 密碼被拒絕",
+          "not_allowed": "此登入帳號可能無權執行。需要在主機上具有 root 或 sudo 權限",
+          "unsupported": "Termix 無法在此系統上執行此操作",
+          "image": "此系統以單一映像方式更新，Termix 無法處理",
+          "unreachable": "主機未回應",
+          "busy": "此主機上已有其他作業正在執行",
+          "not_started": "更新未啟動",
+          "cut_off": "更新在完成前被中斷。重試前請先檢查主機",
+          "lost": "主機再次未回應。更新可能仍在主機上進行",
+          "not_restarted": "已通知主機重新啟動，但它仍在執行中",
+          "not_back": "主機未在時限內恢復上線",
+          "still_on": "已通知主機關機，但它仍在執行中",
+          "termix_restarted": "未啟動，因為 Termix 已重新啟動",
+          "failed": "操作失敗"
+        }
+      },
+      "hostFull": "主機磁碟空間已滿"
     },
     "left": {
       "seconds_other": "剩餘 {{count}} 秒",
@@ -11105,6 +11541,7 @@
       "pages": "頁面",
       "docs": "說明文件",
       "needsTerminal": "請先開啟終端機",
+      "connectTo": "連線至 {{address}}",
       "into": "傳送至 {{name}}",
       "commands": "指令",
       "nothing": "找不到符合「{{query}}」的結果"
@@ -11135,9 +11572,6 @@
       "sidebarSideDesc": "選擇主機樹狀圖顯示在哪一側。",
       "left": "左側",
       "right": "右側",
-      "firstTool": "第一個工具",
-      "firstToolDesc": "選擇選取主機時開啟的工具。",
-      "firstToolDefault": "主機預設值",
       "show": "可見性",
       "pinnedPages": "釘選的頁面",
       "openInTree": "開啟的項目",
@@ -11153,6 +11587,10 @@
       "pluginBadgesDesc": "在主機列上顯示外掛指示器。",
       "hostMenuButton": "主機選單按鈕",
       "hostMenuButtonDesc": "每個主機列上的按鈕，開啟與右鍵點擊相同的選單。",
+      "tabRefreshButton": "分頁上的重新整理按鈕",
+      "tabRefreshButtonDesc": "分頁的右鍵選單仍可重新整理分頁。",
+      "tabCloseButton": "分頁上的關閉按鈕",
+      "tabCloseButtonDesc": "右鍵點擊、長按、中鍵點擊與快捷鍵仍可關閉分頁。",
       "phoneNote": "手機使用固定的版面配置：主機清單佔滿螢幕，主機工具位於頂部，工作位於底部。這些選項適用於較寬的螢幕。"
     },
     "delayMs": "{{ms}} 毫秒",
@@ -11167,7 +11605,7 @@
     "clickAuto": "第一種連線方式",
     "clickOpens": "要開啟的工具",
     "clickOpensDesc": "點擊主機時執行的動作。可從單一主機的選單中為該主機選擇其他動作。",
-    "existingTabBehavior": "當分頁已開啟時",
+    "existingTabBehavior": "當工具已開啟時",
     "mode": "開啟主機工具的位置",
     "modeDesc": "Docker、檔案管理員等其他工具按鈕的開啟位置。主機頁面將單一主機的各項工具整合在一個分頁中。若選擇「僅主機頁面」，主機列將無連線按鈕，點擊主機會開啟其頁面。",
     "modeOnly": "僅主機頁面",
@@ -11205,7 +11643,10 @@
       "dns": "找不到該位址。",
       "unreachable": "無法連線至伺服器。",
       "hostKey": "未接受伺服器的主機金鑰。",
+      "hostKeyType": "Termix 不支援此伺服器的任何主機金鑰類型。",
       "jumpHost": "無法透過跳板主機連線。",
+      "proxy": "無法透過代理連線。",
+      "noSecret": "未儲存密碼或金鑰，因此未嘗試登入。Termix 會在你連線時要求輸入。",
       "other": "連線失敗。",
       "newKey": "主機已回應。其金鑰尚未受信任，因此未嘗試登入。您可以在首次連線時檢查金鑰。"
     },
@@ -11216,7 +11657,7 @@
       "files": "檔案",
       "remote": "遠端桌面",
       "docker": "Docker",
-      "stats": "統計資訊",
+      "stats": "主機指標",
       "tunnels": "隧道",
       "network": "網路",
       "sharing": "分享"
@@ -11275,7 +11716,8 @@
     "hint": "用於設定目前分頁標記、勾選方塊、進度、標誌與瀏覽器分頁圖示的顏色。",
     "themeDefault": "主題預設",
     "swatch": "{{color}}",
-    "custom": "自訂顏色"
+    "custom": "自訂顏色",
+    "faint": "此顏色在此主題下不易看清。"
   },
   "uiFont": {
     "label": "介面字型",
@@ -11349,8 +11791,8 @@
       "label": "當機器消失時",
       "keep": "保留主機",
       "tag": "保留並加上標籤",
-      "delete": "刪除主機",
-      "deleteHint": "主機、其設定與歷史記錄將被永久刪除。"
+      "delete": "將主機移至垃圾桶",
+      "deleteHint": "可從垃圾桶還原，並一併保留其備註與登入資訊。若垃圾桶已關閉，則會保留主機並加以標記。"
     },
     "inOther": "在另一個來源中",
     "linkedTo": "主機 {{name}}",
@@ -11484,6 +11926,26 @@
       "none": "無密碼或金鑰"
     }
   },
+  "hostTemplates": {
+    "save": "儲存為範本",
+    "saveDescription": "保留此主機的設定，以便用來建立新主機。名稱、位址、密碼與金鑰不會納入。",
+    "saved": "範本已儲存。新增主機時即可選取。",
+    "name": "範本名稱",
+    "full": "已達範本數量上限。請先刪除一個。",
+    "saveFailed": "無法儲存範本",
+    "startFrom": "起始於",
+    "empty": "空白主機",
+    "hint": "範本只會填入表單一次。跟隨主機預設值的設定仍會持續跟隨。",
+    "rename": "重新命名範本",
+    "renamed": "範本已重新命名",
+    "delete": "刪除範本",
+    "deleteTitle": "刪除範本「{{name}}」？",
+    "deleteDescription": "由此範本建立的主機仍會維持原狀。",
+    "deleteFailed": "無法刪除範本",
+    "missingCredential": "此範本使用的憑證已遺失，或已不再與你共用。請選取其他登入方式。",
+    "missingJumpHosts": "此範本使用的跳板主機已遺失，或已不再與你共用，因此已略過。",
+    "missingParentHost": "此範本使用的上層主機已遺失，因此已略過。"
+  },
   "smartFolders": {
     "new": "新增智慧資料夾",
     "edit": "編輯智慧資料夾",
@@ -11516,7 +11978,7 @@
     "range": "介於 {{min}} 到 {{max}} 之間的整數",
     "signIn": "登入與位址",
     "credential": "憑證",
-    "credentialHint": "這些主機會使用此已儲存的憑證進行登入。",
+    "credentialHint": "主機將使用此已儲存的憑來登入。沒有 SSH 的主機會將其用於 RDP、VNC 及其他通訊協定。",
     "username": "使用者名稱",
     "port": "SSH 連接埠",
     "direct": "直接連線",
@@ -11532,7 +11994,7 @@
     "keepaliveCountMax": "保持連線重試次數",
     "legacy": "舊版演算法",
     "forwarding": "代理轉發",
-    "keyboard": "鍵盤互動式登入",
+    "keyboard": "鍵盤互動式",
     "statusChecks": "狀態檢查",
     "statusCheck": "檢查狀態",
     "interval": "每",
@@ -11663,7 +12125,7 @@
       "title": "還原步驟",
       "install": "安裝相同或更新版本的 Termix，並使用空資料夾",
       "fetch": "如果備份僅存在於儲存桶中，請先下載該檔案",
-      "choose": "在初始畫面選擇「還原備份」，選取檔案並輸入其密碼片語",
+      "choose": "在第一個畫面中，按一下「已有完整備份？」旁邊的「還原」，選取檔案並輸入其密碼片語",
       "signIn": "使用備份中的帳號登入"
     },
     "busy": "正在進行備份",
@@ -11809,6 +12271,7 @@
     "noTemperature": "未找到溫度感測器",
     "macTemperature": "macOS 僅在安裝額外工具時才會顯示溫度",
     "needsAdmin": "需要在此主機上以管理員或 root 身分登入",
+    "noLoginRecords": "此主機沒有「last」指令，因此沒有登入紀錄清單",
     "windowsChecks": "在 Windows 上僅腳本檢查有效",
     "battery": "電池",
     "charging": "{{percent}}% | 充電中",
@@ -12135,5 +12598,24 @@
     "retry": "重試",
     "direct": "跳過此頁面直接開啟",
     "newAlert": "您有一則新通知"
+  },
+  "careful": {
+    "setting": "小心謹慎",
+    "settingHint": "在所有位置標記此主機，並在可能造成損害的操作前先行詢問。這不會限制任何人可執行的操作。",
+    "mark": "小心",
+    "warning_other": "這些主機已標記為需小心處理：{{hosts}}。",
+    "stop": "停止",
+    "stopTitle": "停止「{{name}}」？",
+    "restart": "重新啟動",
+    "restartTitle": "重新啟動「{{name}}」？",
+    "deploy": "部署",
+    "deployTitle": "部署「{{name}}」？",
+    "redeploy": "重新部署",
+    "redeployTitle": "重新部署「{{name}}」？",
+    "shutdownTitle": "關閉「{{name}}」？",
+    "rebootTitle": "重新啟動「{{name}}」？",
+    "updatesTitle_other": "安裝 {{count}} 個更新？",
+    "typeTitle_other": "同時在 {{count}} 個終端機中輸入？",
+    "typeConfirm": "全部輸入"
   }
 }
