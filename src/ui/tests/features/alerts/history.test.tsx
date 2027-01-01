@@ -10,6 +10,7 @@ import "@testing-library/jest-dom/vitest";
 
 const app = vi.hoisted(() => ({
   client: { get: vi.fn(), post: vi.fn(), delete: vi.fn() },
+  phone: false,
 }));
 
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
@@ -20,7 +21,7 @@ vi.mock("@/app-api", async (importOriginal) => ({
   useHosts: () => ({ hosts: [], loaded: true }),
   useTabs: () => ({}),
 }));
-vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => false }));
+vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => app.phone }));
 vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useConfirm: () => async () => true,
@@ -67,6 +68,15 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("HistoryView", () => {
+  it("says where and when under the title on a phone", async () => {
+    app.phone = true;
+    render(<HistoryView store={store} tabs={null} />);
+    const row = (await screen.findByText("Alert 60")).closest("tr")!;
+    app.phone = false;
+    expect(screen.queryByText("history.time")).toBeNull();
+    expect(row.textContent).toMatch(/Alert 60.+ \| .+/);
+  });
+
   it("can load older alerts while searching", async () => {
     render(<HistoryView store={store} tabs={null} />);
     await screen.findByText("Alert 60");

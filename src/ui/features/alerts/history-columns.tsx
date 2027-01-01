@@ -18,11 +18,12 @@ export function historyColumns({
   isMobile: boolean;
   sourceLabel: (source: string) => string;
 }): TableColumn<AlertItem>[] {
-  return [
+  const titleColumn: TableColumn<AlertItem>[] = [
     {
       id: "title",
       header: t("history.alert"),
-      width: isMobile ? 220 : 420,
+      fill: true,
+      minWidth: isMobile ? 160 : 320,
       sortValue: (item) => item.title,
       title: (item) => item.title,
       cell: (item) => {
@@ -39,6 +40,12 @@ export function historyColumns({
               }
             >
               {item.title}
+              {isMobile && (
+                <span className="block truncate text-small font-normal text-fg-dim">
+                  {sourceLabel(item.source)} |{" "}
+                  {timeAgo(item.createdAt, language)}
+                </span>
+              )}
             </span>
             {failed.length > 0 && (
               <span className="shrink-0 text-small text-error">
@@ -59,30 +66,30 @@ export function historyColumns({
         );
       },
     },
-    ...(isMobile
-      ? []
-      : [
-          {
-            id: "source",
-            header: t("history.source"),
-            width: 160,
-            dim: true,
-            sortValue: (item: AlertItem) => sourceLabel(item.source),
-            cell: (item: AlertItem) => sourceLabel(item.source),
-          },
-          {
-            id: "severity",
-            header: t("history.severity"),
-            width: 110,
-            dim: true,
-            sortValue: (item: AlertItem) => SEVERITIES.indexOf(item.severity),
-            cell: (item: AlertItem) => t(`severity.${item.severity}`),
-          },
-        ]),
+  ];
+  if (isMobile) return titleColumn;
+  return [
+    ...titleColumn,
+    {
+      id: "source",
+      header: t("history.source"),
+      width: 160,
+      dim: true,
+      sortValue: (item) => sourceLabel(item.source),
+      cell: (item) => sourceLabel(item.source),
+    },
+    {
+      id: "severity",
+      header: t("history.severity"),
+      width: 110,
+      dim: true,
+      sortValue: (item) => SEVERITIES.indexOf(item.severity),
+      cell: (item) => t(`severity.${item.severity}`),
+    },
     {
       id: "time",
       header: t("history.time"),
-      width: isMobile ? 100 : 140,
+      width: 140,
       dim: true,
       sortValue: (item) => item.id,
       cell: (item) => timeAgo(item.createdAt, language),

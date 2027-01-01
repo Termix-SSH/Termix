@@ -274,6 +274,7 @@ export function HistoryView({
         rowActions={actionsFor}
         rowButtons={ROW_BUTTONS}
         rowUnread={(item) => !item.readAt}
+        tall={isMobile}
         state={shown.length === 0 ? state : undefined}
       />
       {data.hasMore && (

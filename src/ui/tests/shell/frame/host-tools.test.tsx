@@ -27,6 +27,7 @@ const m = vi.hoisted(() => {
       { actionId: "file-manager.openFromTab", titleKey: "Open folder" },
       { actionId: "share.start", titleKey: "Share" },
     ] as { actionId: string; titleKey: string; pluginId?: string }[],
+    phone: false,
     sideOpen: null as null | string,
     folder: null as null | string,
     invoke: vi.fn(async () => {}),
@@ -72,6 +73,10 @@ vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
     hosts: { edit: vi.fn(), list: [m.host] },
     callbacks: { openRailView: vi.fn() },
   })),
+}));
+vi.mock("@/hooks/use-mobile", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useIsMobile: () => m.phone,
 }));
 vi.mock("@/registry/host-contributions", () => ({
   useHostActions: () => [],
@@ -159,6 +164,16 @@ describe("HostTools row", () => {
     setCarefulHosts([]);
     const plain = render(<HostTools side={false} />);
     expect(plain.container.querySelector("[data-careful]")).toBeNull();
+  });
+
+  it("names every host on a phone, which has no tab bar", () => {
+    const plain = render(<HostTools side={false} />);
+    expect(plain.container.textContent).not.toContain("Testing");
+    cleanup();
+    m.phone = true;
+    const phone = render(<HostTools side={false} />);
+    m.phone = false;
+    expect(phone.container.textContent).toContain("Testing");
   });
 
   it("shows a tool for every protocol the host has on, in a set order", () => {

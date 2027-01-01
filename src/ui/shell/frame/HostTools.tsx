@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useToolDrag } from "./tool-drag";
 import { useTranslation } from "@/app-api";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { Button, IconButton } from "@/components/button";
 import { ColorMark } from "@/components/color-mark";
 import { CarefulMark } from "@/components/careful-mark";
@@ -78,15 +79,35 @@ function WithTabMenu({ tab, children }: { tab?: Tab; children: ReactNode }) {
   );
 }
 
-/** Scrolls to the tool in front, again when something beside it grew. */
-function useToolInView(active: Tab | undefined, beside: string) {
+/**
+ * A marked host is named in its row, so it can't be mistaken for another. A
+ * phone has no tab bar, so there every host is.
+ */
+function HostName({ host }: { host: Host }) {
+  const color = useHostColor(host.id);
+  const careful = useIsCareful(host.id);
+  const phone = useIsMobile();
+  if (!color && !careful && !phone) return null;
+  return (
+    <div className="flex shrink-0 items-center gap-1 px-1 text-small text-fg">
+      <ColorMark color={color} />
+      <span className="max-w-tab truncate">{host.name}</span>
+      <CarefulMark host={host} />
+    </div>
+  );
+}
+
+/** Scrolls to the tool in front, again when the name beside it came. */
+function useToolInView(active: Tab | undefined) {
   const list = useRef<HTMLDivElement>(null);
   const id = active?.id;
+  const color = useHostColor(active?.host?.id);
+  const careful = useIsCareful(active?.host?.id);
   useEffect(() => {
     list.current
       ?.querySelector("[role=tab][aria-selected=true]")
       ?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-  }, [id, beside]);
+  }, [id, color, careful]);
   return list;
 }
 
@@ -99,11 +120,8 @@ export function HostTools({ side }: { side: boolean }) {
   const host = active?.host;
   const drag = useToolDrag(tabs.list);
   const sideList = useCompanionState(active ? companionKey(active) : "");
-  const color = useHostColor(host?.id);
-  const careful = useIsCareful(host?.id);
   const closeButton = useLayout().tabCloseButton;
-  // The name of a marked host takes room, so it moves the tools too.
-  const toolList = useToolInView(active, `${color} ${careful}`);
+  const toolList = useToolInView(active);
   const sideLists = active
     ? lists.filter((def) => companionApplies(def, active))
     : [];
@@ -276,14 +294,6 @@ export function HostTools({ side }: { side: boolean }) {
       </DropdownMenuContent>
     </DropdownMenu>
   );
-  // A marked host is named in its row, so it can't be mistaken for another.
-  const marked = (color || careful) && (
-    <div className="flex shrink-0 items-center gap-1 px-1 text-small text-fg">
-      <ColorMark color={color} />
-      <span className="max-w-tab truncate">{host.name}</span>
-      <CarefulMark host={host} />
-    </div>
-  );
   const buttons = (
     <div
       className={
@@ -354,7 +364,7 @@ export function HostTools({ side }: { side: boolean }) {
   if (side)
     return (
       <Pane className="flex w-list shrink-0 flex-col gap-1 overflow-y-auto p-2">
-        {marked}
+        <HostName host={host} />
         <div
           role="tablist"
           onKeyDown={moveBetweenTabs}
@@ -371,7 +381,7 @@ export function HostTools({ side }: { side: boolean }) {
     );
   return (
     <ToolRow>
-      {marked}
+      <HostName host={host} />
       <div
         role="tablist"
         onKeyDown={moveBetweenTabs}
