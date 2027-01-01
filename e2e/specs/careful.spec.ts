@@ -93,7 +93,7 @@ test("typing to many terminals asks once when one is marked", async ({
   await menuItem(page, "Tools").click();
   await menuItem(page, "Broadcast input").click();
   await expect(question(page)).toHaveCount(0);
-  await page.getByRole("button", { name: /^1 terminal/ }).click();
+  // With nobody to reach yet, the list of terminals is open right away.
   await page.getByRole("button", { name: "All open" }).click();
   await expect(question(page)).toContainText(NAME);
   await shot(page, "careful", "many-terminals");
