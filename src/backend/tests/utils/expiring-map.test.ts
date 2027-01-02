@@ -37,6 +37,26 @@ describe("ExpiringMap", () => {
     expect(map.values(130)).toEqual([]);
   });
 
+  it("drops expired shorter-TTL entries before evicting an older live entry", () => {
+    const map = new ExpiringMap<string>(10_000, 2);
+    map.set("long", "keep", { ttlMs: 60_000, now: 0 });
+    map.set("short", "stale", { ttlMs: 1_000, now: 0 });
+    map.set("fresh", "new", { ttlMs: 10_000, now: 5_000 });
+    expect(map.get("long", 5_000)).toBe("keep");
+    expect(map.get("short", 5_000)).toBeUndefined();
+    expect(map.get("fresh", 5_000)).toBe("new");
+    expect(map.size).toBe(2);
+  });
+
+  it("sweeps expired entries behind a longer-TTL head on set", () => {
+    const map = new ExpiringMap<string>(10_000);
+    map.set("long", "keep", { ttlMs: 60_000, now: 0 });
+    map.set("short", "stale", { ttlMs: 1_000, now: 0 });
+    map.set("fresh", "new", { ttlMs: 10_000, now: 5_000 });
+    expect(map.size).toBe(2);
+    expect(map.values(5_000)).toEqual(["keep", "new"]);
+  });
+
   it("forgets on request", () => {
     const map = new ExpiringMap<number, number>(100);
     map.set(1, 1);
