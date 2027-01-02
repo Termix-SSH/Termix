@@ -28,7 +28,8 @@ jobs:
   # smoke jobs that fail at the download.
   plan:
     runs-on: ubuntu-24.04
-    permissions: {}
+    permissions:
+      actions: read
     outputs:
       matrix: ${{ steps.pick.outputs.matrix }}
       linux: ${{ steps.pick.outputs.linux }}
@@ -38,11 +39,15 @@ jobs:
         id: pick
         env:
           PLATFORMS: ${{ inputs.platforms }}
+          RUN_ID: ${{ inputs.electron_run_id }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          # A beta only counts while the stable version after it is not out.
+          # A beta only counts while the stable version after it is not out, and
+          # only when it is older than the build, or a beta updates to itself.
+          BUILT="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq .created_at)"
+          export BUILT
           BETA="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=50" --jq \
-            '[.[] | select(.draft | not) | select(.tag_name | startswith("v"))] | max_by(.published_at) | select(.prerelease) | .tag_name')"
+            '[.[] | select(.draft | not) | select(.tag_name | startswith("v")) | select(.published_at < env.BUILT)] | max_by(.published_at) | select(.prerelease) | .tag_name')"
           export BETA
           node -e '
             const all = [
