@@ -17,9 +17,9 @@ export class ExpiringMap<V, K = string> {
 
   set(key: K, value: V, { ttlMs = this.ttlMs, now = Date.now() } = {}): void {
     this.entries.delete(key);
-    for (const [old, entry] of this.entries) {
-      // The oldest come first, so the first good one ends the search.
-      if (entry.expiresAt > now && this.entries.size < this.max) break;
+    this.sweep(now);
+    for (const old of this.entries.keys()) {
+      if (this.entries.size < this.max) break;
       this.entries.delete(old);
     }
     this.entries.set(key, { value, expiresAt: now + ttlMs });
