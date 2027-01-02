@@ -748,6 +748,7 @@
 - Running a snippet from the API or an automation no longer fails with a missing permission
 - An `ssh-mldsa44-ed25519` key or host key now says the key type is not supported yet, instead of failing with an unclear error
 - Turn off update checks works, on the web it was saved but the check still ran
+- A plugin process lets go of an SSH connection once it is disposed or its withConnection call ends. The snippets plugin kept every finished run in memory until it ran out
 
 ### Removed
 
