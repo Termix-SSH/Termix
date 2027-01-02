@@ -30,9 +30,12 @@ export function filterCredentials(
       item.name,
       item.username,
       kindOf(item),
-      item.folder ?? "",
-      item.description ?? "",
-      ...(item.tags ?? []),
-    ].some((value) => value.toLocaleLowerCase().includes(needle)),
+      item.folder,
+      item.description,
+      ...(Array.isArray(item.tags) ? item.tags : []),
+    ].some(
+      (value) =>
+        typeof value === "string" && value.toLocaleLowerCase().includes(needle),
+    ),
   );
 }

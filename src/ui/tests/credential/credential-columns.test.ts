@@ -54,6 +54,28 @@ describe("filterCredentials", () => {
     expect(ids("backup")).toEqual(["3"]);
     expect(ids("key")).toEqual(["2"]);
   });
+
+  it("does not throw when name, username or tags are missing or not strings", () => {
+    const incomplete = [
+      make({
+        id: "4",
+        name: null as unknown as string,
+        username: undefined as unknown as string,
+        tags: [null, "ops"] as unknown as string[],
+      }),
+      make({
+        id: "5",
+        name: "safe",
+        tags: null as unknown as string[],
+      }),
+    ];
+    expect(filterCredentials(incomplete, "ops").map((i) => i.id)).toEqual([
+      "4",
+    ]);
+    expect(filterCredentials(incomplete, "safe").map((i) => i.id)).toEqual([
+      "5",
+    ]);
+  });
 });
 
 describe("deployKeyCommand", () => {
